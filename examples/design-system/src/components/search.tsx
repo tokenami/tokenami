@@ -1,6 +1,6 @@
 import * as React from 'react';
-import { type TokenamiStyle, css } from '@/css';
-import { Icon } from '@/components/icon';
+import { type TokenamiStyle, css } from '../css';
+import { Icon } from './icon';
 
 /* -------------------------------------------------------------------------------------------------
  * Search

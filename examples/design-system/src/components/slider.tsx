@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Slider as SliderPrimitive } from '@base-ui-components/react/slider';
-import { css, type TokenamiStyle } from '@/css';
+import { css, type TokenamiStyle } from '../css';
 
 /* -------------------------------------------------------------------------------------------------
  * Slider

@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { type IconName } from './icons/name';
 import spriteHref from './icons/sprite.svg';
-import { type TokenamiStyle, css, type Variants } from '@/css';
+import { type TokenamiStyle, css, type Variants } from '../css';
 
 /* -------------------------------------------------------------------------------------------------
  * Icon

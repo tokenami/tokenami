@@ -1,6 +1,6 @@
 import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
-import { css, type Variants, type TokenamiStyle } from '@/css';
+import { css, type Variants, type TokenamiStyle } from '../css';
 
 /* -------------------------------------------------------------------------------------------------
  * Frame

@@ -1,11 +1,13 @@
 import * as React from 'react';
-import { type Variants, type TokenamiStyle, css } from '@/css';
+import { type TokenamiStyle, css } from '../css';
 
 /* -------------------------------------------------------------------------------------------------
  * Heading
  * -----------------------------------------------------------------------------------------------*/
 
-interface HeadingProps extends TokenamiStyle<React.ComponentProps<'h1'>>, Variants<typeof heading> {
+interface HeadingProps
+  extends TokenamiStyle<React.ComponentProps<'h1'>>,
+    NonNullable<Parameters<typeof heading>[0]> {
   level: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
