@@ -6,7 +6,7 @@ import './tokenami.css'
 export const metadata: Metadata = {
   title: 'Tokenami — Utility-first CSS for dynamic UIs',
   description:
-    'Everything you love about utility-first CSS, expressed through type-safe CSS variables.',
+    'What if hover:bg-${color} just worked? Dynamic utilities, type-safe design systems, and intent-driven CSS compilation.',
   icons: { icon: '/logo.svg' },
 }
 

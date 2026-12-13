@@ -182,11 +182,17 @@ function HeroIntro() {
           '--phone_line-height': 1.48,
         })}
       >
-        Everything you love about{' '}
-        <span style={css({ '--tablet_white-space': 'nowrap' })} className="phrase">
-          utility-first CSS,
-        </span>{' '}
-        expressed through type-safe CSS variables.
+        What if{' '}
+        <code
+          style={css({
+            '--font': '.94em var(--font_mono)',
+            '--color': 'var(--color_peach)',
+            '--white-space': 'nowrap',
+          })}
+        >
+          {'hover:bg-${color}'}
+        </code>{' '}
+        just worked? Dynamic utilities, type-safe design systems, and intent-driven CSS compilation.
       </p>
       <div
         style={css({

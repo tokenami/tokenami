@@ -4,6 +4,7 @@ import { css } from '@/css'
 import { Butterfly } from '@/art/Butterfly'
 import * as Hero from '@/components/hero'
 import * as Compare from '@/components/compare'
+import { Compilation } from '@/components/compilation'
 import * as Variants from '@/components/variants'
 import { ButtonSource } from '@/components/button-source'
 import * as Aliases from '@/components/aliases'
@@ -252,6 +253,7 @@ export default function Home() {
             '--box-sizing': 'border-box',
           })}
         >
+          <Compilation />
           <Variants.Root>
             <Variants.Preview />
             <ButtonSource />
