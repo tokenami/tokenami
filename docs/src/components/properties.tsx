@@ -10,6 +10,7 @@ import {
   useState,
   useEffect,
   Fragment,
+  type ComponentProps,
   type ReactNode,
   type PointerEvent,
   type KeyboardEvent,
@@ -257,6 +258,33 @@ function Pick<T extends string>({
     </TokenSelect.Root>
   )
 }
+
+const foldingTitle = css.compose({
+  '--position': 'absolute',
+  '--top': '83%',
+  '--left': '0',
+  '--width': '100%',
+  '--transform': 'translateY(-50%)',
+  '--tinyPreview_transform': 'translateY(-50%) scale(.81)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-lg)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_2xl)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_6xl)',
+  '--preview-width': 208, // 832px preview at the divider’s midpoint.
+  '--stack_preview-width': 'var(--size_demoStackedPreview)',
+  '--margin': '0',
+  '--font-weight': 'var(--weight_bold)',
+  '--line-height': 1.1,
+  '--letter-spacing': 'var(--tracking_compact)',
+  '--text-align': 'center',
+  '--white-space': 'nowrap',
+  '--color': 'var(--color_paper)',
+})
+
+function FoldingTitle({ className, style, ...props }: TokenamiStyle<ComponentProps<'h2'>>) {
+  const [cn, sx] = foldingTitle()
+  return <h2 {...props} className={cn(className)} style={sx(style)} />
+}
+
 function Fluid() {
   const { width } = useRequiredContext(Context)
   const [min, setMin] = useState<Size>('2xl')
@@ -332,39 +360,17 @@ function Fluid() {
           alt=""
           src="/paper-crane.svg"
         />
-        <div
-          style={css({
-            '--position': 'absolute',
-            '--top': '83%',
-            '--left': '0',
-            '--width': '100%',
-            '--transform': 'translateY(-50%)',
-            '--background': 'var(--color_clear)',
-            '--color-scheme': 'dark',
-            '--tinyPreview_transform': 'translateY(-50%) scale(.81)',
-          })}
+        <FoldingTitle
+          ref={heading}
+          style={{
+            '--fluid-text-size-min': sizes[min],
+            '--fluid-text-size-max': sizes[max],
+            '--preview-width': width / 4,
+          }}
         >
-          <h2
-            ref={heading}
-            style={css({
-              '--text-wrap': 'balance',
-              '--font-size': 'var(--fluid-text-size-clamp_sm-lg)',
-              '--fluid-text-size-min': sizes[min],
-              '--fluid-text-size-max': sizes[max],
-              '--preview-width': width / 4,
-              '--stack_preview-width': 'var(--size_demoStackedPreview)',
-              '--margin': '0',
-              '--font-weight': 'var(--weight_bold)',
-              '--line-height': 1.1,
-              '--letter-spacing': 'var(--tracking_compact)',
-              '--text-align': 'center',
-              '--white-space': 'nowrap',
-              '--color': 'var(--color_paper)',
-            })}
-          >
-            Fold by fold
-          </h2>
-        </div>
+          Crane folding
+        </FoldingTitle>
+
         <div
           style={css({
             '--display': 'none',
@@ -429,7 +435,7 @@ function Fluid() {
             />
             )'
           </em>
-          {',\n})}>\n  Fold by fold\n</'}
+          {',\n})}>\n  Crane folding\n</'}
           <u style={codeKeyStyle}>h2</u>
           {'>'}
         </pre>
@@ -479,8 +485,6 @@ function Boat() {
         })}
       >
         <div
-          role="img"
-          aria-label="A folded paper boat against a three-stop gradient"
           style={css({
             '--width': '100%',
             '--aspect-ratio': '500/324',
@@ -491,20 +495,23 @@ function Boat() {
             '--desktop_aspect-ratio': 'auto',
             '--desktop_min-height': '0',
             '--background': 'var(--gradient_demoNight)',
+            '--container-type': 'inline-size',
           })}
         >
           <PaperGlow palette={palette} />
           <img
-            alt=""
+            alt="A folded paper boat against a three-stop gradient"
             src="/sail.svg"
             style={css({
               '--display': 'block',
               '--width': '100%',
-              '--height': '100%',
+              '--height': '86%',
+              '--top': '2%',
               '--object-fit': 'contain',
               '--position': 'relative',
             })}
           />
+          <FoldingTitle>Boat folding</FoldingTitle>
         </div>
         <button
           style={css({
