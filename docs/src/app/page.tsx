@@ -113,7 +113,7 @@ export default function Home() {
               })}
               aria-label="Main"
             >
-              <a style={navLinkStyle} href="#compare">
+              <a style={navLinkStyle} href="#compilation">
                 Examples
               </a>
               <span
@@ -255,10 +255,6 @@ export default function Home() {
         </div>
       </header>
       <main style={css({ '--isolation': 'isolate', '--overflow-x': 'clip' })}>
-        <Compare.Root>
-          <Compare.Intro />
-          <Compare.DocsLink />
-        </Compare.Root>
         <div
           id="labs"
           style={css({
@@ -271,6 +267,10 @@ export default function Home() {
           })}
         >
           <Compilation />
+          <Compare.Root guide={<Guide style={{ '--left': '-1rem' }} />}>
+            <Compare.Intro />
+            <Compare.DocsLink />
+          </Compare.Root>
           <Variants.Root>
             <Variants.Preview />
             <ButtonSource />

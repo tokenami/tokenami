@@ -4,17 +4,12 @@ import { createContext, use, useState } from 'react'
 import { css } from '@/css'
 
 const Context = createContext(false)
-export function Root({ children }: React.PropsWithChildren) {
+export function Root({ children, guide }: React.PropsWithChildren<{ guide: React.ReactNode }>) {
   const [after, setAfter] = useState(false)
   return (
     <section
       id="compare"
       style={css({
-        '--max-width': '78rem',
-        '--width': '86.66%',
-        '--phone_width': '92%',
-        '--margin': 'auto',
-        '--border-top': 'var(--border_panel)',
         '--padding': 'var(--space_section)',
         '--font': '1rem var(--font_sans)',
         '--color': 'var(--color_paper)',
@@ -34,6 +29,7 @@ export function Root({ children }: React.PropsWithChildren) {
         <div>
           <h2
             style={css({
+              '--position': 'relative',
               '--margin': '0',
               '--font-size': 'var(--font-size_title)',
               '--font-weight': 'var(--weight_title)',
@@ -41,6 +37,7 @@ export function Root({ children }: React.PropsWithChildren) {
               '--line-height': '1.14',
             })}
           >
+            {guide}
             From classes to properties
           </h2>
           <p

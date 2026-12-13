@@ -1,4 +1,3 @@
-import { Guide } from '@/art/Guide'
 import { css } from '@/css'
 import { Panel } from './panel'
 
@@ -7,12 +6,11 @@ export function Compilation() {
     <section
       id="compilation"
       aria-labelledby="compilationTitle"
-      style={css({ '--padding': 'var(--space_section)' })}
+      style={css({ '--padding': 'var(--space_section)', '--border-top': 'var(--border_panel)' })}
     >
       <h2
         id="compilationTitle"
         style={css({
-          '--position': 'relative',
           '--margin': '0',
           '--font-size': 'var(--font-size_title)',
           '--font-weight': 'var(--weight_title)',
@@ -20,7 +18,6 @@ export function Compilation() {
           '--line-height': 1.14,
         })}
       >
-        <Guide style={{ '--left': '-1rem' }} />
         Tell Tokenami what you're styling
       </h2>
       <p
