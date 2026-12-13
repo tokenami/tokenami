@@ -274,7 +274,7 @@ export default function Home() {
           <Properties.Root>
             <Properties.Fluid />
             <Properties.Divider />
-            <Properties.Sky />
+            <Properties.Boat />
           </Properties.Root>
           <Selectors.Root guide={<Guide style={{ '--left': 'calc(100% + 1rem)' }} />}>
             <Selectors.Editor />

@@ -1,4 +1,4 @@
-export const skyColors = {
+export const gradientColors = {
   ink: 'oklch(29.24% 0.0827 283.88)',
   iris: 'oklch(62.37% 0.1692 285.9)',
   lagoon: 'oklch(73.16% 0.1123 200.91)',

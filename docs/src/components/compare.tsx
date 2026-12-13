@@ -1,4 +1,5 @@
 'use client'
+import * as Demo from './demo'
 import type { TokenValue } from '@tokenami/css'
 import { createContext, use, useState } from 'react'
 import { css } from '@/css'
@@ -7,14 +8,10 @@ const Context = createContext(false)
 export function Root({ children, guide }: React.PropsWithChildren<{ guide: React.ReactNode }>) {
   const [after, setAfter] = useState(false)
   return (
-    <section
+    <Demo.Root
       id="compare"
-      style={css({
-        '--padding': 'var(--space_section)',
-        '--font': '1rem var(--font_sans)',
-        '--color': 'var(--color_paper)',
-      })}
       aria-label="From classes to properties"
+      style={{ '--font': '1rem var(--font_sans)', '--color': 'var(--color_paper)' }}
     >
       <header
         style={css({
@@ -28,34 +25,14 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
         })}
       >
         <div>
-          <h2
-            style={css({
-              '--position': 'relative',
-              '--margin': '0',
-              '--font-size': 'var(--font-size_title)',
-              '--font-weight': 'var(--weight_title)',
-              '--letter-spacing': 'var(--tracking_title)',
-              '--line-height': '1.14',
-            })}
-          >
+          <Demo.Title style={{ '--position': 'relative' }}>
             {guide}
             From classes to properties
-          </h2>
-          <p
-            style={css({
-              '--font-size': 'var(--font-size_description)',
-              '--color': 'var(--color_dim)',
-              '--margin': '0.9375rem 0 0',
-              '--max-width': '32em',
-              '--line-height': 1.5,
-              '--text-wrap': 'pretty',
-              '--letter-spacing': 'var(--tracking_copy)',
-            })}
-          >
-            This link uses a class for the hover state and <code style={inlineCode}>--accent</code>{' '}
-            for the color. Toggle to Tokenami to see how{' '}
-            <code style={inlineCode}>--hover_color</code> combines both.
-          </p>
+          </Demo.Title>
+          <Demo.Description style={{ '--max-width': '32em', '--line-height': 1.5 }}>
+            This link uses a class for the hover state and <Demo.Code>--accent</Demo.Code> for the
+            color. Toggle to Tokenami to see how <Demo.Code>--hover_color</Demo.Code> combines both.
+          </Demo.Description>
         </div>
         <div
           style={css({
@@ -114,7 +91,7 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
       >
         <Context.Provider value={after}>{children}</Context.Provider>{' '}
       </div>
-    </section>
+    </Demo.Root>
   )
 }
 
@@ -367,12 +344,6 @@ export function DocsLink() {
     </article>
   )
 }
-
-const inlineCode = css({
-  '--font': '.92em var(--font_mono)',
-  '--color': 'var(--color_peach)',
-  '--white-space': 'nowrap',
-})
 
 const modeButtonStyle = css({
   '--display': 'flex',

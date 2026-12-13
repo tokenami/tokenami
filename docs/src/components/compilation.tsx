@@ -1,38 +1,19 @@
+import * as Demo from './demo'
 import { css } from '@/css'
 import { Panel } from './panel'
 
 export function Compilation() {
   return (
-    <section
+    <Demo.Root
       id="compilation"
       aria-labelledby="compilationTitle"
-      style={css({ '--padding': 'var(--space_section)', '--border-top': 'var(--border_panel)' })}
+      style={{ '--border-top': 'var(--border_panel)' }}
     >
-      <h2
-        id="compilationTitle"
-        style={css({
-          '--margin': '0',
-          '--font-size': 'var(--font-size_title)',
-          '--font-weight': 'var(--weight_title)',
-          '--letter-spacing': 'var(--tracking_title)',
-          '--line-height': 1.14,
-        })}
-      >
-        Tell Tokenami what you're styling
-      </h2>
-      <p
-        style={css({
-          '--margin': '0.9375rem 0 2.25rem',
-          '--max-width': '46em',
-          '--text-wrap': 'pretty',
-          '--color': 'var(--color_dim)',
-          '--font-size': 'var(--font-size_description)',
-          '--letter-spacing': 'var(--tracking_copy)',
-        })}
-      >
+      <Demo.Title id="compilationTitle">Tell Tokenami what you're styling</Demo.Title>
+      <Demo.Description style={{ '--margin': '0.9375rem 0 2.25rem', '--max-width': '46em' }}>
         Intent-driven CSS compilation means your choice of API tells Tokenami how to generate CSS,
         reducing repetition in both your markup and your stylesheet.
-      </p>
+      </Demo.Description>
       <Panel>
         <div
           aria-hidden="true"
@@ -96,7 +77,7 @@ export function Compilation() {
           </div>
         </dl>
       </Panel>
-    </section>
+    </Demo.Root>
   )
 }
 

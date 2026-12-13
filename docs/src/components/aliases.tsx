@@ -1,4 +1,6 @@
 'use client'
+import * as Demo from './demo'
+import * as Switch from './switch'
 import { ConfigCode } from './config-code'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
@@ -16,40 +18,20 @@ const Context = createContext<ReturnType<typeof useAliasState> | null>(null)
 export function Aliases({ children }: { children: React.ReactNode }) {
   const state = useAliasState()
   return (
-    <section
-      style={css({ '--padding': 'var(--space_demoPanelInset)' })}
+    <Demo.Root
       id="aliases"
       aria-labelledby="aliasTitle"
+      style={{ '--padding': 'var(--space_demoPanelInset)' }}
     >
       <header style={css({ '--gap': 5.5, '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)' })}>
-        <h2
-          style={css({
-            '--margin': '0',
-            '--font-size': 'var(--font-size_title)',
-            '--line-height': '1.14',
-            '--font-weight': 'var(--weight_title)',
-            '--letter-spacing': 'var(--tracking_title)',
-            '--text-wrap': 'balance',
-          })}
-          id="aliasTitle"
-        >
+        <Demo.Title id="aliasTitle" style={{ '--text-wrap': 'balance' }}>
           Define your own property aliases
-        </h2>
-        <p
-          style={css({
-            '--margin': '0.9375rem 0 0',
-            '--color': 'var(--color_dim)',
-            '--font-size': 'var(--font-size_description)',
-            '--letter-spacing': 'var(--tracking_copy)',
-            '--max-width': '59.375rem',
-            '--text-wrap': 'pretty',
-          })}
-        >
+        </Demo.Title>
+        <Demo.Description style={{ '--max-width': '59.375rem' }}>
           Give one or more CSS properties a shorthand, or remap a name your components already use.
-          Here, <code style={inlineCodeStyle}>--padding-left</code> maps to{' '}
-          <code style={inlineCodeStyle}>padding-inline-start</code> so spacing follows the text
-          direction.
-        </p>
+          Here, <Demo.Code>--padding-left</Demo.Code> maps to{' '}
+          <Demo.Code>padding-inline-start</Demo.Code> so spacing follows the text direction.
+        </Demo.Description>
       </header>
       <Panel
         style={{
@@ -60,7 +42,7 @@ export function Aliases({ children }: { children: React.ReactNode }) {
       >
         <Context.Provider value={state}>{children}</Context.Provider>{' '}
       </Panel>
-    </section>
+    </Demo.Root>
   )
 }
 
@@ -98,42 +80,20 @@ function AliasEditor() {
           </span>
           tokenami.config.ts
         </div>
-        <label
-          style={css({
-            '--cursor': 'pointer',
-            '--gap': 3,
+        <Switch.Root
+          style={{
             '--font': '450 var(--font-size_md) var(--font_sans)',
             '--color': 'var(--color_dim)',
-            '--display': 'flex',
-            '--align-items': 'center',
-            '--flex-wrap': 'wrap',
-            '--justify-content': 'space-between',
             '--smallStudio_font-size': 'var(--font-size_xs)',
             '--smallStudio_gap': 1.5,
             '--smallPhone_font-size': 'var(--font-size_2xs)',
             '--narrow_font-size': 'var(--font-size_3xs)',
             '--narrow_gap': 1,
-          })}
+          }}
         >
-          <input
-            style={css({
-              '--width': '2rem',
-              '--height': '1.125rem',
-              '--border-radius': 'var(--radius_pill)',
-              '--margin': '0',
-              '--background': 'var(--gradient_demoSwitchOff)',
-              '--appearance': 'none',
-              '--cursor': 'pointer',
-              '--checked_background': 'var(--gradient_demoSwitchOn)',
-              '--focus_outline': '0.125rem solid var(--color_coral)',
-              '--focus_outline-offset': '0.1875rem',
-            })}
-            type="checkbox"
-            checked={logical}
-            onChange={(e) => setLogical(e.target.checked)}
-          />
+          <Switch.Input checked={logical} onChange={(e) => setLogical(e.target.checked)} />
           Logical alias
-        </label>
+        </Switch.Root>
       </div>
       <pre
         style={css({
@@ -547,12 +507,6 @@ function AliasPreview() {
   )
 }
 export { Aliases as Root, AliasEditor as Editor, AliasPreview as Preview }
-
-const inlineCodeStyle = css({
-  '--font': '.92em var(--font_mono)',
-  '--color': 'var(--color_peach)',
-  '--white-space': 'nowrap',
-})
 
 const sourcePanelStyle = css({
   '--height': '4.25rem',

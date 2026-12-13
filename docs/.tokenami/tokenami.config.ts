@@ -1,6 +1,6 @@
 import { aliases } from '../src/aliases'
 import { createConfig } from '@tokenami/css'
-import { skyColors } from '../src/skyColors'
+import { gradientColors } from '../src/gradientColors'
 
 const motion = '@media (prefers-reduced-motion: no-preference)'
 
@@ -231,7 +231,7 @@ export default createConfig({
       demoDivider: `linear-gradient(${palette.transparent},oklch(50.9% 0.043 263.36) 23% 77%,${palette.transparent})`,
       demoDots: `radial-gradient(ellipse,var(--color_soft),${palette.transparent} 69%),radial-gradient(${palette.ice(0.149)} 0.05625rem,${palette.transparent} 0.0625rem) center/1.3125rem 1.3125rem`,
       demoNight: `linear-gradient(164deg,oklch(23.76% 0.0144 346.66),oklch(20.67% 0.0217 288.51) 58%,${palette.midnight})`,
-      demoSky:
+      demoBoat:
         'linear-gradient(165deg,var(--gradient-from),var(--gradient-via) 48%,var(--gradient-to) 85%)',
       demoSpacing: `repeating-linear-gradient(-45deg,var(--color_soft) 0 0.1875rem,${palette.transparent} 0.1875rem 0.375rem)`,
       demoSwitchOff: `radial-gradient(circle at 0.5625rem 0.5625rem,${palette.white()} 0.375rem,${palette.transparent} 0.4375rem),oklch(48.29% 0.0356 260.61)`,
@@ -239,7 +239,7 @@ export default createConfig({
     },
 
     // Dedicated demo scales keep the names used in the custom property examples.
-    'sky-color': skyColors,
+    'gradient-color': gradientColors,
     size: { demoStackedPreview: 'calc(37rem + 50cqw)' },
     'fluid-text-size': { xl: 1.25, '2xl': 1.5, '3xl': 1.875, '4xl': 2.25, '5xl': 3, '6xl': 3.75 },
     'fluid-text-size-clamp': {
@@ -301,7 +301,7 @@ export default createConfig({
   properties: {
     color: ['color'],
     background: ['color', 'gradient', 'mix-bg'],
-    'background-color': ['color', 'sky-color', 'mix-bg'],
+    'background-color': ['color', 'gradient-color', 'mix-bg'],
     'background-image': ['gradient'],
     'font-size': ['font-size', 'fluid-text-size-clamp'],
     'font-weight': ['weight'],
@@ -325,13 +325,13 @@ export default createConfig({
   customProperties: {
     'mix-bg-color': ['color'],
     'mix-bg-percent': ['number'],
-    'gradient-from': ['sky-color'],
-    'gradient-via': ['sky-color'],
-    'gradient-to': ['sky-color'],
+    'gradient-from': ['gradient-color'],
+    'gradient-via': ['gradient-color'],
+    'gradient-to': ['gradient-color'],
     'fluid-text-size-min': ['fluid-text-size'],
     'fluid-text-size-max': ['fluid-text-size'],
     'preview-width': ['grid', 'size'],
-    sample: ['sky-color'],
+    sample: ['gradient-color'],
   },
   keyframes: { revealCode: { from: { opacity: 0.45, transform: 'translateY(0.25rem)' } } },
   globalStyles: {

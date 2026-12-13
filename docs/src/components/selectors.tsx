@@ -1,4 +1,6 @@
 'use client'
+import * as Demo from './demo'
+import * as Switch from './switch'
 import { ConfigCode } from './config-code'
 import { createContext, useRef, useState } from 'react'
 import { useRequiredContext } from './use-required-context'
@@ -14,41 +16,17 @@ const Context = createContext<[boolean, React.Dispatch<React.SetStateAction<bool
 export function Root({ children, guide }: React.PropsWithChildren<{ guide: React.ReactNode }>) {
   const state = useState(true)
   return (
-    <section
-      style={css({ '--padding': 'var(--space_section)' })}
-      id="keyboard"
-      aria-labelledby="keyboardTitle"
-    >
+    <Demo.Root id="keyboard" aria-labelledby="keyboardTitle">
       <header>
-        <h2
-          style={css({
-            '--position': 'relative',
-            '--margin': '0',
-            '--font-size': 'var(--font-size_title)',
-            '--line-height': '1.14',
-            '--font-weight': 'var(--weight_title)',
-            '--letter-spacing': 'var(--tracking_title)',
-          })}
-          id="keyboardTitle"
-        >
+        <Demo.Title id="keyboardTitle" style={{ '--position': 'relative' }}>
           {guide}
           Group selectors under one name
-        </h2>
-        <p
-          style={css({
-            '--margin': '0.9375rem 0 0',
-            '--color': 'var(--color_dim)',
-            '--font-size': 'var(--font-size_description)',
-            '--letter-spacing': 'var(--tracking_copy)',
-            '--max-width': '54.0625rem',
-            '--text-wrap': 'pretty',
-          })}
-        >
+        </Demo.Title>
+        <Demo.Description style={{ '--max-width': '54.0625rem' }}>
           Define a group once and reuse it across components. For example, pair{' '}
-          <code style={inlineCodeStyle}>:hover</code> with{' '}
-          <code style={inlineCodeStyle}>:focus-visible</code> so every{' '}
-          <code style={inlineCodeStyle}>--hover_*</code> utility also styles keyboard focus.
-        </p>
+          <Demo.Code>:hover</Demo.Code> with <Demo.Code>:focus-visible</Demo.Code> so every{' '}
+          <Demo.Code>--hover_*</Demo.Code> utility also styles keyboard focus.
+        </Demo.Description>
       </header>
       <Panel
         style={{
@@ -60,7 +38,7 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
       >
         <Context.Provider value={state}>{children}</Context.Provider>{' '}
       </Panel>
-    </section>
+    </Demo.Root>
   )
 }
 
@@ -95,38 +73,16 @@ export function Editor() {
           </svg>
           tokenami.config.ts
         </div>
-        <label
-          style={css({
-            '--cursor': 'pointer',
-            '--gap': 3,
+        <Switch.Root
+          style={{
             '--font': '400 var(--font-size_md) var(--font_sans)',
             '--color': 'var(--color_dim)',
-            '--display': 'flex',
-            '--align-items': 'center',
-            '--flex-wrap': 'wrap',
-            '--justify-content': 'space-between',
             '--smallPhone_font-size': 'var(--font-size_sm)',
-          })}
+          }}
         >
-          <input
-            style={css({
-              '--width': '2rem',
-              '--height': '1.125rem',
-              '--border-radius': 'var(--radius_pill)',
-              '--margin': '0',
-              '--background': 'var(--gradient_demoSwitchOff)',
-              '--appearance': 'none',
-              '--cursor': 'pointer',
-              '--checked_background': 'var(--gradient_demoSwitchOn)',
-              '--focus_outline': '0.125rem solid var(--color_coral)',
-              '--focus_outline-offset': '0.1875rem',
-            })}
-            type="checkbox"
-            checked={group}
-            onChange={(e) => setGroup(e.target.checked)}
-          />
+          <Switch.Input checked={group} onChange={(e) => setGroup(e.target.checked)} />
           Include focus
-        </label>
+        </Switch.Root>
       </div>
       <div
         style={css({
@@ -439,12 +395,6 @@ export function Preview() {
     </div>
   )
 }
-
-const inlineCodeStyle = css({
-  '--font': '.92em var(--font_mono)',
-  '--color': 'var(--color_peach)',
-  '--white-space': 'nowrap',
-})
 
 const fileHeadingStyle = css({
   '--padding-block': 3.25,

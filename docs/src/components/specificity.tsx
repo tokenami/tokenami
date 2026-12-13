@@ -1,4 +1,6 @@
 'use client'
+import * as Demo from './demo'
+import * as Switch from './switch'
 import { ConfigCode } from './config-code'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
@@ -80,41 +82,17 @@ const Context = createContext<ReturnType<typeof useStates> | null>(null)
 export function Root({ children }: React.PropsWithChildren) {
   const state = useStates()
   return (
-    <section
-      style={css({ '--padding': 'var(--space_section)' })}
-      id="specificity"
-      aria-labelledby="specificTitle"
-    >
+    <Demo.Root id="specificity" aria-labelledby="specificTitle">
       <header>
-        <h2
-          style={css({
-            '--margin': '0',
-            '--font-size': 'var(--font-size_title)',
-            '--line-height': '1.14',
-            '--font-weight': 'var(--weight_title)',
-            '--letter-spacing': 'var(--tracking_title)',
-          })}
-          id="specificTitle"
-        >
-          Scale without specificity creep
-        </h2>
-        <p
-          style={css({
-            '--margin': '0.9375rem 0 0',
-            '--color': 'var(--color_dim)',
-            '--font-size': 'var(--font-size_description)',
-            '--letter-spacing': 'var(--tracking_copy)',
-            '--max-width': '52.8125rem',
-            '--text-wrap': 'pretty',
-          })}
-        >
+        <Demo.Title id="specificTitle">Scale without specificity creep</Demo.Title>
+        <Demo.Description>
           Define selectors in your Tokenami config to flatten their specificity. When multiple
           selectors set the same property, specificity follows theme order regardless of any new
           conditions you add in the future.
-        </p>
+        </Demo.Description>
       </header>
       <Context.Provider value={state}>{children}</Context.Provider>{' '}
-    </section>
+    </Demo.Root>
   )
 }
 
@@ -133,24 +111,14 @@ export function Controls() {
       role="group"
       aria-label="Preview button states"
     >
-      <label style={switchLabelStyle}>
-        <input
-          style={switchInputStyle}
-          type="checkbox"
-          checked={hovered}
-          onChange={(e) => setHovered(e.target.checked)}
-        />
+      <Switch.Root style={{ '--min-height': '2rem' }}>
+        <Switch.Input checked={hovered} onChange={(e) => setHovered(e.target.checked)} />
         Hover
-      </label>
-      <label style={switchLabelStyle}>
-        <input
-          style={switchInputStyle}
-          type="checkbox"
-          checked={focused}
-          onChange={(e) => setFocused(e.target.checked)}
-        />
+      </Switch.Root>
+      <Switch.Root style={{ '--min-height': '2rem' }}>
+        <Switch.Input checked={focused} onChange={(e) => setFocused(e.target.checked)} />
         Focus
-      </label>
+      </Switch.Root>
     </div>
   )
 }
@@ -304,29 +272,6 @@ const menu = css.compose({
       },
     },
   },
-})
-
-const switchLabelStyle = css({
-  '--cursor': 'pointer',
-  '--gap': 3,
-  '--min-height': '2rem',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--flex-wrap': 'wrap',
-  '--justify-content': 'space-between',
-})
-
-const switchInputStyle = css({
-  '--width': '2rem',
-  '--height': '1.125rem',
-  '--border-radius': 'var(--radius_pill)',
-  '--margin': '0',
-  '--background': 'var(--gradient_demoSwitchOff)',
-  '--appearance': 'none',
-  '--cursor': 'pointer',
-  '--checked_background': 'var(--gradient_demoSwitchOn)',
-  '--focus_outline': '0.125rem solid var(--color_coral)',
-  '--focus_outline-offset': '0.1875rem',
 })
 
 const demoTitleStyle = css({

@@ -1,4 +1,5 @@
 'use client'
+import * as Demo from './demo'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
@@ -16,45 +17,21 @@ const Context = createContext<ReturnType<typeof useVariants> | null>(null)
 export function Root({ children }: { children: ReactNode }) {
   const state = useVariants()
   return (
-    <section
-      id="compose"
-      style={css({ '--padding': 'var(--space_section)' })}
-      aria-labelledby="composeTitle"
-    >
+    <Demo.Root id="compose" aria-labelledby="composeTitle">
       <header style={css({ '--margin-bottom': '2.25rem' })}>
         <div>
-          <h2
-            style={css({
-              '--margin': '0',
-              '--font-size': 'var(--font-size_title)',
-              '--line-height': '1.14',
-              '--font-weight': 'var(--weight_title)',
-              '--letter-spacing': 'var(--tracking_title)',
-            })}
-            id="composeTitle"
-          >
-            Build variants into your components
-          </h2>
-          <p
-            style={css({
-              '--margin': '0.9375rem 0 0',
-              '--color': 'var(--color_dim)',
-              '--font-size': 'var(--font-size_description)',
-              '--letter-spacing': 'var(--tracking_copy)',
-              '--max-width': '52.8125rem',
-              '--text-wrap': 'pretty',
-            })}
-          >
+          <Demo.Title id="composeTitle">Build variants into your components</Demo.Title>
+          <Demo.Description>
             Give one button multiple sizes and colours. Tokenami’s{' '}
-            <code style={css({ '--color': 'var(--color_peach)' })}>css.compose</code> lets you
-            define variants alongside your base styles using your theme tokens.
-          </p>
+            <Demo.Code>css.compose</Demo.Code> lets you define variants alongside your base styles
+            using your theme tokens.
+          </Demo.Description>
         </div>
       </header>
       <Panel>
         <Context.Provider value={state}>{children}</Context.Provider>{' '}
       </Panel>
-    </section>
+    </Demo.Root>
   )
 }
 

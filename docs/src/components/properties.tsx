@@ -1,4 +1,5 @@
 'use client'
+import * as Demo from './demo'
 import { ConfigCode } from './config-code'
 import type { TokenValue, TokenamiStyle } from '@tokenami/css'
 import { createContext } from 'react'
@@ -15,7 +16,7 @@ import {
 } from 'react'
 import { css } from '@/css'
 import { Panel } from './panel'
-import { skyColors } from '../skyColors'
+import { gradientColors } from '../gradientColors'
 
 const sizes = {
   xl: 'var(--fluid-text-size_xl)',
@@ -26,20 +27,20 @@ const sizes = {
   '6xl': 'var(--fluid-text-size_6xl)',
 } as const satisfies Record<string, TokenValue<'fluid-text-size'>>
 type Size = keyof typeof sizes
-const skyNames = ['ink', 'iris', 'lagoon', 'mint', 'coral', 'honey', 'rose'] as const
+const gradientNames = ['ink', 'iris', 'lagoon', 'mint', 'coral', 'honey', 'rose'] as const
 const colors = {
-  ink: 'var(--sky-color_ink)',
-  iris: 'var(--sky-color_iris)',
-  lagoon: 'var(--sky-color_lagoon)',
-  mint: 'var(--sky-color_mint)',
-  coral: 'var(--sky-color_coral)',
-  honey: 'var(--sky-color_honey)',
-  rose: 'var(--sky-color_rose)',
-} as const satisfies Record<keyof typeof skyColors, TokenValue<'sky-color'>>
+  ink: 'var(--gradient-color_ink)',
+  iris: 'var(--gradient-color_iris)',
+  lagoon: 'var(--gradient-color_lagoon)',
+  mint: 'var(--gradient-color_mint)',
+  coral: 'var(--gradient-color_coral)',
+  honey: 'var(--gradient-color_honey)',
+  rose: 'var(--gradient-color_rose)',
+} as const satisfies Record<keyof typeof gradientColors, TokenValue<'gradient-color'>>
 type Color = keyof typeof colors
 const stops = ['from', 'via', 'to'] as const
 type Stop = (typeof stops)[number]
-const defaults: Record<Stop, Color> = { from: 'coral', via: 'honey', to: 'honey' }
+const defaults: Record<Stop, Color> = { from: 'coral', via: 'coral', to: 'coral' }
 
 function Editor({
   file,
@@ -50,7 +51,7 @@ function Editor({
   className,
 }: TokenamiStyle<{
   className?: string
-  file: 'type' | 'sky'
+  file: 'type' | 'boat'
   name: string
   children: ReactNode
   config: ReactNode
@@ -193,7 +194,7 @@ function Pick<T extends string>({
   options: Record<T, string>
   change: (v: T) => void
   disabled?: (i: number) => boolean
-  chip?: TokenValue<'sky-color'>
+  chip?: TokenValue<'gradient-color'>
 }>) {
   return (
     <TokenSelect.Root value={value} onValueChange={(v) => v && change(v)}>
@@ -404,7 +405,7 @@ function Fluid() {
   )
 }
 
-function Sky() {
+function Boat() {
   const [palette, setPalette] = useState(defaults)
   const [active, setActive] = useState<Stop>()
   const reset = () => {
@@ -426,14 +427,14 @@ function Sky() {
       }}
       as="section"
       id="gradients"
-      aria-labelledby="skyTitle"
+      aria-labelledby="boatTitle"
     >
       <header style={demoHeaderStyle}>
-        <h3 style={demoTitleStyle} id="skyTitle">
+        <h3 style={demoTitleStyle} id="boatTitle">
           Gradient stops
         </h3>
         <p style={descriptionStyle}>
-          Change the sky colors in the code. Each stop keeps its position.
+          Choose a color for each stop in the code.
         </p>
       </header>
       <div
@@ -446,7 +447,7 @@ function Sky() {
       >
         <div
           role="img"
-          aria-label="A folded paper boat on a lake below a gradient sky"
+          aria-label="A folded paper boat against a three-stop gradient"
           style={css({
             '--width': '100%',
             '--aspect-ratio': '500/324',
@@ -456,12 +457,21 @@ function Sky() {
             '--desktop_height': '100%',
             '--desktop_aspect-ratio': 'auto',
             '--desktop_min-height': '0',
-            '--background-image': 'var(--gradient_demoSky)',
-            '--gradient-from': colors[palette.from],
-            '--gradient-via': colors[palette.via],
-            '--gradient-to': colors[palette.to],
+            '--background': 'var(--gradient_demoNight)',
           })}
         >
+          <div
+            style={css({
+              '--position': 'absolute',
+              '--inset': '0',
+              '--mask-image': 'radial-gradient(ellipse 56% 70% at 50% 42%, black, transparent)',
+              '--opacity': 0.5,
+              '--background-image': 'var(--gradient_demoBoat)',
+              '--gradient-from': colors[palette.from],
+              '--gradient-via': colors[palette.via],
+              '--gradient-to': colors[palette.to],
+            })}
+          />
           <img
             alt=""
             src="/sail.svg"
@@ -469,7 +479,8 @@ function Sky() {
               '--display': 'block',
               '--width': '100%',
               '--height': '100%',
-              '--object-fit': 'cover',
+              '--object-fit': 'contain',
+              '--position': 'relative',
             })}
           />
         </div>
@@ -509,7 +520,7 @@ function Sky() {
           type="button"
           disabled={stops.every((k) => palette[k] === defaults[k])}
           onClick={reset}
-          aria-label="Reset sky colors"
+          aria-label="Reset gradient colors"
         >
           <svg
             style={css({ '--width': '1rem', '--height': '1rem' })}
@@ -527,10 +538,10 @@ function Sky() {
         </button>
       </div>
       <Editor
-        name="Sky.tsx"
-        file="sky"
+        name="Boat.tsx"
+        file="boat"
         config={
-          <pre style={skySourceStyle}>
+          <pre style={boatSourceStyle}>
             <ConfigCode hasTheme>
               <b style={attributeStyle}>customProperties</b>
               {': {\n'}
@@ -551,16 +562,16 @@ function Sky() {
                   key={k}
                 >
                   {"    'gradient-" + k + "': ["}
-                  <em style={stringLiteralStyle}>'sky-color'</em>
+                  <em style={stringLiteralStyle}>'gradient-color'</em>
                   {'],\n'}
                 </span>
               ))}
               {'  },\n  '}
               <b style={attributeStyle}>theme</b>
               {': {\n    '}
-              <b style={attributeStyle}>'sky-color'</b>
+              <b style={attributeStyle}>'gradient-color'</b>
               {': {\n'}
-              {skyNames.map((name) => (
+              {gradientNames.map((name) => (
                 <Fragment key={name}>
                   {'      '}
                   <span
@@ -580,7 +591,7 @@ function Sky() {
                   >
                     <b style={attributeStyle}>{name}</b>
                     {': '}
-                    <em style={stringLiteralStyle}>'{skyColors[name]}'</em>,
+                    <em style={stringLiteralStyle}>'{gradientColors[name]}'</em>,
                   </span>{' '}
                   <span
                     style={css({
@@ -598,7 +609,7 @@ function Sky() {
               {'    },\n    '}
               <b style={attributeStyle}>gradient</b>
               {': {\n      '}
-              <b style={attributeStyle}>demoSky</b>
+              <b style={attributeStyle}>demoBoat</b>
               {': '}
               <em style={stringLiteralStyle}>
                 {
@@ -624,7 +635,7 @@ function Sky() {
           </pre>
         }
       >
-        <pre style={skySourceStyle}>
+        <pre style={boatSourceStyle}>
           {'<'}
           <u style={codeKeyStyle}>div</u> <b style={attributeStyle}>style</b>
           {'={'}
@@ -639,7 +650,7 @@ function Sky() {
           >
             {' '}
           </span>
-          <em style={stringLiteralStyle}>'var(--gradient_demoSky)'</em>
+          <em style={stringLiteralStyle}>'var(--gradient_demoBoat)'</em>
           {',\n'}
           {stops.map((k) => (
             <Fragment key={k}>
@@ -647,7 +658,7 @@ function Sky() {
               <u style={codeKeyStyle}>'--gradient-{k}'</u>
               {':\n    '}
               <em style={stringLiteralStyle}>
-                'var(--sky-color_
+                'var(--gradient-color_
                 <Pick
                   label={k + ' color token'}
                   value={palette[k]}
@@ -683,13 +694,13 @@ export function Properties({ children }: { children: ReactNode }) {
   const min = 'max(19.375rem, (100% - 2.375rem) * 0.3)'
   const left = `calc(${min} + ${split} * (${available} - 2 * ${min}))`
   return (
-    <section
+    <Demo.Root
       id="custom-properties"
       aria-labelledby="propertiesTitle"
-      style={css({
+      style={{
         '--padding': 'var(--space_demoPanelInset)',
         '--padding-block': 'var(--space_demoPropertiesBlock)',
-      })}
+      }}
     >
       <header
         style={css({
@@ -701,43 +712,20 @@ export function Properties({ children }: { children: ReactNode }) {
           '--stack_text-align': 'left',
         })}
       >
-        <h2
-          style={css({
-            '--margin': '0',
-            '--font-size': 'var(--font-size_title)',
-            '--line-height': '1.14',
-            '--font-weight': 'var(--weight_title)',
-            '--letter-spacing': 'var(--tracking_title)',
-            '--text-wrap': 'balance',
-          })}
-          id="propertiesTitle"
-        >
+        <Demo.Title id="propertiesTitle" style={{ '--text-wrap': 'balance' }}>
           Connect custom properties to your theme
-        </h2>
-        <p
-          style={css({
+        </Demo.Title>
+        <Demo.Description
+          style={{
             '--margin': '0.9375rem auto 0',
             '--max-width': '50em',
-            '--color': 'var(--color_dim)',
-            '--font-size': 'var(--font-size_description)',
-            '--letter-spacing': 'var(--tracking_copy)',
-            '--text-wrap': 'pretty',
             '--stack_margin-inline': '0',
-          })}
+          }}
         >
-          Define your own custom properties in{' '}
-          <code
-            style={css({
-              '--font': '.92em var(--font_mono)',
-              '--color': 'var(--color_peach)',
-              '--white-space': 'nowrap',
-            })}
-          >
-            tokenami.config.ts
-          </code>{' '}
-          to control which theme tokens they accept. Here we use them to set the font size range and
-          the color of each gradient stop.
-        </p>
+          Define your own custom properties in <Demo.Code>tokenami.config.ts</Demo.Code> to control
+          which theme tokens they accept. Here we use them to set the font size range and the color
+          of each gradient stop.
+        </Demo.Description>
       </header>
       <div
         style={css({
@@ -762,7 +750,7 @@ export function Properties({ children }: { children: ReactNode }) {
       >
         <Context.Provider value={state}>{children}</Context.Provider>{' '}
       </div>
-    </section>
+    </Demo.Root>
   )
 }
 
@@ -877,7 +865,7 @@ function Divider() {
     </div>
   )
 }
-export { Properties as Root, Fluid, Divider, Sky }
+export { Properties as Root, Fluid, Divider, Boat }
 function FluidConfig() {
   return (
     <pre style={fluidSourceStyle}>
@@ -1017,7 +1005,7 @@ const functionNameStyle = css({
 
 const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })
 
-const skySourceStyle = css({
+const boatSourceStyle = css({
   '--padding': 'var(--space_demoCodeInset)',
   '--margin': '0',
   '--background': 'var(--gradient_none)',
