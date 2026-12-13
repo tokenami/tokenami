@@ -235,7 +235,7 @@ function HeroIntro() {
               '--text-align': 'left',
               '--background': 'var(--mix-bg_tint)',
               '--mix-bg-color': 'var(--color_night)',
-              '--mix-bg-percent': 4,
+              '--mix-bg-percent': 5,
               '--border': 'var(--border_install)',
               '--display': 'flex',
               '--align-items': 'center',
@@ -462,10 +462,10 @@ const swatch = css.compose({
   '--background-image': 'var(--gradient_folded)',
   variants: {
     ink: {
-      coral: { '--swatch': 'var(--color_coral)', '--fold': 'var(--color_coralFold)' },
-      amber: { '--swatch': 'var(--color_amber)', '--fold': 'var(--color_amberFold)' },
-      mint: { '--swatch': 'var(--color_mint)', '--fold': 'var(--color_mintFold)' },
-      iris: { '--swatch': 'var(--color_iris)', '--fold': 'var(--color_irisFold)' },
+      coral: { '--mix-bg-color': 'var(--color_coral)', '--mix-bg-percent': 29 },
+      amber: { '--mix-bg-color': 'var(--color_amber)', '--mix-bg-percent': 21 },
+      mint: { '--mix-bg-color': 'var(--color_mint)', '--mix-bg-percent': 24 },
+      iris: { '--mix-bg-color': 'var(--color_iris)', '--mix-bg-percent': 20 },
     },
   },
 })
