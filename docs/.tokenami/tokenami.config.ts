@@ -2,6 +2,8 @@ import { aliases } from '../src/aliases'
 import { createConfig } from '@tokenami/css'
 import { skyColors } from '../src/skyColors'
 
+const motion = '@media (prefers-reduced-motion: no-preference)'
+
 const palette = {
   midnight: 'oklch(19.68% 0.0255 266.67)',
   indigo: (alpha = 1) => `oklch(20.68% 0.0383 273.59 / ${alpha})` as const,
@@ -246,9 +248,7 @@ export default createConfig({
     },
   },
   responsive: {
-    touch: '@media (pointer: coarse)',
     middle: '@media (35rem < width <= 73.75rem)',
-    motion: '@media (prefers-reduced-motion:no-preference)',
     tinyPreview: '@container (width < 18.75rem)',
     desktop: '@media (min-width:53.8125rem)',
     midDesktop: '@media (min-width:70.6875rem) and (max-width:80rem)',
@@ -270,6 +270,8 @@ export default createConfig({
     tinyCard: '@container (width < 20.75rem)',
   },
   selectors: {
+    touch: ['@media (pointer: coarse)', '&'],
+    motion: [motion, '&'],
     hover: '&:not(:disabled):hover',
     firstChoice: '&:first-of-type',
     focus: '&:focus-visible',
@@ -290,7 +292,7 @@ export default createConfig({
     resizing:
       '&:has([data-dragging], [role=separator]:hover, [role=separator]:focus-visible) [data-readout]',
     handle: '&:is(:hover,:focus-visible,[data-dragging]) > span',
-    stops: '& stop',
+    motionStops: [motion, '& stop'],
     focusHandle: '&:focus-visible > span',
     chosen: '&[data-selected]',
     unavailable: '&[data-disabled]',

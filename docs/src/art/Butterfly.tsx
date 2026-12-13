@@ -12,7 +12,7 @@ export function Butterfly() {
     <svg
       className="butterflyArt"
       style={css({
-        '--motion_stops_transition': 'stop-color .3s',
+        '--motionStops_transition': 'stop-color .3s',
         '--tablet_margin': '1.625rem auto 0',
         '--tablet_transform': 'translateX(.5%)',
         '--grid-area': 'art',
