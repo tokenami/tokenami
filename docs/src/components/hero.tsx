@@ -108,11 +108,7 @@ function HeroIntro() {
         className="typeTools"
       >
         <TokenSelect.Root value={size} onValueChange={(v) => v && setSize(v)}>
-          <TokenSelect.Trigger
-            style={typeControlStyle}
-            id="pickSize"
-            aria-label="Heading font size"
-          >
+          <TokenSelect.Trigger appearance="hero" id="pickSize" aria-label="Heading font size">
             <span style={desktopTextStyle} className="longKey">
               --font-size:
             </span>
@@ -136,11 +132,7 @@ function HeroIntro() {
           </TokenSelect.Popup>
         </TokenSelect.Root>
         <TokenSelect.Root value={tracking} onValueChange={(v) => v && setTracking(v)}>
-          <TokenSelect.Trigger
-            style={typeControlStyle}
-            id="pickSpace"
-            aria-label="Heading letter spacing"
-          >
+          <TokenSelect.Trigger appearance="hero" id="pickSpace" aria-label="Heading letter spacing">
             <span style={desktopTextStyle} className="longKey">
               --letter-spacing:
             </span>
@@ -479,28 +471,6 @@ const swatch = css.compose({
 export function useInk() {
   return useRequiredContext(Context).ink
 }
-
-const typeControlStyle = css({
-  '--font': 'inherit',
-  '--color': 'inherit',
-  '--min-height': '2.625rem',
-  '--position': 'relative',
-  '--white-space': 'nowrap',
-  '--border-radius': 'var(--radius_toast)',
-  '--gap': 'var(--space_inline)',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--within_outline': '0.0625rem solid var(--color_peach)',
-  '--within_outline-offset': '0.1875rem',
-  '--hover_background': 'var(--color_faintLine)',
-  '--after_content': "''",
-  '--after_width': '0.3125rem',
-  '--after_height': '0.3125rem',
-  '--after_border': 'var(--border_accentChevron)',
-  '--after_border-width': '0 0.09375rem 0.09375rem 0',
-  '--after_transform': 'translateY(-0.125rem) rotate(45deg)',
-  '--after_margin-right': '0.1875rem',
-})
 
 const desktopTextStyle = css({ '--phone_display': 'none' })
 

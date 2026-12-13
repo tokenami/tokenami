@@ -196,12 +196,12 @@ function Pick<T extends string>({
   disabled?: (i: number) => boolean
   chip?: TokenValue<'sky-color'>
 }>) {
-  const [cn, sx] = pick()
   return (
     <TokenSelect.Root value={value} onValueChange={(v) => v && change(v)}>
       <TokenSelect.Trigger
-        className={cn('tokenPick', className)}
-        style={sx(style)}
+        appearance="code"
+        className={className}
+        style={style}
         id={id}
         aria-label={label}
         title={label}
@@ -249,7 +249,7 @@ function Fluid() {
   }, [min, max, width])
   return (
     <Panel
-      style={css({
+      style={{
         '--display': 'grid',
         '--grid-template-rows': 'auto auto auto',
         '--min-width': '0',
@@ -259,7 +259,7 @@ function Fluid() {
         '--desktop_grid-template-rows': 'subgrid',
         '--desktop_row-gap': 0,
         '--desktop_align-self': 'stretch',
-      })}
+      }}
       as="section"
       id="fluid"
       aria-labelledby="fluidTitle"
@@ -434,7 +434,7 @@ function Sky() {
   }
   return (
     <Panel
-      style={css({
+      style={{
         '--display': 'grid',
         '--grid-template-rows': 'auto auto auto',
         '--min-width': '0',
@@ -444,7 +444,7 @@ function Sky() {
         '--desktop_grid-template-rows': 'subgrid',
         '--desktop_row-gap': 0,
         '--desktop_align-self': 'stretch',
-      })}
+      }}
       as="section"
       id="gradients"
       aria-labelledby="skyTitle"
@@ -938,38 +938,6 @@ const editor = css.compose({
   '--background-color': 'var(--color_code)',
   '--align-self': 'start',
   '--desktop_align-self': 'stretch',
-})
-const pick = css.compose({
-  '--after_content': "''",
-  '--after_width': '.42em',
-  '--after_height': '.42em',
-  '--after_border': 'var(--border_chevron)',
-  '--after_border-width': '0 0.125rem 0.125rem 0',
-  '--after_transform': 'translateY(-18%) rotate(45deg)',
-  '--after_margin': '0 .1em 0 .12em',
-  '--within_outline': '0.125rem solid var(--color_coral)',
-  '--within_outline-offset': '0.125rem',
-  '--background': 'var(--color_picker)',
-  '--border': 'var(--border_picker)',
-  '--font-weight': 'var(--weight_sample)',
-  '--font-size': 'inherit',
-  '--justify-content': 'center',
-  '--color': 'var(--color_pickerText)',
-  '--text-decoration': 'none',
-  '--gap': 'var(--space_chip)',
-  '--padding': 'var(--space_pick)',
-  '--border-radius': 'var(--radius_xs)',
-  '--vertical-align': 'middle',
-  '--margin': '0.125rem .22em',
-  '--height': 'max(1.75rem,2em)',
-  '--line-height': '1',
-  '--box-shadow': 'inset 0 0.0625rem #ffffff0c,0 0.125rem 0.1875rem #03091644',
-  '--white-space': 'nowrap',
-  '--hover_background': 'var(--color_pickerHover)',
-  '--hover_border-color': '#89a4bf',
-  '--display': 'inline-flex',
-  '--align-items': 'center',
-  '--position': 'relative',
 })
 
 const demoHeaderStyle = css({
