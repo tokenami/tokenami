@@ -1,5 +1,5 @@
 'use client'
-import type { TokenValue } from '@tokenami/css'
+import type { TokenValue, TokenamiStyle } from '@tokenami/css'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import * as TokenSelect from './token-select'
@@ -13,7 +13,7 @@ import {
   type KeyboardEvent,
 } from 'react'
 import { css } from '@/css'
-import { panel } from '@/css'
+import { Panel } from './panel'
 import { skyColors } from '../skyColors'
 
 const sizes = {
@@ -45,12 +45,16 @@ function Editor({
   name,
   children,
   config,
-}: {
+  style,
+  className,
+}: TokenamiStyle<{
+  className?: string
   file: 'type' | 'sky'
   name: string
   children: ReactNode
   config: ReactNode
-}) {
+}>) {
+  const [cn, sx] = editor()
   const [index, setIndex] = useState(0)
   const tabs = [name, 'tokenami.config.ts']
   const tabId = (i: number) => file + (i ? 'ConfigFile' : 'File')
@@ -68,7 +72,7 @@ function Editor({
     document.getElementById(tabId(next[e.key]))?.focus()
   }
   return (
-    <div className="codeBox">
+    <div className={cn('codeBox', className)} style={sx(style)}>
       <div role="tablist" aria-label={name + ' files'} onKeyDown={navigate}>
         {tabs.map((title, i) => (
           <button
@@ -109,7 +113,10 @@ function Pick<T extends string>({
   change,
   disabled,
   chip,
-}: {
+  style,
+  className,
+}: TokenamiStyle<{
+  className?: string
   id: string
   label: string
   value: T
@@ -117,10 +124,17 @@ function Pick<T extends string>({
   change: (v: T) => void
   disabled?: (i: number) => boolean
   chip?: TokenValue<'sky-color'>
-}) {
+}>) {
+  const [cn, sx] = pick()
   return (
     <TokenSelect.Root value={value} onValueChange={(v) => v && change(v)}>
-      <TokenSelect.Trigger className="tokenPick" id={id} aria-label={label} title={label}>
+      <TokenSelect.Trigger
+        className={cn('tokenPick', className)}
+        style={sx(style)}
+        id={id}
+        aria-label={label}
+        title={label}
+      >
         {chip && (
           <span className="chip" aria-hidden="true" style={css({ '--background-color': chip })} />
         )}
@@ -152,7 +166,7 @@ function Fluid() {
     return () => observer.disconnect()
   }, [min, max, width])
   return (
-    <section id="fluid" aria-labelledby="fluidTitle" style={panel}>
+    <Panel as="section" id="fluid" aria-labelledby="fluidTitle">
       <header>
         <h3 id="fluidTitle">Fluid type</h3>
         <p>
@@ -233,7 +247,7 @@ function Fluid() {
           {'>'}
         </pre>
       </Editor>
-    </section>
+    </Panel>
   )
 }
 
@@ -245,7 +259,7 @@ function Sky() {
     setActive(undefined)
   }
   return (
-    <section id="gradients" aria-labelledby="skyTitle" style={panel}>
+    <Panel as="section" id="gradients" aria-labelledby="skyTitle">
       <header>
         <h3 id="skyTitle">Gradient stops</h3>
         <p>Change the sky colors in the code. Each stop keeps its position.</p>
@@ -381,7 +395,7 @@ function Sky() {
           {'})} />'}
         </pre>
       </Editor>
-    </section>
+    </Panel>
   )
 }
 
@@ -535,3 +549,17 @@ function FluidConfig() {
     </pre>
   )
 }
+
+const editor = css.compose({
+  '--border-top': 'var(--border_panel)',
+  '--overflow': 'hidden',
+  '--min-width': '0',
+  '--background-color': 'var(--color_code)',
+  '--align-self': 'start',
+  '--desktop_align-self': 'stretch',
+})
+const pick = css.compose({
+  '--display': 'inline-flex',
+  '--align-items': 'center',
+  '--position': 'relative',
+})

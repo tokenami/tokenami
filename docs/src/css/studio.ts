@@ -251,13 +251,6 @@ export default {
   '#labs #resetSky:hover:enabled': { background: '#131727', 'border-color': '#fff8' },
   '#labs #resetSky:disabled': { cursor: 'default', background: '#121629b5' },
   '#resetSky svg': { width: '1rem', height: '1rem' },
-  '#labs .codeBox': {
-    'border-top': '0.0625rem solid var(--color_line)',
-    overflow: 'hidden',
-    'min-width': '0',
-    background: 'var(--color_code)',
-    'align-self': 'start',
-  },
   '.codeBox [role=tablist]': {
     display: 'flex',
     background: '#151e2e',

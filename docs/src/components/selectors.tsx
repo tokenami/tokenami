@@ -3,7 +3,8 @@ import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
 import { css } from '@/css'
-import { panel, section } from '@/css'
+import { Panel } from './panel'
+import { section } from '@/css'
 
 const folds = [
   { name: 'Fox', accent: 'var(--color_tag)' },
@@ -23,20 +24,17 @@ export function Root({ children }: React.PropsWithChildren) {
           keyboard focus.
         </p>
       </header>
-      <article
+      <Panel
         className="keyLab"
-        style={css(
-          {
-            '--display': 'grid',
-            '--grid-template-columns': '45% 55%',
-            '--stack_grid-template-columns': '100%',
-            '--margin-top': 9,
-          },
-          panel,
-        )}
+        style={{
+          '--display': 'grid',
+          '--grid-template-columns': '45% 55%',
+          '--stack_grid-template-columns': '100%',
+          '--margin-top': 9,
+        }}
       >
         <Context.Provider value={state}>{children}</Context.Provider>{' '}
-      </article>
+      </Panel>
     </section>
   )
 }

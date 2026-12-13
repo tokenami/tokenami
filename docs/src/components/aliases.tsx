@@ -3,7 +3,7 @@ import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
 import { css, createCss } from '@tokenami/css'
-import { split } from '@/css'
+import { Panel } from './panel'
 import { aliases } from '../aliases'
 const logicalCss = createCss({ aliases })
 function useAliasState() {
@@ -24,9 +24,15 @@ export function Aliases({ children }: { children: React.ReactNode }) {
           follows the text direction.
         </p>
       </header>
-      <article style={split}>
+      <Panel
+        style={{
+          '--display': 'grid',
+          '--grid-template-columns': '55% 45%',
+          '--stack_grid-template-columns': '100%',
+        }}
+      >
         <Context.Provider value={state}>{children}</Context.Provider>{' '}
-      </article>
+      </Panel>
     </section>
   )
 }

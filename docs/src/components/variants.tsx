@@ -3,7 +3,7 @@ import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { css } from '@/css'
-import { panel } from '@/css'
+import { Panel } from './panel'
 import { Button } from './Button.jsx'
 
 type Row = { key?: string; parts: ReactNode[] }
@@ -30,9 +30,9 @@ export function Root({ children }: { children: ReactNode }) {
           </p>
         </div>
       </header>
-      <article style={panel}>
+      <Panel>
         <Context.Provider value={state}>{children}</Context.Provider>{' '}
-      </article>
+      </Panel>
     </section>
   )
 }

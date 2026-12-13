@@ -2,8 +2,9 @@
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
-import { css } from '@/css'
-import { panel, section } from '@/css'
+import { css, type TokenamiStyle } from '@/css'
+import { Panel } from './panel'
+import { section } from '@/css'
 
 const stage = css({
   '--display': 'grid',
@@ -17,25 +18,17 @@ function Menu({
   hovered,
   focused,
   tokenami,
-}: {
-  hovered: boolean
-  focused: boolean
-  tokenami: boolean
-}) {
+  className,
+  style,
+}: TokenamiStyle<{ className?: string; hovered: boolean; focused: boolean; tokenami: boolean }>) {
+  const [cn, sx] = menu({ tokenami })
   return (
     <button
       inert
-      className={tokenami ? 'tkMenu' : 'plainMenu'}
+      className={cn(tokenami ? 'tkMenu' : 'plainMenu', className)}
       data-hover={hovered ? '' : undefined}
       data-focus={focused ? '' : undefined}
-      style={
-        tokenami
-          ? css({
-              '--pointer_color': 'var(--color_demoHover)',
-              '--keyboard_color': 'var(--color_plum)',
-            })
-          : undefined
-      }
+      style={sx(style)}
     >
       Menu
       <svg
@@ -131,7 +124,7 @@ export function Plain() {
   const { hovered, focused } = useRequiredContext(Context)
   const cssWin = hovered ? 'Hover' : focused ? 'Focus' : 'Base'
   return (
-    <article style={panel}>
+    <Panel>
       <h3>
         Plain CSS{' '}
         <span id="cssWin" aria-live="polite" style={status(cssWin)}>
@@ -160,14 +153,14 @@ export function Plain() {
           {';\n}'}
         </pre>
       </div>
-    </article>
+    </Panel>
   )
 }
 export function Tokenami() {
   const { hovered, focused } = useRequiredContext(Context)
   const tkWin = focused ? 'Focus' : hovered ? 'Hover' : 'Base'
   return (
-    <article style={panel}>
+    <Panel>
       <h3>
         Tokenami{' '}
         <span id="tkWin" aria-live="polite" style={status(tkWin)}>
@@ -197,6 +190,22 @@ export function Tokenami() {
           {',\n})'}
         </pre>
       </div>
-    </article>
+    </Panel>
   )
 }
+
+const menu = css.compose({
+  '--display': 'inline-flex',
+  '--gap': 1.5,
+  '--padding-block': 3.75,
+  '--padding-inline': 6.75,
+  '--border-radius': 'var(--radius_lg)',
+  variants: {
+    tokenami: {
+      true: {
+        '--pointer_color': 'var(--color_demoHover)',
+        '--keyboard_color': 'var(--color_plum)',
+      },
+    },
+  },
+})

@@ -25,11 +25,11 @@ const button = css.compose({
   },
 })
 
-/** @param {import("@tokenami/css").Variants<typeof button> & {children: import("react").ReactNode}} props */
-export function Button({ size, tone, children }) {
+/** @param {import("@tokenami/css").TokenamiStyle<import("react").ComponentProps<"button">> & import("@tokenami/css").Variants<typeof button>} props */
+export function Button({ size, tone, children, style, className, ...props }) {
   const [cn, sx] = button({ size, tone })
   return (
-    <button type="button" className={cn()} style={sx()}>
+    <button type="button" {...props} className={cn(className)} style={sx(style)}>
       {children}
       <svg aria-hidden="true" style={css({ "--width": "1.294em", "--height": "1.059em" })}
            viewBox="0 0 22 18" fill="none" stroke="currentColor" strokeWidth="1.8">
