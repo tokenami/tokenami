@@ -1,0 +1,229 @@
+import { Guide } from '@/art/Guide'
+import { css } from '@/css'
+import { Butterfly } from '@/art/Butterfly'
+import * as Hero from '@/components/hero'
+import * as Compare from '@/components/compare'
+import * as Variants from '@/components/variants'
+import { ButtonSource } from '@/components/button-source'
+import * as Aliases from '@/components/aliases'
+import * as Properties from '@/components/properties'
+import * as Specificity from '@/components/specificity'
+import * as Selectors from '@/components/selectors'
+
+export default function Home() {
+  return (
+    <>
+      <header
+        id="Hero"
+        style={css({
+          '--font-family': 'var(--font_sans)',
+          '--line-height': 1.5,
+          '--color': 'var(--color_paper)',
+          '--background-image': 'var(--gradient_hero)',
+          '--isolation': 'isolate',
+          '--overflow': 'clip',
+        })}
+      >
+        <div
+          className="heroInner"
+          style={css({
+            '--width': 'min(86.6667%,1248px)',
+            '--margin-inline': 'auto',
+            '--phone_width': '90%',
+          })}
+        >
+          <div className="heroNav">
+            <a
+              className="brand"
+              style={css({
+                '--font-size': '30px',
+                '--tablet_font-size': '26px',
+                '--phone_font-size': '23px',
+              })}
+              href="#Hero"
+            >
+              <svg aria-hidden="true" viewBox="69 36 68 135">
+                <rect
+                  x="102.75"
+                  y="70"
+                  width="33.4"
+                  height="33.4"
+                  rx="0"
+                  fill="var(--color_lightCoral)"
+                  stroke="none"
+                />
+                <path
+                  d="M69.35 36.6h33.4v66.8L69.35 70ZM69.35 103.4h33.4a33.4 33.4 0 0 0 33.4 33.4v33.4a66.8 66.8 0 0 1-66.8-66.8Z"
+                  fill="var(--color_coral)"
+                />
+              </svg>
+              Tokenami
+            </a>
+            <nav aria-label="Main">
+              <a href="#compare">Examples</a>
+              <span className="navDivider" aria-hidden="true"></span>
+              <a
+                className="github"
+                aria-label="GitHub"
+                href="https://github.com/tokenami/tokenami"
+                target="_blank"
+                rel="noopener"
+              >
+                <svg className="githubIcon" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#fff5e8"
+                    d="M12 0A12 12 0 0 0 8.2 23.4Q9 23.6 9 22.8V20C5.6 20.7 5 18.4 5 18.4Q4.4 17 3.4 16.6Q3 16 4 16Q5.3 16 6.2 17.5Q7.2 19 9 18.2Q9 17.2 9.9 16.6C5.8 16 4 14.3 4 10.7Q4 8.6 5.6 7Q5 5.6 5.8 3.8Q7 3.5 9.3 5.1Q12 4.4 14.7 5.1Q17 3.5 18.2 3.8Q19 5.6 18.4 7Q20 8.6 20 10.7C20 14.3 18.2 16 14.1 16.6Q15 17.4 15 19V22.8Q15 23.6 15.8 23.4A12 12 0 0 0 12 0"
+                  />
+                </svg>
+                <span>GitHub</span>
+                <svg className="external" viewBox="0 0 14 14" aria-hidden="true">
+                  <path
+                    d="M2 12 12 2M3 2h9v9"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                  />
+                </svg>
+              </a>
+            </nav>
+          </div>
+          <Hero.Root>
+            <Hero.Intro />
+            <Butterfly />
+            <div
+              className="frameworks"
+              style={css({
+                '--grid-area': 'frameworks',
+                '--color': '#a6a6b1',
+                '--gap': 'clamp(18px,2.25vw,32px)',
+                '--white-space': 'nowrap',
+                '--tablet_justify-content': 'center',
+                '--tablet_width': '100%',
+                '--tablet_margin-top': '36px',
+                '--phone_font-size': '14px',
+                '--phone_gap': 4,
+                '--phone_margin-top': '26px',
+              })}
+            >
+              Works with
+              <svg
+                viewBox="195 780 280 39"
+                role="img"
+                aria-label="React, Vue, React Native, Solid and Qwik"
+              >
+                <g transform="translate(214 799)" fill="none" stroke="#c2c3cb" strokeWidth="1.55">
+                  <ellipse rx="16.5" ry="6.25" transform="rotate(0)" />
+                  <ellipse rx="16.5" ry="6.25" transform="rotate(60)" />
+                  <ellipse rx="16.5" ry="6.25" transform="rotate(120)" />
+                </g>
+                <circle cx="214" cy="799" r="3" fill="#c2c3cb" />
+                <polygon
+                  points="260,786 267,786 276,802 285,786 292,786 276,814"
+                  fill="#c2c3cb"
+                  opacity="1"
+                />
+                <polygon
+                  points="267,786 272,786 276,793 280,786 285,786 276,802"
+                  fill="#888a99"
+                  opacity="1"
+                />
+                <g transform="translate(336 799)">
+                  <path d="M0 -17L15 -8.5V8.5L0 17 -15 8.5V-8.5Z" fill="#c2c3cb" />
+                  <ellipse
+                    rx="12"
+                    ry="4.6"
+                    fill="none"
+                    stroke="#101522"
+                    strokeWidth="1.35"
+                    transform="rotate(40)"
+                  />
+                  <ellipse
+                    rx="12"
+                    ry="4.6"
+                    fill="none"
+                    stroke="#101522"
+                    strokeWidth="1.35"
+                    transform="rotate(-40)"
+                  />
+                  <circle cx="0" cy="0" r="2" fill="#101522" />
+                </g>
+                <g transform="translate(396 799)">
+                  <path d="M-16 -3L-8 -14Q1 -18 16 -10L9 3Z" fill="#868696" />
+                  <path d="M-16 -3Q-11 -14 11 -3L8 3Z" fill="#c2c3cb" />
+                  <path d="M-16 9L-9 -2 16 4 8 15Q-2 18 -16 9Z" fill="#c2c3cb" />
+                  <path d="M-9 -2Q1 -6 16 4Q10 14 -9 -2Z" fill="#868696" />
+                </g>
+                <polygon
+                  points="448,785 464,785 473,799 466,808 471,817 460,813 447,813 439,799"
+                  fill="#c2c3cb"
+                  opacity="1"
+                />
+                <polygon
+                  points="448,785 463,800 458,800 470,816 451,798 456,798"
+                  fill="#101522"
+                  opacity="1"
+                />
+              </svg>
+            </div>
+            <Hero.Palette />
+          </Hero.Root>
+        </div>
+      </header>
+      <main>
+        <Compare.Root>
+          <Compare.Intro />
+          <Compare.DocsLink />
+        </Compare.Root>
+        <div
+          id="labs"
+          style={css({
+            '--font': '16px/1.5 var(--font_sans)',
+            '--color': 'var(--color_paper)',
+            '--max-width': '1440px',
+            '--margin': 'auto',
+            '--padding': '0 min(6.67%,96px)',
+            '--box-sizing': 'border-box',
+          })}
+        >
+          <Variants.Root>
+            <Variants.Preview />
+            <ButtonSource />
+          </Variants.Root>
+          <Aliases.Root>
+            <Aliases.Editor />
+            <Aliases.Preview />
+          </Aliases.Root>
+          <Properties.Root>
+            <Guide />
+            <Properties.Fluid />
+            <Properties.Divider />
+            <Properties.Sky />
+          </Properties.Root>
+          <Selectors.Root>
+            <Selectors.Editor />
+            <Selectors.Preview />
+          </Selectors.Root>
+          <Specificity.Root>
+            <Specificity.Controls />
+            <Specificity.Panels>
+              <Specificity.Plain />
+              <Specificity.Tokenami />
+            </Specificity.Panels>
+          </Specificity.Root>
+          <footer
+            style={css({
+              '--border-top': 'var(--border_panel)',
+              '--padding': '20px 0 40px',
+              '--color': '#c1cad7',
+            })}
+          >
+            <a href="#Hero">↑ &nbsp; Back to top</a>
+            <a href="https://github.com/tokenami/tokenami#installation">
+              Get started with Tokenami &nbsp; ↗
+            </a>
+          </footer>
+        </div>
+      </main>
+    </>
+  )
+}

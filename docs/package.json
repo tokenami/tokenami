@@ -1,0 +1,31 @@
+{
+  "name": "tokenami-next",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.9.0",
+    "@tokenami/css": "0.0.102",
+    "next": "16.5.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "concurrently": "^10.1.0",
+    "prettier": "^3.10.2",
+    "tokenami": "0.0.102",
+    "typescript": "5.9"
+  },
+  "scripts": {
+    "styles": "tokenami -o src/app/tokenami.css",
+    "dev": "npm run styles && concurrently -k \"npm run styles -- --watch\" \"next dev\"",
+    "build": "npm run styles && next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit && tokenami check"
+  }
+}
