@@ -70,16 +70,10 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
             '--padding-inline': 1.5,
             '--color': 'var(--color_muted)',
           })}
-          className="modes"
           role="group"
           aria-label="Styling approach"
         >
-          <button
-            style={modeButtonStyle}
-            id="before"
-            aria-pressed={!after}
-            onClick={() => setAfter(false)}
-          >
+          <button style={modeButtonStyle} aria-pressed={!after} onClick={() => setAfter(false)}>
             Classes
           </button>
           <span
@@ -88,12 +82,7 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
           >
             →
           </span>
-          <button
-            style={modeButtonStyle}
-            id="after"
-            aria-pressed={after}
-            onClick={() => setAfter(true)}
-          >
+          <button style={modeButtonStyle} aria-pressed={after} onClick={() => setAfter(true)}>
             <svg
               style={css({ '--width': '0.875rem', '--height': '1.625rem' })}
               viewBox="69 36 68 135"
@@ -122,7 +111,6 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
           '--overflow': 'hidden',
           '--stackSources_grid-template-columns': '100%',
         })}
-        className="sources"
       >
         <Context.Provider value={after}>{children}</Context.Provider>{' '}
       </div>
@@ -150,42 +138,42 @@ export function Intro() {
         </small>
       </h3>
       <pre style={sourceBlockStyle} hidden={after}>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>
           <u style={keywordStyle}>{'import'}</u>
           {' { '}
           <b style={functionNameStyle}>{'DocsLink'}</b>
           {' } '}
           <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'./DocsLink'"}</i>
         </span>
-        <span style={codeLineStyle} className="ln"></span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}></span>
+        <span style={codeLineStyle}>
           <u style={keywordStyle}>{'function'}</u> <b style={functionNameStyle}>{'Intro'}</b>
           {'({ '}
           <em style={propertyNameStyle}>{'accent'}</em>
           {' }) {'}
         </span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>
           {'  '}
           <u style={keywordStyle}>{'return'}</u>
           {' ('}
         </span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>
           {'    <'}
           <b style={functionNameStyle}>{'DocsLink'}</b>
         </span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>
           {'      '}
           <em style={propertyNameStyle}>{'href'}</em>
           {'='}
           <i style={stringLiteralStyle}>{'"/docs"'}</i>
         </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle}>
           {'      '}
           <em style={propertyNameStyle}>{'className'}</em>
           {'='}
           <i style={stringLiteralStyle}>{'"hover:text-(color:--accent)"'}</i>
         </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle}>
           {'      '}
           <em style={propertyNameStyle}>{'style'}</em>
           {'={{ '}
@@ -194,47 +182,41 @@ export function Intro() {
           <em style={propertyNameStyle}>{'accent'}</em>
           {' }}'}
         </span>
-        <span style={codeLineStyle} className="ln">
-          {'    />'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'  )'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'}'}
-        </span>
+        <span style={codeLineStyle}>{'    />'}</span>
+        <span style={codeLineStyle}>{'  )'}</span>
+        <span style={codeLineStyle}>{'}'}</span>
       </pre>
       <pre style={sourceBlockStyle} hidden={!after}>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>
           <u style={keywordStyle}>{'import'}</u>
           {' { '}
           <b style={functionNameStyle}>{'DocsLink'}</b>
           {' } '}
           <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'./DocsLink'"}</i>
         </span>
-        <span style={codeLineStyle} className="ln"></span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}></span>
+        <span style={codeLineStyle}>
           <u style={keywordStyle}>{'function'}</u> <b style={functionNameStyle}>{'Intro'}</b>
           {'({ '}
           <em style={propertyNameStyle}>{'accent'}</em>
           {' }) {'}
         </span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>
           {'  '}
           <u style={keywordStyle}>{'return'}</u>
           {' ('}
         </span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>
           {'    <'}
           <b style={functionNameStyle}>{'DocsLink'}</b>
         </span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>
           {'      '}
           <em style={propertyNameStyle}>{'href'}</em>
           {'='}
           <i style={stringLiteralStyle}>{'"/docs"'}</i>
         </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle}>
           {'      '}
           <em style={propertyNameStyle}>{'style'}</em>
           {'={{ '}
@@ -243,15 +225,9 @@ export function Intro() {
           <em style={propertyNameStyle}>{'accent'}</em>
           {' }}'}
         </span>
-        <span style={codeLineStyle} className="ln">
-          {'    />'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'  )'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'}'}
-        </span>
+        <span style={codeLineStyle}>{'    />'}</span>
+        <span style={codeLineStyle}>{'  )'}</span>
+        <span style={codeLineStyle}>{'}'}</span>
       </pre>
     </article>
   )
@@ -282,15 +258,15 @@ export function DocsLink() {
         </small>
       </h3>
       <pre style={sourceBlockStyle} hidden={after}>
-        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle}>
           <u style={keywordStyle}>{'import'}</u>
           {' { '}
           <b style={functionNameStyle}>{'clsx'}</b>
           {' } '}
           <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'clsx'"}</i>
         </span>
-        <span style={codeLineStyle} className="ln"></span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}></span>
+        <span style={codeLineStyle}>
           <u style={keywordStyle}>{'export'}</u> <u style={keywordStyle}>{'function'}</u>{' '}
           <b style={functionNameStyle}>{'DocsLink'}</b>
           {'({ '}
@@ -301,22 +277,20 @@ export function DocsLink() {
           <em style={propertyNameStyle}>{'style'}</em>
           {' }) {'}
         </span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>
           {'  '}
           <u style={keywordStyle}>{'return'}</u>
           {' ('}
         </span>
-        <span style={codeLineStyle} className="ln">
-          {'    <a'}
-        </span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>{'    <a'}</span>
+        <span style={codeLineStyle}>
           {'      '}
           <em style={propertyNameStyle}>{'href'}</em>
           {'={'}
           <em style={propertyNameStyle}>{'href'}</em>
           {'}'}
         </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle}>
           {'      '}
           <em style={propertyNameStyle}>{'className'}</em>
           {'={'}
@@ -327,39 +301,29 @@ export function DocsLink() {
           <em style={propertyNameStyle}>{'className'}</em>
           {')}'}
         </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle}>
           {'      '}
           <em style={propertyNameStyle}>{'style'}</em>
           {'={'}
           <em style={propertyNameStyle}>{'style'}</em>
           {'}'}
         </span>
-        <span style={codeLineStyle} className="ln">
-          {'    >'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'      Read the docs'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'    </a>'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'  )'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'}'}
-        </span>
+        <span style={codeLineStyle}>{'    >'}</span>
+        <span style={codeLineStyle}>{'      Read the docs'}</span>
+        <span style={codeLineStyle}>{'    </a>'}</span>
+        <span style={codeLineStyle}>{'  )'}</span>
+        <span style={codeLineStyle}>{'}'}</span>
       </pre>
       <pre style={sourceBlockStyle} hidden={!after}>
-        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle}>
           <u style={keywordStyle}>{'import'}</u>
           {' { '}
           <b style={functionNameStyle}>{'css'}</b>
           {' } '}
           <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'@tokenami/css'"}</i>
         </span>
-        <span style={codeLineStyle} className="ln"></span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}></span>
+        <span style={codeLineStyle}>
           <u style={keywordStyle}>{'export'}</u> <u style={keywordStyle}>{'function'}</u>{' '}
           <b style={functionNameStyle}>{'DocsLink'}</b>
           {'({ '}
@@ -368,22 +332,20 @@ export function DocsLink() {
           <em style={propertyNameStyle}>{'style'}</em>
           {' }) {'}
         </span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>
           {'  '}
           <u style={keywordStyle}>{'return'}</u>
           {' ('}
         </span>
-        <span style={codeLineStyle} className="ln">
-          {'    <a'}
-        </span>
-        <span style={codeLineStyle} className="ln">
+        <span style={codeLineStyle}>{'    <a'}</span>
+        <span style={codeLineStyle}>
           {'      '}
           <em style={propertyNameStyle}>{'href'}</em>
           {'={'}
           <em style={propertyNameStyle}>{'href'}</em>
           {'}'}
         </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle}>
           {'      '}
           <em style={propertyNameStyle}>{'style'}</em>
           {'={'}
@@ -396,21 +358,11 @@ export function DocsLink() {
           <em style={propertyNameStyle}>{'style'}</em>
           {')}'}
         </span>
-        <span style={codeLineStyle} className="ln">
-          {'    >'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'      Read the docs'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'    </a>'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'  )'}
-        </span>
-        <span style={codeLineStyle} className="ln">
-          {'}'}
-        </span>
+        <span style={codeLineStyle}>{'    >'}</span>
+        <span style={codeLineStyle}>{'      Read the docs'}</span>
+        <span style={codeLineStyle}>{'    </a>'}</span>
+        <span style={codeLineStyle}>{'  )'}</span>
+        <span style={codeLineStyle}>{'}'}</span>
       </pre>
     </article>
   )

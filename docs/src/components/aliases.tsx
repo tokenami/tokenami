@@ -19,7 +19,6 @@ export function Aliases({ children }: { children: React.ReactNode }) {
     <section
       style={css({ '--padding': 'var(--space_demoPanelInset)' })}
       id="aliases"
-      className="studio"
       aria-labelledby="aliasTitle"
     >
       <header style={css({ '--gap': 5.5, '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)' })}>
@@ -75,9 +74,8 @@ function AliasEditor() {
         '--min-width': '0',
         '--stack_border': 'var(--border_none)',
       })}
-      className="editor"
     >
-      <div style={sourcePanelStyle} className="bar">
+      <div style={sourcePanelStyle}>
         <div
           style={css({
             '--display': 'flex',
@@ -94,7 +92,6 @@ function AliasEditor() {
               '--color': 'var(--color_demoAngle)',
               '--smallPhone_display': 'none',
             })}
-            className="braces"
             aria-hidden="true"
           >
             {'{}'}
@@ -131,7 +128,6 @@ function AliasEditor() {
               '--focus_outline': '0.125rem solid var(--color_coral)',
               '--focus_outline-offset': '0.1875rem',
             })}
-            id="logical"
             type="checkbox"
             checked={logical}
             onChange={(e) => setLogical(e.target.checked)}
@@ -158,7 +154,6 @@ function AliasEditor() {
           '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
           '--tiny_min-height': 'calc(4lh + 2.3125rem)',
         })}
-        id="aliasConfig"
         aria-label="Tokenami alias configuration"
       >
         <ConfigCode>
@@ -184,8 +179,6 @@ function AliasEditor() {
                 '--smallPhone_padding-inline': 1.25,
                 '--smallPhone_margin-inline': '-0.3125rem',
               })}
-              id="aliasLine"
-              className="changed"
             >
               {'    '}
               <u style={codeKeyStyle}>{"'padding-left'"}</u>
@@ -220,7 +213,6 @@ function AliasEditor() {
           '--gap': 3,
           '--stack_padding': 'var(--space_demoFileInsetStack)',
         })}
-        className="file"
       >
         <span
           style={css({
@@ -251,7 +243,6 @@ function AliasEditor() {
           '--stack_min-height': 'auto',
           '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
         })}
-        id="aliasUse"
         aria-label="Lesson component"
       >
         {'<'}
@@ -309,9 +300,8 @@ function AliasPreview() {
         '--min-width': '0',
         '--stack_border-top': 'var(--border_panel)',
       })}
-      className="live"
     >
-      <div style={sourcePanelStyle} className="bar">
+      <div style={sourcePanelStyle}>
         <div
           style={css({
             '--display': 'flex',
@@ -344,7 +334,6 @@ function AliasPreview() {
             '--smallStudio_gap': 1.5,
             '--stack_gap': 1.75,
           })}
-          className="names"
           role="group"
           aria-label="Lesson language"
         >
@@ -383,7 +372,6 @@ function AliasPreview() {
             type="button"
             aria-pressed={rtl}
             onClick={() => setRtl(true)}
-            id="arabic"
             lang="ar"
             dir="rtl"
             aria-label="Arabic"
@@ -424,14 +412,12 @@ function AliasPreview() {
             type="button"
             aria-pressed={!rtl}
             onClick={() => setRtl(false)}
-            id="english"
           >
             English
           </button>
         </div>
       </div>
       <div
-        className="canvas"
         style={css({
           '--padding-block': 11.5,
           '--smallPhone_padding-block': 7.5,
@@ -446,10 +432,7 @@ function AliasPreview() {
           '--background': 'var(--gradient_demoDots)',
         })}
       >
-        <div
-          id="lessonFrame"
-          style={css({ '--width': 'min(100%,24.5rem)', '--container-type': 'inline-size' })}
-        >
+        <div style={css({ '--width': 'min(100%,24.5rem)', '--container-type': 'inline-size' })}>
           <div
             dir={rtl ? 'rtl' : 'ltr'}
             lang={rtl ? 'ar' : 'en'}
@@ -545,7 +528,6 @@ function AliasPreview() {
             '--smallPhone_font-size': 'var(--font-size_sm)',
             '--smallPhone_gap': 2.25,
           })}
-          className="dirReadout"
           aria-live="polite"
         >
           <code
@@ -554,12 +536,11 @@ function AliasPreview() {
               '--color': 'var(--color_peach)',
               '--white-space': 'nowrap',
             })}
-            id="direction"
           >
             dir="{rtl ? 'rtl' : 'ltr'}"
           </code>
           <span aria-hidden="true">→</span>
-          <span id="padResult">1.5rem on the {flip ? 'right' : 'left'}</span>
+          <span>1.5rem on the {flip ? 'right' : 'left'}</span>
         </div>
       </div>
     </div>

@@ -61,7 +61,7 @@ export function Root({ children }: { children: ReactNode }) {
 export function Preview() {
   const { size, setSize, tone, setTone } = useRequiredContext(Context)
   return (
-    <div className="sample">
+    <div>
       <div
         style={css({
           '--justify-content': 'space-between',
@@ -78,7 +78,6 @@ export function Preview() {
           '--stackControls_align-items': 'stretch',
           '--stackControls_gap': 4,
         })}
-        className="cap"
       >
         <span
           style={css({
@@ -106,9 +105,8 @@ export function Preview() {
             '--wrapChoices_grid-template-columns': '100%',
             '--wrapChoices_gap': 2.5,
           })}
-          className="choices"
         >
-          <div style={choiceGroupStyle} role="group" aria-label="Size" data-prop="size">
+          <div style={choiceGroupStyle} role="group" aria-label="Size">
             Size
             <button
               style={choiceStyle}
@@ -127,7 +125,7 @@ export function Preview() {
               Large
             </button>
           </div>
-          <div style={choiceGroupStyle} role="group" aria-label="Tone" data-prop="tone">
+          <div style={choiceGroupStyle} role="group" aria-label="Tone">
             Tone
             <button
               style={choiceStyle}
@@ -158,7 +156,6 @@ export function Preview() {
           '--background': 'var(--gradient_demoButtonDots)',
           '--stackControls_min-height': '11.5rem',
         })}
-        className="canvas"
       >
         <Button size={size} tone={tone}>
           New release
@@ -176,7 +173,7 @@ export function Code({ rows }: { rows: Row[] }) {
       toggle.current?.scrollIntoView({ block: 'nearest' })
   }, [expanded])
   return (
-    <div style={css({ '--border-top': 'var(--border_panel)' })} className="recipe">
+    <div style={css({ '--border-top': 'var(--border_panel)' })}>
       <div
         style={css({
           '--justify-content': 'space-between',
@@ -190,7 +187,6 @@ export function Code({ rows }: { rows: Row[] }) {
           '--gap': 2.5,
           '--stackControls_padding-inline': 4,
         })}
-        className="cap"
       >
         <span style={css({ '--display': 'flex', '--align-items': 'center', '--gap': 2.5 })}>
           <svg
@@ -212,10 +208,7 @@ export function Code({ rows }: { rows: Row[] }) {
           Button.jsx
         </span>
       </div>
-      <div
-        style={css({ '--position': 'relative', '--background': 'var(--color_code)' })}
-        className="snippet"
-      >
+      <div style={css({ '--position': 'relative', '--background': 'var(--color_code)' })}>
         <pre
           style={css(
             {
@@ -270,7 +263,6 @@ export function Code({ rows }: { rows: Row[] }) {
                 },
               )}
               key={index}
-              className={key === size || key === tone ? 'active' : ''}
             >
               {parts}
             </span>
@@ -285,7 +277,6 @@ export function Code({ rows }: { rows: Row[] }) {
             },
             !expanded && { '--position': 'absolute', '--inset': 'auto 0 0' },
           )}
-          className="disclosure"
         >
           <button
             style={css({
@@ -311,7 +302,6 @@ export function Code({ rows }: { rows: Row[] }) {
               '--pressed_color': 'var(--color_peach)',
               '--hover_background': 'var(--color_hover)',
             })}
-            id="toggleButtonCode"
             type="button"
             aria-controls="buttonCode"
             aria-expanded={expanded}

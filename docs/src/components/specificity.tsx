@@ -25,7 +25,6 @@ function Menu({
   return (
     <button
       inert
-      className={cn(tokenami ? 'tkMenu' : 'plainMenu', className)}
       data-hover={hovered ? '' : undefined}
       data-focus={focused ? '' : undefined}
       style={sx(
@@ -130,7 +129,6 @@ export function Controls() {
         '--margin': '1.75rem 0 2.25rem',
         '--stack_gap': 3,
       })}
-      className="toggles"
       role="group"
       aria-label="Preview button states"
     >
@@ -138,7 +136,6 @@ export function Controls() {
         <input
           style={switchInputStyle}
           type="checkbox"
-          id="hovered"
           checked={hovered}
           onChange={(e) => setHovered(e.target.checked)}
         />
@@ -148,7 +145,6 @@ export function Controls() {
         <input
           style={switchInputStyle}
           type="checkbox"
-          id="focused"
           checked={focused}
           onChange={(e) => setFocused(e.target.checked)}
         />
@@ -160,7 +156,6 @@ export function Controls() {
 export function Panels({ children }: React.PropsWithChildren) {
   return (
     <div
-      className="meters"
       style={css({
         '--display': 'grid',
         '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
@@ -180,7 +175,6 @@ export function Plain() {
       <h3 style={demoTitleStyle}>
         Plain CSS{' '}
         <span
-          id="cssWin"
           aria-live="polite"
           style={css(
             {
@@ -200,20 +194,20 @@ export function Plain() {
           {cssWin} color
         </span>
       </h3>
-      <div className="stage" id="cssStage" style={css({ '--stack_height': '6.875rem' }, stage)}>
+      <div style={css({ '--stack_height': '6.875rem' }, stage)}>
         <Menu hovered={hovered} focused={focused} tokenami={false} />
       </div>
-      <div style={detailsStyle} className="details">
-        <div style={metricStyle} className="metric">
+      <div style={detailsStyle}>
+        <div style={metricStyle}>
           Hover color specificity{' '}
-          <span style={weightsStyle} id="weights">
+          <span style={weightsStyle}>
             <i style={activeBarStyle}></i>
             <i style={activeBarStyle}></i>
             <i style={inactiveBarStyle}></i>
             <b style={scoreStyle}>0,2,0</b>
           </span>
         </div>
-        <pre style={sourceBlockStyle} id="cssCode">
+        <pre style={sourceBlockStyle}>
           <mark style={highlightStyle}>{':not(:disabled)'}</mark>
           {':hover {\n  color: '}
           <em style={stringLiteralStyle}>{'coral'}</em>
@@ -233,7 +227,6 @@ export function Tokenami() {
       <h3 style={demoTitleStyle}>
         Tokenami{' '}
         <span
-          id="tkWin"
           aria-live="polite"
           style={css(
             {
@@ -253,13 +246,13 @@ export function Tokenami() {
           {tkWin} color
         </span>
       </h3>
-      <div className="stage" id="tkStage" style={css({ '--stack_height': '6.875rem' }, stage)}>
+      <div style={css({ '--stack_height': '6.875rem' }, stage)}>
         <Menu hovered={hovered} focused={focused} tokenami={true} />
       </div>
-      <div style={detailsStyle} className="details">
-        <div style={metricStyle} className="metric">
+      <div style={detailsStyle}>
+        <div style={metricStyle}>
           Color rule specificity{' '}
-          <span style={weightsStyle} id="flat">
+          <span style={weightsStyle}>
             <i
               style={css({
                 '--width': '1.375rem',
@@ -273,7 +266,7 @@ export function Tokenami() {
             <b style={scoreStyle}>0,1,0</b>
           </span>
         </div>
-        <pre style={sourceBlockStyle} id="tkCode">
+        <pre style={sourceBlockStyle}>
           <ConfigCode>
             {"selectors: {\n    hover: '&"}
             <mark style={highlightStyle}>{':not(:disabled)'}</mark>

@@ -6,7 +6,7 @@ export function Guide({ className, style, ...props }: TokenamiStyle<ComponentPro
   return (
     <svg
       {...props}
-      className={cn('guide', className)}
+      className={cn(className)}
       style={sx(style)}
       viewBox="-720 -720 1440 1440"
       aria-hidden="true"

@@ -16,7 +16,6 @@ export default function Home() {
   return (
     <>
       <header
-        id="Hero"
         style={css({
           '--font-family': 'var(--font_sans)',
           '--line-height': 1.5,
@@ -27,7 +26,6 @@ export default function Home() {
         })}
       >
         <div
-          className="heroInner"
           style={css({
             '--width': 'min(86.6667%,78rem)',
             '--margin-inline': 'auto',
@@ -43,10 +41,8 @@ export default function Home() {
               '--align-items': 'center',
               '--phone_min-height': '4.375rem',
             })}
-            className="heroNav"
           >
             <a
-              className="brand"
               style={css({
                 '--gap': 2,
                 '--min-height': '2.75rem',
@@ -64,7 +60,7 @@ export default function Home() {
                 '--tablet_font-size': 'var(--font-size_2xl)',
                 '--phone_font-size': 'var(--font-size_xl)',
               })}
-              href="#Hero"
+              href="#top"
             >
               <svg
                 style={css({ '--width': '.66em', '--height': 'auto' })}
@@ -121,12 +117,10 @@ export default function Home() {
                   '--height': '1.4375rem',
                   '--border-left': '0.0625rem solid #fff5e836',
                 })}
-                className="navDivider"
                 aria-hidden="true"
               ></span>
               <a
                 style={navLinkStyle}
-                className="github"
                 aria-label="GitHub"
                 href="https://github.com/tokenami/tokenami"
                 target="_blank"
@@ -134,7 +128,6 @@ export default function Home() {
               >
                 <svg
                   style={css({ '--width': '1.5rem', '--height': 'auto' })}
-                  className="githubIcon"
                   viewBox="0 0 24 24"
                   aria-hidden="true"
                 >
@@ -150,7 +143,6 @@ export default function Home() {
                     '--height': 'auto',
                     '--phone_display': 'none',
                   })}
-                  className="external"
                   viewBox="0 0 14 14"
                   aria-hidden="true"
                 >
@@ -168,7 +160,6 @@ export default function Home() {
             <Hero.Intro />
             <Butterfly />
             <div
-              className="frameworks"
               style={css({
                 '--display': 'flex',
                 '--align-items': 'center',
@@ -256,7 +247,6 @@ export default function Home() {
       </header>
       <main style={css({ '--isolation': 'isolate', '--overflow-x': 'clip' })}>
         <div
-          id="labs"
           style={css({
             '--font': '1rem/1.5 var(--font_sans)',
             '--color': 'var(--color_paper)',
@@ -310,7 +300,7 @@ export default function Home() {
               '--color': 'var(--color_dim)',
             })}
           >
-            <a style={footerLinkStyle} href="#Hero">
+            <a style={footerLinkStyle} href="#top">
               ↑ &nbsp; Back to top
             </a>
             <a style={footerLinkStyle} href="https://github.com/tokenami/tokenami#installation">

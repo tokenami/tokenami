@@ -10,7 +10,6 @@ export function Butterfly() {
   const ink = hovered || focused ? hoverInk : 'coral'
   return (
     <svg
-      className="butterflyArt"
       style={css({
         '--motionStops_transition': 'stop-color .3s',
         '--tablet_margin': '1.625rem auto 0',
@@ -346,8 +345,8 @@ export function Butterfly() {
       </defs>
       <ellipse transform="translate(1053 437) scale(568 493)" rx="1" ry="1" fill="url(#g2)" />
       <ellipse transform="translate(1065 461) scale(385 322)" rx="1" ry="1" fill="url(#g3)" />
-      <g id="artScene">
-        <g id="Pattern">
+      <g>
+        <g>
           <circle
             cx="1051"
             cy="461"
@@ -458,7 +457,6 @@ export function Butterfly() {
         </g>
         <ellipse transform="translate(1056 705) scale(242 56)" rx="1" ry="1" fill="url(#g4)" />
         <g
-          id="Butterfly"
           transform="translate(1051 461) rotate(-16) scale(.97)"
           role="img"
           aria-label={`Origami butterfly. Hover, focus or hold to preview ${hoverInk}.`}
@@ -570,7 +568,6 @@ export function Butterfly() {
                 height="432"
                 filter="url(#pulp)"
                 opacity=".081"
-                className="grain"
               />
             </g>
           </g>
@@ -670,7 +667,6 @@ export function Butterfly() {
                 height="432"
                 filter="url(#pulp)"
                 opacity=".081"
-                className="grain"
               />
             </g>
           </g>

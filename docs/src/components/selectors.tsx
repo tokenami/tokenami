@@ -51,7 +51,6 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
         </p>
       </header>
       <Panel
-        className="keyLab"
         style={{
           '--display': 'grid',
           '--grid-template-columns': '45% 55%',
@@ -75,9 +74,8 @@ export function Editor() {
         '--stack_border': 'var(--border_none)',
         '--stack_border-bottom': '0.0625rem solid var(--color_line)',
       })}
-      className="keyEditor"
     >
-      <div style={fileHeadingStyle} className="keyBar">
+      <div style={fileHeadingStyle}>
         <div style={fileLabelStyle}>
           <svg
             style={css({
@@ -124,7 +122,6 @@ export function Editor() {
               '--focus_outline-offset': '0.1875rem',
             })}
             type="checkbox"
-            id="includeFocus"
             checked={group}
             onChange={(e) => setGroup(e.target.checked)}
           />
@@ -142,7 +139,6 @@ export function Editor() {
           '--smallPhone_padding-block': 4.5,
           '--smallPhone_padding-inline': 3.25,
         })}
-        className="keyBody"
       >
         <pre
           style={css({
@@ -176,7 +172,6 @@ export function Editor() {
                   '--background': 'var(--color_soft)',
                   '--border-radius': 'var(--radius_demoMeter)',
                 })}
-                id="focusEdit"
                 hidden={!group}
               >
                 {', &:focus-visible'}
@@ -194,7 +189,6 @@ export function Editor() {
             '--padding': 'var(--space_demoUsageLabelInset)',
             '--margin-top': 7,
           })}
-          className="usageLabel"
         >
           DownloadLink.tsx
         </div>
@@ -249,8 +243,8 @@ export function Preview() {
 
   const active = Boolean(hovered || (group && focused))
   return (
-    <div style={css({ '--display': 'flex', '--flex-direction': 'column' })} className="keyPreview">
-      <div style={fileHeadingStyle} className="keyBar">
+    <div style={css({ '--display': 'flex', '--flex-direction': 'column' })}>
+      <div style={fileHeadingStyle}>
         <div style={fileLabelStyle}>
           <i
             style={css({
@@ -312,7 +306,6 @@ export function Preview() {
           '--stack_gap': 7,
           '--smallPhone_padding-inline': 3.5,
         })}
-        className="keySurface"
       >
         <nav
           ref={links}
@@ -414,10 +407,9 @@ export function Preview() {
             '--smallPhone_gap': 1.5,
             '--smallPhone_font-size': 'var(--font-size_2xs)',
           })}
-          className="keyReadout"
           aria-live="polite"
         >
-          <span style={css({ '--width': '20ch', '--text-align': 'right' })} id="keySource">
+          <span style={css({ '--width': '20ch', '--text-align': 'right' })}>
             {hovered
               ? hovered + ' :hover'
               : focused
@@ -438,7 +430,6 @@ export function Preview() {
               '--active_color': 'var(--color_string)',
               '--active_background': 'var(--color_demoEnabled)',
             })}
-            id="keyState"
             data-on={active ? '' : undefined}
           >
             {active ? 'on' : 'off'}

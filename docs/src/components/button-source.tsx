@@ -23,7 +23,7 @@ export async function ButtonSource() {
         const kind = Object.entries(token.groups ?? {}).find(([, v]) => v !== undefined)?.[0]
         parts.push(
           line.slice(start, token.index),
-          <i style={syntax.get(kind ?? '')} key={token.index} className={kind}>
+          <i style={syntax.get(kind ?? '')} key={token.index}>
             {token[0]}
           </i>,
         )

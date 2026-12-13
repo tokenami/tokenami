@@ -19,7 +19,6 @@ export function Hero({ children }: { children: ReactNode }) {
     <Context.Provider value={state}>
       {' '}
       <div
-        className="heroGrid"
         style={css({
           '--display': 'grid',
           '--align-items': 'center',
@@ -61,7 +60,6 @@ function HeroIntro() {
   }
   return (
     <div
-      className="heroIntro"
       style={css({
         '--grid-area': 'intro',
         '--container-type': 'inline-size',
@@ -142,10 +140,9 @@ function HeroIntro() {
           '--phone_margin-top': 5.5,
           '--phone_flex-direction': 'column',
         })}
-        className="heroActions"
       >
         <a
-          className={actionClass('startLink')}
+          className={actionClass()}
           style={actionStyle()}
           href="https://github.com/tokenami/tokenami#installation"
           target="_blank"
@@ -160,12 +157,8 @@ function HeroIntro() {
             <path d="M1 9h20m-8 -8 8 8 -8 8" stroke="currentColor" fill="none" strokeWidth="1.8" />
           </svg>
         </a>
-        <div
-          style={css({ '--position': 'relative', '--phone_width': '100%' })}
-          className="installBox"
-        >
+        <div style={css({ '--position': 'relative', '--phone_width': '100%' })}>
           <button
-            id="install"
             onClick={copy}
             style={css({
               '--padding-inline': 4,
@@ -223,7 +216,6 @@ function HeroIntro() {
             </svg>
           </button>
           <output
-            id="copied"
             style={css({
               '--position': 'absolute',
               '--left': '50%',
@@ -327,7 +319,6 @@ function HeroPalette() {
   const { ink, setInk } = useRequiredContext(Context)
   return (
     <div
-      className="palette"
       style={css({
         '--display': 'flex',
         '--align-items': 'center',
@@ -342,7 +333,6 @@ function HeroPalette() {
     >
       <div
         style={css({ '--display': 'flex', '--align-items': 'center' })}
-        className="swatches"
         role="group"
         aria-label="Butterfly hover colour"
       >
@@ -366,7 +356,6 @@ function HeroPalette() {
               })}
               key={key}
               aria-label={key}
-              data-ink={key}
               aria-pressed={key === ink}
               onClick={() => setInk(key)}
             >
@@ -384,7 +373,6 @@ function HeroPalette() {
           '--smallPhone_font-size': 'var(--font-size_2xs)',
           '--narrow_font-size': 'var(--font-size_tiny)',
         })}
-        id="colourLabel"
         aria-live="polite"
       >
         --hover_background-color: var(--color_{ink})

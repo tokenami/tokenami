@@ -73,7 +73,7 @@ function Editor({
     document.getElementById(tabId(next[e.key]))?.focus()
   }
   return (
-    <div className={cn('codeBox', className)} style={sx(style)}>
+    <div className={cn(className)} style={sx(style)}>
       <div
         style={css({
           '--display': 'flex',
@@ -178,7 +178,6 @@ function Editor({
 }
 
 function Pick<T extends string>({
-  id,
   label,
   value,
   options,
@@ -189,7 +188,6 @@ function Pick<T extends string>({
   className,
 }: TokenamiStyle<{
   className?: string
-  id: string
   label: string
   value: T
   options: Record<T, string>
@@ -199,16 +197,9 @@ function Pick<T extends string>({
 }>) {
   return (
     <TokenSelect.Root value={value} onValueChange={(v) => v && change(v)}>
-      <TokenSelect.Trigger
-        className={className}
-        style={style}
-        id={id}
-        aria-label={label}
-        title={label}
-      >
+      <TokenSelect.Trigger className={className} style={style} aria-label={label} title={label}>
         {chip && (
           <span
-            className="chip"
             aria-hidden="true"
             style={css({
               '--display': 'inline-block',
@@ -269,10 +260,7 @@ function Fluid() {
           Fluid type
         </h3>
         <p style={descriptionStyle}>
-          <span
-            style={css({ '--display': 'none', '--desktop_display': 'inline' })}
-            className="resizeHint"
-          >
+          <span style={css({ '--display': 'none', '--desktop_display': 'inline' })}>
             Drag the divider to resize the preview.{' '}
           </span>
           Set the type range in the code.
@@ -292,7 +280,6 @@ function Fluid() {
           '--desktop_aspect-ratio': 'auto',
           '--desktop_min-height': '0',
         })}
-        className="nightPrint"
       >
         <img
           style={css({
@@ -309,7 +296,6 @@ function Fluid() {
             '--desktop_overflow': 'visible',
           })}
           alt=""
-          className="orbitArt"
           src="/paper-crane.svg"
         />
         <div
@@ -323,7 +309,6 @@ function Fluid() {
             '--color-scheme': 'dark',
             '--tinyPreview_transform': 'translateY(-50%) scale(.81)',
           })}
-          id="typePreview"
         >
           <h2
             ref={heading}
@@ -364,14 +349,13 @@ function Fluid() {
             '--desktop_pointer-events': 'none',
           })}
           data-readout=""
-          id="sizeReadout"
           aria-hidden="true"
         >
           {width}px → {px}px
         </div>
       </div>
       <Editor file="type" name="Heading.tsx" config={<FluidConfig />}>
-        <pre style={fluidSourceStyle} id="fluidCode">
+        <pre style={fluidSourceStyle}>
           {'<'}
           <u style={codeKeyStyle}>h2</u> <b style={attributeStyle}>style</b>
           {'={'}
@@ -379,10 +363,7 @@ function Fluid() {
           {'({\n  '}
           <u style={codeKeyStyle}>'--font-size'</u>
           {':\n  '}
-          <span
-            style={css({ '--tinyCard_display': 'none', '--narrow_display': 'none' })}
-            className="indent"
-          >
+          <span style={css({ '--tinyCard_display': 'none', '--narrow_display': 'none' })}>
             {'  '}
           </span>
           <em style={stringLiteralStyle}>'var(--fluid-text-size-clamp_sm-lg)'</em>
@@ -392,7 +373,6 @@ function Fluid() {
           <em style={stringLiteralStyle}>
             'var(--fluid-text-size_
             <Pick
-              id="minSize"
               label="Minimum size token"
               options={sizes}
               value={min}
@@ -407,7 +387,6 @@ function Fluid() {
           <em style={stringLiteralStyle}>
             'var(--fluid-text-size_
             <Pick
-              id="maxSize"
               label="Maximum size token"
               options={sizes}
               value={max}
@@ -464,10 +443,8 @@ function Sky() {
           '--desktop_aspect-ratio': 'auto',
           '--desktop_min-height': '0',
         })}
-        className="skyArtwork"
       >
         <div
-          id="skyFrame"
           role="img"
           aria-label="A folded paper boat on a lake below a gradient sky"
           style={css({
@@ -530,7 +507,6 @@ function Sky() {
             '--smallEditor_padding-inline': 2.25,
           })}
           type="button"
-          id="resetSky"
           disabled={stops.every((k) => palette[k] === defaults[k])}
           onClick={reset}
           aria-label="Reset sky colors"
@@ -554,7 +530,7 @@ function Sky() {
         name="Sky.tsx"
         file="sky"
         config={
-          <pre style={skySourceStyle} id="skyConfigCode">
+          <pre style={skySourceStyle}>
             <ConfigCode hasTheme>
               <b style={attributeStyle}>customProperties</b>
               {': {\n'}
@@ -573,7 +549,6 @@ function Sky() {
                     },
                   )}
                   key={k}
-                  className={active === k ? 'changed' : ''}
                 >
                   {"    'gradient-" + k + "': ["}
                   <em style={stringLiteralStyle}>'sky-color'</em>
@@ -602,14 +577,12 @@ function Sky() {
                           '--border-radius': 'var(--radius_demoChange)',
                         },
                     )}
-                    className={active && name === palette[active] ? 'changed' : ''}
                   >
                     <b style={attributeStyle}>{name}</b>
                     {': '}
                     <em style={stringLiteralStyle}>'{skyColors[name]}'</em>,
                   </span>{' '}
                   <span
-                    className="chip"
                     style={css({
                       '--display': 'inline-block',
                       '--width': '.84em',
@@ -640,7 +613,6 @@ function Sky() {
                   '--smallCard_after_content': "'\\A  '",
                   '--smallEditor_after_content': "'\\A  '",
                 })}
-                className="wrap"
               >
                 {' '}
               </span>
@@ -652,7 +624,7 @@ function Sky() {
           </pre>
         }
       >
-        <pre style={skySourceStyle} id="skyUse">
+        <pre style={skySourceStyle}>
           {'<'}
           <u style={codeKeyStyle}>div</u> <b style={attributeStyle}>style</b>
           {'={'}
@@ -664,7 +636,6 @@ function Sky() {
               '--tinyCard_after_content': "'\\A    '",
               '--narrow_after_content': "'\\A    '",
             })}
-            className="wrap"
           >
             {' '}
           </span>
@@ -678,7 +649,6 @@ function Sky() {
               <em style={stringLiteralStyle}>
                 'var(--sky-color_
                 <Pick
-                  id={'stop-' + k}
                   label={k + ' color token'}
                   value={palette[k]}
                   chip={colors[palette[k]]}
@@ -715,7 +685,6 @@ export function Properties({ children }: { children: ReactNode }) {
   return (
     <section
       id="custom-properties"
-      className="studio"
       aria-labelledby="propertiesTitle"
       style={css({
         '--padding': 'var(--space_demoPanelInset)',
@@ -771,7 +740,6 @@ export function Properties({ children }: { children: ReactNode }) {
         </p>
       </header>
       <div
-        className="prints"
         style={css({
           '--display': 'grid',
           '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
@@ -855,7 +823,6 @@ function Divider() {
         '--desktop_handle_background': 'var(--color_coral)',
         '--desktop_handle_border-color': 'var(--color_peach)',
       })}
-      id="resizeDemos"
       role="separator"
       tabIndex={0}
       aria-orientation="vertical"

@@ -40,7 +40,7 @@ export function Popup({ children, className, style, ...props }: PartProps<Select
 export function Item({ children, className, style, ...props }: PartProps<Select.Item.Props>) {
   const [cn, sx] = item()
   return (
-    <Select.Item {...props} className={cn('tokenOption', className)} style={sx(style)}>
+    <Select.Item {...props} className={cn(className)} style={sx(style)}>
       <Select.ItemText>{children}</Select.ItemText>
       <Select.ItemIndicator>✓</Select.ItemIndicator>
     </Select.Item>
