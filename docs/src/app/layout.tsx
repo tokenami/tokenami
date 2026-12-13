@@ -4,9 +4,9 @@ import type { ReactNode } from 'react'
 import './tokenami.css'
 
 export const metadata: Metadata = {
-  title: 'Tokenami — Utility-first CSS for dynamic UIs',
+  title: 'Tokenami — What if hover:bg-${color} just worked?',
   description:
-    'What if hover:bg-${color} just worked? Dynamic utilities, type-safe design systems, and intent-driven CSS compilation.',
+    'Utility-first CSS for dynamic UIs. Built for type-safe design systems. Powered by intent-driven compilation.',
   icons: { icon: '/logo.svg' },
 }
 

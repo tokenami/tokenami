@@ -161,7 +161,21 @@ function HeroIntro() {
         className={headingClass()}
         style={headingStyle(wide && { '--font-size': 'var(--font-size_wide)' })}
       >
-        Utility-first CSS <span style={css({ '--display': 'block' })}>for dynamic UIs.</span>
+        What if{' '}
+        <code
+          style={css({
+            '--display': 'block',
+            '--font-family': 'var(--font_mono)',
+            '--font-size': 'var(--font-size_inlineCode)',
+            '--font-weight': 'var(--weight_bold)',
+            '--line-height': 1.5,
+            '--color': 'var(--color_peach)',
+            '--white-space': 'nowrap',
+          })}
+        >
+          {'hover:bg-${color}'}
+        </code>{' '}
+        just worked?
       </h1>
       <p
         style={css({
@@ -182,17 +196,8 @@ function HeroIntro() {
           '--phone_line-height': 1.48,
         })}
       >
-        What if{' '}
-        <code
-          style={css({
-            '--font': '.94em var(--font_mono)',
-            '--color': 'var(--color_peach)',
-            '--white-space': 'nowrap',
-          })}
-        >
-          {'hover:bg-${color}'}
-        </code>{' '}
-        just worked? Dynamic utilities, type-safe design systems, and intent-driven CSS compilation.
+        Utility-first CSS for dynamic UIs. Built for type-safe design systems. Powered by
+        intent-driven compilation.
       </p>
       <div
         style={css({

@@ -80,6 +80,7 @@ export default createConfig({
       demoRtl: '"Noto Sans Arabic",Tahoma,Arial,sans-serif',
     },
     'font-size': {
+      inlineCode: '.65em',
       tiny: '0.65625rem',
       '3xs': rem(11),
       '2xs': rem(12),
