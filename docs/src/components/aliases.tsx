@@ -16,7 +16,7 @@ export function Aliases({ children }: { children: React.ReactNode }) {
   const state = useAliasState()
   return (
     <section
-      style={css({ '--padding': 'var(--space_panelInset)' })}
+      style={css({ '--padding': 'var(--space_demoPanelInset)' })}
       id="aliases"
       className="studio"
       aria-labelledby="aliasTitle"
@@ -70,7 +70,7 @@ function AliasEditor() {
     <div
       style={css({
         '--border-right': '0.0625rem solid var(--color_line)',
-        '--background': 'var(--color_editor)',
+        '--background': 'var(--color_panel)',
         '--min-width': '0',
         '--stack_border': 'var(--border_none)',
       })}
@@ -90,7 +90,7 @@ function AliasEditor() {
           <span
             style={css({
               '--font': '600 var(--font-size_xl) monospace',
-              '--color': 'var(--color_angle)',
+              '--color': 'var(--color_demoAngle)',
               '--smallPhone_display': 'none',
             })}
             className="braces"
@@ -121,12 +121,12 @@ function AliasEditor() {
             style={css({
               '--width': '2rem',
               '--height': '1.125rem',
-              '--border-radius': 'var(--radius_toggle)',
+              '--border-radius': 'var(--radius_pill)',
               '--margin': '0',
-              '--background': 'var(--gradient_switchOff)',
+              '--background': 'var(--gradient_demoSwitchOff)',
               '--appearance': 'none',
               '--cursor': 'pointer',
-              '--checked_background': 'var(--gradient_switchOn)',
+              '--checked_background': 'var(--gradient_demoSwitchOn)',
               '--focus_outline': '0.125rem solid var(--color_coral)',
               '--focus_outline-offset': '0.1875rem',
             })}
@@ -140,7 +140,7 @@ function AliasEditor() {
       </div>
       <pre
         style={css({
-          '--padding': 'var(--space_aliasCodeInset)',
+          '--padding': 'var(--space_demoAliasCodeInset)',
           '--margin': '0',
           '--background': 'var(--gradient_none)',
           '--border': 'var(--border_none)',
@@ -151,10 +151,10 @@ function AliasEditor() {
           '--white-space': 'pre-wrap',
           '--overflow-wrap': 'anywhere',
           '--line-height': '1.59',
-          '--font-size': 'var(--font-size_studio)',
-          '--stack_padding': 'var(--space_aliasCodeInsetStack)',
+          '--font-size': 'var(--font-size_demoStudio)',
+          '--stack_padding': 'var(--space_demoAliasCodeInsetStack)',
           '--stack_min-height': 'auto',
-          '--smallPhone_font-size': 'var(--font-size_mobileFluid)',
+          '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
           '--tiny_min-height': 'calc(4lh + 2.3125rem)',
         })}
         id="aliasConfig"
@@ -162,7 +162,7 @@ function AliasEditor() {
       >
         <b
           style={css({
-            '--color': 'var(--color_attribute)',
+            '--color': 'var(--color_prop)',
             '--font-weight': 'var(--weight_regular)',
           })}
         >
@@ -178,7 +178,7 @@ function AliasEditor() {
               '--padding-block': 0,
               '--padding-inline': 2.25,
               '--margin': '0 -0.5625rem',
-              '--border-radius': 'var(--radius_change)',
+              '--border-radius': 'var(--radius_demoChange)',
               '--smallPhone_padding-inline': 1.25,
               '--smallPhone_margin-inline': '-0.3125rem',
             })}
@@ -200,7 +200,7 @@ function AliasEditor() {
             {'],'}
           </span>
         ) : (
-          <small style={css({ '--color': 'var(--color_comment)', '--font': 'inherit' })}>
+          <small style={css({ '--color': 'var(--color_muted)', '--font': 'inherit' })}>
             {'  // No aliases'}
           </small>
         )}
@@ -209,20 +209,20 @@ function AliasEditor() {
       <div
         style={css({
           '--border-top': 'var(--border_panel)',
-          '--padding': 'var(--space_fileInset)',
+          '--padding': 'var(--space_demoFileInset)',
           '--font-size': 'var(--font-size_base)',
-          '--font-weight': 'var(--weight_label)',
+          '--font-weight': 'var(--weight_medium)',
           '--display': 'flex',
           '--align-items': 'center',
           '--gap': 3,
-          '--stack_padding': 'var(--space_fileInsetStack)',
+          '--stack_padding': 'var(--space_demoFileInsetStack)',
         })}
         className="file"
       >
         <span
           style={css({
             '--font': '600 var(--font-size_xl) monospace',
-            '--color': 'var(--color_angle)',
+            '--color': 'var(--color_demoAngle)',
           })}
           aria-hidden="true"
         >
@@ -232,7 +232,7 @@ function AliasEditor() {
       </div>
       <pre
         style={css({
-          '--padding': 'var(--space_aliasCodeInset)',
+          '--padding': 'var(--space_demoAliasCodeInset)',
           '--margin': '0',
           '--background': 'var(--gradient_none)',
           '--border': 'var(--border_none)',
@@ -243,10 +243,10 @@ function AliasEditor() {
           '--white-space': 'pre-wrap',
           '--overflow-wrap': 'anywhere',
           '--line-height': '1.59',
-          '--font-size': 'var(--font-size_studio)',
-          '--stack_padding': 'var(--space_aliasCodeInsetStack)',
+          '--font-size': 'var(--font-size_demoStudio)',
+          '--stack_padding': 'var(--space_demoAliasCodeInsetStack)',
           '--stack_min-height': 'auto',
-          '--smallPhone_font-size': 'var(--font-size_mobileFluid)',
+          '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
         })}
         id="aliasUse"
         aria-label="Lesson component"
@@ -255,7 +255,7 @@ function AliasEditor() {
         <u style={codeKeyStyle}>{'div'}</u>{' '}
         <b
           style={css({
-            '--color': 'var(--color_attribute)',
+            '--color': 'var(--color_prop)',
             '--font-weight': 'var(--weight_regular)',
             '--tiny_before_content': "'\\A  '",
           })}
@@ -276,7 +276,7 @@ function AliasEditor() {
         {'({ '}
         <u style={codeKeyStyle}>{"'--padding-left'"}</u>
         {': '}
-        <i style={css({ '--font-style': 'normal', '--color': 'var(--color_keywordAlt)' })}>{'6'}</i>
+        <i style={css({ '--font-style': 'normal', '--color': 'var(--color_keyword)' })}>{'6'}</i>
         {' })}>\n  <'}
         <u style={codeKeyStyle}>{'h3'}</u>
         {'>{title}</'}
@@ -297,7 +297,7 @@ function AliasPreview() {
   const flip = rtl && logical
   const padding = logical
     ? logicalCss({ '--padding-left': 6 })
-    : css({ '--padding': 'var(--space_physical)' })
+    : css({ '--padding': 'var(--space_demoPhysical)' })
   return (
     <div
       style={css({
@@ -323,7 +323,7 @@ function AliasPreview() {
               '--width': '0.5rem',
               '--height': '0.5rem',
               '--border-radius': 'var(--radius_round)',
-              '--background': 'var(--color_liveDot)',
+              '--background': 'var(--color_mint)',
             })}
           ></i>
           Live preview
@@ -335,9 +335,9 @@ function AliasPreview() {
             '--gap': 0.25,
             '--padding-block': 0.75,
             '--padding-inline': 0.75,
-            '--border': 'var(--border_controlEdge)',
+            '--border': 'var(--border_panel)',
             '--border-radius': 'var(--radius_lg)',
-            '--background': 'var(--color_keySurface)',
+            '--background': 'var(--color_night)',
             '--smallStudio_gap': 1.5,
             '--stack_gap': 1.75,
           })}
@@ -361,13 +361,13 @@ function AliasPreview() {
               '--font': '500 var(--font-size_sm) var(--font_sans)',
               '--padding-block': 1.5,
               '--padding-inline': 3.5,
-              '--border-radius': 'var(--radius_toast)',
+              '--border-radius': 'var(--radius_xs)',
               '--min-width': '4.875rem',
-              '--font-family': 'var(--font_rtl)',
+              '--font-family': 'var(--font_demoRtl)',
               '--line-height': '1.25rem',
               '--pressed_background': 'var(--color_soft)',
               '--pressed_border-color': 'var(--color_edgeCoral)',
-              '--pressed_color': 'var(--color_lightCoral)',
+              '--pressed_color': 'var(--color_peach)',
               '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_edgeCoral)',
               '--hover_background': 'var(--color_hover)',
               '--smallStudio_min-width': '3.75rem',
@@ -403,12 +403,12 @@ function AliasPreview() {
               '--font': '500 var(--font-size_sm) var(--font_sans)',
               '--padding-block': 1.5,
               '--padding-inline': 3.5,
-              '--border-radius': 'var(--radius_toast)',
+              '--border-radius': 'var(--radius_xs)',
               '--min-width': '4.875rem',
               '--line-height': '1.25rem',
               '--pressed_background': 'var(--color_soft)',
               '--pressed_border-color': 'var(--color_edgeCoral)',
-              '--pressed_color': 'var(--color_lightCoral)',
+              '--pressed_color': 'var(--color_peach)',
               '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_edgeCoral)',
               '--hover_background': 'var(--color_hover)',
               '--smallStudio_min-width': '3.75rem',
@@ -438,9 +438,9 @@ function AliasPreview() {
           '--justify-content': 'center',
           '--flex': 1,
           '--gap': 6.5,
-          '--padding': 'var(--space_canvas)',
-          '--stack_padding': 'var(--space_canvasSmall)',
-          '--background': 'var(--gradient_dots)',
+          '--padding': 'var(--space_demoCanvas)',
+          '--stack_padding': 'var(--space_demoCanvasSmall)',
+          '--background': 'var(--gradient_demoDots)',
         })}
       >
         <div
@@ -454,8 +454,8 @@ function AliasPreview() {
               '--display': 'flex',
               '--align-items': 'center',
               '--justify-content': 'center',
-              '--padding': 'var(--space_lesson)',
-              '--border-radius': 'var(--radius_tile)',
+              '--padding': 'var(--space_demoLesson)',
+              '--border-radius': 'var(--radius_xl)',
               '--background': 'var(--color_tile)',
               '--color': 'var(--color_paper)',
               '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
@@ -479,7 +479,7 @@ function AliasPreview() {
                   '--gap': 0.75,
                   '--white-space': 'nowrap',
                   '--line-height': 1.4,
-                  '--font-family': rtl ? 'var(--font_arabic)' : 'var(--font_sans)',
+                  '--font-family': rtl ? 'var(--font_demoRtl)' : 'var(--font_sans)',
                 },
                 padding,
               )}
@@ -497,9 +497,9 @@ function AliasPreview() {
                   '--display': 'block',
                   '--padding': 0,
                   '--margin': '0',
-                  '--font-size': 'var(--font-size_lesson)',
-                  '--font-weight': 'var(--weight_lesson)',
-                  '--letter-spacing': rtl ? 'var(--tracking_normal)' : 'var(--tracking_lesson)',
+                  '--font-size': 'var(--font-size_demoLesson)',
+                  '--font-weight': 'var(--weight_demoLesson)',
+                  '--letter-spacing': rtl ? 'var(--tracking_normal)' : 'var(--tracking_demoLesson)',
                 })}
               >
                 {rtl ? 'قط ورقي' : 'Paper cat'}
@@ -509,7 +509,7 @@ function AliasPreview() {
                   '--max-width': '52.8125rem',
                   '--text-wrap': 'pretty',
                   '--margin': '0',
-                  '--font-size': 'var(--font-size_lessonMeta)',
+                  '--font-size': 'var(--font-size_demoLessonMeta)',
                   '--letter-spacing': 'var(--tracking_normal)',
                   '--color': 'var(--color_dim)',
                 })}
@@ -521,7 +521,7 @@ function AliasPreview() {
                 style={css({
                   '--position': 'absolute',
                   '--inset': flip ? '-0.375rem 0 -0.375rem auto' : '-0.375rem auto -0.375rem 0',
-                  '--background': 'var(--gradient_spacing)',
+                  '--background': 'var(--gradient_demoSpacing)',
                   '--border-inline': '0.0625rem dashed var(--color_edgeCoral)',
                   '--width': '1.5rem',
                   '--pointer-events': 'none',
@@ -548,7 +548,7 @@ function AliasPreview() {
           <code
             style={css({
               '--font': '.92em var(--font_mono)',
-              '--color': 'var(--color_codeLink)',
+              '--color': 'var(--color_peach)',
               '--white-space': 'nowrap',
             })}
             id="direction"
@@ -566,17 +566,17 @@ export { Aliases as Root, AliasEditor as Editor, AliasPreview as Preview }
 
 const inlineCodeStyle = css({
   '--font': '.92em var(--font_mono)',
-  '--color': 'var(--color_lightCoral)',
+  '--color': 'var(--color_peach)',
   '--white-space': 'nowrap',
 })
 
 const sourcePanelStyle = css({
   '--height': '4.25rem',
-  '--padding-inline': 'var(--space_fluidInset)',
+  '--padding-inline': 'var(--space_demoFluidInset)',
   '--background': 'var(--color_panel)',
   '--justify-content': 'space-between',
   '--font-size': 'var(--font-size_lg)',
-  '--font-weight': 'var(--weight_label)',
+  '--font-weight': 'var(--weight_medium)',
   '--letter-spacing': 'var(--tracking_nav)',
   '--border-bottom': '0.0625rem solid var(--color_line)',
   '--display': 'flex',
@@ -594,4 +594,4 @@ const sourcePanelStyle = css({
   '--tiny_font-size': 'var(--font-size_xs)',
 })
 
-const codeKeyStyle = css({ '--color': 'var(--color_codeAccent)', '--text-decoration': 'none' })
+const codeKeyStyle = css({ '--color': 'var(--color_peach)', '--text-decoration': 'none' })

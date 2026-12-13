@@ -37,9 +37,9 @@ export async function ButtonSource() {
 const syntax = new Map([
   ['string', css({ '--font-style': 'normal', '--color': 'var(--color_string)' })],
   ['keyword', css({ '--font-style': 'normal', '--color': 'var(--color_keyword)' })],
-  ['tag', css({ '--font-style': 'normal', '--color': 'var(--color_tag)' })],
-  ['key', css({ '--font-style': 'normal', '--color': 'var(--color_tag)' })],
-  ['number', css({ '--font-style': 'normal', '--color': 'var(--color_tag)' })],
+  ['tag', css({ '--font-style': 'normal', '--color': 'var(--color_peach)' })],
+  ['key', css({ '--font-style': 'normal', '--color': 'var(--color_peach)' })],
+  ['number', css({ '--font-style': 'normal', '--color': 'var(--color_peach)' })],
   ['property', css({ '--font-style': 'normal', '--color': 'var(--color_prop)' })],
   ['variable', css({ '--font-style': 'normal', '--color': 'var(--color_prop)' })],
   ['call', css({ '--font-style': 'normal', '--color': 'var(--color_function)' })],

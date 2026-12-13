@@ -6,9 +6,9 @@ import { css } from '@/css'
 import { Panel } from './panel'
 
 const folds = [
-  { name: 'Fox', accent: 'var(--color_tag)' },
-  { name: 'Boat', accent: 'var(--color_boat)' },
-  { name: 'Crane', accent: 'var(--color_crane)' },
+  { name: 'Fox', accent: 'var(--color_peach)' },
+  { name: 'Boat', accent: 'var(--color_mint)' },
+  { name: 'Crane', accent: 'var(--color_demoCrane)' },
 ] as const
 const Context = createContext<[boolean, React.Dispatch<React.SetStateAction<boolean>>] | null>(null)
 export function Root({ children }: React.PropsWithChildren) {
@@ -69,7 +69,7 @@ export function Editor() {
     <div
       style={css({
         '--border-right': '0.0625rem solid var(--color_line)',
-        '--background': 'var(--color_editor)',
+        '--background': 'var(--color_panel)',
         '--stack_border': 'var(--border_none)',
         '--stack_border-bottom': '0.0625rem solid var(--color_line)',
       })}
@@ -112,12 +112,12 @@ export function Editor() {
             style={css({
               '--width': '2rem',
               '--height': '1.125rem',
-              '--border-radius': 'var(--radius_toggle)',
+              '--border-radius': 'var(--radius_pill)',
               '--margin': '0',
-              '--background': 'var(--gradient_switchOff)',
+              '--background': 'var(--gradient_demoSwitchOff)',
               '--appearance': 'none',
               '--cursor': 'pointer',
-              '--checked_background': 'var(--gradient_switchOn)',
+              '--checked_background': 'var(--gradient_demoSwitchOn)',
               '--focus_outline': '0.125rem solid var(--color_coral)',
               '--focus_outline-offset': '0.1875rem',
             })}
@@ -131,8 +131,8 @@ export function Editor() {
       </div>
       <div
         style={css({
-          '--padding': 'var(--space_keyboardBodyInset)',
-          '--background': 'var(--color_editor)',
+          '--padding': 'var(--space_demoKeyboardBodyInset)',
+          '--background': 'var(--color_panel)',
           '--smallKeyboard_padding-block': 6.25,
           '--smallKeyboard_padding-inline': 4,
           '--stack_padding-block': 5.5,
@@ -149,7 +149,7 @@ export function Editor() {
             '--margin': '0',
             '--background': 'var(--gradient_none)',
             '--border': 'var(--border_none)',
-            '--border-radius': 'var(--radius_command)',
+            '--border-radius': 'var(--radius_lg)',
             '--color': 'var(--color_syntax)',
             '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
             '--min-height': '0',
@@ -169,9 +169,9 @@ export function Editor() {
             {"'&:hover"}
             <mark
               style={css({
-                '--color': 'var(--color_lightCoral)',
+                '--color': 'var(--color_peach)',
                 '--background': 'var(--color_soft)',
-                '--border-radius': 'var(--radius_meter)',
+                '--border-radius': 'var(--radius_demoMeter)',
               })}
               id="focusEdit"
               hidden={!group}
@@ -185,9 +185,9 @@ export function Editor() {
         <div
           style={css({
             '--font-size': 'var(--font-size_md)',
-            '--color': 'var(--color_mutedText)',
-            '--border-top': 'var(--border_rule)',
-            '--padding': 'var(--space_usageLabelInset)',
+            '--color': 'var(--color_subtle)',
+            '--border-top': 'var(--border_panel)',
+            '--padding': 'var(--space_demoUsageLabelInset)',
             '--margin-top': 7,
           })}
           className="usageLabel"
@@ -201,7 +201,7 @@ export function Editor() {
             '--margin': '0',
             '--background': 'var(--gradient_none)',
             '--border': 'var(--border_none)',
-            '--border-radius': 'var(--radius_command)',
+            '--border-radius': 'var(--radius_lg)',
             '--color': 'var(--color_syntax)',
             '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
             '--min-height': '6.8em',
@@ -220,7 +220,7 @@ export function Editor() {
           <em style={stringLiteralStyle}>{"'--hover_background'"}</em>
           {': accent,\n  '}
           <em style={stringLiteralStyle}>{"'--hover_color'"}</em>
-          {": 'var(--color_downloadInk)',\n})"}
+          {": 'var(--color_night)',\n})"}
         </pre>
       </div>
     </div>
@@ -253,9 +253,9 @@ export function Preview() {
           '--justify-content': 'center',
           '--align-items': 'center',
           '--gap': 9,
-          '--padding': 'var(--space_keyboardSurfaceInset)',
+          '--padding': 'var(--space_demoKeyboardSurfaceInset)',
           '--flex': '1',
-          '--background': 'var(--gradient_cardDots)',
+          '--background': 'var(--gradient_demoDots)',
           '--smallKeyboard_padding-block': 8,
           '--smallKeyboard_padding-inline': 5,
           '--stack_gap': 7,
@@ -270,7 +270,7 @@ export function Preview() {
             '--width': 'min(100%,32.5rem)',
             '--display': 'grid',
             '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
-            '--gap': 'var(--space_downloads)',
+            '--gap': 'var(--space_demoDownloads)',
           })}
         >
           {folds.map(({ name, accent }) => (
@@ -293,9 +293,9 @@ export function Preview() {
                   '--phone_gap': 1.5,
                   '--background': 'var(--color_tile)',
                   '--color': 'var(--color_paper)',
-                  '--border-radius': 'var(--radius_tile)',
+                  '--border-radius': 'var(--radius_xl)',
                   '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
-                  '--padding': 'var(--space_download)',
+                  '--padding': 'var(--space_demoDownload)',
                   '--font': '550 clamp(0.875rem,1.25vw,1.125rem) var(--font_sans)',
                   '--focus_outline': '0.125rem solid #f8f2df',
                   '--focus_outline-offset': '0.25rem',
@@ -303,9 +303,9 @@ export function Preview() {
                 group
                   ? {
                       '--interactive_background': accent,
-                      '--interactive_color': 'var(--color_downloadInk)',
+                      '--interactive_color': 'var(--color_night)',
                     }
-                  : { '--hover_background': accent, '--hover_color': 'var(--color_downloadInk)' },
+                  : { '--hover_background': accent, '--hover_color': 'var(--color_night)' },
               )}
             >
               <img
@@ -375,11 +375,11 @@ export function Preview() {
               '--background': 'var(--color_hover)',
               '--padding-block': 0.75,
               '--padding-inline': 2.25,
-              '--border-radius': 'var(--radius_tag)',
+              '--border-radius': 'var(--radius_demoTag)',
               '--min-width': '2.8125rem',
               '--text-align': 'center',
               '--active_color': 'var(--color_string)',
-              '--active_background': 'var(--color_enabled)',
+              '--active_background': 'var(--color_demoEnabled)',
             })}
             id="keyState"
             data-on={active ? '' : undefined}
@@ -394,7 +394,7 @@ export function Preview() {
 
 const inlineCodeStyle = css({
   '--font': '.92em var(--font_mono)',
-  '--color': 'var(--color_inlineCode)',
+  '--color': 'var(--color_peach)',
   '--white-space': 'nowrap',
 })
 
@@ -427,6 +427,6 @@ const fileLabelStyle = css({
   '--smallPhone_gap': 1.5,
 })
 
-const focusTextStyle = css({ '--color': 'var(--color_focus)' })
+const focusTextStyle = css({ '--color': 'var(--color_demoCrane)' })
 
 const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })

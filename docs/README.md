@@ -36,6 +36,10 @@ The first command runs TypeScript and Tokenami's config checker. Next.js prerend
 
 Use numeric spacing on properties configured for the grid. One step is `0.25rem`, so `'--padding-inline': 4` gives `1rem`. Use the theme's font sizes and radii for shared values.
 
+Keep shared tokens at the top of each scale. Group example-specific values under `// Demos` with a `demo` prefix. The sky and fluid type examples have dedicated scales whose names match the displayed snippets.
+
+Use `var(--mix-bg_tint)`, `var(--mix-bg_shade)` or `var(--mix-bg_opacity)` with `--mix-bg-color` and a numeric `--mix-bg-percent`. Tint and shade set the percentage of white or black to mix in. Opacity sets how much of the original color to keep.
+
 The docs enable strict mode. Use `TokenValue<'color'>` for theme references in SVG attributes and `Variants<typeof recipe>` to derive component options from a `css.compose` recipe. The type check covers JSX as well as TSX.
 
 ## Deploy to Vercel

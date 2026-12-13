@@ -11,7 +11,7 @@ const stage = css({
   '--height': '7.5rem',
   '--stack_height': '6.875rem',
   '--border-block': '0.0625rem solid var(--color_line)',
-  '--background': 'var(--gradient_dots)',
+  '--background': 'var(--gradient_demoDots)',
 })
 function Menu({
   hovered,
@@ -32,7 +32,7 @@ function Menu({
           '--color': hovered
             ? 'var(--color_demoHover)'
             : focused
-              ? 'var(--color_plum)'
+              ? 'var(--color_demoFocus)'
               : 'var(--color_paper)',
         },
         style,
@@ -61,7 +61,7 @@ const status = (winner: string) =>
       winner === 'Hover'
         ? 'var(--color_demoHover)'
         : winner === 'Focus'
-          ? 'var(--color_plum)'
+          ? 'var(--color_demoFocus)'
           : 'var(--color_paper)',
   })
 
@@ -258,7 +258,7 @@ export function Tokenami() {
               style={css({
                 '--width': '1.375rem',
                 '--height': '0.375rem',
-                '--border-radius': 'var(--radius_meter)',
+                '--border-radius': 'var(--radius_demoMeter)',
                 '--background': 'var(--color_mint)',
               })}
             ></i>
@@ -283,7 +283,7 @@ export function Tokenami() {
 
 const menu = css.compose({
   '--font': '550 var(--font-size_xl) var(--font_sans)',
-  '--background': 'var(--color_menu)',
+  '--background': 'var(--color_tile)',
   '--border': 'var(--border_none)',
   '--outline-offset': '0.3125rem',
   '--keyboard_outline': '0.125rem solid #a6a9ff',
@@ -296,7 +296,7 @@ const menu = css.compose({
     tokenami: {
       true: {
         '--pointer_color': 'var(--color_demoHover)',
-        '--keyboard_color': 'var(--color_plum)',
+        '--keyboard_color': 'var(--color_demoFocus)',
       },
     },
   },
@@ -315,18 +315,18 @@ const switchLabelStyle = css({
 const switchInputStyle = css({
   '--width': '2rem',
   '--height': '1.125rem',
-  '--border-radius': 'var(--radius_toggle)',
+  '--border-radius': 'var(--radius_pill)',
   '--margin': '0',
-  '--background': 'var(--gradient_switchOff)',
+  '--background': 'var(--gradient_demoSwitchOff)',
   '--appearance': 'none',
   '--cursor': 'pointer',
-  '--checked_background': 'var(--gradient_switchOn)',
+  '--checked_background': 'var(--gradient_demoSwitchOn)',
   '--focus_outline': '0.125rem solid var(--color_coral)',
   '--focus_outline-offset': '0.1875rem',
 })
 
 const demoTitleStyle = css({
-  '--font-size': 'var(--font-size_brandPhone)',
+  '--font-size': 'var(--font-size_3xl)',
   '--margin': '0',
   '--padding-block': 4.5,
   '--padding-inline': 6.5,
@@ -342,7 +342,7 @@ const demoTitleStyle = css({
 })
 
 const detailsStyle = css({
-  '--padding': 'var(--space_detailsInset)',
+  '--padding': 'var(--space_demoDetailsInset)',
   '--stack_padding-block': 4.5,
   '--stack_padding-inline': 4.5,
 })
@@ -367,15 +367,15 @@ const weightsStyle = css({
 const activeBarStyle = css({
   '--width': '1.375rem',
   '--height': '0.375rem',
-  '--border-radius': 'var(--radius_meter)',
+  '--border-radius': 'var(--radius_demoMeter)',
   '--background': 'var(--color_coral)',
 })
 
 const inactiveBarStyle = css({
   '--width': '1.375rem',
   '--height': '0.375rem',
-  '--border-radius': 'var(--radius_meter)',
-  '--background': 'var(--color_meter)',
+  '--border-radius': 'var(--radius_demoMeter)',
+  '--background': 'var(--color_line)',
 })
 
 const scoreStyle = css({
@@ -389,7 +389,7 @@ const sourceBlockStyle = css({
   '--margin': '1.125rem 0',
   '--background': 'var(--color_code)',
   '--border': 'var(--border_hover)',
-  '--border-radius': 'var(--radius_command)',
+  '--border-radius': 'var(--radius_lg)',
   '--color': 'var(--color_syntax)',
   '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
   '--min-height': 'calc(13.95em + 2.375rem)',
@@ -402,9 +402,9 @@ const sourceBlockStyle = css({
 })
 
 const highlightStyle = css({
-  '--color': 'var(--color_lightCoral)',
+  '--color': 'var(--color_peach)',
   '--background': 'var(--color_soft)',
-  '--border-radius': 'var(--radius_meter)',
+  '--border-radius': 'var(--radius_demoMeter)',
 })
 
 const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })

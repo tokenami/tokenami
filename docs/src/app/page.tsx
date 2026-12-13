@@ -49,9 +49,9 @@ export default function Home() {
               style={css({
                 '--gap': 2.75,
                 '--min-height': '2.75rem',
-                '--letter-spacing': 'var(--tracking_sample)',
+                '--letter-spacing': 'var(--tracking_compact)',
                 '--line-height': '1.2',
-                '--font-weight': 'var(--weight_brand)',
+                '--font-weight': 'var(--weight_bold)',
                 '--color': 'inherit',
                 '--text-decoration': 'none',
                 '--display': 'flex',
@@ -59,9 +59,9 @@ export default function Home() {
                 '--hover_background': 'var(--gradient_none)',
                 '--hover_color': 'var(--color_peach)',
                 '--phone_gap': 1.75,
-                '--font-size': 'var(--font-size_brand)',
-                '--tablet_font-size': 'var(--font-size_brandTablet)',
-                '--phone_font-size': 'var(--font-size_brandPhone)',
+                '--font-size': 'var(--font-size_5xl)',
+                '--tablet_font-size': 'var(--font-size_4xl)',
+                '--phone_font-size': 'var(--font-size_3xl)',
               })}
               href="#Hero"
             >
@@ -76,7 +76,7 @@ export default function Home() {
                   width="33.4"
                   height="33.4"
                   rx="0"
-                  fill={'var(--color_lightCoral)' satisfies TokenValue<'color'>}
+                  fill={'var(--color_peach)' satisfies TokenValue<'color'>}
                   stroke="none"
                 />
                 <path
@@ -156,7 +156,7 @@ export default function Home() {
                 '--display': 'flex',
                 '--align-items': 'center',
                 '--grid-area': 'frameworks',
-                '--color': 'var(--color_logos)',
+                '--color': 'var(--color_muted)',
                 '--gap': 'var(--space_logos)',
                 '--white-space': 'nowrap',
                 '--tablet_justify-content': 'center',
@@ -287,7 +287,7 @@ export default function Home() {
               '--border-top': 'var(--border_panel)',
               '--padding-top': 5,
               '--padding-bottom': 10,
-              '--color': 'var(--color_footer)',
+              '--color': 'var(--color_dim)',
             })}
           >
             <a style={footerLinkStyle} href="#Hero">

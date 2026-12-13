@@ -86,7 +86,7 @@ export function Preview() {
             '--before_width': '0.5rem',
             '--before_height': '0.5rem',
             '--before_border-radius': 'var(--radius_round)',
-            '--before_background': 'var(--color_live)',
+            '--before_background': 'var(--color_mint)',
             '--display': 'flex',
             '--align-items': 'center',
             '--gap': 2.5,
@@ -155,7 +155,7 @@ export function Preview() {
           '--justify-items': 'center',
           '--gap': 5,
           '--min-height': '13.875rem',
-          '--background': 'var(--gradient_demoDots)',
+          '--background': 'var(--gradient_demoButtonDots)',
           '--stackControls_min-height': '11.5rem',
         })}
         className="canvas"
@@ -260,10 +260,12 @@ export function Code({ rows }: { rows: Row[] }) {
                   '--padding-block': 0,
                   '--padding-inline': 3,
                   '--margin': '0 -0.75rem',
-                  '--border-radius': 'var(--radius_swatch)',
+                  '--border-radius': 'var(--radius_2xs)',
                 },
                 (key === size || key === tone) && {
-                  '--background': 'var(--color_activeLine)',
+                  '--background': 'var(--mix-bg_opacity)',
+                  '--mix-bg-color': 'var(--color_coral)',
+                  '--mix-bg-percent': 14,
                   '--box-shadow': 'inset 0.1875rem 0 #ff9168',
                 },
               )}
@@ -279,7 +281,7 @@ export function Code({ rows }: { rows: Row[] }) {
             {
               '--display': 'flex',
               '--justify-content': 'center',
-              '--padding': 'var(--space_disclosureInset)',
+              '--padding': 'var(--space_demoDisclosureInset)',
             },
             !expanded && { '--position': 'absolute', '--inset': 'auto 0 0' },
           )}
@@ -287,8 +289,8 @@ export function Code({ rows }: { rows: Row[] }) {
         >
           <button
             style={css({
-              '--background': 'var(--color_control)',
-              '--border': 'var(--border_control)',
+              '--background': 'var(--color_tile)',
+              '--border': 'var(--border_panel)',
               '--font-weight': 'var(--weight_medium)',
               '--font-size': 'var(--font-size_sm)',
               '--position': 'static',
@@ -306,7 +308,7 @@ export function Code({ rows }: { rows: Row[] }) {
               '--box-shadow': '0 0.1875rem 0.75rem #05081355',
               '--pressed_background': 'var(--color_soft)',
               '--pressed_border-color': 'var(--color_edgeCoral)',
-              '--pressed_color': 'var(--color_lightCoral)',
+              '--pressed_color': 'var(--color_peach)',
               '--hover_background': 'var(--color_hover)',
             })}
             id="toggleButtonCode"
@@ -353,8 +355,8 @@ const choiceGroupStyle = css({
 })
 
 const choiceStyle = css({
-  '--background': 'var(--color_control)',
-  '--border': 'var(--border_control)',
+  '--background': 'var(--color_tile)',
+  '--border': 'var(--border_panel)',
   '--font-weight': 'var(--weight_medium)',
   '--font-size': 'var(--font-size_sm)',
   '--position': 'static',
@@ -373,7 +375,7 @@ const choiceStyle = css({
   '--wrapChoices_firstChoice_margin-left': '0',
   '--pressed_background': 'var(--color_soft)',
   '--pressed_border-color': 'var(--color_edgeCoral)',
-  '--pressed_color': 'var(--color_lightCoral)',
+  '--pressed_color': 'var(--color_peach)',
   '--hover_background': 'var(--color_hover)',
   '--wrapChoices_min-width': '0',
   '--wrapChoices_padding-block': 1.5,

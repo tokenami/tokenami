@@ -76,7 +76,7 @@ function Editor({
       <div
         style={css({
           '--display': 'flex',
-          '--background': 'var(--color_tabs)',
+          '--background': 'var(--color_panel)',
           '--border-bottom': '0.0625rem solid var(--color_line)',
         })}
         role="tablist"
@@ -94,26 +94,26 @@ function Editor({
               '--display': 'inline-flex',
               '--align-items': 'center',
               '--justify-content': 'center',
-              '--color': 'var(--color_keyHint)',
+              '--color': 'var(--color_subtle)',
               '--text-decoration': 'none',
               '--gap': 2.5,
               '--font': '500 clamp(0.8125rem,1.07vw,0.9375rem) var(--font_sans)',
-              '--padding': 'var(--space_editorTabInset)',
+              '--padding': 'var(--space_demoEditorTabInset)',
               '--border-radius': 'var(--radius_square)',
               '--border-right': '0.0625rem solid var(--color_line)',
               '--white-space': 'nowrap',
               '--hover_color': 'var(--color_paper)',
-              '--hover_background': 'var(--color_tabHover)',
+              '--hover_background': 'var(--color_tile)',
               '--selected_color': 'var(--color_paper)',
               '--selected_background': 'var(--color_code)',
               '--selected_box-shadow':
                 'inset 0 0.125rem var(--color_coral),0 0.0625rem var(--color_code)',
               '--focus_outline': '0.125rem solid var(--color_coral)',
               '--focus_outline-offset': '-0.1875rem',
-              '--desktop_padding': 'var(--space_editorTabInsetDesktop)',
+              '--desktop_padding': 'var(--space_demoEditorTabInsetDesktop)',
               '--desktop_height': '3.125rem',
-              '--desktop_gap': 'var(--space_tabGap)',
-              '--desktop_font-size': 'var(--font-size_tab)',
+              '--desktop_gap': 'var(--space_demoTabGap)',
+              '--desktop_font-size': 'var(--font-size_demoTab)',
               '--smallEditor_padding-block': 3.25,
               '--smallEditor_padding-inline': 2.75,
               '--smallEditor_gap': 1.5,
@@ -131,12 +131,12 @@ function Editor({
               style={css(
                 {
                   '--font': '600 var(--font-size_md) monospace',
-                  '--color': 'var(--color_fileIcon)',
+                  '--color': 'var(--color_muted)',
                   '--smallCard_display': 'none',
                   '--smallEditor_font-size': 'var(--font-size_2xs)',
                   '--narrow_display': 'none',
                 },
-                index === i && { '--color': 'var(--color_lightCoral)' },
+                index === i && { '--color': 'var(--color_peach)' },
               )}
               aria-hidden="true"
             >
@@ -149,7 +149,7 @@ function Editor({
       {[children, config].map((content, i) => (
         <div
           style={css({
-            '--font-size': 'var(--font-size_mobileSnippet)',
+            '--font-size': 'var(--font-size_demoMobileSnippet)',
             '--line-height': '1.75',
             '--height': 'calc(8lh + max(3.5rem, 4em) + 3.25rem)',
             '--overflow': 'auto',
@@ -215,7 +215,7 @@ function Pick<T extends string>({
               '--width': '.84em',
               '--height': '.84em',
               '--border-radius': 'var(--radius_round)',
-              '--border': 'var(--border_chip)',
+              '--border': 'var(--border_demoChip)',
               '--background-color': chip,
             })}
           />
@@ -280,7 +280,7 @@ function Fluid() {
       </header>
       <div
         style={css({
-          '--background': 'var(--gradient_night)',
+          '--background': 'var(--gradient_demoNight)',
           '--isolation': 'isolate',
           '--width': '100%',
           '--aspect-ratio': '500/324',
@@ -333,11 +333,11 @@ function Fluid() {
               '--fluid-text-size-min': sizes[min],
               '--fluid-text-size-max': sizes[max],
               '--preview-width': width / 4,
-              '--stack_preview-width': 'var(--size_stackedPreview)',
+              '--stack_preview-width': 'var(--size_demoStackedPreview)',
               '--margin': '0',
-              '--font-weight': 'var(--weight_sample)',
+              '--font-weight': 'var(--weight_bold)',
               '--line-height': 1.1,
-              '--letter-spacing': 'var(--tracking_sample)',
+              '--letter-spacing': 'var(--tracking_compact)',
               '--text-align': 'center',
               '--white-space': 'nowrap',
               '--color': 'var(--color_paper)',
@@ -356,9 +356,9 @@ function Fluid() {
             '--desktop_border-radius': 'var(--radius_sm)',
             '--desktop_padding-block': 2,
             '--desktop_padding-inline': 2.75,
-            '--desktop_background': 'var(--color_readout)',
-            '--desktop_border': 'var(--border_overlay)',
-            '--desktop_color': 'var(--color_handleText)',
+            '--desktop_background': 'var(--color_demoReadout)',
+            '--desktop_border': 'var(--border_demoOverlay)',
+            '--desktop_color': 'var(--color_paper)',
             '--desktop_font': 'var(--font-size_xs)/1.4 var(--font_mono)',
             '--desktop_opacity': '0',
             '--desktop_pointer-events': 'none',
@@ -479,7 +479,7 @@ function Sky() {
             '--desktop_height': '100%',
             '--desktop_aspect-ratio': 'auto',
             '--desktop_min-height': '0',
-            '--background-image': 'var(--gradient_sky)',
+            '--background-image': 'var(--gradient_demoSky)',
             '--gradient-from': colors[palette.from],
             '--gradient-via': colors[palette.via],
             '--gradient-to': colors[palette.to],
@@ -498,8 +498,8 @@ function Sky() {
         </div>
         <button
           style={css({
-            '--background': 'var(--color_reset)',
-            '--border': 'var(--border_overlay)',
+            '--background': 'var(--color_demoReset)',
+            '--border': 'var(--border_demoOverlay)',
             '--font-weight': 'var(--weight_medium)',
             '--font-size': 'var(--font-size_sm)',
             '--position': 'absolute',
@@ -519,8 +519,8 @@ function Sky() {
             '--box-shadow': '0 0.125rem 0.5rem #11072426',
             '--backdrop-filter': 'blur(0.625rem)',
             '--disabled_cursor': 'default',
-            '--disabled_background': 'var(--color_resetMuted)',
-            '--hover_background': 'var(--color_resetHover)',
+            '--disabled_background': 'var(--color_demoResetMuted)',
+            '--hover_background': 'var(--color_panel)',
             '--hover_border-color': '#fff8',
             '--smallEditor_top': '0.5625rem',
             '--smallEditor_right': '0.5625rem',
@@ -568,7 +568,7 @@ function Sky() {
                     '--padding-block': 0,
                     '--padding-inline': 2.25,
                     '--margin': '0 -0.5625rem',
-                    '--border-radius': 'var(--radius_change)',
+                    '--border-radius': 'var(--radius_demoChange)',
                   },
                 )}
                 key={k}
@@ -598,7 +598,7 @@ function Sky() {
                         '--padding-block': 0,
                         '--padding-inline': 2.25,
                         '--margin': '0 -0.5625rem',
-                        '--border-radius': 'var(--radius_change)',
+                        '--border-radius': 'var(--radius_demoChange)',
                       },
                   )}
                   className={active && name === palette[active] ? 'changed' : ''}
@@ -614,7 +614,7 @@ function Sky() {
                     '--width': '.84em',
                     '--height': '.84em',
                     '--border-radius': 'var(--radius_round)',
-                    '--border': 'var(--border_chip)',
+                    '--border': 'var(--border_demoChip)',
                     '--background-color': colors[name],
                   })}
                 />
@@ -624,7 +624,7 @@ function Sky() {
             {'  },\n  '}
             <b style={attributeStyle}>gradient</b>
             {': {\n    '}
-            <b style={attributeStyle}>sky</b>
+            <b style={attributeStyle}>demoSky</b>
             {': '}
             <em style={stringLiteralStyle}>
               {
@@ -666,7 +666,7 @@ function Sky() {
           >
             {' '}
           </span>
-          <em style={stringLiteralStyle}>'var(--gradient_sky)'</em>
+          <em style={stringLiteralStyle}>'var(--gradient_demoSky)'</em>
           {',\n'}
           {stops.map((k) => (
             <Fragment key={k}>
@@ -716,8 +716,8 @@ export function Properties({ children }: { children: ReactNode }) {
       className="studio"
       aria-labelledby="propertiesTitle"
       style={css({
-        '--padding': 'var(--space_panelInset)',
-        '--padding-block': 'var(--space_propertiesBlock)',
+        '--padding': 'var(--space_demoPanelInset)',
+        '--padding-block': 'var(--space_demoPropertiesBlock)',
       })}
     >
       <header
@@ -750,7 +750,7 @@ export function Properties({ children }: { children: ReactNode }) {
           '--display': 'grid',
           '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
           '--gap': 5.5,
-          '--margin-top': 'var(--space_cards)',
+          '--margin-top': 'var(--space_demoCards)',
           '--align-items': 'start',
           '--position': 'relative',
           '--isolation': 'isolate',
@@ -820,12 +820,12 @@ function Divider() {
         '--desktop_before_position': 'absolute',
         '--desktop_before_inset': '0 auto',
         '--desktop_before_width': '0.0625rem',
-        '--desktop_before_background': 'var(--gradient_divider)',
+        '--desktop_before_background': 'var(--gradient_demoDivider)',
         '--desktop_focusHandle_outline': '0.125rem solid #ffb28c',
         '--desktop_focusHandle_outline-offset': '0.1875rem',
-        '--desktop_handle_color': 'var(--color_handleInk)',
+        '--desktop_handle_color': 'var(--color_night)',
         '--desktop_handle_background': 'var(--color_coral)',
-        '--desktop_handle_border-color': 'var(--color_lightCoral)',
+        '--desktop_handle_border-color': 'var(--color_peach)',
       })}
       id="resizeDemos"
       role="separator"
@@ -860,9 +860,9 @@ function Divider() {
           '--desktop_width': '2rem',
           '--desktop_height': '3rem',
           '--desktop_border-radius': 'var(--radius_lg)',
-          '--desktop_border': 'var(--border_handle)',
-          '--desktop_color': 'var(--color_lightCoral)',
-          '--desktop_background': 'var(--color_dragHandle)',
+          '--desktop_border': 'var(--border_demoControl)',
+          '--desktop_color': 'var(--color_peach)',
+          '--desktop_background': 'var(--color_tile)',
           '--desktop_box-shadow': '0 0.1875rem 0.75rem #080b164d',
         })}
         aria-hidden="true"
@@ -950,7 +950,7 @@ const demoHeaderStyle = css({
 })
 
 const demoTitleStyle = css({
-  '--font-size': 'var(--font-size_brandPhone)',
+  '--font-size': 'var(--font-size_3xl)',
   '--margin': '0',
   '--padding-block': 0,
   '--padding-inline': 0,
@@ -994,18 +994,18 @@ const fluidSourceStyle = css({
   '--overflow-wrap': 'anywhere',
   '--line-height': '1.75',
   '--font-size': 'inherit',
-  '--desktop_font-size': 'var(--font-size_snippet)',
+  '--desktop_font-size': 'var(--font-size_demoSnippet)',
   '--desktop_padding': 'var(--space_demoCodeInsetDesktop)',
-  '--stack_padding': 'var(--space_aliasCodeInsetStack)',
+  '--stack_padding': 'var(--space_demoAliasCodeInsetStack)',
   '--stack_min-height': 'auto',
-  '--smallEditor_padding-inline': 'var(--space_compactInset)',
-  '--smallPhone_font-size': 'var(--font-size_mobileFluid)',
+  '--smallEditor_padding-inline': 'var(--space_demoCompactInset)',
+  '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
 })
 
-const codeKeyStyle = css({ '--color': 'var(--color_codeAccent)', '--text-decoration': 'none' })
+const codeKeyStyle = css({ '--color': 'var(--color_peach)', '--text-decoration': 'none' })
 
 const attributeStyle = css({
-  '--color': 'var(--color_attribute)',
+  '--color': 'var(--color_prop)',
   '--font-weight': 'var(--weight_regular)',
 })
 
@@ -1031,13 +1031,13 @@ const skySourceStyle = css({
   '--overflow-wrap': 'anywhere',
   '--line-height': '1.75',
   '--font-size': 'inherit',
-  '--desktop_font-size': 'var(--font-size_snippet)',
+  '--desktop_font-size': 'var(--font-size_demoSnippet)',
   '--desktop_padding': 'var(--space_demoCodeInsetDesktop)',
-  '--smallStudio_font-size': 'var(--font-size_fluidCode)',
-  '--stack_padding': 'var(--space_aliasCodeInsetStack)',
+  '--smallStudio_font-size': 'var(--font-size_demoFluidCode)',
+  '--stack_padding': 'var(--space_demoAliasCodeInsetStack)',
   '--stack_min-height': 'auto',
-  '--stack_font-size': 'var(--font-size_mobileGradient)',
-  '--smallEditor_padding-inline': 'var(--space_compactInset)',
-  '--smallPhone_font-size': 'var(--font-size_narrowGradient)',
+  '--stack_font-size': 'var(--font-size_demoMobileGradient)',
+  '--smallEditor_padding-inline': 'var(--space_demoCompactInset)',
+  '--smallPhone_font-size': 'var(--font-size_demoNarrowGradient)',
   '--smallPhone_line-height': '1.55',
 })

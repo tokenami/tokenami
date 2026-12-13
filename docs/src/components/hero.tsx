@@ -95,7 +95,7 @@ function HeroIntro() {
         style={css({
           '--font': 'clamp(0.75rem,.92vw,0.8125rem)/1.4 var(--font_mono)',
           '--gap': 'var(--space_controls)',
-          '--color': 'var(--color_typeKey)',
+          '--color': 'var(--color_muted)',
           '--flex-wrap': 'wrap',
           '--display': 'flex',
           '--align-items': 'center',
@@ -171,7 +171,7 @@ function HeroIntro() {
           '--line-height': 1.54,
           '--letter-spacing': 'var(--tracking_copy)',
           '--font-weight': 'var(--weight_copy)',
-          '--color': 'var(--color_body)',
+          '--color': 'var(--color_dim)',
           '--text-wrap': 'balance',
           '--max-width': '23em',
           '--tablet_margin-top': 5,
@@ -231,9 +231,11 @@ function HeroIntro() {
               '--padding-block': 0,
               '--padding-inline': 4.75,
               '--gap': 5.5,
-              '--color': 'var(--color_installText)',
+              '--color': 'var(--color_paper)',
               '--text-align': 'left',
-              '--background': 'var(--color_install)',
+              '--background': 'var(--mix-bg_tint)',
+              '--mix-bg-color': 'var(--color_night)',
+              '--mix-bg-percent': 4,
               '--border': 'var(--border_install)',
               '--display': 'flex',
               '--align-items': 'center',
@@ -248,7 +250,7 @@ function HeroIntro() {
               '--height': '3.75rem',
               '--justify-content': 'center',
               '--border-radius': 'var(--radius_lg)',
-              '--hover_background-color': 'var(--color_copyHover)',
+              '--hover_background-color': 'var(--color_tile)',
               '--phone_height': '3.25rem',
               '--phone_border-radius': 'var(--radius_sm)',
             })}
@@ -271,7 +273,7 @@ function HeroIntro() {
               style={css({
                 '--width': '1.25rem',
                 '--height': 'auto',
-                '--color': 'var(--color_copyText)',
+                '--color': 'var(--color_syntax)',
                 '--phone_width': '1rem',
               })}
               aria-hidden="true"
@@ -291,9 +293,9 @@ function HeroIntro() {
               '--left': '50%',
               '--transform': 'translateX(-50%)',
               '--bottom': 'calc(100% + 0.375rem)',
-              '--background': 'var(--color_toast)',
+              '--background': 'var(--color_hover)',
               '--color': 'var(--color_paper)',
-              '--border-radius': 'var(--radius_toast)',
+              '--border-radius': 'var(--radius_xs)',
               '--padding-block': 1.5,
               '--padding-inline': 2.5,
               '--font-size': 'var(--font-size_sm)',
@@ -362,7 +364,7 @@ function HeroPalette() {
       <code
         style={css({
           '--font': 'var(--font-size_sm)/1.5rem var(--font_mono)',
-          '--color': 'var(--color_swatchLabel)',
+          '--color': 'var(--color_syntax)',
           '--padding-left': 5,
           '--border-left': '0.0625rem solid #fff5e838',
           '--midDesktop_padding-left': 3.5,
@@ -456,7 +458,7 @@ const action = css.compose({
 const swatch = css.compose({
   '--width': '1.5rem',
   '--height': '1.5rem',
-  '--border-radius': 'var(--radius_swatch)',
+  '--border-radius': 'var(--radius_2xs)',
   '--background-image': 'var(--gradient_folded)',
   variants: {
     ink: {
@@ -478,7 +480,7 @@ const phoneTextStyle = css({ '--display': 'none', '--phone_display': 'inline' })
 
 const tokenTextStyle = css({
   '--font-weight': 'var(--weight_regular)',
-  '--color': 'var(--color_tokenText)',
+  '--color': 'var(--color_peach)',
 })
 
 const compactLabelStyle = css({ '--shortLabels_display': 'none' })
@@ -486,5 +488,5 @@ const compactLabelStyle = css({ '--shortLabels_display': 'none' })
 const captionStyle = css({
   '--display': 'block',
   '--before_content': "'$ '",
-  '--before_color': 'var(--color_mutedLabel)',
+  '--before_color': 'var(--color_muted)',
 })

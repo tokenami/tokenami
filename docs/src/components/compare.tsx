@@ -48,7 +48,7 @@ export function Root({ children }: React.PropsWithChildren) {
         '--width': '86.66%',
         '--phone_width': '92%',
         '--margin': 'auto',
-        '--border-top': 'var(--border_header)',
+        '--border-top': 'var(--border_panel)',
         '--padding': 'var(--space_section)',
         '--font': '1rem var(--font_sans)',
         '--color': 'var(--color_paper)',
@@ -92,12 +92,14 @@ export function Root({ children }: React.PropsWithChildren) {
           style={css({
             '--display': 'flex',
             '--align-items': 'center',
-            '--background': 'var(--color_modeTrack)',
-            '--border': 'var(--border_header)',
-            '--border-radius': 'var(--radius_modes)',
+            '--background': 'var(--mix-bg_shade)',
+            '--mix-bg-color': 'var(--color_night)',
+            '--mix-bg-percent': 24,
+            '--border': 'var(--border_panel)',
+            '--border-radius': 'var(--radius_xl)',
             '--padding-block': 1.5,
             '--padding-inline': 1.5,
-            '--color': 'var(--color_installPrefix)',
+            '--color': 'var(--color_muted)',
           })}
           className="modes"
           role="group"
@@ -112,7 +114,7 @@ export function Root({ children }: React.PropsWithChildren) {
             Classes
           </button>
           <span
-            style={css({ '--font-size': 'var(--font-size_brandTablet)', '--margin': '0 0.375rem' })}
+            style={css({ '--font-size': 'var(--font-size_4xl)', '--margin': '0 0.375rem' })}
             aria-hidden="true"
           >
             →
@@ -129,7 +131,7 @@ export function Root({ children }: React.PropsWithChildren) {
               aria-hidden="true"
             >
               <path
-                fill={'var(--color_lightCoral)' satisfies TokenValue<'color'>}
+                fill={'var(--color_peach)' satisfies TokenValue<'color'>}
                 d="M102.75 70h33.4v33.4h-33.4Z"
               />
               <path
@@ -146,7 +148,7 @@ export function Root({ children }: React.PropsWithChildren) {
           '--display': 'grid',
           '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
           '--background': 'var(--color_panel)',
-          '--border': 'var(--border_source)',
+          '--border': 'var(--border_panel)',
           '--border-radius': 'var(--radius_panel)',
           '--overflow': 'hidden',
           '--stackSources_grid-template-columns': '100%',
@@ -172,7 +174,7 @@ export function Intro() {
               '--color': 'var(--color_prop)',
               '--font-size': 'var(--font-size_md)',
             },
-            after && { '--color': 'var(--color_lightCoral)' },
+            after && { '--color': 'var(--color_peach)' },
           )}
         >
           {after ? 'Tokenami' : 'Classes'}
@@ -290,9 +292,9 @@ export function DocsLink() {
   return (
     <article
       style={css({
-        '--border-left': '0.0625rem solid var(--color_sourceLine)',
+        '--border-left': '0.0625rem solid var(--color_line)',
         '--stackSources_border-left': '0',
-        '--stackSources_border-top': 'var(--border_source)',
+        '--stackSources_border-top': 'var(--border_panel)',
       })}
     >
       <h3 style={fileHeadingStyle}>
@@ -304,7 +306,7 @@ export function DocsLink() {
               '--color': 'var(--color_prop)',
               '--font-size': 'var(--font-size_md)',
             },
-            after && { '--color': 'var(--color_lightCoral)' },
+            after && { '--color': 'var(--color_peach)' },
           )}
         >
           {after ? 'Tokenami' : 'Classes'}
@@ -455,7 +457,9 @@ const modeButtonStyle = css({
   '--font': '520 var(--font-size_lg) var(--font_sans)',
   '--width': 'clamp(7.5rem,11.6vw,10.4375rem)',
   '--height': '3.25rem',
-  '--pressed_background': 'var(--color_selectedMode)',
+  '--pressed_background': 'var(--mix-bg_tint)',
+  '--mix-bg-color': 'var(--color_night)',
+  '--mix-bg-percent': 10,
   '--pressed_box-shadow': 'inset 0 0 0 0.0625rem #474d59',
   '--phone_width': '33vw',
   '--phone_height': '2.625rem',
@@ -468,12 +472,12 @@ const fileHeadingStyle = css({
   '--margin': '0',
   '--padding-block': 5,
   '--padding-inline': 6.5,
-  '--border-bottom': '0.0625rem solid var(--color_sourceLine)',
+  '--border-bottom': '0.0625rem solid var(--color_line)',
   '--font': '480 var(--font-size_lg) var(--font_sans)',
   '--gap': 3.5,
   '--before_content': "'</>'",
   '--before_font': '600 var(--font-size_xl) monospace',
-  '--before_color': 'var(--color_angle)',
+  '--before_color': 'var(--color_demoAngle)',
   '--phone_padding-block': 4,
   '--phone_padding-inline': 4,
 })
@@ -481,41 +485,41 @@ const fileHeadingStyle = css({
 const sourceBlockStyle = css({
   '--min-height': '13lh',
   '--margin': '0',
-  '--padding': 'var(--space_comparisonCodeInset)',
+  '--padding': 'var(--space_demoComparisonCodeInset)',
   '--counter-reset': 'ln',
   '--color': 'var(--color_syntax)',
   '--font': 'min(1.065vw,0.9625rem)/1.92 var(--font_mono)',
   '--white-space': 'pre-wrap',
   '--overflow-wrap': 'anywhere',
   '--motion_animation': 'revealCode .24s ease-out',
-  '--stackSources_font-size': 'var(--font-size_smallCode)',
+  '--stackSources_font-size': 'var(--font-size_demoSmallCode)',
   '--phone_padding-block': 4,
-  '--phone_font-size': 'var(--font-size_compactCode)',
+  '--phone_font-size': 'var(--font-size_demoCompactCode)',
 })
 
 const codeLine = {
   '--display': 'block',
   '--position': 'relative',
-  '--padding-left': 'var(--space_indent)',
+  '--padding-left': 'var(--space_demoIndent)',
   '--min-height': '1lh',
   '--counter-increment': 'ln',
   '--before_content': 'counter(ln)',
   '--before_white-space': 'nowrap',
   '--before_position': 'absolute',
   '--before_right': '103%',
-  '--before_color': 'var(--color_lineNumber)',
-  '--before_font-size': 'var(--font-size_lineNumber)',
+  '--before_color': 'var(--color_demoLineNumber)',
+  '--before_font-size': 'var(--font-size_demoLineNumber)',
   '--before_line-height': '2.23',
 } as const
 
 const codeLineStyle = css(codeLine)
 const classesLineStyle = css(codeLine, {
-  '--background': 'var(--color_highlight)',
+  '--background': 'var(--color_demoHighlight)',
   '--box-shadow': 'inset 0.1875rem 0 var(--color_prop)',
 })
 const tokenamiLineStyle = css(codeLine, {
   '--background': 'var(--color_soft)',
-  '--box-shadow': 'inset 0.1875rem 0 var(--color_lightCoral)',
+  '--box-shadow': 'inset 0.1875rem 0 var(--color_peach)',
 })
 
 const keywordStyle = css({ '--text-decoration': 'none', '--color': 'var(--color_keyword)' })
