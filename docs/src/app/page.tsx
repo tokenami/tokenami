@@ -237,7 +237,7 @@ export default function Home() {
           </Hero.Root>
         </div>
       </header>
-      <main style={css({ '--isolation': 'isolate' })}>
+      <main style={css({ '--isolation': 'isolate', '--overflow-x': 'clip' })}>
         <Compare.Root>
           <Compare.Intro />
           <Compare.DocsLink />
@@ -263,12 +263,11 @@ export default function Home() {
             <Aliases.Preview />
           </Aliases.Root>
           <Properties.Root>
-            <Guide />
             <Properties.Fluid />
             <Properties.Divider />
             <Properties.Sky />
           </Properties.Root>
-          <Selectors.Root>
+          <Selectors.Root guide={<Guide style={{ '--left': 'calc(100% + 1rem)' }} />}>
             <Selectors.Editor />
             <Selectors.Preview />
           </Selectors.Root>

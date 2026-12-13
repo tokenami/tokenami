@@ -10,7 +10,7 @@ const folds = [
   { name: 'Crane', accent: 'var(--color_demoCrane)' },
 ] as const
 const Context = createContext<[boolean, React.Dispatch<React.SetStateAction<boolean>>] | null>(null)
-export function Root({ children }: React.PropsWithChildren) {
+export function Root({ children, guide }: React.PropsWithChildren<{ guide: React.ReactNode }>) {
   const state = useState(true)
   return (
     <section
@@ -21,6 +21,7 @@ export function Root({ children }: React.PropsWithChildren) {
       <header>
         <h2
           style={css({
+            '--position': 'relative',
             '--margin': '0',
             '--font-size': 'var(--font-size_title)',
             '--line-height': '1.14',
@@ -29,6 +30,7 @@ export function Root({ children }: React.PropsWithChildren) {
           })}
           id="keyboardTitle"
         >
+          {guide}
           Group selectors under one name
         </h2>
         <p

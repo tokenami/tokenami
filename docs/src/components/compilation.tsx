@@ -20,13 +20,7 @@ export function Compilation() {
           '--line-height': 1.14,
         })}
       >
-        <Guide
-          style={{
-            '--left': '-1rem',
-            '--top': '100%',
-            '--width': 'max(26rem,62%)',
-          }}
-        />
+        <Guide style={{ '--left': '-1rem' }} />
         Tell Tokenami what you're styling
       </h2>
       <p

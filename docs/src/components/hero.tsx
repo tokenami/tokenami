@@ -90,6 +90,14 @@ function HeroIntro() {
         <code
           style={css({
             '--display': 'block',
+            '--width': 'max-content',
+            '--tablet_margin-inline': 'auto',
+            '--position': 'relative',
+            '--before_content': "''",
+            '--before_position': 'absolute',
+            '--before_inset': '0 -0.3em',
+            '--before_border': 'var(--border_panel)',
+            '--before_pointer-events': 'none',
             '--font-family': 'var(--font_mono)',
             '--font-size': 'var(--font-size_inlineCode)',
             '--font-weight': 'var(--weight_bold)',
