@@ -1,7 +1,15 @@
 import { aliases } from '../src/aliases'
 import { createConfig } from '@tokenami/css'
-
 import { skyColors } from '../src/skyColors'
+
+const palette = {
+  midnight: '#101521',
+  indigo: '#121629',
+  ice: '#c5ddff',
+  white: '#ffffff',
+  coralRgb: '255 120 83',
+  transparent: 'transparent',
+} as const
 
 const rem = (value: number) => `${value / 16}rem` as const
 
@@ -22,8 +30,8 @@ export default createConfig({
       modeTrack: '#0a101b',
       keySurface: '#0d1522',
       readout: '#101629df',
-      resetMuted: '#121629b5',
-      reset: '#121629db',
+      resetMuted: `${palette.indigo}b5`,
+      reset: `${palette.indigo}db`,
       resetHover: '#131727',
       tabs: '#151e2e',
       install: '#191e29',
@@ -39,9 +47,9 @@ export default createConfig({
       liveDot: '#93d2ba',
       activeLine: '#ff815124',
       faintLine: '#ff946412',
-      glass: '#fff1',
+      glass: `${palette.white}11`,
       current: 'currentColor',
-      clear: 'transparent',
+      clear: palette.transparent,
       handleInk: '#151c2b',
       lineNumber: '#818ca0',
       mutedLabel: '#9695a2',
@@ -71,7 +79,7 @@ export default createConfig({
       demoHover: 'coral',
       boat: '#99dfc9',
       crane: '#bcb6ff',
-      downloadInk: '#101521',
+      downloadInk: palette.midnight,
       coralFold: '#b52d24',
       amberFold: '#c58144',
       mintFold: '#599786',
@@ -100,12 +108,12 @@ export default createConfig({
       divider: '#353a45',
       sourceLine: '#363e4c',
       tag: '#ffab88',
-      coral: '#ff7853',
+      coral: `rgb(${palette.coralRgb})`,
       mint: '#9dcfbd',
       amber: '#f6c473',
       iris: '#939aea',
-      soft: 'rgb(255 120 83 / .15)',
-      edgeCoral: 'rgb(255 120 83 / .4)',
+      soft: `rgb(${palette.coralRgb} / .15)`,
+      edgeCoral: `rgb(${palette.coralRgb} / .4)`,
       lightCoral: '#ffa68d',
       plum: 'plum',
     },
@@ -249,38 +257,33 @@ export default createConfig({
       handle: '0.0625rem solid #505e75',
       picker: '0.0625rem solid #536983',
       swatch: '0.0625rem solid #ffdac3',
-      overlay: '0.0625rem solid #ffffff35',
-      chip: '0.0625rem solid #ffffff66',
+      overlay: `0.0625rem solid ${palette.white}35`,
+      chip: `0.0625rem solid ${palette.white}66`,
       control: '0.0625rem solid var(--color_edge)',
       hover: '0.0625rem solid var(--color_hover)',
       source: '0.0625rem solid var(--color_sourceLine)',
       rule: '0.0625rem solid #2b3444',
       chevron: 'solid #c4d7e8',
       accentChevron: 'solid var(--color_peach)',
-      action: '0.0625rem solid #ffffff54',
+      action: `0.0625rem solid ${palette.white}54`,
       none: 'none',
       panel: '0.0625rem solid var(--color_line)',
       header: '0.0625rem solid var(--color_divider)',
     },
     gradient: {
-      night: 'linear-gradient(164deg,#241c20,#171621 58%,#101521)',
-      divider: 'linear-gradient(transparent,#59667f 23% 77%,transparent)',
-      switchOff:
-        'radial-gradient(circle at 0.5625rem 0.5625rem,#fff 0.375rem,transparent 0.4375rem),#535f73',
-      switchOn:
-        'radial-gradient(circle at 1.4375rem 0.5625rem,#fff 0.375rem,transparent 0.4375rem),var(--color_coral)',
-      demoDots:
-        'radial-gradient(ellipse 42% 105%,#ff714218,transparent 78%),radial-gradient(#c5ddff29 0.0625rem,transparent 0.0625rem) center/1.3125rem 1.3125rem',
-      cardDots:
-        'radial-gradient(ellipse,var(--color_soft),transparent 68%),radial-gradient(#c5ddff2a 0.05625rem,transparent 0.0625rem) center/1.3125rem 1.3125rem',
+      night: `linear-gradient(164deg,#241c20,#171621 58%,${palette.midnight})`,
+      divider: `linear-gradient(${palette.transparent},#59667f 23% 77%,${palette.transparent})`,
+      switchOff: `radial-gradient(circle at 0.5625rem 0.5625rem,${palette.white} 0.375rem,${palette.transparent} 0.4375rem),#535f73`,
+      switchOn: `radial-gradient(circle at 1.4375rem 0.5625rem,${palette.white} 0.375rem,${palette.transparent} 0.4375rem),var(--color_coral)`,
+      demoDots: `radial-gradient(ellipse 42% 105%,#ff714218,${palette.transparent} 78%),radial-gradient(${palette.ice}29 0.0625rem,${palette.transparent} 0.0625rem) center/1.3125rem 1.3125rem`,
+      cardDots: `radial-gradient(ellipse,var(--color_soft),${palette.transparent} 68%),radial-gradient(${palette.ice}2a 0.05625rem,${palette.transparent} 0.0625rem) center/1.3125rem 1.3125rem`,
       none: 'none',
-      spacing:
-        'repeating-linear-gradient(-45deg,var(--color_soft) 0 0.1875rem,transparent 0.1875rem 0.375rem)',
+      spacing: `repeating-linear-gradient(-45deg,var(--color_soft) 0 0.1875rem,${palette.transparent} 0.1875rem 0.375rem)`,
       folded: 'linear-gradient(135deg,var(--swatch) 73%,var(--fold) 73%)',
       hero: 'linear-gradient(177deg,#181619,#111623 50%,var(--color_night) 95%)',
-      sheen: 'linear-gradient(#ffffff29,transparent)',
+      sheen: `linear-gradient(${palette.white}29,${palette.transparent})`,
       sky: 'linear-gradient(165deg,var(--gradient-from),var(--gradient-via) 48%,var(--gradient-to) 85%)',
-      dots: 'radial-gradient(ellipse,var(--color_soft),transparent 69%),radial-gradient(#c5ddff26 0.05625rem,transparent 0.0625rem) center/1.3125rem 1.3125rem',
+      dots: `radial-gradient(ellipse,var(--color_soft),${palette.transparent} 69%),radial-gradient(${palette.ice}26 0.05625rem,${palette.transparent} 0.0625rem) center/1.3125rem 1.3125rem`,
     },
     'fluid-text-size': { xl: 1.25, '2xl': 1.5, '3xl': 1.875, '4xl': 2.25, '5xl': 3, '6xl': 3.75 },
     'fluid-text-size-clamp': {
@@ -382,12 +385,12 @@ export default createConfig({
     svg: { display: 'block', width: '100%', height: '100%' },
     'a,button': {
       cursor: 'pointer',
-      background: 'transparent',
+      background: palette.transparent,
       border: '0',
       padding: '0',
       borderRadius: 'var(--radius_sm)',
     },
-    'a:hover,button:hover': { background: '#fff1' },
+    'a:hover,button:hover': { background: `${palette.white}11` },
     ':is(a,button):focus-visible': {
       outline: '0.125rem solid var(--color_coral)',
       outlineOffset: '0.1875rem',
