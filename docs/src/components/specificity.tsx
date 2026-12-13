@@ -113,14 +113,10 @@ export function Controls() {
     <div
       style={css({
         '--display': 'flex',
-        '--flex-direction': 'column',
-        '--align-items': 'flex-start',
         '--align-self': 'center',
         '--justify-self': 'end',
         '--font-size': 'var(--font-size_description)',
-        '--gap': 2,
-        '--stack_flex-direction': 'row',
-        '--stack_gap': 5,
+        '--gap': 5,
       })}
       role="group"
       aria-label="Preview button states"
