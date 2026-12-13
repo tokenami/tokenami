@@ -18,7 +18,7 @@ export function Compilation() {
           '--line-height': 1.14,
         })}
       >
-        Tell Tokenami what you're styling.
+        Tell Tokenami what you're styling
       </h2>
       <p
         style={css({
@@ -72,7 +72,7 @@ export function Compilation() {
               </code>
             </dt>
             <dd style={result}>
-              <h3 style={label}>Components that keep your markup lean.</h3>
+              <h3 style={label}>Components that keep your markup lean</h3>
               Tokenami extracts component styles into a single reusable class, eliminating
               repetitive lists of utility classes from your rendered HTML.
             </dd>
@@ -89,7 +89,7 @@ export function Compilation() {
               </code>
             </dt>
             <dd style={result}>
-              <h3 style={label}>Utilities that keep your stylesheet lean.</h3>
+              <h3 style={label}>Utilities that keep your stylesheet lean</h3>
               Tokenami generates a reusable rule for each property instead of a class for every
               value. The same rule supports any number of values, even those determined at runtime.
             </dd>

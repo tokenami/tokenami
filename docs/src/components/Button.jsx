@@ -14,8 +14,8 @@ const button = css.compose({
 
   variants: {
     size: {
-      sm: { '--font-size': 'var(--font-size_sm)', '--padding-block': 3, '--padding-inline': 4, '--gap': 3 },
-      lg: { '--font-size': 'var(--font-size_lg)', '--padding-block': 4, '--padding-inline': 6, '--gap': 5 },
+      sm: { '--font-size': 'var(--font-size_sm)', '--padding-block': 3, '--padding-inline': 4 },
+      lg: { '--font-size': 'var(--font-size_lg)', '--padding-block': 4, '--padding-inline': 6 },
     },
 
     tone: {
@@ -31,10 +31,6 @@ export function Button({ size, tone, children, style, className, ...props }) {
   return (
     <button type="button" {...props} className={cn(className)} style={sx(style)}>
       {children}
-      <svg aria-hidden="true" style={css({ "--width": "1.294em", "--height": "1.059em" })}
-           viewBox="0 0 22 18" fill="none" stroke="currentColor" strokeWidth="1.8">
-        <path d="M1 9h20m-8 -8 8 8 -8 8" />
-      </svg>
     </button>
   )
 }

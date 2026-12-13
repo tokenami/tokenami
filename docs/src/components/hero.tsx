@@ -2,32 +2,21 @@
 import type { Variants } from '@/css'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
-import * as TokenSelect from './token-select'
 import { useState, useEffect, type ReactNode } from 'react'
 import { css } from '@/css'
 
-type Heading = Required<Variants<typeof heading>>
+const command = 'npm i -D tokenami && npm i @tokenami/css'
 type Ink = Required<Variants<typeof action>>['ink']
 const palette = ['coral', 'amber', 'mint', 'iris'] as const satisfies readonly Ink[]
 
 function useHeroState() {
   const [ink, setInk] = useState<Ink>('coral')
-  const [size, setSize] = useState<Heading['size']>('8xl')
-  const [tracking, setTracking] = useState<Heading['tracking']>('tight')
-  return {
-    ink,
-    setInk,
-    size,
-    setSize,
-    tracking,
-    setTracking,
-    wide: size === '8xl' && tracking === 'normal',
-  }
+  return { ink, setInk }
 }
 const Context = createContext<ReturnType<typeof useHeroState> | null>(null)
 export function Hero({ children }: { children: ReactNode }) {
   const state = useHeroState()
-  const { ink, wide } = state
+  const { ink } = state
   return (
     <Context.Provider value={state}>
       {' '}
@@ -37,9 +26,7 @@ export function Hero({ children }: { children: ReactNode }) {
         style={css({
           '--display': 'grid',
           '--align-items': 'center',
-          '--grid-template-columns': wide
-            ? 'minmax(0,53%) minmax(0,47%)'
-            : 'repeat(2,minmax(0,1fr))',
+          '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
           '--grid-template-areas': '"intro art" "frameworks palette"',
           '--padding': 'var(--space_hero)',
           '--row-gap': 1,
@@ -59,8 +46,7 @@ export function Hero({ children }: { children: ReactNode }) {
   )
 }
 function HeroIntro() {
-  const { ink, size, setSize, tracking, setTracking, wide } = useRequiredContext(Context)
-  const [headingClass, headingStyle] = heading({ size, tracking })
+  const { ink } = useRequiredContext(Context)
   const [actionClass, actionStyle] = action({ ink })
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -70,7 +56,6 @@ function HeroIntro() {
     }
   }, [copied])
   async function copy() {
-    const command = 'npm i -D tokenami && npm i @tokenami/css'
     try {
       await navigator.clipboard.writeText(command)
       setCopied(true)
@@ -91,75 +76,15 @@ function HeroIntro() {
         '--tablet_text-align': 'center',
       })}
     >
-      <div
-        style={css({
-          '--font': 'clamp(0.75rem,.92vw,0.8125rem)/1.4 var(--font_mono)',
-          '--gap': 'var(--space_controls)',
-          '--color': 'var(--color_muted)',
-          '--flex-wrap': 'wrap',
-          '--display': 'flex',
-          '--align-items': 'center',
-          '--shortLabels_font-size': 'var(--font-size_xs)',
-          '--compact_font-size': 'var(--font-size_2xs)',
-          '--compact_gap': 3.5,
-          '--tablet_justify-content': 'center',
-          '--phone_gap': 4.5,
-        })}
-        className="typeTools"
-      >
-        <TokenSelect.Root value={size} onValueChange={(v) => v && setSize(v)}>
-          <TokenSelect.Trigger appearance="hero" id="pickSize" aria-label="Heading font size">
-            <span style={desktopTextStyle} className="longKey">
-              --font-size:
-            </span>
-            <span style={phoneTextStyle} className="shortKey">
-              Size:
-            </span>
-            <b style={tokenTextStyle}>
-              <span style={compactLabelStyle} className="valueWrap">
-                var(--font-size_
-              </span>
-              <span id="sizeLabel">{size}</span>
-              <span style={compactLabelStyle} className="valueWrap">
-                )
-              </span>
-            </b>
-          </TokenSelect.Trigger>
-          <TokenSelect.Popup>
-            <TokenSelect.Item value="8xl">8xl</TokenSelect.Item>
-            <TokenSelect.Item value="7xl">7xl</TokenSelect.Item>
-            <TokenSelect.Item value="6xl">6xl</TokenSelect.Item>
-          </TokenSelect.Popup>
-        </TokenSelect.Root>
-        <TokenSelect.Root value={tracking} onValueChange={(v) => v && setTracking(v)}>
-          <TokenSelect.Trigger appearance="hero" id="pickSpace" aria-label="Heading letter spacing">
-            <span style={desktopTextStyle} className="longKey">
-              --letter-spacing:
-            </span>
-            <span style={phoneTextStyle} className="shortKey">
-              Tracking:
-            </span>
-            <b style={tokenTextStyle}>
-              <span style={compactLabelStyle} className="valueWrap">
-                var(--tracking_
-              </span>
-              <span id="spaceLabel">{tracking}</span>
-              <span style={compactLabelStyle} className="valueWrap">
-                )
-              </span>
-            </b>
-          </TokenSelect.Trigger>
-          <TokenSelect.Popup>
-            <TokenSelect.Item value="tight">Tight · −0.05em</TokenSelect.Item>
-            <TokenSelect.Item value="snug">Snug · −0.03em</TokenSelect.Item>
-            <TokenSelect.Item value="normal">Normal · 0em</TokenSelect.Item>
-          </TokenSelect.Popup>
-        </TokenSelect.Root>
-      </div>
       <h1
-        id="HeadingType"
-        className={headingClass()}
-        style={headingStyle(wide && { '--font-size': 'var(--font-size_wide)' })}
+        style={css({
+          '--font-size': 'var(--font-size_8xl)',
+          '--letter-spacing': 'var(--tracking_tight)',
+          '--font-weight': 'var(--weight_heading)',
+          '--line-height': 1.06,
+          '--margin': '0 0 0 -.042em',
+          '--tablet_margin-left': '0',
+        })}
       >
         What if{' '}
         <code
@@ -211,7 +136,7 @@ function HeroIntro() {
           '--tablet_justify-content': 'center',
           '--phone_gap': 2.25,
           '--phone_margin-top': 5.5,
-          '--narrow_flex-direction': 'column',
+          '--phone_flex-direction': 'column',
         })}
         className="heroActions"
       >
@@ -232,16 +157,15 @@ function HeroIntro() {
           </svg>
         </a>
         <div
-          style={css({ '--position': 'relative', '--narrow_width': '100%' })}
+          style={css({ '--position': 'relative', '--phone_width': '100%' })}
           className="installBox"
         >
           <button
             id="install"
             onClick={copy}
             style={css({
-              '--padding-block': 0,
-              '--padding-inline': 4.75,
-              '--gap': 5.5,
+              '--padding-inline': 4,
+              '--gap': 4,
               '--color': 'var(--color_paper)',
               '--text-align': 'left',
               '--background': 'var(--mix-bg_tint)',
@@ -250,14 +174,9 @@ function HeroIntro() {
               '--border': 'var(--border_install)',
               '--display': 'flex',
               '--align-items': 'center',
-              '--compact_padding-block': 0,
-              '--compact_padding-inline': 3.25,
-              '--compact_gap': 3,
-              '--phone_padding-block': 0,
+              '--phone_width': '100%',
               '--phone_padding-inline': 2.5,
-              '--phone_gap': 2.25,
-              '--narrow_width': '100%',
-              '--narrow_gap': 5.5,
+              '--phone_gap': 2.5,
               '--height': '3.75rem',
               '--justify-content': 'center',
               '--border-radius': 'var(--radius_lg)',
@@ -270,19 +189,21 @@ function HeroIntro() {
           >
             <code
               style={css({
-                '--font': 'var(--font-size_md)/1.42 var(--font_mono)',
+                '--font-family': 'var(--font_mono)',
+                '--font-size': 'var(--font-size_sm)',
                 '--white-space': 'nowrap',
-                '--compact_font-size': 'var(--font-size_sm)',
                 '--smallDesktop_font-size': 'var(--font-size_xs)',
-                '--phone_font-size': 'var(--font-size_2xs)',
+                '--phone_font-family': 'var(--font_sans)',
+                '--phone_font-size': 'var(--font-size_command)',
+                '--phone_letter-spacing': 'var(--tracking_copy)',
               })}
             >
-              <span style={captionStyle}>npm i -D tokenami</span>
-              <span style={captionStyle}>npm i @tokenami/css</span>
+              {command}
             </code>
             <svg
               style={css({
                 '--width': '1.25rem',
+                '--flex-shrink': 0,
                 '--height': 'auto',
                 '--color': 'var(--color_syntax)',
                 '--phone_width': '1rem',
@@ -405,29 +326,6 @@ function HeroPalette() {
 }
 export { Hero as Root, HeroIntro as Intro, HeroPalette as Palette }
 
-const heading = css.compose({
-  '--font-weight': 'var(--weight_heading)',
-  '--line-height': 1.06,
-  '--margin': '0 0 0 -.042em',
-  '--margin-top': 3,
-  '--text-wrap': 'balance',
-  '--tablet_margin-top': 2.5,
-  '--tablet_margin-left': '0',
-
-  variants: {
-    size: {
-      '8xl': { '--font-size': 'var(--font-size_8xl)' },
-      '7xl': { '--font-size': 'var(--font-size_7xl)' },
-      '6xl': { '--font-size': 'var(--font-size_6xl)' },
-    },
-    tracking: {
-      tight: { '--letter-spacing': 'var(--tracking_tight)' },
-      snug: { '--letter-spacing': 'var(--tracking_snug)' },
-      normal: { '--letter-spacing': 'var(--tracking_normal)' },
-    },
-  },
-})
-
 const action = css.compose({
   '--text-decoration': 'none',
   '--display': 'flex',
@@ -455,7 +353,7 @@ const action = css.compose({
   '--phone_padding-block': 0,
   '--phone_padding-inline': 3,
   '--phone_gap': 2,
-  '--narrow_width': '100%',
+  '--phone_width': '100%',
   variants: {
     ink: {
       coral: { '--background-color': 'var(--color_coral)' },
@@ -484,20 +382,3 @@ const swatch = css.compose({
 export function useInk() {
   return useRequiredContext(Context).ink
 }
-
-const desktopTextStyle = css({ '--phone_display': 'none' })
-
-const phoneTextStyle = css({ '--display': 'none', '--phone_display': 'inline' })
-
-const tokenTextStyle = css({
-  '--font-weight': 'var(--weight_regular)',
-  '--color': 'var(--color_peach)',
-})
-
-const compactLabelStyle = css({ '--shortLabels_display': 'none' })
-
-const captionStyle = css({
-  '--display': 'block',
-  '--before_content': "'$ '",
-  '--before_color': 'var(--color_muted)',
-})

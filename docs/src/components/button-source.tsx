@@ -13,6 +13,8 @@ export async function ButtonSource() {
   const rows = source
     .trim()
     .split('\n')
+    // Keep the JSX example focused on composition while type-checking the live button.
+    .filter((line) => !line.startsWith('/** @param '))
     .map((line) => {
       const key = line.trimStart().match(/^(sm|lg|coral|mint):/)?.[1]
       let start = 0

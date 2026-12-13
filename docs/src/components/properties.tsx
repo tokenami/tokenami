@@ -38,7 +38,7 @@ const colors = {
 type Color = keyof typeof colors
 const stops = ['from', 'via', 'to'] as const
 type Stop = (typeof stops)[number]
-const defaults: Record<Stop, Color> = { from: 'ink', via: 'coral', to: 'honey' }
+const defaults: Record<Stop, Color> = { from: 'coral', via: 'honey', to: 'honey' }
 
 function Editor({
   file,
@@ -199,7 +199,6 @@ function Pick<T extends string>({
   return (
     <TokenSelect.Root value={value} onValueChange={(v) => v && change(v)}>
       <TokenSelect.Trigger
-        appearance="code"
         className={className}
         style={style}
         id={id}
@@ -785,7 +784,9 @@ function Divider() {
     const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize)
     const travel = available - 2 * Math.max(19.375 * rootSize, available * 0.3)
     if (travel <= 0) return
-    clamp(drag.current.start + (e.clientX - drag.current.x) / travel)
+    const next = drag.current.start + (e.clientX - drag.current.x) / travel
+    const snapDistance = Math.min(rootSize, travel * 0.06)
+    clamp(Math.abs(next - 0.5) * travel <= snapDistance ? 0.5 : next)
   }
   function keyDown(e: KeyboardEvent) {
     const step = (e.shiftKey ? 64 : 16) / 384

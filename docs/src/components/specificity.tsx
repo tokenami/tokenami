@@ -40,9 +40,14 @@ function Menu({
     >
       Menu
       <svg
+        aria-hidden="true"
         viewBox="0 0 10 10"
         fill="none"
-        style={css({ '--width': '0.625rem', '--height': '0.625rem' })}
+        style={css({
+          '--width': '0.625rem',
+          '--height': '0.625rem',
+          '--color': 'var(--color_current)',
+        })}
       >
         <path
           d="M1.5 3.25 5 6.75 8.5 3.25"
@@ -103,8 +108,8 @@ export function Root({ children }: React.PropsWithChildren) {
           })}
         >
           Define selectors in your Tokenami config to flatten their specificity. When multiple
-          selectors set the same property, the last match in your theme wins, even as you add
-          conditions.
+          selectors set the same property, specificity follows theme order regardless of any new
+          conditions you add in the future.
         </p>
       </header>
       <Context.Provider value={state}>{children}</Context.Provider>{' '}
@@ -288,6 +293,7 @@ const menu = css.compose({
   '--outline-offset': '0.3125rem',
   '--keyboard_outline': '0.125rem solid #a6a9ff',
   '--display': 'inline-flex',
+  '--align-items': 'center',
   '--gap': 1.5,
   '--padding-block': 3.75,
   '--padding-inline': 6.75,

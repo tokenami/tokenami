@@ -1,48 +1,14 @@
 'use client'
 import type { TokenValue } from '@tokenami/css'
-import { createContext, use } from 'react'
-import { useRef, useEffect, useState } from 'react'
+import { createContext, use, useState } from 'react'
 import { css } from '@/css'
 
 const Context = createContext(false)
 export function Root({ children }: React.PropsWithChildren) {
   const [after, setAfter] = useState(false)
-  const section = useRef<HTMLElement>(null)
-  const stop = useRef<() => void>(() => {})
-  const cancel = () => stop.current()
-  function choose(next: boolean) {
-    cancel()
-    setAfter(next)
-  }
-  useEffect(() => {
-    if (
-      !section.current ||
-      matchMedia('(prefers-reduced-motion: reduce)').matches ||
-      !('IntersectionObserver' in window)
-    )
-      return
-    let timer: number | undefined
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        window.clearTimeout(timer)
-        if (entry.intersectionRatio >= 0.55) timer = window.setTimeout(() => choose(true), 3400)
-      },
-      { threshold: 0.55 },
-    )
-    observer.observe(section.current)
-    stop.current = () => {
-      window.clearTimeout(timer)
-      observer.disconnect()
-    }
-    return stop.current
-  }, [])
   return (
     <section
       id="compare"
-      ref={section}
-      onPointerDown={cancel}
-      onFocus={cancel}
-      className={after ? 'after' : ''}
       style={css({
         '--max-width': '78rem',
         '--width': '86.66%',
@@ -109,7 +75,7 @@ export function Root({ children }: React.PropsWithChildren) {
             style={modeButtonStyle}
             id="before"
             aria-pressed={!after}
-            onClick={() => choose(false)}
+            onClick={() => setAfter(false)}
           >
             Classes
           </button>
@@ -123,7 +89,7 @@ export function Root({ children }: React.PropsWithChildren) {
             style={modeButtonStyle}
             id="after"
             aria-pressed={after}
-            onClick={() => choose(true)}
+            onClick={() => setAfter(true)}
           >
             <svg
               style={css({ '--width': '0.875rem', '--height': '1.625rem' })}
