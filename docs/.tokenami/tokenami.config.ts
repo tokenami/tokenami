@@ -1,6 +1,6 @@
 import { aliases } from '../src/aliases'
 import { createConfig } from '@tokenami/css'
-import { gradientColors } from '../src/gradientColors'
+import { gradientColors, paperGlow } from '../src/gradientColors'
 
 const motion = '@media (prefers-reduced-motion: no-preference)'
 
@@ -231,8 +231,7 @@ export default createConfig({
       demoDivider: `linear-gradient(${palette.transparent},oklch(50.9% 0.043 263.36) 23% 77%,${palette.transparent})`,
       demoDots: `radial-gradient(ellipse,var(--color_soft),${palette.transparent} 69%),radial-gradient(${palette.ice(0.149)} 0.05625rem,${palette.transparent} 0.0625rem) center/1.3125rem 1.3125rem`,
       demoNight: `linear-gradient(164deg,oklch(23.76% 0.0144 346.66),oklch(20.67% 0.0217 288.51) 58%,${palette.midnight})`,
-      demoBoat:
-        'linear-gradient(165deg,var(--gradient-from),var(--gradient-via) 48%,var(--gradient-to) 85%)',
+      demoGlow: paperGlow,
       demoSpacing: `repeating-linear-gradient(-45deg,var(--color_soft) 0 0.1875rem,${palette.transparent} 0.1875rem 0.375rem)`,
       demoSwitchOff: `radial-gradient(circle at 0.5625rem 0.5625rem,${palette.white()} 0.375rem,${palette.transparent} 0.4375rem),oklch(48.29% 0.0356 260.61)`,
       demoSwitchOn: `radial-gradient(circle at 1.4375rem 0.5625rem,${palette.white()} 0.375rem,${palette.transparent} 0.4375rem),var(--color_coral)`,

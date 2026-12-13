@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 324" preserveAspectRatio="none" aria-hidden="true">
+<defs><filter id="paperBirdgrain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+ <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch" seed="12"/>
+ <feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="2.7" intercept="-.85"/><feFuncG type="linear" slope="2.7" intercept="-.85"/><feFuncB type="linear" slope="2.7" intercept="-.85"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter></defs>
+<rect width="500" height="324" filter="url(#paperBirdgrain)"/>
+</svg>

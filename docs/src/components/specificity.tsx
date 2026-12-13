@@ -98,7 +98,7 @@ export function Root({ children }: React.PropsWithChildren) {
         <Demo.Title id="specificTitle">Scale without specificity creep</Demo.Title>
         <Demo.Description>
           Define selectors in your Tokenami config to flatten their specificity. When multiple
-          selectors set the same property, specificity follows theme order regardless of any new
+          selectors set the same property, specificity follows config order regardless of any new
           conditions you add in the future.
         </Demo.Description>
       </header>

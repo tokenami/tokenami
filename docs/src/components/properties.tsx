@@ -16,7 +16,7 @@ import {
 } from 'react'
 import { css } from '@/css'
 import { Panel } from './panel'
-import { gradientColors } from '../gradientColors'
+import { gradientColors, paperGlow } from '../gradientColors'
 
 const sizes = {
   xl: 'var(--fluid-text-size_xl)',
@@ -27,8 +27,13 @@ const sizes = {
   '6xl': 'var(--fluid-text-size_6xl)',
 } as const satisfies Record<string, TokenValue<'fluid-text-size'>>
 type Size = keyof typeof sizes
-const gradientNames = ['ink', 'iris', 'lagoon', 'mint', 'coral', 'honey', 'rose'] as const
+const gradientNames = [
+  'flame', 'peach', 'orange', 'ink', 'iris', 'lagoon', 'mint', 'coral', 'honey', 'rose',
+] as const
 const colors = {
+  flame: 'var(--gradient-color_flame)',
+  peach: 'var(--gradient-color_peach)',
+  orange: 'var(--gradient-color_orange)',
   ink: 'var(--gradient-color_ink)',
   iris: 'var(--gradient-color_iris)',
   lagoon: 'var(--gradient-color_lagoon)',
@@ -40,7 +45,35 @@ const colors = {
 type Color = keyof typeof colors
 const stops = ['from', 'via', 'to'] as const
 type Stop = (typeof stops)[number]
-const defaults: Record<Stop, Color> = { from: 'coral', via: 'coral', to: 'coral' }
+const defaults: Record<Stop, Color> = { from: 'flame', via: 'peach', to: 'orange' }
+
+function PaperGlow({ palette = defaults }: { palette?: Record<Stop, Color> }) {
+  return (
+    <div
+      aria-hidden="true"
+      style={css({
+        '--position': 'absolute',
+        '--inset': '0',
+        '--background-image': 'var(--gradient_demoGlow)',
+        '--gradient-from': colors[palette.from],
+        '--gradient-via': colors[palette.via],
+        '--gradient-to': colors[palette.to],
+      })}
+    >
+      <img
+        alt=""
+        src="/paper-grain.svg"
+        style={css({
+          '--display': 'block',
+          '--width': '100%',
+          '--height': '100%',
+          '--opacity': 0.059,
+          '--mix-blend-mode': 'overlay',
+        })}
+      />
+    </div>
+  )
+}
 
 function Editor({
   file,
@@ -282,11 +315,11 @@ function Fluid() {
           '--desktop_min-height': '0',
         })}
       >
+        <PaperGlow />
         <img
           style={css({
             '--position': 'absolute',
             '--inset': '0',
-            '--z-index': '-1',
             '--width': '100%',
             '--height': 'auto',
             '--desktop_height': '100%',
@@ -460,18 +493,7 @@ function Boat() {
             '--background': 'var(--gradient_demoNight)',
           })}
         >
-          <div
-            style={css({
-              '--position': 'absolute',
-              '--inset': '0',
-              '--mask-image': 'radial-gradient(ellipse 56% 70% at 50% 42%, black, transparent)',
-              '--opacity': 0.5,
-              '--background-image': 'var(--gradient_demoBoat)',
-              '--gradient-from': colors[palette.from],
-              '--gradient-via': colors[palette.via],
-              '--gradient-to': colors[palette.to],
-            })}
-          />
+          <PaperGlow palette={palette} />
           <img
             alt=""
             src="/sail.svg"
@@ -609,12 +631,10 @@ function Boat() {
               {'    },\n    '}
               <b style={attributeStyle}>gradient</b>
               {': {\n      '}
-              <b style={attributeStyle}>demoBoat</b>
+              <b style={attributeStyle}>demoGlow</b>
               {': '}
               <em style={stringLiteralStyle}>
-                {
-                  '`linear-gradient(165deg,\n        var(--gradient-from),\n        var(--gradient-via) 48%,\n        var(--gradient-to) 85%)`'
-                }
+                {'`' + paperGlow.replaceAll('\n', '\n        ') + '`'}
               </em>
               {',\n    },\n  },\n  '}
               <b style={attributeStyle}>properties</b>
@@ -650,7 +670,7 @@ function Boat() {
           >
             {' '}
           </span>
-          <em style={stringLiteralStyle}>'var(--gradient_demoBoat)'</em>
+          <em style={stringLiteralStyle}>'var(--gradient_demoGlow)'</em>
           {',\n'}
           {stops.map((k) => (
             <Fragment key={k}>
