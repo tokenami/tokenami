@@ -6,23 +6,21 @@ import { useState, useEffect, type ReactNode } from 'react'
 import { css } from '@/css'
 
 const command = 'npm i -D tokenami && npm i @tokenami/css'
-type Ink = Required<Variants<typeof action>>['ink']
+type Ink = Required<Variants<typeof swatch>>['ink']
 const palette = ['coral', 'amber', 'mint', 'iris'] as const satisfies readonly Ink[]
 
 function useHeroState() {
-  const [ink, setInk] = useState<Ink>('coral')
+  const [ink, setInk] = useState<Ink>('iris')
   return { ink, setInk }
 }
 const Context = createContext<ReturnType<typeof useHeroState> | null>(null)
 export function Hero({ children }: { children: ReactNode }) {
   const state = useHeroState()
-  const { ink } = state
   return (
     <Context.Provider value={state}>
       {' '}
       <div
         className="heroGrid"
-        data-palette={ink}
         style={css({
           '--display': 'grid',
           '--align-items': 'center',
@@ -46,8 +44,7 @@ export function Hero({ children }: { children: ReactNode }) {
   )
 }
 function HeroIntro() {
-  const { ink } = useRequiredContext(Context)
-  const [actionClass, actionStyle] = action({ ink })
+  const [actionClass, actionStyle] = action()
   const [copied, setCopied] = useState(false)
   useEffect(() => {
     if (copied) {
@@ -259,10 +256,10 @@ function HeroPalette() {
         '--align-items': 'center',
         '--grid-area': 'palette',
         '--justify-content': 'center',
-        '--gap': 4,
+        '--column-gap': 3,
+        '--row-gap': 1,
         '--flex-wrap': 'wrap',
         '--compact_flex-direction': 'column',
-        '--compact_gap': 1,
         '--tablet_margin-top': 2.5,
       })}
     >
@@ -270,7 +267,7 @@ function HeroPalette() {
         style={css({ '--display': 'flex', '--align-items': 'center' })}
         className="swatches"
         role="group"
-        aria-label="Butterfly and Get started colour"
+        aria-label="Butterfly hover colour"
       >
         {palette.map((key) => {
           const [cn, sx] = swatch({ ink: key })
@@ -305,29 +302,15 @@ function HeroPalette() {
         style={css({
           '--font': 'var(--font-size_sm)/1.5rem var(--font_mono)',
           '--color': 'var(--color_syntax)',
-          '--padding-left': 5,
-          '--border-left': '0.0625rem solid #fff5e838',
-          '--midDesktop_padding-left': 3.5,
           '--midDesktop_font-size': 'var(--font-size_xs)',
-          '--mediumDesktop_border': 'var(--border_none)',
-          '--mediumDesktop_padding-block': 0,
-          '--mediumDesktop_padding-inline': 0,
-          '--mediumDesktop_font-size': 'var(--font-size_xs)',
-          '--compact_font-size': 'var(--font-size_2xs)',
-          '--compact_padding-left': 3,
-          '--smallDesktop_border': 'var(--border_none)',
-          '--smallDesktop_padding-block': 0,
-          '--smallDesktop_padding-inline': 0,
-          '--phone_border': 'var(--border_none)',
-          '--phone_padding-block': 0,
-          '--phone_padding-inline': 0,
           '--phone_font-size': 'var(--font-size_xs)',
-          '--narrow_font-size': 'var(--font-size_2xs)',
+          '--smallPhone_font-size': 'var(--font-size_2xs)',
+          '--narrow_font-size': 'var(--font-size_tiny)',
         })}
         id="colourLabel"
         aria-live="polite"
       >
-        --background-color: var(--color_{ink})
+        --hover_background-color: var(--color_{ink})
       </code>
     </div>
   )
@@ -338,6 +321,7 @@ const action = css.compose({
   '--text-decoration': 'none',
   '--display': 'flex',
   '--align-items': 'center',
+  '--background-color': 'var(--color_coral)',
   '--background-image': 'var(--gradient_sheen)',
   '--color': 'var(--color_ink)',
   '--height': '3.75rem',
@@ -362,14 +346,6 @@ const action = css.compose({
   '--phone_padding-inline': 3,
   '--phone_gap': 2,
   '--phone_width': '100%',
-  variants: {
-    ink: {
-      coral: { '--background-color': 'var(--color_coral)' },
-      amber: { '--background-color': 'var(--color_amber)' },
-      mint: { '--background-color': 'var(--color_mint)' },
-      iris: { '--background-color': 'var(--color_iris)' },
-    },
-  },
 })
 
 const swatch = css.compose({

@@ -48,7 +48,7 @@ export default function Home() {
             <a
               className="brand"
               style={css({
-                '--gap': 2.75,
+                '--gap': 2,
                 '--min-height': '2.75rem',
                 '--letter-spacing': 'var(--tracking_compact)',
                 '--line-height': '1.2',
@@ -60,9 +60,9 @@ export default function Home() {
                 '--hover_background': 'var(--gradient_none)',
                 '--hover_color': 'var(--color_peach)',
                 '--phone_gap': 1.75,
-                '--font-size': 'var(--font-size_5xl)',
-                '--tablet_font-size': 'var(--font-size_4xl)',
-                '--phone_font-size': 'var(--font-size_3xl)',
+                '--font-size': 'var(--font-size_3xl)',
+                '--tablet_font-size': 'var(--font-size_2xl)',
+                '--phone_font-size': 'var(--font-size_xl)',
               })}
               href="#Hero"
             >
@@ -86,6 +86,22 @@ export default function Home() {
                 />
               </svg>
               Tokenami
+              <span
+                style={css({
+                  '--margin-inline-start': '0.25rem',
+                  '--padding-block': 0.75,
+                  '--padding-inline': 1.5,
+                  '--border-radius': 'var(--radius_2xs)',
+                  '--background-color': 'var(--color_soft)',
+                  '--color': 'var(--color_peach)',
+                  '--font-size': 'var(--font-size_xs)',
+                  '--phone_font-size': 'var(--font-size_2xs)',
+                  '--font-weight': 'var(--weight_medium)',
+                  '--letter-spacing': 'var(--tracking_normal)',
+                })}
+              >
+                beta
+              </span>
             </a>
             <nav
               style={css({

@@ -252,7 +252,6 @@ export default createConfig({
     tinyPreview: '@container (width < 18.75rem)',
     desktop: '@media (min-width:53.8125rem)',
     midDesktop: '@media (min-width:70.6875rem) and (max-width:80rem)',
-    mediumDesktop: '@media (min-width:56.3125rem) and (max-width:75rem)',
     compact: '@media (max-width:73.75rem)',
     smallDesktop: '@media (min-width:56.3125rem) and (max-width:70.625rem)',
     smallStudio: '@media (max-width:66.875rem)',

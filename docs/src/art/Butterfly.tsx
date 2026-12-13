@@ -1,8 +1,14 @@
 'use client'
+import { useState } from 'react'
 import { useInk } from '@/components/hero'
 import { css } from '@tokenami/css'
+
 export function Butterfly() {
-  const ink = useInk()
+  const hoverInk = useInk()
+  const [hovered, setHovered] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const preview = hovered || focused
+  const ink = preview ? hoverInk : 'coral'
   return (
     <svg
       className="butterflyArt"
@@ -17,12 +23,11 @@ export function Butterfly() {
         '--overflow': 'visible',
         '--pointer-events': 'none',
         '--position': 'relative',
-        '--z-index': -1,
       })}
       viewBox="720 149 624 624"
       width="624"
       height="624"
-      aria-hidden="true"
+      role="presentation"
     >
       <defs>
         <filter id="pulp" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">
@@ -453,7 +458,28 @@ export function Butterfly() {
           />
         </g>
         <ellipse transform="translate(1056 705) scale(242 56)" rx="1" ry="1" fill="url(#g4)" />
-        <g id="Butterfly" transform="translate(1051 461) rotate(-16) scale(.97)">
+        <g
+          id="Butterfly"
+          transform="translate(1051 461) rotate(-16) scale(.97)"
+          role="img"
+          aria-label={`Origami butterfly. Hover, focus or hold to preview ${hoverInk}.`}
+          tabIndex={0}
+          onPointerEnter={() => setHovered(true)}
+          onPointerLeave={() => setHovered(false)}
+          onPointerCancel={() => setHovered(false)}
+          onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
+          onBlur={() => setFocused(false)}
+          style={css(
+            {
+              '--pointer-events': 'auto',
+              '--focus_outline': '0.125rem solid var(--color_peach)',
+              '--focus_outline-offset': '0.25rem',
+              '--motion_transition': 'filter .3s',
+            },
+            // Coral is also the resting colour. Lift its highlights during the preview.
+            preview && ink === 'coral' && { '--filter': 'brightness(1.12) saturate(.85)' },
+          )}
+        >
           <g transform="scale(-1.02 .98) skewX(-3)">
             <path d="M0 -14L181 22L218 142L132 216L47 176Z" fill="url(#g6)" />
             <path d="M0 -14L218 142L132 216Z" fill="url(#g7)" />
