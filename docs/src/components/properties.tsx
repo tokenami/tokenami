@@ -762,8 +762,9 @@ export function Properties({ children }: { children: ReactNode }) {
             })}
           >
             tokenami.config.ts
-          </code>
-          . These examples for fluid type and gradient stops aren’t built into Tokenami.
+          </code>{' '}
+          to control which theme tokens they accept. Here we use them to set the font size range
+          and the color of each gradient stop.
         </p>
       </header>
       <div
