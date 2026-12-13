@@ -434,7 +434,7 @@ function Boat() {
           Gradient stops
         </h3>
         <p style={descriptionStyle}>
-          Choose a color for each stop in the code.
+          Choose a colour for each stop in the code.
         </p>
       </header>
       <div
@@ -520,7 +520,7 @@ function Boat() {
           type="button"
           disabled={stops.every((k) => palette[k] === defaults[k])}
           onClick={reset}
-          aria-label="Reset gradient colors"
+          aria-label="Reset gradient colours"
         >
           <svg
             style={css({ '--width': '1rem', '--height': '1rem' })}
@@ -660,7 +660,7 @@ function Boat() {
               <em style={stringLiteralStyle}>
                 'var(--gradient-color_
                 <Pick
-                  label={k + ' color token'}
+                  label={k + ' colour token'}
                   value={palette[k]}
                   chip={colors[palette[k]]}
                   options={colors}
@@ -723,7 +723,7 @@ export function Properties({ children }: { children: ReactNode }) {
           }}
         >
           Define your own custom properties in <Demo.Code>tokenami.config.ts</Demo.Code> to control
-          which theme tokens they accept. Here we use them to set the font size range and the color
+          which theme tokens they accept. Here we use them to set the font size range and the colour
           of each gradient stop.
         </Demo.Description>
       </header>

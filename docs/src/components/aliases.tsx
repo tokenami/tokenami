@@ -395,7 +395,7 @@ function AliasPreview() {
         <div style={css({ '--width': 'min(100%,24.5rem)', '--container-type': 'inline-size' })}>
           <div
             dir={rtl ? 'rtl' : 'ltr'}
-            lang={rtl ? 'ar' : 'en'}
+            lang={rtl ? 'ar' : 'en-GB'}
             style={css({
               '--display': 'flex',
               '--align-items': 'center',

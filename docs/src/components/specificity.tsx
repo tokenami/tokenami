@@ -82,7 +82,18 @@ const Context = createContext<ReturnType<typeof useStates> | null>(null)
 export function Root({ children }: React.PropsWithChildren) {
   const state = useStates()
   return (
-    <Demo.Root id="specificity" aria-labelledby="specificTitle">
+    <Demo.Root
+      id="specificity"
+      aria-labelledby="specificTitle"
+      style={{
+        '--display': 'grid',
+        '--grid-template-columns': 'minmax(0,1fr) auto',
+        '--column-gap': 10,
+        '--row-gap': 9,
+        '--stack_grid-template-columns': '100%',
+        '--stack_row-gap': 5,
+      }}
+    >
       <header>
         <Demo.Title id="specificTitle">Scale without specificity creep</Demo.Title>
         <Demo.Description>
@@ -91,7 +102,7 @@ export function Root({ children }: React.PropsWithChildren) {
           conditions you add in the future.
         </Demo.Description>
       </header>
-      <Context.Provider value={state}>{children}</Context.Provider>{' '}
+      <Context.Provider value={state}>{children}</Context.Provider>
     </Demo.Root>
   )
 }
@@ -102,11 +113,14 @@ export function Controls() {
     <div
       style={css({
         '--display': 'flex',
-        '--align-items': 'center',
-        '--justify-content': 'flex-start',
-        '--gap': 5,
-        '--margin': '1.75rem 0 2.25rem',
-        '--stack_gap': 3,
+        '--flex-direction': 'column',
+        '--align-items': 'flex-start',
+        '--align-self': 'center',
+        '--justify-self': 'end',
+        '--font-size': 'var(--font-size_description)',
+        '--gap': 2,
+        '--stack_flex-direction': 'row',
+        '--stack_gap': 5,
       })}
       role="group"
       aria-label="Preview button states"
@@ -127,6 +141,7 @@ export function Panels({ children }: React.PropsWithChildren) {
     <div
       style={css({
         '--display': 'grid',
+        '--grid-column': '1 / -1',
         '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
         '--stack_grid-template-columns': '100%',
         '--gap': 5.5,
@@ -160,7 +175,7 @@ export function Plain() {
             status(cssWin),
           )}
         >
-          {cssWin} color
+          {cssWin} colour
         </span>
       </h3>
       <div style={css({ '--stack_height': '6.875rem' }, stage)}>
@@ -168,7 +183,7 @@ export function Plain() {
       </div>
       <div style={detailsStyle}>
         <div style={metricStyle}>
-          Hover color specificity{' '}
+          Hover colour specificity{' '}
           <span style={weightsStyle}>
             <i style={activeBarStyle}></i>
             <i style={activeBarStyle}></i>
@@ -212,7 +227,7 @@ export function Tokenami() {
             status(tkWin),
           )}
         >
-          {tkWin} color
+          {tkWin} colour
         </span>
       </h3>
       <div style={css({ '--stack_height': '6.875rem' }, stage)}>
@@ -220,7 +235,7 @@ export function Tokenami() {
       </div>
       <div style={detailsStyle}>
         <div style={metricStyle}>
-          Color rule specificity{' '}
+          Colour rule specificity{' '}
           <span style={weightsStyle}>
             <i
               style={css({

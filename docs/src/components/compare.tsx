@@ -31,7 +31,7 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
           </Demo.Title>
           <Demo.Description style={{ '--max-width': '32em', '--line-height': 1.5 }}>
             This link uses a class for the hover state and <Demo.Code>--accent</Demo.Code> for the
-            color. Toggle to Tokenami to see how <Demo.Code>--hover_color</Demo.Code> combines both.
+            colour. Toggle to Tokenami to see how <Demo.Code>--hover_color</Demo.Code> combines both.
           </Demo.Description>
         </div>
         <div
