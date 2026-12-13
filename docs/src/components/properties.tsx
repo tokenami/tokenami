@@ -745,7 +745,7 @@ export function Properties({ children }: { children: ReactNode }) {
         <p
           style={css({
             '--margin': '0.9375rem auto 0',
-            '--max-width': '42em',
+            '--max-width': '50em',
             '--color': 'var(--color_dim)',
             '--font-size': 'var(--font-size_description)',
             '--letter-spacing': 'var(--tracking_copy)',
