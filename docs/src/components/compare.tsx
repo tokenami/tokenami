@@ -131,7 +131,7 @@ export function Intro() {
               '--color': 'var(--color_prop)',
               '--font-size': 'var(--font-size_md)',
             },
-            after && { '--color': 'var(--color_peach)' },
+            !after && { '--color': 'var(--color_peach)' },
           )}
         >
           {after ? 'Tokenami' : 'Classes'}
@@ -251,7 +251,7 @@ export function DocsLink() {
               '--color': 'var(--color_prop)',
               '--font-size': 'var(--font-size_md)',
             },
-            after && { '--color': 'var(--color_peach)' },
+            !after && { '--color': 'var(--color_peach)' },
           )}
         >
           {after ? 'Tokenami' : 'Classes'}
@@ -440,11 +440,11 @@ const codeLine = {
 } as const
 
 const codeLineStyle = css(codeLine)
-const classesLineStyle = css(codeLine, {
+const tokenamiLineStyle = css(codeLine, {
   '--background': 'var(--color_demoHighlight)',
   '--box-shadow': 'inset 0.1875rem 0 var(--color_prop)',
 })
-const tokenamiLineStyle = css(codeLine, {
+const classesLineStyle = css(codeLine, {
   '--background': 'var(--color_soft)',
   '--box-shadow': 'inset 0.1875rem 0 var(--color_peach)',
 })
