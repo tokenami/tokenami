@@ -25,6 +25,7 @@ function Menu({
   return (
     <button
       inert
+      className={cn(className)}
       data-hover={hovered ? '' : undefined}
       data-focus={focused ? '' : undefined}
       style={sx(
