@@ -285,10 +285,67 @@ function FoldingTitle({ className, style, ...props }: TokenamiStyle<ComponentPro
   return <h2 {...props} className={cn(className)} style={sx(style)} />
 }
 
+const resetButton = css.compose({
+  '--background': 'var(--color_demoReset)',
+  '--border': 'var(--border_demoOverlay)',
+  '--font-weight': 'var(--weight_medium)',
+  '--font-size': 'var(--font-size_sm)',
+  '--position': 'absolute',
+  '--display': 'inline-flex',
+  '--align-items': 'center',
+  '--justify-content': 'center',
+  '--color': 'var(--color_paper)',
+  '--text-decoration': 'none',
+  '--gap': 1.75,
+  '--font-family': 'var(--font_sans)',
+  '--padding-block': 1.75,
+  '--padding-inline': 3,
+  '--border-radius': 'var(--radius_md)',
+  '--z-index': '1',
+  '--right': '0.875rem',
+  '--top': '0.875rem',
+  '--box-shadow': '0 0.125rem 0.5rem #11072426',
+  '--backdrop-filter': 'blur(0.625rem)',
+  '--disabled_cursor': 'default',
+  '--disabled_background': 'var(--color_demoResetMuted)',
+  '--hover_background': 'var(--color_panel)',
+  '--hover_border-color': '#fff8',
+  '--smallEditor_top': '0.5625rem',
+  '--smallEditor_right': '0.5625rem',
+  '--smallEditor_font-size': 'var(--font-size_2xs)',
+  '--smallEditor_gap': 1.25,
+  '--smallEditor_padding-block': 1.5,
+  '--smallEditor_padding-inline': 2.25,
+})
+
+function ResetButton({ className, style, ...props }: TokenamiStyle<ComponentProps<'button'>>) {
+  const [cn, sx] = resetButton()
+  return (
+    <button {...props} type="button" className={cn(className)} style={sx(style)}>
+      <svg
+        style={css({ '--width': '1rem', '--height': '1rem' })}
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 3v5h5M3 8a7.2 7.2 0 1 1 .1 4.5" />
+      </svg>
+      Reset
+    </button>
+  )
+}
+
+const defaultMin = '2xl'
+const defaultMax = '6xl'
+
 function Fluid() {
-  const { width } = useRequiredContext(Context)
-  const [min, setMin] = useState<Size>('2xl')
-  const [max, setMax] = useState<Size>('6xl')
+  const { width, split, setSplit } = useRequiredContext(Context)
+  const [min, setMin] = useState<Size>(defaultMin)
+  const [max, setMax] = useState<Size>(defaultMax)
   const heading = useRef<HTMLHeadingElement>(null)
   const [px, setPx] = useState(0)
   useEffect(() => {
@@ -370,7 +427,15 @@ function Fluid() {
         >
           Crane folding
         </FoldingTitle>
-
+        <ResetButton
+          aria-label="Reset fluid type"
+          disabled={min === defaultMin && max === defaultMax && split === 0.5}
+          onClick={() => {
+            setMin(defaultMin)
+            setMax(defaultMax)
+            setSplit(0.5)
+          }}
+        />
         <div
           style={css({
             '--display': 'none',
@@ -513,58 +578,11 @@ function Boat() {
           />
           <FoldingTitle>Boat folding</FoldingTitle>
         </div>
-        <button
-          style={css({
-            '--background': 'var(--color_demoReset)',
-            '--border': 'var(--border_demoOverlay)',
-            '--font-weight': 'var(--weight_medium)',
-            '--font-size': 'var(--font-size_sm)',
-            '--position': 'absolute',
-            '--display': 'inline-flex',
-            '--align-items': 'center',
-            '--justify-content': 'center',
-            '--color': 'var(--color_paper)',
-            '--text-decoration': 'none',
-            '--gap': 1.75,
-            '--font': 'inherit',
-            '--padding-block': 1.75,
-            '--padding-inline': 3,
-            '--border-radius': 'var(--radius_md)',
-            '--z-index': '1',
-            '--right': '0.875rem',
-            '--top': '0.875rem',
-            '--box-shadow': '0 0.125rem 0.5rem #11072426',
-            '--backdrop-filter': 'blur(0.625rem)',
-            '--disabled_cursor': 'default',
-            '--disabled_background': 'var(--color_demoResetMuted)',
-            '--hover_background': 'var(--color_panel)',
-            '--hover_border-color': '#fff8',
-            '--smallEditor_top': '0.5625rem',
-            '--smallEditor_right': '0.5625rem',
-            '--smallEditor_font-size': 'var(--font-size_2xs)',
-            '--smallEditor_gap': 1.25,
-            '--smallEditor_padding-block': 1.5,
-            '--smallEditor_padding-inline': 2.25,
-          })}
-          type="button"
+        <ResetButton
           disabled={stops.every((k) => palette[k] === defaults[k])}
           onClick={reset}
           aria-label="Reset gradient colours"
-        >
-          <svg
-            style={css({ '--width': '1rem', '--height': '1rem' })}
-            viewBox="0 0 20 20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.6"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            aria-hidden="true"
-          >
-            <path d="M3 3v5h5M3 8a7.2 7.2 0 1 1 .1 4.5" />
-          </svg>
-          Reset
-        </button>
+        />
       </div>
       <Editor
         name="Boat.tsx"
