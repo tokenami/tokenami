@@ -64,6 +64,11 @@ const popup = css.compose({
   '--overflow': 'auto',
 })
 const item = css.compose({
+  '--highlight_background': 'var(--color_hover)',
+  '--highlight_outline': 'none',
+  '--chosen_color': 'var(--color_lightCoral)',
+  '--unavailable_opacity': 0.45,
+  '--unavailable_cursor': 'default',
   '--display': 'flex',
   '--gap': 3.5,
   '--justify-content': 'space-between',

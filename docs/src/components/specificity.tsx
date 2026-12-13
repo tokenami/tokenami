@@ -4,7 +4,6 @@ import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
 import { css, type TokenamiStyle } from '@/css'
 import { Panel } from './panel'
-import { section } from '@/css'
 
 const stage = css({
   '--display': 'grid',
@@ -28,7 +27,16 @@ function Menu({
       className={cn(tokenami ? 'tkMenu' : 'plainMenu', className)}
       data-hover={hovered ? '' : undefined}
       data-focus={focused ? '' : undefined}
-      style={sx(style)}
+      style={sx(
+        !tokenami && {
+          '--color': hovered
+            ? 'var(--color_demoHover)'
+            : focused
+              ? 'var(--color_plum)'
+              : 'var(--color_paper)',
+        },
+        style,
+      )}
     >
       Menu
       <svg
@@ -66,10 +74,34 @@ const Context = createContext<ReturnType<typeof useStates> | null>(null)
 export function Root({ children }: React.PropsWithChildren) {
   const state = useStates()
   return (
-    <section style={section} id="specificity" aria-labelledby="specificTitle">
+    <section
+      style={css({ '--padding': 'var(--space_section)' })}
+      id="specificity"
+      aria-labelledby="specificTitle"
+    >
       <header>
-        <h2 id="specificTitle">Scale without specificity creep</h2>
-        <p>
+        <h2
+          style={css({
+            '--margin': '0',
+            '--font-size': 'var(--font-size_title)',
+            '--line-height': '1.14',
+            '--font-weight': 'var(--weight_title)',
+            '--letter-spacing': 'var(--tracking_title)',
+          })}
+          id="specificTitle"
+        >
+          Scale without specificity creep
+        </h2>
+        <p
+          style={css({
+            '--margin': '0.9375rem 0 0',
+            '--color': 'var(--color_dim)',
+            '--font-size': 'var(--font-size_description)',
+            '--letter-spacing': 'var(--tracking_copy)',
+            '--max-width': '52.8125rem',
+            '--text-wrap': 'pretty',
+          })}
+        >
           Define selectors in your Tokenami config to flatten their specificity. When multiple
           selectors set the same property, the last match in your theme wins, even as you add
           conditions.
@@ -83,9 +115,22 @@ export function Root({ children }: React.PropsWithChildren) {
 export function Controls() {
   const { hovered, focused, setHovered, setFocused } = useRequiredContext(Context)
   return (
-    <div className="toggles" role="group" aria-label="Preview button states">
-      <label>
+    <div
+      style={css({
+        '--display': 'flex',
+        '--align-items': 'center',
+        '--justify-content': 'flex-start',
+        '--gap': 5,
+        '--margin': '1.75rem 0 2.25rem',
+        '--stack_gap': 3,
+      })}
+      className="toggles"
+      role="group"
+      aria-label="Preview button states"
+    >
+      <label style={switchLabelStyle}>
         <input
+          style={switchInputStyle}
           type="checkbox"
           id="hovered"
           checked={hovered}
@@ -93,8 +138,9 @@ export function Controls() {
         />
         Hover
       </label>
-      <label>
+      <label style={switchLabelStyle}>
         <input
+          style={switchInputStyle}
           type="checkbox"
           id="focused"
           checked={focused}
@@ -125,31 +171,48 @@ export function Plain() {
   const cssWin = hovered ? 'Hover' : focused ? 'Focus' : 'Base'
   return (
     <Panel>
-      <h3>
+      <h3 style={demoTitleStyle}>
         Plain CSS{' '}
-        <span id="cssWin" aria-live="polite" style={status(cssWin)}>
+        <span
+          id="cssWin"
+          aria-live="polite"
+          style={css(
+            {
+              '--font-size': 'var(--font-size_md)',
+              '--letter-spacing': 'var(--tracking_normal)',
+              '--before_content': "''",
+              '--before_display': 'inline-block',
+              '--before_border-radius': 'var(--radius_round)',
+              '--before_width': '0.5rem',
+              '--before_height': '0.5rem',
+              '--before_background': 'var(--color_current)',
+              '--before_margin-right': '0.5rem',
+            },
+            status(cssWin),
+          )}
+        >
           {cssWin} color
         </span>
       </h3>
-      <div className="stage" id="cssStage" style={stage}>
+      <div className="stage" id="cssStage" style={css({ '--stack_height': '6.875rem' }, stage)}>
         <Menu hovered={hovered} focused={focused} tokenami={false} />
       </div>
-      <div className="details">
-        <div className="metric">
+      <div style={detailsStyle} className="details">
+        <div style={metricStyle} className="metric">
           Hover color specificity{' '}
-          <span id="weights">
-            <i></i>
-            <i></i>
-            <i></i>
-            <b>0,2,0</b>
+          <span style={weightsStyle} id="weights">
+            <i style={activeBarStyle}></i>
+            <i style={activeBarStyle}></i>
+            <i style={inactiveBarStyle}></i>
+            <b style={scoreStyle}>0,2,0</b>
           </span>
         </div>
-        <pre id="cssCode">
-          <mark>{':not(:disabled)'}</mark>
+        <pre style={sourceBlockStyle} id="cssCode">
+          <mark style={highlightStyle}>{':not(:disabled)'}</mark>
           {':hover {\n  color: '}
-          <em>{'coral'}</em>
+          <em style={stringLiteralStyle}>{'coral'}</em>
           {';\n}\n\n:focus {\n  color: '}
-          <em>{'plum'}</em>
+          <em style={stringLiteralStyle}>{'plum'}</em>
           {';\n}'}
         </pre>
       </div>
@@ -161,32 +224,56 @@ export function Tokenami() {
   const tkWin = focused ? 'Focus' : hovered ? 'Hover' : 'Base'
   return (
     <Panel>
-      <h3>
+      <h3 style={demoTitleStyle}>
         Tokenami{' '}
-        <span id="tkWin" aria-live="polite" style={status(tkWin)}>
+        <span
+          id="tkWin"
+          aria-live="polite"
+          style={css(
+            {
+              '--font-size': 'var(--font-size_md)',
+              '--letter-spacing': 'var(--tracking_normal)',
+              '--before_content': "''",
+              '--before_display': 'inline-block',
+              '--before_border-radius': 'var(--radius_round)',
+              '--before_width': '0.5rem',
+              '--before_height': '0.5rem',
+              '--before_background': 'var(--color_current)',
+              '--before_margin-right': '0.5rem',
+            },
+            status(tkWin),
+          )}
+        >
           {tkWin} color
         </span>
       </h3>
-      <div className="stage" id="tkStage" style={stage}>
+      <div className="stage" id="tkStage" style={css({ '--stack_height': '6.875rem' }, stage)}>
         <Menu hovered={hovered} focused={focused} tokenami={true} />
       </div>
-      <div className="details">
-        <div className="metric">
+      <div style={detailsStyle} className="details">
+        <div style={metricStyle} className="metric">
           Color rule specificity{' '}
-          <span id="flat">
-            <i></i>
-            <i></i>
-            <i></i>
-            <b>0,1,0</b>
+          <span style={weightsStyle} id="flat">
+            <i
+              style={css({
+                '--width': '1.375rem',
+                '--height': '0.375rem',
+                '--border-radius': 'var(--radius_meter)',
+                '--background': 'var(--color_mint)',
+              })}
+            ></i>
+            <i style={inactiveBarStyle}></i>
+            <i style={inactiveBarStyle}></i>
+            <b style={scoreStyle}>0,1,0</b>
           </span>
         </div>
-        <pre id="tkCode">
+        <pre style={sourceBlockStyle} id="tkCode">
           {"selectors: {\n  hover: '&"}
-          <mark>{':not(:disabled)'}</mark>
+          <mark style={highlightStyle}>{':not(:disabled)'}</mark>
           {":hover',\n  focus: '&:focus',\n}\n\ncss({\n  '--hover_color': "}
-          <em>{"'coral'"}</em>
+          <em style={stringLiteralStyle}>{"'coral'"}</em>
           {",\n  '--focus_color': "}
-          <em>{"'plum'"}</em>
+          <em style={stringLiteralStyle}>{"'plum'"}</em>
           {',\n})'}
         </pre>
       </div>
@@ -195,6 +282,11 @@ export function Tokenami() {
 }
 
 const menu = css.compose({
+  '--font': '550 var(--font-size_xl) var(--font_sans)',
+  '--background': 'var(--color_menu)',
+  '--border': 'var(--border_none)',
+  '--outline-offset': '0.3125rem',
+  '--keyboard_outline': '0.125rem solid #a6a9ff',
   '--display': 'inline-flex',
   '--gap': 1.5,
   '--padding-block': 3.75,
@@ -209,3 +301,110 @@ const menu = css.compose({
     },
   },
 })
+
+const switchLabelStyle = css({
+  '--cursor': 'pointer',
+  '--gap': 3,
+  '--min-height': '2rem',
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--flex-wrap': 'wrap',
+  '--justify-content': 'space-between',
+})
+
+const switchInputStyle = css({
+  '--width': '2rem',
+  '--height': '1.125rem',
+  '--border-radius': 'var(--radius_toggle)',
+  '--margin': '0',
+  '--background': 'var(--gradient_switchOff)',
+  '--appearance': 'none',
+  '--cursor': 'pointer',
+  '--checked_background': 'var(--gradient_switchOn)',
+  '--focus_outline': '0.125rem solid var(--color_coral)',
+  '--focus_outline-offset': '0.1875rem',
+})
+
+const demoTitleStyle = css({
+  '--font-size': 'var(--font-size_brandPhone)',
+  '--margin': '0',
+  '--padding-block': 4.5,
+  '--padding-inline': 6.5,
+  '--letter-spacing': 'var(--tracking_snug)',
+  '--font-weight': 'var(--weight_subheading)',
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--flex-wrap': 'wrap',
+  '--justify-content': 'space-between',
+  '--gap': 3,
+  '--stack_padding-block': 4.5,
+  '--stack_padding-inline': 4.5,
+})
+
+const detailsStyle = css({
+  '--padding': 'var(--space_detailsInset)',
+  '--stack_padding-block': 4.5,
+  '--stack_padding-inline': 4.5,
+})
+
+const metricStyle = css({
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--flex-wrap': 'wrap',
+  '--justify-content': 'space-between',
+  '--gap': 3,
+  '--stack_font-size': 'var(--font-size_md)',
+})
+
+const weightsStyle = css({
+  '--gap': 3,
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--flex-wrap': 'wrap',
+  '--justify-content': 'space-between',
+})
+
+const activeBarStyle = css({
+  '--width': '1.375rem',
+  '--height': '0.375rem',
+  '--border-radius': 'var(--radius_meter)',
+  '--background': 'var(--color_coral)',
+})
+
+const inactiveBarStyle = css({
+  '--width': '1.375rem',
+  '--height': '0.375rem',
+  '--border-radius': 'var(--radius_meter)',
+  '--background': 'var(--color_meter)',
+})
+
+const scoreStyle = css({
+  '--margin-left': '0.3125rem',
+  '--font': 'var(--font-size_md) monospace',
+})
+
+const sourceBlockStyle = css({
+  '--padding-block': 4.5,
+  '--padding-inline': 5,
+  '--margin': '1.125rem 0',
+  '--background': 'var(--color_code)',
+  '--border': 'var(--border_hover)',
+  '--border-radius': 'var(--radius_command)',
+  '--color': 'var(--color_syntax)',
+  '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
+  '--min-height': 'calc(13.95em + 2.375rem)',
+  '--white-space': 'pre-wrap',
+  '--overflow-wrap': 'anywhere',
+  '--margin-bottom': '0',
+  '--stack_padding-block': 3.5,
+  '--stack_padding-inline': 3.5,
+  '--stack_min-height': 'auto',
+})
+
+const highlightStyle = css({
+  '--color': 'var(--color_lightCoral)',
+  '--background': 'var(--color_soft)',
+  '--border-radius': 'var(--radius_meter)',
+})
+
+const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })

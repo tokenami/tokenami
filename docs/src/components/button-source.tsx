@@ -1,3 +1,4 @@
+import { css } from '@/css'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { ReactNode } from 'react'
@@ -20,7 +21,7 @@ export async function ButtonSource() {
         const kind = Object.entries(token.groups ?? {}).find(([, v]) => v !== undefined)?.[0]
         parts.push(
           line.slice(start, token.index),
-          <i key={token.index} className={kind}>
+          <i style={syntax.get(kind ?? '')} key={token.index} className={kind}>
             {token[0]}
           </i>,
         )
@@ -32,3 +33,14 @@ export async function ButtonSource() {
 
   return <Code rows={rows} />
 }
+
+const syntax = new Map([
+  ['string', css({ '--font-style': 'normal', '--color': 'var(--color_string)' })],
+  ['keyword', css({ '--font-style': 'normal', '--color': 'var(--color_keyword)' })],
+  ['tag', css({ '--font-style': 'normal', '--color': 'var(--color_tag)' })],
+  ['key', css({ '--font-style': 'normal', '--color': 'var(--color_tag)' })],
+  ['number', css({ '--font-style': 'normal', '--color': 'var(--color_tag)' })],
+  ['property', css({ '--font-style': 'normal', '--color': 'var(--color_prop)' })],
+  ['variable', css({ '--font-style': 'normal', '--color': 'var(--color_prop)' })],
+  ['call', css({ '--font-style': 'normal', '--color': 'var(--color_function)' })],
+])

@@ -33,17 +33,43 @@ export default function Home() {
             '--phone_width': '90%',
           })}
         >
-          <div className="heroNav">
+          <div
+            style={css({
+              '--min-height': 'clamp(5.125rem,6.94vw,6.25rem)',
+              '--justify-content': 'space-between',
+              '--border-bottom': '0.0625rem solid #f3dcd126',
+              '--display': 'flex',
+              '--align-items': 'center',
+              '--phone_min-height': '4.375rem',
+            })}
+            className="heroNav"
+          >
             <a
               className="brand"
               style={css({
+                '--gap': 2.75,
+                '--min-height': '2.75rem',
+                '--letter-spacing': 'var(--tracking_sample)',
+                '--line-height': '1.2',
+                '--font-weight': 'var(--weight_brand)',
+                '--color': 'inherit',
+                '--text-decoration': 'none',
+                '--display': 'flex',
+                '--align-items': 'center',
+                '--hover_background': 'var(--gradient_none)',
+                '--hover_color': 'var(--color_peach)',
+                '--phone_gap': 1.75,
                 '--font-size': 'var(--font-size_brand)',
                 '--tablet_font-size': 'var(--font-size_brandTablet)',
                 '--phone_font-size': 'var(--font-size_brandPhone)',
               })}
               href="#Hero"
             >
-              <svg aria-hidden="true" viewBox="69 36 68 135">
+              <svg
+                style={css({ '--width': '.66em', '--height': 'auto' })}
+                aria-hidden="true"
+                viewBox="69 36 68 135"
+              >
                 <rect
                   x="102.75"
                   y="70"
@@ -60,24 +86,57 @@ export default function Home() {
               </svg>
               Tokenami
             </a>
-            <nav aria-label="Main">
-              <a href="#compare">Examples</a>
-              <span className="navDivider" aria-hidden="true"></span>
+            <nav
+              style={css({
+                '--gap': 'var(--space_navigation)',
+                '--display': 'flex',
+                '--align-items': 'center',
+                '--phone_font-size': 'var(--font-size_sm)',
+                '--phone_gap': 3.5,
+              })}
+              aria-label="Main"
+            >
+              <a style={navLinkStyle} href="#compare">
+                Examples
+              </a>
+              <span
+                style={css({
+                  '--height': '1.4375rem',
+                  '--border-left': '0.0625rem solid #fff5e836',
+                })}
+                className="navDivider"
+                aria-hidden="true"
+              ></span>
               <a
+                style={navLinkStyle}
                 className="github"
                 aria-label="GitHub"
                 href="https://github.com/tokenami/tokenami"
                 target="_blank"
                 rel="noopener"
               >
-                <svg className="githubIcon" viewBox="0 0 24 24" aria-hidden="true">
+                <svg
+                  style={css({ '--width': '1.5rem', '--height': 'auto' })}
+                  className="githubIcon"
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                >
                   <path
                     fill="#fff5e8"
                     d="M12 0A12 12 0 0 0 8.2 23.4Q9 23.6 9 22.8V20C5.6 20.7 5 18.4 5 18.4Q4.4 17 3.4 16.6Q3 16 4 16Q5.3 16 6.2 17.5Q7.2 19 9 18.2Q9 17.2 9.9 16.6C5.8 16 4 14.3 4 10.7Q4 8.6 5.6 7Q5 5.6 5.8 3.8Q7 3.5 9.3 5.1Q12 4.4 14.7 5.1Q17 3.5 18.2 3.8Q19 5.6 18.4 7Q20 8.6 20 10.7C20 14.3 18.2 16 14.1 16.6Q15 17.4 15 19V22.8Q15 23.6 15.8 23.4A12 12 0 0 0 12 0"
                   />
                 </svg>
-                <span>GitHub</span>
-                <svg className="external" viewBox="0 0 14 14" aria-hidden="true">
+                <span style={css({ '--phone_display': 'none' })}>GitHub</span>
+                <svg
+                  style={css({
+                    '--width': '0.8125rem',
+                    '--height': 'auto',
+                    '--phone_display': 'none',
+                  })}
+                  className="external"
+                  viewBox="0 0 14 14"
+                  aria-hidden="true"
+                >
                   <path
                     d="M2 12 12 2M3 2h9v9"
                     fill="none"
@@ -94,6 +153,8 @@ export default function Home() {
             <div
               className="frameworks"
               style={css({
+                '--display': 'flex',
+                '--align-items': 'center',
                 '--grid-area': 'frameworks',
                 '--color': 'var(--color_logos)',
                 '--gap': 'var(--space_logos)',
@@ -108,6 +169,11 @@ export default function Home() {
             >
               Works with
               <svg
+                style={css({
+                  '--width': 'min(60%,17.5rem)',
+                  '--height': 'auto',
+                  '--phone_width': 'min(65%,14.0625rem)',
+                })}
                 viewBox="195 780 280 39"
                 role="img"
                 aria-label="React, Vue, React Native, Solid and Qwik"
@@ -213,14 +279,21 @@ export default function Home() {
           </Specificity.Root>
           <footer
             style={css({
+              '--display': 'flex',
+              '--align-items': 'center',
+              '--flex-wrap': 'wrap',
+              '--justify-content': 'space-between',
+              '--gap': 3.0,
               '--border-top': 'var(--border_panel)',
               '--padding-top': 5,
               '--padding-bottom': 10,
               '--color': 'var(--color_footer)',
             })}
           >
-            <a href="#Hero">↑ &nbsp; Back to top</a>
-            <a href="https://github.com/tokenami/tokenami#installation">
+            <a style={footerLinkStyle} href="#Hero">
+              ↑ &nbsp; Back to top
+            </a>
+            <a style={footerLinkStyle} href="https://github.com/tokenami/tokenami#installation">
               Get started with Tokenami &nbsp; ↗
             </a>
           </footer>
@@ -229,3 +302,30 @@ export default function Home() {
     </>
   )
 }
+
+const navLinkStyle = css({
+  '--gap': 2.5,
+  '--min-height': '2.75rem',
+  '--letter-spacing': 'var(--tracking_nav)',
+  '--color': 'inherit',
+  '--text-decoration': 'none',
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--hover_background': 'var(--gradient_none)',
+  '--hover_color': 'var(--color_peach)',
+})
+
+const footerLinkStyle = css({
+  '--position': 'static',
+  '--display': 'inline-flex',
+  '--align-items': 'center',
+  '--justify-content': 'center',
+  '--color': 'inherit',
+  '--text-decoration': 'none',
+  '--gap': 2.25,
+  '--font': 'inherit',
+  '--padding-block': 2.75,
+  '--padding-inline': 4.0,
+  '--border-radius': 'var(--radius_md)',
+  '--hover_background': 'var(--color_hover)',
+})

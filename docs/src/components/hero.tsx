@@ -91,15 +91,42 @@ function HeroIntro() {
         '--tablet_text-align': 'center',
       })}
     >
-      <div className="typeTools">
+      <div
+        style={css({
+          '--font': 'clamp(0.75rem,.92vw,0.8125rem)/1.4 var(--font_mono)',
+          '--gap': 'var(--space_controls)',
+          '--color': 'var(--color_typeKey)',
+          '--flex-wrap': 'wrap',
+          '--display': 'flex',
+          '--align-items': 'center',
+          '--shortLabels_font-size': 'var(--font-size_xs)',
+          '--compact_font-size': 'var(--font-size_2xs)',
+          '--compact_gap': 3.5,
+          '--tablet_justify-content': 'center',
+          '--phone_gap': 4.5,
+        })}
+        className="typeTools"
+      >
         <TokenSelect.Root value={size} onValueChange={(v) => v && setSize(v)}>
-          <TokenSelect.Trigger id="pickSize" aria-label="Heading font size">
-            <span className="longKey">--font-size:</span>
-            <span className="shortKey">Size:</span>
-            <b>
-              <span className="valueWrap">var(--font-size_</span>
+          <TokenSelect.Trigger
+            style={typeControlStyle}
+            id="pickSize"
+            aria-label="Heading font size"
+          >
+            <span style={desktopTextStyle} className="longKey">
+              --font-size:
+            </span>
+            <span style={phoneTextStyle} className="shortKey">
+              Size:
+            </span>
+            <b style={tokenTextStyle}>
+              <span style={compactLabelStyle} className="valueWrap">
+                var(--font-size_
+              </span>
               <span id="sizeLabel">{size}</span>
-              <span className="valueWrap">)</span>
+              <span style={compactLabelStyle} className="valueWrap">
+                )
+              </span>
             </b>
           </TokenSelect.Trigger>
           <TokenSelect.Popup>
@@ -109,13 +136,25 @@ function HeroIntro() {
           </TokenSelect.Popup>
         </TokenSelect.Root>
         <TokenSelect.Root value={tracking} onValueChange={(v) => v && setTracking(v)}>
-          <TokenSelect.Trigger id="pickSpace" aria-label="Heading letter spacing">
-            <span className="longKey">--letter-spacing:</span>
-            <span className="shortKey">Tracking:</span>
-            <b>
-              <span className="valueWrap">var(--tracking_</span>
+          <TokenSelect.Trigger
+            style={typeControlStyle}
+            id="pickSpace"
+            aria-label="Heading letter spacing"
+          >
+            <span style={desktopTextStyle} className="longKey">
+              --letter-spacing:
+            </span>
+            <span style={phoneTextStyle} className="shortKey">
+              Tracking:
+            </span>
+            <b style={tokenTextStyle}>
+              <span style={compactLabelStyle} className="valueWrap">
+                var(--tracking_
+              </span>
               <span id="spaceLabel">{tracking}</span>
-              <span className="valueWrap">)</span>
+              <span style={compactLabelStyle} className="valueWrap">
+                )
+              </span>
             </b>
           </TokenSelect.Trigger>
           <TokenSelect.Popup>
@@ -130,7 +169,7 @@ function HeroIntro() {
         className={headingClass()}
         style={headingStyle(wide && { '--font-size': 'var(--font-size_wide)' })}
       >
-        Utility-first CSS <span>for dynamic UIs.</span>
+        Utility-first CSS <span style={css({ '--display': 'block' })}>for dynamic UIs.</span>
       </h1>
       <p
         style={css({
@@ -151,10 +190,28 @@ function HeroIntro() {
           '--phone_line-height': 1.48,
         })}
       >
-        Everything you love about <span className="phrase">utility-first CSS,</span> expressed
-        through type-safe CSS variables.
+        Everything you love about{' '}
+        <span style={css({ '--tablet_white-space': 'nowrap' })} className="phrase">
+          utility-first CSS,
+        </span>{' '}
+        expressed through type-safe CSS variables.
       </p>
-      <div className="heroActions">
+      <div
+        style={css({
+          '--gap': 3.5,
+          '--margin-top': 'var(--space_preview)',
+          '--flex-wrap': 'wrap',
+          '--display': 'flex',
+          '--align-items': 'center',
+          '--compact_gap': 2.5,
+          '--tablet_margin-top': 6.5,
+          '--tablet_justify-content': 'center',
+          '--phone_gap': 2.25,
+          '--phone_margin-top': 5.5,
+          '--narrow_flex-direction': 'column',
+        })}
+        className="heroActions"
+      >
         <a
           className={actionClass('startLink')}
           style={actionStyle()}
@@ -163,15 +220,39 @@ function HeroIntro() {
           rel="noopener"
         >
           Get started
-          <svg viewBox="0 0 22 18" aria-hidden="true">
+          <svg
+            style={css({ '--width': '1.375rem', '--height': 'auto', '--phone_width': '1rem' })}
+            viewBox="0 0 22 18"
+            aria-hidden="true"
+          >
             <path d="M1 9h20m-8 -8 8 8 -8 8" stroke="currentColor" fill="none" strokeWidth="1.8" />
           </svg>
         </a>
-        <div className="installBox">
+        <div
+          style={css({ '--position': 'relative', '--narrow_width': '100%' })}
+          className="installBox"
+        >
           <button
             id="install"
             onClick={copy}
             style={css({
+              '--padding-block': 0,
+              '--padding-inline': 4.75,
+              '--gap': 5.5,
+              '--color': 'var(--color_installText)',
+              '--text-align': 'left',
+              '--background': 'var(--color_install)',
+              '--border': 'var(--border_install)',
+              '--display': 'flex',
+              '--align-items': 'center',
+              '--compact_padding-block': 0,
+              '--compact_padding-inline': 3.25,
+              '--compact_gap': 3,
+              '--phone_padding-block': 0,
+              '--phone_padding-inline': 2.5,
+              '--phone_gap': 2.25,
+              '--narrow_width': '100%',
+              '--narrow_gap': 5.5,
               '--height': '3.75rem',
               '--justify-content': 'center',
               '--border-radius': 'var(--radius_lg)',
@@ -182,11 +263,25 @@ function HeroIntro() {
             type="button"
             aria-label="Copy both install commands for tokenami and @tokenami/css"
           >
-            <code>
-              <span>npm i -D tokenami</span>
-              <span>npm i @tokenami/css</span>
+            <code
+              style={css({
+                '--font': 'var(--font-size_md)/1.42 var(--font_mono)',
+                '--white-space': 'nowrap',
+                '--compact_font-size': 'var(--font-size_sm)',
+                '--smallDesktop_font-size': 'var(--font-size_xs)',
+                '--phone_font-size': 'var(--font-size_2xs)',
+              })}
+            >
+              <span style={captionStyle}>npm i -D tokenami</span>
+              <span style={captionStyle}>npm i @tokenami/css</span>
             </code>
             <svg
+              style={css({
+                '--width': '1.25rem',
+                '--height': 'auto',
+                '--color': 'var(--color_copyText)',
+                '--phone_width': '1rem',
+              })}
               aria-hidden="true"
               viewBox="0 0 21 22"
               stroke="currentColor"
@@ -226,6 +321,8 @@ function HeroPalette() {
     <div
       className="palette"
       style={css({
+        '--display': 'flex',
+        '--align-items': 'center',
         '--grid-area': 'palette',
         '--justify-content': 'center',
         '--gap': 4,
@@ -235,11 +332,30 @@ function HeroPalette() {
         '--tablet_margin-top': 2.5,
       })}
     >
-      <div className="swatches" role="group" aria-label="Butterfly and Get started colour">
+      <div
+        style={css({ '--display': 'flex', '--align-items': 'center' })}
+        className="swatches"
+        role="group"
+        aria-label="Butterfly and Get started colour"
+      >
         {palette.map((key) => {
           const [cn, sx] = swatch({ ink: key })
           return (
             <button
+              style={css({
+                '--width': '2.4375rem',
+                '--height': '2.75rem',
+                '--position': 'relative',
+                '--display': 'grid',
+                '--place-items': 'center',
+                '--pressedRing_content': "''",
+                '--pressedRing_position': 'absolute',
+                '--pressedRing_width': '2.0625rem',
+                '--pressedRing_height': '2.0625rem',
+                '--pressedRing_border-radius': 'var(--radius_xs)',
+                '--pressedRing_border': 'var(--border_swatch)',
+                '--phone_width': '2.75rem',
+              })}
               key={key}
               aria-label={key}
               data-ink={key}
@@ -251,7 +367,32 @@ function HeroPalette() {
           )
         })}
       </div>
-      <code id="colourLabel" aria-live="polite">
+      <code
+        style={css({
+          '--font': 'var(--font-size_sm)/1.5rem var(--font_mono)',
+          '--color': 'var(--color_swatchLabel)',
+          '--padding-left': 5,
+          '--border-left': '0.0625rem solid #fff5e838',
+          '--midDesktop_padding-left': 3.5,
+          '--midDesktop_font-size': 'var(--font-size_xs)',
+          '--mediumDesktop_border': 'var(--border_none)',
+          '--mediumDesktop_padding-block': 0,
+          '--mediumDesktop_padding-inline': 0,
+          '--mediumDesktop_font-size': 'var(--font-size_xs)',
+          '--compact_font-size': 'var(--font-size_2xs)',
+          '--compact_padding-left': 3,
+          '--smallDesktop_border': 'var(--border_none)',
+          '--smallDesktop_padding-block': 0,
+          '--smallDesktop_padding-inline': 0,
+          '--phone_border': 'var(--border_none)',
+          '--phone_padding-block': 0,
+          '--phone_padding-inline': 0,
+          '--phone_font-size': 'var(--font-size_xs)',
+          '--narrow_font-size': 'var(--font-size_2xs)',
+        })}
+        id="colourLabel"
+        aria-live="polite"
+      >
         --background-color: var(--color_{ink})
       </code>
     </div>
@@ -283,6 +424,9 @@ const heading = css.compose({
 })
 
 const action = css.compose({
+  '--text-decoration': 'none',
+  '--display': 'flex',
+  '--align-items': 'center',
   '--background-image': 'var(--gradient_sheen)',
   '--color': 'var(--color_ink)',
   '--height': '3.75rem',
@@ -330,4 +474,47 @@ const swatch = css.compose({
       iris: { '--swatch': 'var(--color_iris)', '--fold': 'var(--color_irisFold)' },
     },
   },
+})
+
+export function useInk() {
+  return useRequiredContext(Context).ink
+}
+
+const typeControlStyle = css({
+  '--font': 'inherit',
+  '--color': 'inherit',
+  '--min-height': '2.625rem',
+  '--position': 'relative',
+  '--white-space': 'nowrap',
+  '--border-radius': 'var(--radius_toast)',
+  '--gap': 'var(--space_inline)',
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--within_outline': '0.0625rem solid var(--color_peach)',
+  '--within_outline-offset': '0.1875rem',
+  '--hover_background': 'var(--color_faintLine)',
+  '--after_content': "''",
+  '--after_width': '0.3125rem',
+  '--after_height': '0.3125rem',
+  '--after_border': 'var(--border_accentChevron)',
+  '--after_border-width': '0 0.09375rem 0.09375rem 0',
+  '--after_transform': 'translateY(-0.125rem) rotate(45deg)',
+  '--after_margin-right': '0.1875rem',
+})
+
+const desktopTextStyle = css({ '--phone_display': 'none' })
+
+const phoneTextStyle = css({ '--display': 'none', '--phone_display': 'inline' })
+
+const tokenTextStyle = css({
+  '--font-weight': 'var(--weight_regular)',
+  '--color': 'var(--color_tokenText)',
+})
+
+const compactLabelStyle = css({ '--shortLabels_display': 'none' })
+
+const captionStyle = css({
+  '--display': 'block',
+  '--before_content': "'$ '",
+  '--before_color': 'var(--color_mutedLabel)',
 })

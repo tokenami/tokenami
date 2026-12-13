@@ -55,18 +55,79 @@ export function Root({ children }: React.PropsWithChildren) {
       })}
       aria-label="From classes to properties"
     >
-      <header>
+      <header
+        style={css({
+          '--display': 'flex',
+          '--align-items': 'center',
+          '--justify-content': 'space-between',
+          '--gap': 6,
+          '--flex-wrap': 'wrap',
+          '--margin-bottom': '2.625rem',
+        })}
+      >
         <div>
-          <h2>From classes to properties</h2>
-          <p>Pass a hover color through props. Watch what changes in the code.</p>
+          <h2
+            style={css({
+              '--margin': '0',
+              '--font-size': 'var(--font-size_title)',
+              '--font-weight': 'var(--weight_title)',
+              '--letter-spacing': 'var(--tracking_title)',
+              '--line-height': '1.14',
+            })}
+          >
+            From classes to properties
+          </h2>
+          <p
+            style={css({
+              '--font-size': 'var(--font-size_description)',
+              '--color': 'var(--color_dim)',
+              '--margin': '0.9375rem 0 0',
+              '--letter-spacing': 'var(--tracking_copy)',
+            })}
+          >
+            Pass a hover color through props. Watch what changes in the code.
+          </p>
         </div>
-        <div className="modes" role="group" aria-label="Styling approach">
-          <button id="before" aria-pressed={!after} onClick={() => choose(false)}>
+        <div
+          style={css({
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--background': 'var(--color_modeTrack)',
+            '--border': 'var(--border_header)',
+            '--border-radius': 'var(--radius_modes)',
+            '--padding-block': 1.5,
+            '--padding-inline': 1.5,
+            '--color': 'var(--color_installPrefix)',
+          })}
+          className="modes"
+          role="group"
+          aria-label="Styling approach"
+        >
+          <button
+            style={modeButtonStyle}
+            id="before"
+            aria-pressed={!after}
+            onClick={() => choose(false)}
+          >
             Classes
           </button>
-          <span aria-hidden="true">→</span>
-          <button id="after" aria-pressed={after} onClick={() => choose(true)}>
-            <svg viewBox="69 36 68 135" aria-hidden="true">
+          <span
+            style={css({ '--font-size': 'var(--font-size_brandTablet)', '--margin': '0 0.375rem' })}
+            aria-hidden="true"
+          >
+            →
+          </span>
+          <button
+            style={modeButtonStyle}
+            id="after"
+            aria-pressed={after}
+            onClick={() => choose(true)}
+          >
+            <svg
+              style={css({ '--width': '0.875rem', '--height': '1.625rem' })}
+              viewBox="69 36 68 135"
+              aria-hidden="true"
+            >
               <path
                 fill={'var(--color_lightCoral)' satisfies TokenValue<'color'>}
                 d="M102.75 70h33.4v33.4h-33.4Z"
@@ -80,7 +141,18 @@ export function Root({ children }: React.PropsWithChildren) {
           </button>
         </div>
       </header>
-      <div className="sources">
+      <div
+        style={css({
+          '--display': 'grid',
+          '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
+          '--background': 'var(--color_panel)',
+          '--border': 'var(--border_source)',
+          '--border-radius': 'var(--radius_panel)',
+          '--overflow': 'hidden',
+          '--stackSources_grid-template-columns': '100%',
+        })}
+        className="sources"
+      >
         <Context.Provider value={after}>{children}</Context.Provider>{' '}
       </div>
     </section>
@@ -91,100 +163,124 @@ export function Intro() {
   const after = use(Context)
   return (
     <article>
-      <h3>
-        Intro.jsx<small>{after ? 'Tokenami' : 'Classes'}</small>
+      <h3 style={fileHeadingStyle}>
+        Intro.jsx
+        <small
+          style={css(
+            {
+              '--margin-left': 'auto',
+              '--color': 'var(--color_prop)',
+              '--font-size': 'var(--font-size_md)',
+            },
+            after && { '--color': 'var(--color_lightCoral)' },
+          )}
+        >
+          {after ? 'Tokenami' : 'Classes'}
+        </small>
       </h3>
-      <pre hidden={after}>
-        <span className="ln">
-          <u>{'import'}</u>
+      <pre style={sourceBlockStyle} hidden={after}>
+        <span style={codeLineStyle} className="ln">
+          <u style={keywordStyle}>{'import'}</u>
           {' { '}
-          <b>{'DocsLink'}</b>
+          <b style={functionNameStyle}>{'DocsLink'}</b>
           {' } '}
-          <u>{'from'}</u> <i>{"'./DocsLink'"}</i>
+          <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'./DocsLink'"}</i>
         </span>
-        <span className="ln"></span>
-        <span className="ln">
-          <u>{'function'}</u> <b>{'Intro'}</b>
+        <span style={codeLineStyle} className="ln"></span>
+        <span style={codeLineStyle} className="ln">
+          <u style={keywordStyle}>{'function'}</u> <b style={functionNameStyle}>{'Intro'}</b>
           {'({ '}
-          <em>{'accent'}</em>
+          <em style={propertyNameStyle}>{'accent'}</em>
           {' }) {'}
         </span>
-        <span className="ln">
+        <span style={codeLineStyle} className="ln">
           {'  '}
-          <u>{'return'}</u>
+          <u style={keywordStyle}>{'return'}</u>
           {' ('}
         </span>
-        <span className="ln">
+        <span style={codeLineStyle} className="ln">
           {'    <'}
-          <b>{'DocsLink'}</b>
+          <b style={functionNameStyle}>{'DocsLink'}</b>
         </span>
-        <span className="ln">
+        <span style={codeLineStyle} className="ln">
           {'      '}
-          <em>{'href'}</em>
+          <em style={propertyNameStyle}>{'href'}</em>
           {'='}
-          <i>{'"/docs"'}</i>
+          <i style={stringLiteralStyle}>{'"/docs"'}</i>
         </span>
-        <span className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
           {'      '}
-          <em>{'className'}</em>
+          <em style={propertyNameStyle}>{'className'}</em>
           {'='}
-          <i>{'"hover:text-(color:--accent)"'}</i>
+          <i style={stringLiteralStyle}>{'"hover:text-(color:--accent)"'}</i>
         </span>
-        <span className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
           {'      '}
-          <em>{'style'}</em>
+          <em style={propertyNameStyle}>{'style'}</em>
           {'={{ '}
-          <i>{"'--accent'"}</i>
+          <i style={stringLiteralStyle}>{"'--accent'"}</i>
           {': '}
-          <em>{'accent'}</em>
+          <em style={propertyNameStyle}>{'accent'}</em>
           {' }}'}
         </span>
-        <span className="ln">{'    />'}</span>
-        <span className="ln">{'  )'}</span>
-        <span className="ln">{'}'}</span>
+        <span style={codeLineStyle} className="ln">
+          {'    />'}
+        </span>
+        <span style={codeLineStyle} className="ln">
+          {'  )'}
+        </span>
+        <span style={codeLineStyle} className="ln">
+          {'}'}
+        </span>
       </pre>
-      <pre hidden={!after}>
-        <span className="ln">
-          <u>{'import'}</u>
+      <pre style={sourceBlockStyle} hidden={!after}>
+        <span style={codeLineStyle} className="ln">
+          <u style={keywordStyle}>{'import'}</u>
           {' { '}
-          <b>{'DocsLink'}</b>
+          <b style={functionNameStyle}>{'DocsLink'}</b>
           {' } '}
-          <u>{'from'}</u> <i>{"'./DocsLink'"}</i>
+          <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'./DocsLink'"}</i>
         </span>
-        <span className="ln"></span>
-        <span className="ln">
-          <u>{'function'}</u> <b>{'Intro'}</b>
+        <span style={codeLineStyle} className="ln"></span>
+        <span style={codeLineStyle} className="ln">
+          <u style={keywordStyle}>{'function'}</u> <b style={functionNameStyle}>{'Intro'}</b>
           {'({ '}
-          <em>{'accent'}</em>
+          <em style={propertyNameStyle}>{'accent'}</em>
           {' }) {'}
         </span>
-        <span className="ln">
+        <span style={codeLineStyle} className="ln">
           {'  '}
-          <u>{'return'}</u>
+          <u style={keywordStyle}>{'return'}</u>
           {' ('}
         </span>
-        <span className="ln">
+        <span style={codeLineStyle} className="ln">
           {'    <'}
-          <b>{'DocsLink'}</b>
+          <b style={functionNameStyle}>{'DocsLink'}</b>
         </span>
-        <span className="ln">
+        <span style={codeLineStyle} className="ln">
           {'      '}
-          <em>{'href'}</em>
+          <em style={propertyNameStyle}>{'href'}</em>
           {'='}
-          <i>{'"/docs"'}</i>
+          <i style={stringLiteralStyle}>{'"/docs"'}</i>
         </span>
-        <span className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
           {'      '}
-          <em>{'style'}</em>
+          <em style={propertyNameStyle}>{'style'}</em>
           {'={{ '}
-          <i>{"'--hover_color'"}</i>
+          <i style={stringLiteralStyle}>{"'--hover_color'"}</i>
           {': '}
-          <em>{'accent'}</em>
+          <em style={propertyNameStyle}>{'accent'}</em>
           {' }}'}
         </span>
-        <span className="ln">{'    />'}</span>
-        <span className="ln">{'  )'}</span>
-        <span className="ln">{'}'}</span>
+        <span style={codeLineStyle} className="ln">
+          {'    />'}
+        </span>
+        <span style={codeLineStyle} className="ln">
+          {'  )'}
+        </span>
+        <span style={codeLineStyle} className="ln">
+          {'}'}
+        </span>
       </pre>
     </article>
   )
@@ -192,115 +288,243 @@ export function Intro() {
 export function DocsLink() {
   const after = use(Context)
   return (
-    <article>
-      <h3>
-        DocsLink.jsx<small>{after ? 'Tokenami' : 'Classes'}</small>
+    <article
+      style={css({
+        '--border-left': '0.0625rem solid var(--color_sourceLine)',
+        '--stackSources_border-left': '0',
+        '--stackSources_border-top': 'var(--border_source)',
+      })}
+    >
+      <h3 style={fileHeadingStyle}>
+        DocsLink.jsx
+        <small
+          style={css(
+            {
+              '--margin-left': 'auto',
+              '--color': 'var(--color_prop)',
+              '--font-size': 'var(--font-size_md)',
+            },
+            after && { '--color': 'var(--color_lightCoral)' },
+          )}
+        >
+          {after ? 'Tokenami' : 'Classes'}
+        </small>
       </h3>
-      <pre hidden={after}>
-        <span className="ln hi">
-          <u>{'import'}</u>
+      <pre style={sourceBlockStyle} hidden={after}>
+        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
+          <u style={keywordStyle}>{'import'}</u>
           {' { '}
-          <b>{'clsx'}</b>
+          <b style={functionNameStyle}>{'clsx'}</b>
           {' } '}
-          <u>{'from'}</u> <i>{"'clsx'"}</i>
+          <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'clsx'"}</i>
         </span>
-        <span className="ln"></span>
-        <span className="ln">
-          <u>{'export'}</u> <u>{'function'}</u> <b>{'DocsLink'}</b>
+        <span style={codeLineStyle} className="ln"></span>
+        <span style={codeLineStyle} className="ln">
+          <u style={keywordStyle}>{'export'}</u> <u style={keywordStyle}>{'function'}</u>{' '}
+          <b style={functionNameStyle}>{'DocsLink'}</b>
           {'({ '}
-          <em>{'href'}</em>
+          <em style={propertyNameStyle}>{'href'}</em>
           {', '}
-          <em>{'className'}</em>
+          <em style={propertyNameStyle}>{'className'}</em>
           {', '}
-          <em>{'style'}</em>
+          <em style={propertyNameStyle}>{'style'}</em>
           {' }) {'}
         </span>
-        <span className="ln">
+        <span style={codeLineStyle} className="ln">
           {'  '}
-          <u>{'return'}</u>
+          <u style={keywordStyle}>{'return'}</u>
           {' ('}
         </span>
-        <span className="ln">{'    <a'}</span>
-        <span className="ln">
+        <span style={codeLineStyle} className="ln">
+          {'    <a'}
+        </span>
+        <span style={codeLineStyle} className="ln">
           {'      '}
-          <em>{'href'}</em>
+          <em style={propertyNameStyle}>{'href'}</em>
           {'={'}
-          <em>{'href'}</em>
+          <em style={propertyNameStyle}>{'href'}</em>
           {'}'}
         </span>
-        <span className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
           {'      '}
-          <em>{'className'}</em>
+          <em style={propertyNameStyle}>{'className'}</em>
           {'={'}
-          <b>{'clsx'}</b>
+          <b style={functionNameStyle}>{'clsx'}</b>
           {'('}
-          <i>{"'inline-flex'"}</i>
+          <i style={stringLiteralStyle}>{"'inline-flex'"}</i>
           {', '}
-          <em>{'className'}</em>
+          <em style={propertyNameStyle}>{'className'}</em>
           {')}'}
         </span>
-        <span className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
           {'      '}
-          <em>{'style'}</em>
+          <em style={propertyNameStyle}>{'style'}</em>
           {'={'}
-          <em>{'style'}</em>
+          <em style={propertyNameStyle}>{'style'}</em>
           {'}'}
         </span>
-        <span className="ln">{'    >'}</span>
-        <span className="ln">{'      Read the docs'}</span>
-        <span className="ln">{'    </a>'}</span>
-        <span className="ln">{'  )'}</span>
-        <span className="ln">{'}'}</span>
-      </pre>
-      <pre hidden={!after}>
-        <span className="ln hi">
-          <u>{'import'}</u>
-          {' { '}
-          <b>{'css'}</b>
-          {' } '}
-          <u>{'from'}</u> <i>{"'@tokenami/css'"}</i>
+        <span style={codeLineStyle} className="ln">
+          {'    >'}
         </span>
-        <span className="ln"></span>
-        <span className="ln">
-          <u>{'export'}</u> <u>{'function'}</u> <b>{'DocsLink'}</b>
+        <span style={codeLineStyle} className="ln">
+          {'      Read the docs'}
+        </span>
+        <span style={codeLineStyle} className="ln">
+          {'    </a>'}
+        </span>
+        <span style={codeLineStyle} className="ln">
+          {'  )'}
+        </span>
+        <span style={codeLineStyle} className="ln">
+          {'}'}
+        </span>
+      </pre>
+      <pre style={sourceBlockStyle} hidden={!after}>
+        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
+          <u style={keywordStyle}>{'import'}</u>
+          {' { '}
+          <b style={functionNameStyle}>{'css'}</b>
+          {' } '}
+          <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'@tokenami/css'"}</i>
+        </span>
+        <span style={codeLineStyle} className="ln"></span>
+        <span style={codeLineStyle} className="ln">
+          <u style={keywordStyle}>{'export'}</u> <u style={keywordStyle}>{'function'}</u>{' '}
+          <b style={functionNameStyle}>{'DocsLink'}</b>
           {'({ '}
-          <em>{'href'}</em>
+          <em style={propertyNameStyle}>{'href'}</em>
           {', '}
-          <em>{'style'}</em>
+          <em style={propertyNameStyle}>{'style'}</em>
           {' }) {'}
         </span>
-        <span className="ln">
+        <span style={codeLineStyle} className="ln">
           {'  '}
-          <u>{'return'}</u>
+          <u style={keywordStyle}>{'return'}</u>
           {' ('}
         </span>
-        <span className="ln">{'    <a'}</span>
-        <span className="ln">
+        <span style={codeLineStyle} className="ln">
+          {'    <a'}
+        </span>
+        <span style={codeLineStyle} className="ln">
           {'      '}
-          <em>{'href'}</em>
+          <em style={propertyNameStyle}>{'href'}</em>
           {'={'}
-          <em>{'href'}</em>
+          <em style={propertyNameStyle}>{'href'}</em>
           {'}'}
         </span>
-        <span className="ln hi">
+        <span style={after ? tokenamiLineStyle : classesLineStyle} className="ln hi">
           {'      '}
-          <em>{'style'}</em>
+          <em style={propertyNameStyle}>{'style'}</em>
           {'={'}
-          <b>{'css'}</b>
+          <b style={functionNameStyle}>{'css'}</b>
           {'({ '}
-          <i>{"'--display'"}</i>
+          <i style={stringLiteralStyle}>{"'--display'"}</i>
           {': '}
-          <i>{"'inline-flex'"}</i>
+          <i style={stringLiteralStyle}>{"'inline-flex'"}</i>
           {' }, '}
-          <em>{'style'}</em>
+          <em style={propertyNameStyle}>{'style'}</em>
           {')}'}
         </span>
-        <span className="ln">{'    >'}</span>
-        <span className="ln">{'      Read the docs'}</span>
-        <span className="ln">{'    </a>'}</span>
-        <span className="ln">{'  )'}</span>
-        <span className="ln">{'}'}</span>
+        <span style={codeLineStyle} className="ln">
+          {'    >'}
+        </span>
+        <span style={codeLineStyle} className="ln">
+          {'      Read the docs'}
+        </span>
+        <span style={codeLineStyle} className="ln">
+          {'    </a>'}
+        </span>
+        <span style={codeLineStyle} className="ln">
+          {'  )'}
+        </span>
+        <span style={codeLineStyle} className="ln">
+          {'}'}
+        </span>
       </pre>
     </article>
   )
 }
+
+const modeButtonStyle = css({
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--justify-content': 'center',
+  '--gap': 2.5,
+  '--color': 'var(--color_paper)',
+  '--position': 'static',
+  '--font': '520 var(--font-size_lg) var(--font_sans)',
+  '--width': 'clamp(7.5rem,11.6vw,10.4375rem)',
+  '--height': '3.25rem',
+  '--pressed_background': 'var(--color_selectedMode)',
+  '--pressed_box-shadow': 'inset 0 0 0 0.0625rem #474d59',
+  '--phone_width': '33vw',
+  '--phone_height': '2.625rem',
+  '--phone_font-size': 'var(--font-size_md)',
+})
+
+const fileHeadingStyle = css({
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--margin': '0',
+  '--padding-block': 5,
+  '--padding-inline': 6.5,
+  '--border-bottom': '0.0625rem solid var(--color_sourceLine)',
+  '--font': '480 var(--font-size_lg) var(--font_sans)',
+  '--gap': 3.5,
+  '--before_content': "'</>'",
+  '--before_font': '600 var(--font-size_xl) monospace',
+  '--before_color': 'var(--color_angle)',
+  '--phone_padding-block': 4,
+  '--phone_padding-inline': 4,
+})
+
+const sourceBlockStyle = css({
+  '--min-height': '13lh',
+  '--margin': '0',
+  '--padding': 'var(--space_comparisonCodeInset)',
+  '--counter-reset': 'ln',
+  '--color': 'var(--color_syntax)',
+  '--font': 'min(1.065vw,0.9625rem)/1.92 var(--font_mono)',
+  '--white-space': 'pre-wrap',
+  '--overflow-wrap': 'anywhere',
+  '--motion_animation': 'revealCode .24s ease-out',
+  '--stackSources_font-size': 'var(--font-size_smallCode)',
+  '--phone_padding-block': 4,
+  '--phone_font-size': 'var(--font-size_compactCode)',
+})
+
+const codeLine = {
+  '--display': 'block',
+  '--position': 'relative',
+  '--padding-left': 'var(--space_indent)',
+  '--min-height': '1lh',
+  '--counter-increment': 'ln',
+  '--before_content': 'counter(ln)',
+  '--before_white-space': 'nowrap',
+  '--before_position': 'absolute',
+  '--before_right': '103%',
+  '--before_color': 'var(--color_lineNumber)',
+  '--before_font-size': 'var(--font-size_lineNumber)',
+  '--before_line-height': '2.23',
+} as const
+
+const codeLineStyle = css(codeLine)
+const classesLineStyle = css(codeLine, {
+  '--background': 'var(--color_highlight)',
+  '--box-shadow': 'inset 0.1875rem 0 var(--color_prop)',
+})
+const tokenamiLineStyle = css(codeLine, {
+  '--background': 'var(--color_soft)',
+  '--box-shadow': 'inset 0.1875rem 0 var(--color_lightCoral)',
+})
+
+const keywordStyle = css({ '--text-decoration': 'none', '--color': 'var(--color_keyword)' })
+
+const functionNameStyle = css({
+  '--font-weight': 'var(--weight_regular)',
+  '--color': 'var(--color_function)',
+})
+
+const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })
+
+const propertyNameStyle = css({ '--font-style': 'normal', '--color': 'var(--color_prop)' })

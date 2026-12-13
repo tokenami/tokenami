@@ -4,7 +4,6 @@ import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
 import { css } from '@/css'
 import { Panel } from './panel'
-import { section } from '@/css'
 
 const folds = [
   { name: 'Fox', accent: 'var(--color_tag)' },
@@ -15,13 +14,38 @@ const Context = createContext<[boolean, React.Dispatch<React.SetStateAction<bool
 export function Root({ children }: React.PropsWithChildren) {
   const state = useState(true)
   return (
-    <section style={section} id="keyboard" aria-labelledby="keyboardTitle">
+    <section
+      style={css({ '--padding': 'var(--space_section)' })}
+      id="keyboard"
+      aria-labelledby="keyboardTitle"
+    >
       <header>
-        <h2 id="keyboardTitle">Group selectors under one name</h2>
-        <p>
-          Define a group once and reuse it across components. For example, pair <code>:hover</code>{' '}
-          with <code>:focus-visible</code> so every <code>--hover_*</code> utility also styles
-          keyboard focus.
+        <h2
+          style={css({
+            '--margin': '0',
+            '--font-size': 'var(--font-size_title)',
+            '--line-height': '1.14',
+            '--font-weight': 'var(--weight_title)',
+            '--letter-spacing': 'var(--tracking_title)',
+          })}
+          id="keyboardTitle"
+        >
+          Group selectors under one name
+        </h2>
+        <p
+          style={css({
+            '--margin': '0.9375rem 0 0',
+            '--color': 'var(--color_dim)',
+            '--font-size': 'var(--font-size_description)',
+            '--letter-spacing': 'var(--tracking_copy)',
+            '--max-width': '54.0625rem',
+            '--text-wrap': 'pretty',
+          })}
+        >
+          Define a group once and reuse it across components. For example, pair{' '}
+          <code style={inlineCodeStyle}>:hover</code> with{' '}
+          <code style={inlineCodeStyle}>:focus-visible</code> so every{' '}
+          <code style={inlineCodeStyle}>--hover_*</code> utility also styles keyboard focus.
         </p>
       </header>
       <Panel
@@ -42,10 +66,23 @@ export function Root({ children }: React.PropsWithChildren) {
 export function Editor() {
   const [group, setGroup] = useRequiredContext(Context)
   return (
-    <div className="keyEditor">
-      <div className="keyBar">
-        <div>
+    <div
+      style={css({
+        '--border-right': '0.0625rem solid var(--color_line)',
+        '--background': 'var(--color_editor)',
+        '--stack_border': 'var(--border_none)',
+        '--stack_border-bottom': '0.0625rem solid var(--color_line)',
+      })}
+      className="keyEditor"
+    >
+      <div style={fileHeadingStyle} className="keyBar">
+        <div style={fileLabelStyle}>
           <svg
+            style={css({
+              '--width': '1.375rem',
+              '--height': '1.25rem',
+              '--smallPhone_display': 'none',
+            })}
             width="22"
             height="20"
             viewBox="0 0 22 20"
@@ -58,8 +95,32 @@ export function Editor() {
           </svg>
           tokenami.config.ts
         </div>
-        <label>
+        <label
+          style={css({
+            '--cursor': 'pointer',
+            '--gap': 3,
+            '--font': '400 var(--font-size_md) var(--font_sans)',
+            '--color': 'var(--color_dim)',
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--flex-wrap': 'wrap',
+            '--justify-content': 'space-between',
+            '--smallPhone_font-size': 'var(--font-size_sm)',
+          })}
+        >
           <input
+            style={css({
+              '--width': '2rem',
+              '--height': '1.125rem',
+              '--border-radius': 'var(--radius_toggle)',
+              '--margin': '0',
+              '--background': 'var(--gradient_switchOff)',
+              '--appearance': 'none',
+              '--cursor': 'pointer',
+              '--checked_background': 'var(--gradient_switchOn)',
+              '--focus_outline': '0.125rem solid var(--color_coral)',
+              '--focus_outline-offset': '0.1875rem',
+            })}
             type="checkbox"
             id="includeFocus"
             checked={group}
@@ -68,26 +129,97 @@ export function Editor() {
           Include focus
         </label>
       </div>
-      <div className="keyBody">
-        <pre>
-          <span>{'selectors'}</span>
+      <div
+        style={css({
+          '--padding': 'var(--space_keyboardBodyInset)',
+          '--background': 'var(--color_editor)',
+          '--smallKeyboard_padding-block': 6.25,
+          '--smallKeyboard_padding-inline': 4,
+          '--stack_padding-block': 5.5,
+          '--stack_padding-inline': 5.5,
+          '--smallPhone_padding-block': 4.5,
+          '--smallPhone_padding-inline': 3.25,
+        })}
+        className="keyBody"
+      >
+        <pre
+          style={css({
+            '--padding-block': 0,
+            '--padding-inline': 0,
+            '--margin': '0',
+            '--background': 'var(--gradient_none)',
+            '--border': 'var(--border_none)',
+            '--border-radius': 'var(--radius_command)',
+            '--color': 'var(--color_syntax)',
+            '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
+            '--min-height': '0',
+            '--white-space': 'pre-wrap',
+            '--overflow-wrap': 'anywhere',
+            '--line-height': '1.7',
+            '--font-size': 'var(--font-size_code)',
+            '--stack_padding-block': 3.5,
+            '--stack_padding-inline': 3.5,
+            '--stack_min-height': 'auto',
+            '--smallPhone_font-size': 'var(--font-size_2xs)',
+          })}
+        >
+          <span style={focusTextStyle}>{'selectors'}</span>
           {': {\n  hover: '}
-          <em>
+          <em style={stringLiteralStyle}>
             {"'&:hover"}
-            <mark id="focusEdit" hidden={!group}>
+            <mark
+              style={css({
+                '--color': 'var(--color_lightCoral)',
+                '--background': 'var(--color_soft)',
+                '--border-radius': 'var(--radius_meter)',
+              })}
+              id="focusEdit"
+              hidden={!group}
+            >
               {', &:focus-visible'}
             </mark>
             {"'"}
           </em>
           {',\n}'}
         </pre>
-        <div className="usageLabel">DownloadLink.tsx</div>
-        <pre>
-          <span>{'css'}</span>
+        <div
+          style={css({
+            '--font-size': 'var(--font-size_md)',
+            '--color': 'var(--color_mutedText)',
+            '--border-top': 'var(--border_rule)',
+            '--padding': 'var(--space_usageLabelInset)',
+            '--margin-top': 7,
+          })}
+          className="usageLabel"
+        >
+          DownloadLink.tsx
+        </div>
+        <pre
+          style={css({
+            '--padding-block': 0,
+            '--padding-inline': 0,
+            '--margin': '0',
+            '--background': 'var(--gradient_none)',
+            '--border': 'var(--border_none)',
+            '--border-radius': 'var(--radius_command)',
+            '--color': 'var(--color_syntax)',
+            '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
+            '--min-height': '6.8em',
+            '--white-space': 'pre-wrap',
+            '--overflow-wrap': 'anywhere',
+            '--line-height': '1.7',
+            '--font-size': 'var(--font-size_code)',
+            '--stack_padding-block': 3.5,
+            '--stack_padding-inline': 3.5,
+            '--stack_min-height': 'auto',
+            '--smallPhone_font-size': 'var(--font-size_2xs)',
+          })}
+        >
+          <span style={focusTextStyle}>{'css'}</span>
           {'({\n  '}
-          <em>{"'--hover_background'"}</em>
+          <em style={stringLiteralStyle}>{"'--hover_background'"}</em>
           {': accent,\n  '}
-          <em>{"'--hover_color'"}</em>
+          <em style={stringLiteralStyle}>{"'--hover_color'"}</em>
           {": 'var(--color_downloadInk)',\n})"}
         </pre>
       </div>
@@ -100,17 +232,42 @@ export function Preview() {
   const [focused, setFocused] = useState<string | null>(null)
   const active = Boolean(hovered || (group && focused))
   return (
-    <div className="keyPreview">
-      <div className="keyBar">
-        <div>
-          <i></i>Live preview
+    <div style={css({ '--display': 'flex', '--flex-direction': 'column' })} className="keyPreview">
+      <div style={fileHeadingStyle} className="keyBar">
+        <div style={fileLabelStyle}>
+          <i
+            style={css({
+              '--height': '0.5rem',
+              '--width': '0.5rem',
+              '--border-radius': 'var(--radius_round)',
+              '--background': 'var(--color_mint)',
+            })}
+          ></i>
+          Live preview
         </div>
       </div>
-      <div className="keySurface">
+      <div
+        style={css({
+          '--display': 'flex',
+          '--flex-direction': 'column',
+          '--justify-content': 'center',
+          '--align-items': 'center',
+          '--gap': 9,
+          '--padding': 'var(--space_keyboardSurfaceInset)',
+          '--flex': '1',
+          '--background': 'var(--gradient_cardDots)',
+          '--smallKeyboard_padding-block': 8,
+          '--smallKeyboard_padding-inline': 5,
+          '--stack_gap': 7,
+          '--smallPhone_padding-inline': 3.5,
+        })}
+        className="keySurface"
+      >
         <nav
           id="origamiLinks"
           aria-label="Download origami SVGs"
           style={css({
+            '--width': 'min(100%,32.5rem)',
             '--display': 'grid',
             '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
             '--gap': 'var(--space_downloads)',
@@ -188,8 +345,22 @@ export function Preview() {
             </a>
           ))}
         </nav>
-        <div className="keyReadout" aria-live="polite">
-          <span id="keySource">
+        <div
+          style={css({
+            '--font': 'var(--font-size_sm) var(--font_mono)',
+            '--color': 'var(--color_dim)',
+            '--justify-content': 'center',
+            '--gap': 3,
+            '--flex-wrap': 'wrap',
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--smallPhone_gap': 1.5,
+            '--smallPhone_font-size': 'var(--font-size_2xs)',
+          })}
+          className="keyReadout"
+          aria-live="polite"
+        >
+          <span style={css({ '--width': '20ch', '--text-align': 'right' })} id="keySource">
             {hovered
               ? hovered + ' :hover'
               : focused
@@ -197,7 +368,22 @@ export function Preview() {
                 : 'No active link'}
           </span>
           <span aria-hidden="true">→</span>Hover styles
-          <b id="keyState" data-on={active ? '' : undefined}>
+          <b
+            style={css({
+              '--font-weight': 'var(--weight_medium)',
+              '--color': 'var(--color_dim)',
+              '--background': 'var(--color_hover)',
+              '--padding-block': 0.75,
+              '--padding-inline': 2.25,
+              '--border-radius': 'var(--radius_tag)',
+              '--min-width': '2.8125rem',
+              '--text-align': 'center',
+              '--active_color': 'var(--color_string)',
+              '--active_background': 'var(--color_enabled)',
+            })}
+            id="keyState"
+            data-on={active ? '' : undefined}
+          >
             {active ? 'on' : 'off'}
           </b>
         </div>
@@ -205,3 +391,42 @@ export function Preview() {
     </div>
   )
 }
+
+const inlineCodeStyle = css({
+  '--font': '.92em var(--font_mono)',
+  '--color': 'var(--color_inlineCode)',
+  '--white-space': 'nowrap',
+})
+
+const fileHeadingStyle = css({
+  '--padding-block': 3.25,
+  '--padding-inline': 6.5,
+  '--min-height': '4.5rem',
+  '--justify-content': 'space-between',
+  '--border-bottom': '0.0625rem solid var(--color_line)',
+  '--font': '500 var(--font-size_lg) var(--font_sans)',
+  '--background': 'var(--color_panel)',
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--gap': 3,
+  '--smallKeyboard_padding-block': 3,
+  '--smallKeyboard_padding-inline': 4,
+  '--smallKeyboard_font-size': 'var(--font-size_md)',
+  '--stack_min-height': '3.875rem',
+  '--stack_flex-wrap': 'wrap',
+  '--smallPhone_gap': 1.75,
+  '--smallPhone_font-size': 'var(--font-size_sm)',
+  '--smallPhone_padding-block': 3,
+  '--smallPhone_padding-inline': 3,
+})
+
+const fileLabelStyle = css({
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--gap': 3,
+  '--smallPhone_gap': 1.5,
+})
+
+const focusTextStyle = css({ '--color': 'var(--color_focus)' })
+
+const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })

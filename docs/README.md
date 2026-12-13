@@ -29,12 +29,12 @@ The first command runs TypeScript and Tokenami's config checker. Next.js prerend
 - `src/app/page.tsx` is a Server Component. It renders the page, including the artwork, navigation and footer. Interactive demos use client components in `src/components`.
 - `src/components/button-source.tsx` reads and highlights the source of the live `Button.jsx` component on the server. `variants.tsx` handles size, tone and code visibility in the browser.
 - `.tokenami/tokenami.config.ts` defines the custom palette, grid, type scale, gradients, responsive rules, selectors and custom properties. The page uses `@tokenami/css` and the Tokenami CLI without a design system preset.
-- `src/css/shared.ts` defines reusable utility styles. `src/css/global.ts` collects the contextual selectors, media queries and artwork rules in the config's `globalStyles`.
+- Components colocate their Tokenami styles with JSX using `css` and `css.compose`. Only document defaults and font registration belong in `globalStyles`.
 - `pnpm --filter @tokenami/docs build:css` regenerates `src/app/tokenami.css` automatically before development and production builds. If a change to an imported config module isn't picked up, restart the dev command.
 
 ## Styling
 
-Use numeric spacing on properties configured for the grid. One step is `0.25rem`, so `'--padding-inline': 4` gives `1rem`. Global styles use the same scale through `grid(4)` in `src/css/units.ts`. Use the theme's font sizes and radii for shared values.
+Use numeric spacing on properties configured for the grid. One step is `0.25rem`, so `'--padding-inline': 4` gives `1rem`. Use the theme's font sizes and radii for shared values.
 
 The docs enable strict mode. Use `TokenValue<'color'>` for theme references in SVG attributes and `Variants<typeof recipe>` to derive component options from a `css.compose` recipe. The type check covers JSX as well as TSX.
 
