@@ -18,7 +18,7 @@ export function Compilation() {
           '--line-height': 1.14,
         })}
       >
-        Tell Tokenami what you’re styling.
+        Tell Tokenami what you're styling.
       </h2>
       <p
         style={css({
@@ -30,8 +30,8 @@ export function Compilation() {
           '--letter-spacing': 'var(--tracking_copy)',
         })}
       >
-        Intent-driven CSS compilation means your choice of API tells Tokenami what to extract at
-        build time and what can change at render time.
+        Intent-driven CSS compilation means your choice of API tells Tokenami how to generate CSS,
+        reducing repetition in both your markup and your stylesheet.
       </p>
       <Panel>
         <div
@@ -52,20 +52,29 @@ export function Compilation() {
             <dt style={source}>
               <code style={snippet}>
                 <span style={call}>css.compose</span>
-                {'({'}
-                <span style={css({ '--display': 'block' })}>
-                  {'  '}
-                  <span style={property}>'--hover_background'</span>
-                  {': '}
-                  <span style={value}>'var(--color_coral)'</span>
-                </span>
-                {'})'}
+                {'({\n  '}
+                <span style={property}>'--display'</span>
+                {': '}
+                <span style={value}>'inline-flex'</span>
+                {',\n  '}
+                <span style={property}>'--align-items'</span>
+                {': '}
+                <span style={value}>'center'</span>
+                {',\n  '}
+                <span style={property}>'--padding'</span>
+                {': '}
+                <span style={variable}>4</span>
+                {',\n  '}
+                <span style={property}>'--hover_background'</span>
+                {': '}
+                <span style={value}>'var(--color_coral)'</span>
+                {',\n})'}
               </code>
             </dt>
             <dd style={result}>
-              <strong style={label}>A component class</strong>
-              Tokenami extracts the button’s default hover color into a class shared by every
-              instance.
+              <h3 style={label}>Components that keep your markup lean.</h3>
+              Tokenami extracts component styles into a single reusable class, eliminating
+              repetitive lists of utility classes from your rendered HTML.
             </dd>
           </div>
           <div style={row}>
@@ -76,33 +85,13 @@ export function Compilation() {
                 <span style={property}>'--hover_background'</span>
                 {': '}
                 <span style={variable}>color</span>
-                {'\n})'}
+                {',\n})'}
               </code>
             </dt>
             <dd style={result}>
-              <strong style={label}>A reusable utility rule</strong>
-              One hover rule reads a CSS variable. Each element can supply its own color without
-              adding another rule.
-            </dd>
-          </div>
-          <div style={row}>
-            <dt style={source}>
-              <code style={snippet}>
-                {'<'}
-                <span style={call}>Button</span> <span style={variable}>style</span>
-                {'={{\n  '}
-                <span style={property}>'--hover_background'</span>
-                {': '}
-                <span style={variable}>color</span>
-                {'\n}} />'}
-              </code>
-            </dt>
-            <dd style={result}>
-              <strong style={label}>An inline override</strong>
-              <span>
-                The <code style={variable}>style</code> prop takes precedence for this button alone.
-                Every other button keeps its default hover color.
-              </span>
+              <h3 style={label}>Utilities that keep your stylesheet lean.</h3>
+              Tokenami generates a reusable rule for each property instead of a class for every
+              value. The same rule supports any number of values, even those determined at runtime.
             </dd>
           </div>
         </dl>
@@ -141,8 +130,7 @@ const call = css({ '--color': 'var(--color_function)' })
 const property = css({ '--color': 'var(--color_peach)' })
 const value = css({
   '--color': 'var(--color_string)',
-  '--compact_display': 'block',
-  '--compact_padding-inline-start': 8,
+  '--display': 'inline-block',
 })
 const variable = css({ '--color': 'var(--color_prop)' })
 const result = css({
@@ -162,6 +150,8 @@ const result = css({
   '--stackControls_padding-block': 4,
 })
 const label = css({
+  '--margin': '0',
+  '--text-wrap': 'balance',
   '--font-weight': 'var(--weight_semibold)',
   '--font-size': 'var(--font-size_xl)',
   '--color': 'var(--color_paper)',
