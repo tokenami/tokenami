@@ -250,6 +250,7 @@ export default createConfig({
     },
   },
   responsive: {
+    touch: '@media (pointer: coarse)',
     middle: '@media (35rem < width <= 73.75rem)',
     motion: '@media (prefers-reduced-motion:no-preference)',
     tinyPreview: '@container (width < 18.75rem)',

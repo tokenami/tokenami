@@ -1,7 +1,6 @@
 'use client'
-import { createContext } from 'react'
+import { createContext, useRef, useState } from 'react'
 import { useRequiredContext } from './use-required-context'
-import { useState } from 'react'
 import { css } from '@/css'
 import { Panel } from './panel'
 
@@ -230,6 +229,19 @@ export function Preview() {
   const [group] = useRequiredContext(Context)
   const [hovered, setHovered] = useState<string | null>(null)
   const [focused, setFocused] = useState<string | null>(null)
+  const links = useRef<HTMLElement>(null)
+  const nextIndex = useRef(0)
+
+  function focusNextLink() {
+    const link = links.current?.querySelectorAll('a')[nextIndex.current]
+    if (!link) return
+    setHovered(null)
+    link.focus({ preventScroll: true })
+    // Touch-initiated focus doesn't always match :focus-visible.
+    setFocused(folds[nextIndex.current].name)
+    nextIndex.current = (nextIndex.current + 1) % folds.length
+  }
+
   const active = Boolean(hovered || (group && focused))
   return (
     <div style={css({ '--display': 'flex', '--flex-direction': 'column' })} className="keyPreview">
@@ -245,6 +257,40 @@ export function Preview() {
           ></i>
           Live preview
         </div>
+        <button
+          type="button"
+          aria-label="Next link (Tab)"
+          aria-controls="origamiLinks"
+          onClick={focusNextLink}
+          style={css({
+            '--display': 'none',
+            '--stack_display': 'inline-flex',
+            '--touch_display': 'inline-flex',
+            '--align-items': 'center',
+            '--gap': 2,
+            '--padding-inline': 3,
+            '--min-height': '2.5rem',
+            '--narrow_padding-inline': 2,
+            '--background': 'var(--color_tile)',
+            '--hover_background': 'var(--color_hover)',
+            '--border': 'var(--border_panel)',
+            '--color': 'var(--color_paper)',
+            '--font': 'inherit',
+          })}
+        >
+          Next
+          <kbd
+            style={css({
+              '--font': 'var(--font-size_2xs) var(--font_mono)',
+              '--border': 'var(--border_demoControl)',
+              '--border-radius': 'var(--radius_2xs)',
+              '--padding-inline': 1.5,
+              '--padding-block': 0.75,
+            })}
+          >
+            Tab ⇥
+          </kbd>
+        </button>
       </div>
       <div
         style={css({
@@ -264,6 +310,7 @@ export function Preview() {
         className="keySurface"
       >
         <nav
+          ref={links}
           id="origamiLinks"
           aria-label="Download origami SVGs"
           style={css({
@@ -279,6 +326,7 @@ export function Preview() {
               href={'/' + name + '.svg'}
               download={'tokenami-' + name.toLowerCase() + '.svg'}
               aria-label={'Download ' + name + ' SVG'}
+              data-focus={focused === name ? '' : undefined}
               onPointerEnter={() => setHovered(name)}
               onPointerLeave={() => setHovered(null)}
               onFocus={(e) => setFocused(e.currentTarget.matches(':focus-visible') ? name : null)}
@@ -297,12 +345,14 @@ export function Preview() {
                   '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
                   '--padding': 'var(--space_demoDownload)',
                   '--font': '550 clamp(0.875rem,1.25vw,1.125rem) var(--font_sans)',
-                  '--focus_outline': '0.125rem solid #f8f2df',
-                  '--focus_outline-offset': '0.25rem',
+                  '--keyboard_outline': '0.125rem solid #f8f2df',
+                  '--keyboard_outline-offset': '0.25rem',
                 },
                 group
                   ? {
                       '--interactive_background': accent,
+                      '--keyboard_background': accent,
+                      '--keyboard_color': 'var(--color_night)',
                       '--interactive_color': 'var(--color_night)',
                     }
                   : { '--hover_background': accent, '--hover_color': 'var(--color_night)' },
@@ -319,6 +369,7 @@ export function Preview() {
               />
               <span
                 style={css({
+                  '--color': 'var(--color_current)',
                   '--display': 'flex',
                   '--align-items': 'center',
                   '--gap': 1.75,
@@ -334,6 +385,7 @@ export function Preview() {
                   strokeWidth="1.5"
                   aria-hidden="true"
                   style={css({
+                    '--color': 'var(--color_current)',
                     '--width': '1rem',
                     '--height': '1rem',
                     '--phone_width': '0.75rem',
