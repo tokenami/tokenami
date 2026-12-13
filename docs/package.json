@@ -1,5 +1,5 @@
 {
-  "name": "tokenami-next",
+  "name": "@tokenami/docs",
   "private": true,
   "type": "module",
   "engines": {
@@ -7,24 +7,26 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
-    "@tokenami/css": "0.0.102",
+    "@tokenami/css": "workspace:*",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@types/node": "^26.6.12",
-    "@types/react": "^19.3.3",
-    "@types/react-dom": "^19.3.0",
-    "concurrently": "^10.1.0",
+    "@tokenami/config": "workspace:*",
+    "@types/node": "^20",
+    "@types/react": "19.1.13",
+    "@types/react-dom": "19.1.9",
     "prettier": "^3.10.2",
-    "tokenami": "0.0.102",
+    "tokenami": "workspace:*",
     "typescript": "5.9"
   },
   "scripts": {
-    "styles": "tokenami -o src/app/tokenami.css",
-    "dev": "npm run styles && concurrently -k \"npm run styles -- --watch\" \"next dev\"",
-    "build": "npm run styles && next build",
+    "dev": "pnpm run build:css && pnpm run \"/dev:/\"",
+    "dev:app": "next dev",
+    "dev:css": "tokenami -o src/app/tokenami.css --watch",
+    "build": "pnpm run build:css && next build",
+    "build:css": "tokenami -o src/app/tokenami.css",
     "start": "next start",
     "typecheck": "tsc --noEmit && tokenami check"
   }

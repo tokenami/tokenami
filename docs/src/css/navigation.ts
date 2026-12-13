@@ -1,3 +1,5 @@
+import { grid } from './units'
+import type { Rules } from './global'
 export default {
   body: {
     margin: '0',
@@ -19,8 +21,8 @@ export default {
     background: '#fff1',
   },
   ':is(a,button):focus-visible': {
-    outline: '2px solid var(--color_coral)',
-    'outline-offset': '3px',
+    outline: '0.125rem solid var(--color_coral)',
+    'outline-offset': '0.1875rem',
   },
   '#Hero *': {
     'box-sizing': 'border-box',
@@ -39,25 +41,25 @@ export default {
       'align-items': 'center',
     },
   '.heroNav': {
-    'min-height': 'clamp(82px,6.94vw,100px)',
+    'min-height': 'clamp(5.125rem,6.94vw,6.25rem)',
     'justify-content': 'space-between',
-    'border-bottom': '1px solid #f3dcd126',
+    'border-bottom': '0.0625rem solid #f3dcd126',
   },
   '.heroNav .brand': {
     'line-height': '1.2',
     'letter-spacing': '-.055em',
     'font-weight': '605',
-    gap: '11px',
+    gap: grid(2.75),
   },
   '#Hero .brand svg': {
     width: '.66em',
   },
   '.heroNav nav': {
-    gap: 'clamp(20px,2.6vw,38px)',
+    gap: 'clamp(1.25rem,2.6vw,2.375rem)',
   },
   '.heroNav a': {
-    gap: '10px',
-    'min-height': '44px',
+    gap: grid(2.5),
+    'min-height': '2.75rem',
     'letter-spacing': '-.015em',
   },
   '.heroNav a:hover': {
@@ -65,30 +67,30 @@ export default {
     color: 'var(--color_peach)',
   },
   '.heroNav .navDivider': {
-    height: '23px',
-    'border-left': '1px solid #fff5e836',
+    height: '1.4375rem',
+    'border-left': '0.0625rem solid #fff5e836',
   },
   '#Hero .githubIcon': {
-    width: '24px',
+    width: '1.5rem',
   },
   '#Hero .external': {
-    width: '13px',
+    width: '0.8125rem',
   },
   '#HeadingType span': {
     display: 'block',
   },
   '.typeTools': {
-    font: 'clamp(12px,.92vw,13px)/1.4 var(--font_mono)',
-    gap: 'clamp(10px,1.1vw,15px)',
+    font: 'clamp(0.75rem,.92vw,0.8125rem)/1.4 var(--font_mono)',
+    gap: 'clamp(0.625rem,1.1vw,0.9375rem)',
     color: '#a9aab4',
     'flex-wrap': 'wrap',
   },
   '.tokenOption': {
     display: 'flex',
-    gap: '14px',
+    gap: grid(3.5),
     'justify-content': 'space-between',
-    padding: '7px 10px',
-    'border-radius': '6px',
+    padding: '0.4375rem 0.625rem',
+    'border-radius': 'var(--radius_toast)',
     cursor: 'pointer',
   },
   '.tokenOption[data-highlighted]': { background: 'var(--color_hover)', outline: 'none' },
@@ -97,27 +99,27 @@ export default {
   '.typeTools button': {
     font: 'inherit',
     color: 'inherit',
-    'min-height': '42px',
+    'min-height': '2.625rem',
     position: 'relative',
     'white-space': 'nowrap',
-    'border-radius': '6px',
+    'border-radius': 'var(--radius_toast)',
     gap: '.55em',
   },
   '.typeTools button:focus-within': {
-    outline: '1px solid var(--color_peach)',
-    'outline-offset': '3px',
+    outline: '0.0625rem solid var(--color_peach)',
+    'outline-offset': '0.1875rem',
   },
   '.typeTools button:hover': {
     background: '#ff946412',
   },
   '.typeTools button:after': {
     content: "''",
-    width: '5px',
-    height: '5px',
+    width: '0.3125rem',
+    height: '0.3125rem',
     border: 'solid var(--color_peach)',
-    'border-width': '0 1.5px 1.5px 0',
-    transform: 'translateY(-2px) rotate(45deg)',
-    'margin-right': '3px',
+    'border-width': '0 0.09375rem 0.09375rem 0',
+    transform: 'translateY(-0.125rem) rotate(45deg)',
+    'margin-right': grid(0.75),
   },
 
   '.typeTools b': {
@@ -128,26 +130,26 @@ export default {
     display: 'none',
   },
   '.heroActions': {
-    gap: '14px',
-    'margin-top': 'clamp(32px,4vw,58px)',
+    gap: grid(3.5),
+    'margin-top': 'clamp(2rem,4vw,3.625rem)',
     'flex-wrap': 'wrap',
   },
   '#Hero .startLink svg': {
-    width: '22px',
+    width: '1.375rem',
   },
   '.installBox': {
     position: 'relative',
   },
   '#install': {
-    padding: '0 19px',
-    gap: '22px',
+    padding: '0 1.1875rem',
+    gap: grid(5.5),
     color: '#eee9e5',
     'text-align': 'left',
     background: '#191e29',
-    border: '1px solid #42444c',
+    border: '0.0625rem solid #42444c',
   },
   '#install code': {
-    font: '15px/1.42 var(--font_mono)',
+    font: 'var(--font-size_md)/1.42 var(--font_mono)',
     'white-space': 'nowrap',
   },
   '#install code span': {
@@ -158,15 +160,15 @@ export default {
     color: '#9695a2',
   },
   '#Hero #install svg': {
-    width: '20px',
+    width: '1.25rem',
     color: '#ddd9d7',
   },
   '#Hero .frameworks svg': {
-    width: 'min(60%,280px)',
+    width: 'min(60%,17.5rem)',
   },
   '.swatches button': {
-    width: '39px',
-    height: '44px',
+    width: '2.4375rem',
+    height: '2.75rem',
     position: 'relative',
     display: 'grid',
     'place-items': 'center',
@@ -174,113 +176,113 @@ export default {
   '.swatches button[aria-pressed=true]:after': {
     content: "''",
     position: 'absolute',
-    width: '33px',
-    height: '33px',
-    'border-radius': '7px',
-    border: '1px solid #ffdac3',
+    width: '2.0625rem',
+    height: '2.0625rem',
+    'border-radius': 'var(--radius_xs)',
+    border: '0.0625rem solid #ffdac3',
   },
   '.palette code': {
-    font: '14px/24px var(--font_mono)',
+    font: 'var(--font-size_sm)/1.5rem var(--font_mono)',
     color: '#e0d3c7',
-    'padding-left': '20px',
-    'border-left': '1px solid #fff5e838',
+    'padding-left': grid(5),
+    'border-left': '0.0625rem solid #fff5e838',
   },
   '@media (prefers-reduced-motion:no-preference)': {
     '#Hero linearGradient stop': {
       transition: 'stop-color .3s',
     },
   },
-  '@media (max-width:1439px)': {
+  '@media (max-width:89.9375rem)': {
     '.typeTools .valueWrap': {
       display: 'none',
     },
     '.typeTools': {
-      'font-size': '13px',
+      'font-size': 'var(--font-size_xs)',
     },
   },
-  '@media (max-width:1180px)': {
+  '@media (max-width:73.75rem)': {
     '.palette code': {
-      'font-size': '12px',
-      'padding-left': '12px',
+      'font-size': 'var(--font-size_2xs)',
+      'padding-left': grid(3),
     },
     '.heroActions': {
-      gap: '10px',
+      gap: grid(2.5),
     },
     '#install': {
-      padding: '0 13px',
-      gap: '12px',
+      padding: '0 0.8125rem',
+      gap: grid(3),
     },
     '#install code': {
-      'font-size': '14px',
+      'font-size': 'var(--font-size_sm)',
     },
     '.typeTools': {
-      'font-size': '12px',
-      gap: '14px',
+      'font-size': 'var(--font-size_2xs)',
+      gap: grid(3.5),
     },
   },
-  '@media (min-width:901px) and (max-width:1130px)': {
+  '@media (min-width:56.3125rem) and (max-width:70.625rem)': {
     '#install code': {
-      'font-size': '13px',
+      'font-size': 'var(--font-size_xs)',
     },
     '.palette code': {
       border: '0',
       padding: '0',
     },
   },
-  '@media (max-width:900px)': {
+  '@media (max-width:56.25rem)': {
     '.typeTools,.heroActions': {
       'justify-content': 'center',
     },
     '.heroActions': {
-      'margin-top': '26px',
+      'margin-top': grid(6.5),
     },
     '#Hero .butterflyArt': {
-      width: 'min(100%,500px)',
-      margin: '26px auto 0',
+      width: 'min(100%,31.25rem)',
+      margin: '1.625rem auto 0',
       transform: 'translateX(.5%)',
     },
     '.heroNav .brand': {
-      'font-size': '26px',
+      'font-size': 'var(--font-size_brandTablet)',
     },
     '.heroIntro p .phrase': {
       'white-space': 'nowrap',
     },
   },
-  '@media (max-width:560px)': {
+  '@media (max-width:35rem)': {
     '.heroNav': {
-      'min-height': '70px',
+      'min-height': '4.375rem',
     },
     '.heroNav .brand': {
-      'font-size': '23px',
-      gap: '7px',
+      'font-size': 'var(--font-size_brandPhone)',
+      gap: grid(1.75),
     },
     '.heroNav nav': {
-      'font-size': '14px',
-      gap: '14px',
+      'font-size': 'var(--font-size_sm)',
+      gap: grid(3.5),
     },
     '.heroNav .github span,.heroNav .external': {
       display: 'none',
     },
     '.heroActions': {
-      gap: '9px',
-      'margin-top': '22px',
+      gap: grid(2.25),
+      'margin-top': grid(5.5),
     },
     '#Hero .startLink,#install': {
-      height: '52px',
+      height: '3.25rem',
       'border-radius': 'var(--radius_sm)',
     },
     '#Hero .startLink svg,#Hero #install svg': {
-      width: '16px',
+      width: '1rem',
     },
     '#install': {
-      padding: '0 10px',
-      gap: '9px',
+      padding: '0 0.625rem',
+      gap: grid(2.25),
     },
     '#install code': {
-      'font-size': '12px',
+      'font-size': 'var(--font-size_2xs)',
     },
     '.typeTools': {
-      gap: '18px',
+      gap: grid(4.5),
     },
     '.longKey': {
       display: 'none',
@@ -291,16 +293,16 @@ export default {
     '.palette code': {
       border: '0',
       padding: '0',
-      'font-size': '13px',
+      'font-size': 'var(--font-size_xs)',
     },
     '.swatches button': {
-      width: '44px',
+      width: '2.75rem',
     },
     '#Hero .frameworks svg': {
-      width: 'min(65%,225px)',
+      width: 'min(65%,14.0625rem)',
     },
   },
-  '@media (max-width:370px)': {
+  '@media (max-width:23.125rem)': {
     '.heroActions': {
       'flex-direction': 'column',
     },
@@ -309,23 +311,23 @@ export default {
     },
     '#install': {
       width: '100%',
-      gap: '22px',
+      gap: grid(5.5),
     },
     '.palette code': {
-      'font-size': '12px',
+      'font-size': 'var(--font-size_2xs)',
     },
   },
-  '@media (min-width:1131px) and (max-width:1280px)': {
+  '@media (min-width:70.6875rem) and (max-width:80rem)': {
     '.palette code': {
-      'padding-left': '14px',
-      'font-size': '13px',
+      'padding-left': grid(3.5),
+      'font-size': 'var(--font-size_xs)',
     },
   },
-  '@media (min-width:901px) and (max-width:1200px)': {
+  '@media (min-width:56.3125rem) and (max-width:75rem)': {
     '.palette code': {
       border: '0',
       padding: '0',
-      'font-size': '13px',
+      'font-size': 'var(--font-size_xs)',
     },
   },
-}
+} satisfies Rules

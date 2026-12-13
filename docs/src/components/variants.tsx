@@ -1,5 +1,6 @@
 'use client'
-import { createContext, use } from 'react'
+import { createContext } from 'react'
+import { useRequiredContext } from './use-required-context'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { css } from '@/css'
 import { panel } from '@/css'
@@ -7,8 +8,8 @@ import { Button } from './Button.jsx'
 
 type Row = { key?: string; parts: ReactNode[] }
 function useVariants() {
-  const [size, setSize] = useState('lg'),
-    [tone, setTone] = useState('coral')
+  const [size, setSize] = useState<'lg' | 'sm'>('lg'),
+    [tone, setTone] = useState<'coral' | 'mint'>('coral')
   return { size, setSize, tone, setTone }
 }
 const Context = createContext<ReturnType<typeof useVariants> | null>(null)
@@ -37,7 +38,7 @@ export function Root({ children }: { children: ReactNode }) {
 }
 
 export function Preview() {
-  const { size, setSize, tone, setTone } = use(Context)!
+  const { size, setSize, tone, setTone } = useRequiredContext(Context)
   return (
     <div className="sample">
       <div className="cap">
@@ -72,7 +73,7 @@ export function Preview() {
   )
 }
 export function Code({ rows }: { rows: Row[] }) {
-  const { size, tone } = use(Context)!
+  const { size, tone } = useRequiredContext(Context)
   const [expanded, setExpanded] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   useEffect(() => {

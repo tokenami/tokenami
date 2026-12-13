@@ -1,14 +1,15 @@
 'use client'
-import { createContext, use } from 'react'
+import { createContext } from 'react'
+import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
 import { css } from '@/css'
 import { panel, section } from '@/css'
 
 const folds = [
-  { name: 'Fox', accent: '#ffab88' },
-  { name: 'Boat', accent: '#99dfc9' },
-  { name: 'Crane', accent: '#bcb6ff' },
-]
+  { name: 'Fox', accent: 'var(--color_tag)' },
+  { name: 'Boat', accent: 'var(--color_boat)' },
+  { name: 'Crane', accent: 'var(--color_crane)' },
+] as const
 const Context = createContext<[boolean, React.Dispatch<React.SetStateAction<boolean>>] | null>(null)
 export function Root({ children }: React.PropsWithChildren) {
   const state = useState(true)
@@ -29,7 +30,7 @@ export function Root({ children }: React.PropsWithChildren) {
             '--display': 'grid',
             '--grid-template-columns': '45% 55%',
             '--stack_grid-template-columns': '100%',
-            '--margin-top': '36px',
+            '--margin-top': 9,
           },
           panel,
         )}
@@ -41,7 +42,7 @@ export function Root({ children }: React.PropsWithChildren) {
 }
 
 export function Editor() {
-  const [group, setGroup] = use(Context)!
+  const [group, setGroup] = useRequiredContext(Context)
   return (
     <div className="keyEditor">
       <div className="keyBar">
@@ -89,14 +90,14 @@ export function Editor() {
           <em>{"'--hover_background'"}</em>
           {': accent,\n  '}
           <em>{"'--hover_color'"}</em>
-          {": '#101521',\n})"}
+          {": 'var(--color_downloadInk)',\n})"}
         </pre>
       </div>
     </div>
   )
 }
 export function Preview() {
-  const [group] = use(Context)!
+  const [group] = useRequiredContext(Context)
   const [hovered, setHovered] = useState<string | null>(null)
   const [focused, setFocused] = useState<string | null>(null)
   const active = Boolean(hovered || (group && focused))
@@ -114,7 +115,7 @@ export function Preview() {
           style={css({
             '--display': 'grid',
             '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
-            '--gap': 'clamp(12px,1.65vw,25px)',
+            '--gap': 'var(--space_downloads)',
           })}
         >
           {folds.map(({ name, accent }) => (
@@ -134,19 +135,22 @@ export function Preview() {
                   '--flex-direction': 'column',
                   '--justify-content': 'center',
                   '--gap': 3,
-                  '--phone_gap': '6px',
+                  '--phone_gap': 1.5,
                   '--background': 'var(--color_tile)',
                   '--color': 'var(--color_paper)',
-                  '--border-radius': '13px',
-                  '--box-shadow': 'inset 0 0 0 1px #ffffff20,0 5px 10px #060c161f',
-                  '--padding': '14% 0 15%',
-                  '--font': '550 clamp(14px,1.25vw,18px) var(--font_sans)',
-                  '--focus_outline': '2px solid #f8f2df',
-                  '--focus_outline-offset': '4px',
+                  '--border-radius': 'var(--radius_tile)',
+                  '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
+                  '--padding': 'var(--space_download)',
+                  '--font': '550 clamp(0.875rem,1.25vw,1.125rem) var(--font_sans)',
+                  '--focus_outline': '0.125rem solid #f8f2df',
+                  '--focus_outline-offset': '0.25rem',
                 },
                 group
-                  ? { '--interactive_background': accent, '--interactive_color': '#101521' }
-                  : { '--hover_background': accent, '--hover_color': '#101521' },
+                  ? {
+                      '--interactive_background': accent,
+                      '--interactive_color': 'var(--color_downloadInk)',
+                    }
+                  : { '--hover_background': accent, '--hover_color': 'var(--color_downloadInk)' },
               )}
             >
               <img
@@ -154,17 +158,17 @@ export function Preview() {
                 src={'/' + name + '.svg'}
                 style={css({
                   '--width': '68%',
-                  '--max-width': '112px',
-                  '--filter': 'drop-shadow(0 6px 4px #110d2538)',
+                  '--max-width': '7rem',
+                  '--filter': 'drop-shadow(0 0.375rem 0.25rem #110d2538)',
                 })}
               />
               <span
                 style={css({
                   '--display': 'flex',
                   '--align-items': 'center',
-                  '--gap': '7px',
-                  '--phone_gap': '4px',
-                  '--phone_font-size': '13px',
+                  '--gap': 1.75,
+                  '--phone_gap': 1,
+                  '--phone_font-size': 'var(--font-size_xs)',
                 })}
               >
                 {name}
@@ -175,9 +179,9 @@ export function Preview() {
                   strokeWidth="1.5"
                   aria-hidden="true"
                   style={css({
-                    '--width': '16px',
-                    '--height': '16px',
-                    '--phone_width': '12px',
+                    '--width': '1rem',
+                    '--height': '1rem',
+                    '--phone_width': '0.75rem',
                   })}
                 >
                   <path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3" />

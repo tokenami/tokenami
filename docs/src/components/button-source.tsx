@@ -17,7 +17,7 @@ export async function ButtonSource() {
       let start = 0
       const parts: ReactNode[] = []
       for (const token of line.matchAll(tokens)) {
-        const kind = Object.keys(token.groups!).find((k) => token.groups![k] !== undefined)
+        const kind = Object.entries(token.groups ?? {}).find(([, v]) => v !== undefined)?.[0]
         parts.push(
           line.slice(start, token.index),
           <i key={token.index} className={kind}>

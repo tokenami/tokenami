@@ -1,3 +1,4 @@
+import type { Rules } from './global'
 export default {
   '.grain': {
     'mix-blend-mode': 'overlay',
@@ -206,4 +207,4 @@ export default {
     '--wing-ffac5f': '#7e6ef0',
     '--wing-f24625': '#3840df',
   },
-}
+} satisfies Rules

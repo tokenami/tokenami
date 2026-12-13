@@ -4,9 +4,9 @@ const button = css.compose({
   '--display': 'inline-flex',
   '--white-space': 'nowrap',
   '--align-items': 'center',
-  '--border': 'none',
+  '--border': 'var(--border_none)',
   '--line-height': 1.5,
-  '--letter-spacing': '-.025em',
+  '--letter-spacing': 'var(--tracking_button)',
   '--border-radius': 'var(--radius_md)',
   '--font-weight': 'var(--weight_semibold)',
   '--color': 'var(--color_ink)',
@@ -14,8 +14,8 @@ const button = css.compose({
 
   variants: {
     size: {
-      sm: { '--font-size': 'var(--font-size_sm)', '--padding': 'var(--space_button-sm)', '--gap': 3 },
-      lg: { '--font-size': 'var(--font-size_lg)', '--padding': 'var(--space_button-lg)', '--gap': 5 },
+      sm: { '--font-size': 'var(--font-size_sm)', '--padding-block': 3, '--padding-inline': 4, '--gap': 3 },
+      lg: { '--font-size': 'var(--font-size_lg)', '--padding-block': 4, '--padding-inline': 6, '--gap': 5 },
     },
 
     tone: {
@@ -25,6 +25,7 @@ const button = css.compose({
   },
 })
 
+/** @param {import("@tokenami/css").Variants<typeof button> & {children: import("react").ReactNode}} props */
 export function Button({ size, tone, children }) {
   const [cn, sx] = button({ size, tone })
   return (

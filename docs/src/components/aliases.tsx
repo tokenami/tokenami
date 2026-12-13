@@ -1,5 +1,6 @@
 'use client'
-import { createContext, use } from 'react'
+import { createContext } from 'react'
+import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
 import { css, createCss } from '@tokenami/css'
 import { split } from '@/css'
@@ -31,7 +32,7 @@ export function Aliases({ children }: { children: React.ReactNode }) {
 }
 
 function AliasEditor() {
-  const { logical, setLogical } = use(Context)!
+  const { logical, setLogical } = useRequiredContext(Context)
   return (
     <div className="editor">
       <div className="bar">
@@ -95,9 +96,11 @@ function AliasEditor() {
   )
 }
 function AliasPreview() {
-  const { rtl, setRtl, logical } = use(Context)!
+  const { rtl, setRtl, logical } = useRequiredContext(Context)
   const flip = rtl && logical
-  const padding = logical ? logicalCss({ '--padding-left': 6 }) : css({ '--padding': '0 0 0 24px' })
+  const padding = logical
+    ? logicalCss({ '--padding-left': 6 })
+    : css({ '--padding': 'var(--space_physical)' })
   return (
     <div className="live">
       <div className="bar">
@@ -129,15 +132,15 @@ function AliasPreview() {
           '--align-items': 'center',
           '--justify-content': 'center',
           '--flex': 1,
-          '--gap': '26px',
-          '--padding': '46px 7%',
-          '--stack_padding': '30px 5%',
+          '--gap': 6.5,
+          '--padding': 'var(--space_canvas)',
+          '--stack_padding': 'var(--space_canvasSmall)',
           '--background': 'var(--gradient_dots)',
         })}
       >
         <div
           id="lessonFrame"
-          style={css({ '--width': 'min(100%,392px)', '--container-type': 'inline-size' })}
+          style={css({ '--width': 'min(100%,24.5rem)', '--container-type': 'inline-size' })}
         >
           <div
             dir={rtl ? 'rtl' : 'ltr'}
@@ -146,11 +149,11 @@ function AliasPreview() {
               '--display': 'flex',
               '--align-items': 'center',
               '--justify-content': 'center',
-              '--padding': 'clamp(18px,7cqw,32px) 0',
-              '--border-radius': '13px',
+              '--padding': 'var(--space_lesson)',
+              '--border-radius': 'var(--radius_tile)',
               '--background': 'var(--color_tile)',
               '--color': 'var(--color_paper)',
-              '--box-shadow': 'inset 0 0 0 1px #ffffff20,0 5px 10px #060c161f',
+              '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
               '--position': 'relative',
             })}
           >
@@ -159,8 +162,8 @@ function AliasPreview() {
               src="/variant-cat.svg"
               style={css({
                 '--width': '26%',
-                '--border-radius': '50%',
-                '--box-shadow': '0 3px 7px #672d411f',
+                '--border-radius': 'var(--radius_round)',
+                '--box-shadow': '0 0.1875rem 0.4375rem #672d411f',
               })}
             />
             <div
@@ -168,10 +171,10 @@ function AliasPreview() {
                 {
                   '--position': 'relative',
                   '--display': 'grid',
-                  '--gap': '3px',
+                  '--gap': 0.75,
                   '--white-space': 'nowrap',
                   '--line-height': 1.4,
-                  '--font-family': rtl ? 'Tahoma,Arial,sans-serif' : 'var(--font_sans)',
+                  '--font-family': rtl ? 'var(--font_arabic)' : 'var(--font_sans)',
                 },
                 padding,
               )}
@@ -179,11 +182,11 @@ function AliasPreview() {
               <h3
                 style={css({
                   '--display': 'block',
-                  '--padding': '0px',
+                  '--padding': 0,
                   '--margin': '0',
-                  '--font-size': 'clamp(19px,7.4cqw,30px)',
-                  '--font-weight': 620,
-                  '--letter-spacing': rtl ? 'normal' : '-.04em',
+                  '--font-size': 'var(--font-size_lesson)',
+                  '--font-weight': 'var(--weight_lesson)',
+                  '--letter-spacing': rtl ? 'var(--tracking_normal)' : 'var(--tracking_lesson)',
                 })}
               >
                 {rtl ? 'قط ورقي' : 'Paper cat'}
@@ -191,8 +194,8 @@ function AliasPreview() {
               <p
                 style={css({
                   '--margin': '0',
-                  '--font-size': 'clamp(13px,4.5cqw,17px)',
-                  '--letter-spacing': 'normal',
+                  '--font-size': 'var(--font-size_lessonMeta)',
+                  '--letter-spacing': 'var(--tracking_normal)',
                   '--color': 'var(--color_dim)',
                 })}
               >
@@ -202,11 +205,10 @@ function AliasPreview() {
                 aria-hidden="true"
                 style={css({
                   '--position': 'absolute',
-                  '--inset': flip ? '-6px 0 -6px auto' : '-6px auto -6px 0',
-                  '--background':
-                    'repeating-linear-gradient(-45deg,var(--color_soft) 0 3px,transparent 3px 6px)',
-                  '--border-inline': '1px dashed var(--color_edgeCoral)',
-                  '--width': '24px',
+                  '--inset': flip ? '-0.375rem 0 -0.375rem auto' : '-0.375rem auto -0.375rem 0',
+                  '--background': 'var(--gradient_spacing)',
+                  '--border-inline': '0.0625rem dashed var(--color_edgeCoral)',
+                  '--width': '1.5rem',
                   '--pointer-events': 'none',
                 })}
               />
@@ -216,7 +218,7 @@ function AliasPreview() {
         <div className="dirReadout" aria-live="polite">
           <code id="direction">dir="{rtl ? 'rtl' : 'ltr'}"</code>
           <span aria-hidden="true">→</span>
-          <span id="padResult">24px on the {flip ? 'right' : 'left'}</span>
+          <span id="padResult">1.5rem on the {flip ? 'right' : 'left'}</span>
         </div>
       </div>
     </div>

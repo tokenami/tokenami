@@ -1,4 +1,5 @@
 'use client'
+import type { TokenValue } from '@tokenami/css'
 import { createContext, use } from 'react'
 import { useRef, useEffect, useState } from 'react'
 import { css } from '@/css'
@@ -43,13 +44,13 @@ export function Root({ children }: React.PropsWithChildren) {
       onFocus={cancel}
       className={after ? 'after' : ''}
       style={css({
-        '--max-width': '1248px',
+        '--max-width': '78rem',
         '--width': '86.66%',
         '--phone_width': '92%',
         '--margin': 'auto',
         '--border-top': 'var(--border_header)',
         '--padding': 'var(--space_section)',
-        '--font': '16px var(--font_sans)',
+        '--font': '1rem var(--font_sans)',
         '--color': 'var(--color_paper)',
       })}
       aria-label="From classes to properties"
@@ -66,9 +67,12 @@ export function Root({ children }: React.PropsWithChildren) {
           <span aria-hidden="true">→</span>
           <button id="after" aria-pressed={after} onClick={() => choose(true)}>
             <svg viewBox="69 36 68 135" aria-hidden="true">
-              <path fill="var(--color_lightCoral)" d="M102.75 70h33.4v33.4h-33.4Z" />
               <path
-                fill="var(--color_coral)"
+                fill={'var(--color_lightCoral)' satisfies TokenValue<'color'>}
+                d="M102.75 70h33.4v33.4h-33.4Z"
+              />
+              <path
+                fill={'var(--color_coral)' satisfies TokenValue<'color'>}
                 d="M69.35 36.6h33.4v66.8L69.35 70ZM69.35 103.4h33.4a33.4 33.4 0 0 0 33.4 33.4v33.4a66.8 66.8 0 0 1-66.8-66.8Z"
               />
             </svg>

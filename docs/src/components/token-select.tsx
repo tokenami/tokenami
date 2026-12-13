@@ -19,9 +19,9 @@ export function Popup({ children }: Select.Popup.Props) {
             '--border': 'var(--border_panel)',
             '--border-radius': 'var(--radius_md)',
             '--padding': 1,
-            '--font': '15px/1.5 var(--font_sans)',
-            '--box-shadow': '0 8px 30px #0006',
-            '--min-width': 'max(100px,var(--anchor-width))',
+            '--font': '0.9375rem/1.5 var(--font_sans)',
+            '--box-shadow': '0 0.5rem 1.875rem #0006',
+            '--min-width': 'max(6.25rem,var(--anchor-width))',
             '--max-height': 'var(--available-height)',
             '--overflow': 'auto',
           })}

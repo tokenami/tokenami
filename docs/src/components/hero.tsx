@@ -1,29 +1,19 @@
 'use client'
-import { createContext, use } from 'react'
+import type { Variants } from '@/css'
+import { createContext } from 'react'
+import { useRequiredContext } from './use-required-context'
 import * as TokenSelect from './token-select'
 import { useState, useEffect, type ReactNode } from 'react'
 import { css } from '@/css'
-const inks = {
-  coral: { color: 'var(--color_coral)', fold: '#b52d24' },
-  amber: { color: 'var(--color_amber)', fold: '#c58144' },
-  mint: { color: 'var(--color_mint)', fold: '#599786' },
-  iris: { color: 'var(--color_iris)', fold: '#5f66be' },
-} as const
-const sizeTokens = {
-  '8xl': 'var(--font-size_8xl)',
-  '7xl': 'var(--font-size_7xl)',
-  '6xl': 'var(--font-size_6xl)',
-} as const
-const trackingTokens = {
-  tight: 'var(--tracking_tight)',
-  snug: 'var(--tracking_snug)',
-  normal: 'var(--tracking_normal)',
-} as const
+
+type Heading = Required<Variants<typeof heading>>
+type Ink = Required<Variants<typeof action>>['ink']
+const palette = ['coral', 'amber', 'mint', 'iris'] as const satisfies readonly Ink[]
 
 function useHeroState() {
-  const [ink, setInk] = useState<keyof typeof inks>('coral')
-  const [size, setSize] = useState<keyof typeof sizeTokens>('8xl')
-  const [tracking, setTracking] = useState<keyof typeof trackingTokens>('tight')
+  const [ink, setInk] = useState<Ink>('coral')
+  const [size, setSize] = useState<Heading['size']>('8xl')
+  const [tracking, setTracking] = useState<Heading['tracking']>('tight')
   return {
     ink,
     setInk,
@@ -51,14 +41,16 @@ export function Hero({ children }: { children: ReactNode }) {
             ? 'minmax(0,53%) minmax(0,47%)'
             : 'repeat(2,minmax(0,1fr))',
           '--grid-template-areas': '"intro art" "frameworks palette"',
-          '--padding': 'clamp(36px,3.4vw,49px) 0 clamp(50px,5.486vw,79px)',
-          '--row-gap': '4px',
+          '--padding': 'var(--space_hero)',
+          '--row-gap': 1,
           '--tablet_grid-template-columns': 'minmax(0,1fr)',
           '--tablet_grid-template-areas': '"intro" "art" "palette" "frameworks"',
           '--tablet_justify-items': 'center',
-          '--tablet_row-gap': '0px',
-          '--tablet_padding': '36px 0 44px',
-          '--phone_padding': '24px 0 36px',
+          '--tablet_row-gap': 0,
+          '--tablet_padding-top': 9,
+          '--tablet_padding-bottom': 11,
+          '--phone_padding-top': 6,
+          '--phone_padding-bottom': 9,
         })}
       >
         {children}
@@ -67,7 +59,9 @@ export function Hero({ children }: { children: ReactNode }) {
   )
 }
 function HeroIntro() {
-  const { ink, size, setSize, tracking, setTracking, wide } = use(Context)!
+  const { ink, size, setSize, tracking, setTracking, wide } = useRequiredContext(Context)
+  const [headingClass, headingStyle] = heading({ size, tracking })
+  const [actionClass, actionStyle] = action({ ink })
   const [copied, setCopied] = useState(false)
   useEffect(() => {
     if (copied) {
@@ -90,10 +84,10 @@ function HeroIntro() {
       style={css({
         '--grid-area': 'intro',
         '--container-type': 'inline-size',
-        '--min-width': '0px',
-        '--padding-bottom': 'clamp(32px,4.5vw,65px)',
-        '--tablet_width': 'min(100%,600px)',
-        '--tablet_padding-bottom': '0px',
+        '--min-width': '0rem',
+        '--padding-bottom': 'var(--space_introBottom)',
+        '--tablet_width': 'min(100%,37.5rem)',
+        '--tablet_padding-bottom': 0,
         '--tablet_text-align': 'center',
       })}
     >
@@ -133,32 +127,27 @@ function HeroIntro() {
       </div>
       <h1
         id="HeadingType"
-        style={css({
-          '--font-size': wide ? 'var(--font-size_wide)' : sizeTokens[size],
-          '--letter-spacing': trackingTokens[tracking],
-          '--font-weight': 'var(--weight_heading)',
-          '--line-height': 1.06,
-          '--margin': '12px 0 0 -.042em',
-          '--text-wrap': 'balance',
-          '--tablet_margin': '10px 0 0',
-        })}
+        className={headingClass()}
+        style={headingStyle(wide && { '--font-size': 'var(--font-size_wide)' })}
       >
         Utility-first CSS <span>for dynamic UIs.</span>
       </h1>
       <p
         style={css({
-          '--margin': 'clamp(20px,2vw,29px) 0 0',
-          '--font-size': 'clamp(18px,1.53vw,22px)',
+          '--margin': '0',
+          '--margin-top': 'var(--space_descriptionTop)',
+          '--font-size': 'var(--font-size_intro)',
           '--line-height': 1.54,
-          '--letter-spacing': '-.02em',
-          '--font-weight': 395,
+          '--letter-spacing': 'var(--tracking_copy)',
+          '--font-weight': 'var(--weight_copy)',
           '--color': 'var(--color_body)',
           '--text-wrap': 'balance',
           '--max-width': '23em',
-          '--tablet_margin': '20px auto 0',
-          '--tablet_font-size': 'clamp(17px,2.7vw,21px)',
-          '--phone_margin-top': '16px',
-          '--phone_font-size': '16px',
+          '--tablet_margin-top': 5,
+          '--tablet_margin-inline': 'auto',
+          '--tablet_font-size': 'var(--font-size_introTablet)',
+          '--phone_margin-top': 4,
+          '--phone_font-size': 'var(--font-size_base)',
           '--phone_line-height': 1.48,
         })}
       >
@@ -167,31 +156,8 @@ function HeroIntro() {
       </p>
       <div className="heroActions">
         <a
-          className="startLink"
-          style={css({
-            '--background-color': inks[ink].color,
-            '--background-image': 'var(--gradient_sheen)',
-            '--color': 'var(--color_ink)',
-            '--height': '60px',
-            '--justify-content': 'center',
-            '--border-radius': 'var(--radius_lg)',
-            '--border': '1px solid #ffffff54',
-            '--padding': '0 24px',
-            '--font-size': 'var(--font-size_lg)',
-            '--letter-spacing': '-.025em',
-            '--font-weight': 'var(--weight_semibold)',
-            '--gap': 5,
-            '--hover_filter': 'brightness(1.07)',
-            '--middle_padding': '0 17px',
-            '--middle_gap': 3,
-            '--middle_font-size': '16px',
-            '--phone_height': '52px',
-            '--phone_border-radius': 'var(--radius_sm)',
-            '--phone_font-size': '14px',
-            '--phone_padding': '0 12px',
-            '--phone_gap': 2,
-            '--narrow_width': '100%',
-          })}
+          className={actionClass('startLink')}
+          style={actionStyle()}
           href="https://github.com/tokenami/tokenami#installation"
           target="_blank"
           rel="noopener"
@@ -206,11 +172,11 @@ function HeroIntro() {
             id="install"
             onClick={copy}
             style={css({
-              '--height': '60px',
+              '--height': '3.75rem',
               '--justify-content': 'center',
               '--border-radius': 'var(--radius_lg)',
-              '--hover_background-color': '#222936',
-              '--phone_height': '52px',
+              '--hover_background-color': 'var(--color_copyHover)',
+              '--phone_height': '3.25rem',
               '--phone_border-radius': 'var(--radius_sm)',
             })}
             type="button"
@@ -237,12 +203,13 @@ function HeroIntro() {
               '--position': 'absolute',
               '--left': '50%',
               '--transform': 'translateX(-50%)',
-              '--bottom': 'calc(100% + 6px)',
-              '--background': '#2d3443',
+              '--bottom': 'calc(100% + 0.375rem)',
+              '--background': 'var(--color_toast)',
               '--color': 'var(--color_paper)',
-              '--border-radius': '6px',
-              '--padding': '6px 10px',
-              '--font-size': '14px',
+              '--border-radius': 'var(--radius_toast)',
+              '--padding-block': 1.5,
+              '--padding-inline': 2.5,
+              '--font-size': 'var(--font-size_sm)',
             })}
             hidden={!copied}
           >
@@ -254,7 +221,7 @@ function HeroIntro() {
   )
 }
 function HeroPalette() {
-  const { ink, setInk } = use(Context)!
+  const { ink, setInk } = useRequiredContext(Context)
   return (
     <div
       className="palette"
@@ -265,35 +232,102 @@ function HeroPalette() {
         '--flex-wrap': 'wrap',
         '--compact_flex-direction': 'column',
         '--compact_gap': 1,
-        '--tablet_margin-top': '10px',
+        '--tablet_margin-top': 2.5,
       })}
     >
       <div className="swatches" role="group" aria-label="Butterfly and Get started colour">
-        {(Object.keys(inks) as (keyof typeof inks)[]).map((key) => (
-          <button
-            key={key}
-            aria-label={key}
-            data-ink={key}
-            aria-pressed={key === ink}
-            onClick={() => setInk(key)}
-          >
-            <span
-              style={css({
-                '--width': '24px',
-                '--height': '24px',
-                '--border-radius': '4px',
-                '--background-image': 'var(--gradient_folded)',
-                '--swatch': inks[key].color,
-                '--fold': inks[key].fold,
-              })}
-            />
-          </button>
-        ))}
+        {palette.map((key) => {
+          const [cn, sx] = swatch({ ink: key })
+          return (
+            <button
+              key={key}
+              aria-label={key}
+              data-ink={key}
+              aria-pressed={key === ink}
+              onClick={() => setInk(key)}
+            >
+              <span className={cn()} style={sx()} />
+            </button>
+          )
+        })}
       </div>
       <code id="colourLabel" aria-live="polite">
-        --background-color: {inks[ink].color}
+        --background-color: var(--color_{ink})
       </code>
     </div>
   )
 }
 export { Hero as Root, HeroIntro as Intro, HeroPalette as Palette }
+
+const heading = css.compose({
+  '--font-weight': 'var(--weight_heading)',
+  '--line-height': 1.06,
+  '--margin': '0 0 0 -.042em',
+  '--margin-top': 3,
+  '--text-wrap': 'balance',
+  '--tablet_margin-top': 2.5,
+  '--tablet_margin-left': '0',
+
+  variants: {
+    size: {
+      '8xl': { '--font-size': 'var(--font-size_8xl)' },
+      '7xl': { '--font-size': 'var(--font-size_7xl)' },
+      '6xl': { '--font-size': 'var(--font-size_6xl)' },
+    },
+    tracking: {
+      tight: { '--letter-spacing': 'var(--tracking_tight)' },
+      snug: { '--letter-spacing': 'var(--tracking_snug)' },
+      normal: { '--letter-spacing': 'var(--tracking_normal)' },
+    },
+  },
+})
+
+const action = css.compose({
+  '--background-image': 'var(--gradient_sheen)',
+  '--color': 'var(--color_ink)',
+  '--height': '3.75rem',
+  '--justify-content': 'center',
+  '--border-radius': 'var(--radius_lg)',
+  '--border': 'var(--border_action)',
+  '--padding-block': 0,
+  '--padding-inline': 6,
+  '--font-size': 'var(--font-size_lg)',
+  '--letter-spacing': 'var(--tracking_button)',
+  '--font-weight': 'var(--weight_semibold)',
+  '--gap': 5,
+  '--hover_filter': 'brightness(1.07)',
+  '--middle_padding-block': 0,
+  '--middle_padding-inline': 4.25,
+  '--middle_gap': 3,
+  '--middle_font-size': 'var(--font-size_base)',
+  '--phone_height': '3.25rem',
+  '--phone_border-radius': 'var(--radius_sm)',
+  '--phone_font-size': 'var(--font-size_sm)',
+  '--phone_padding-block': 0,
+  '--phone_padding-inline': 3,
+  '--phone_gap': 2,
+  '--narrow_width': '100%',
+  variants: {
+    ink: {
+      coral: { '--background-color': 'var(--color_coral)' },
+      amber: { '--background-color': 'var(--color_amber)' },
+      mint: { '--background-color': 'var(--color_mint)' },
+      iris: { '--background-color': 'var(--color_iris)' },
+    },
+  },
+})
+
+const swatch = css.compose({
+  '--width': '1.5rem',
+  '--height': '1.5rem',
+  '--border-radius': 'var(--radius_swatch)',
+  '--background-image': 'var(--gradient_folded)',
+  variants: {
+    ink: {
+      coral: { '--swatch': 'var(--color_coral)', '--fold': 'var(--color_coralFold)' },
+      amber: { '--swatch': 'var(--color_amber)', '--fold': 'var(--color_amberFold)' },
+      mint: { '--swatch': 'var(--color_mint)', '--fold': 'var(--color_mintFold)' },
+      iris: { '--swatch': 'var(--color_iris)', '--fold': 'var(--color_irisFold)' },
+    },
+  },
+})

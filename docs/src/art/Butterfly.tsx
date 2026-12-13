@@ -6,7 +6,7 @@ export function Butterfly() {
       style={css({
         '--grid-area': 'art',
         '--width': '100%',
-        '--tablet_width': 'min(100%,500px)',
+        '--tablet_width': 'min(100%,31.25rem)',
         '--height': 'auto',
         '--overflow': 'visible',
         '--pointer-events': 'none',

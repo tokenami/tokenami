@@ -1,5 +1,7 @@
 'use client'
-import { createContext, use } from 'react'
+import type { TokenValue } from '@tokenami/css'
+import { createContext } from 'react'
+import { useRequiredContext } from './use-required-context'
 import * as TokenSelect from './token-select'
 import {
   useRef,
@@ -21,8 +23,9 @@ const sizes = {
   '4xl': 'var(--fluid-text-size_4xl)',
   '5xl': 'var(--fluid-text-size_5xl)',
   '6xl': 'var(--fluid-text-size_6xl)',
-} as const
+} as const satisfies Record<string, TokenValue<'fluid-text-size'>>
 type Size = keyof typeof sizes
+const skyNames = ['ink', 'iris', 'lagoon', 'mint', 'coral', 'honey', 'rose'] as const
 const colors = {
   ink: 'var(--sky-color_ink)',
   iris: 'var(--sky-color_iris)',
@@ -31,7 +34,7 @@ const colors = {
   coral: 'var(--sky-color_coral)',
   honey: 'var(--sky-color_honey)',
   rose: 'var(--sky-color_rose)',
-} as const
+} as const satisfies Record<keyof typeof skyColors, TokenValue<'sky-color'>>
 type Color = keyof typeof colors
 const stops = ['from', 'via', 'to'] as const
 type Stop = (typeof stops)[number]
@@ -113,7 +116,7 @@ function Pick<T extends string>({
   options: Record<T, string>
   change: (v: T) => void
   disabled?: (i: number) => boolean
-  chip?: string
+  chip?: TokenValue<'sky-color'>
 }) {
   return (
     <TokenSelect.Root value={value} onValueChange={(v) => v && change(v)}>
@@ -134,13 +137,14 @@ function Pick<T extends string>({
   )
 }
 function Fluid() {
-  const { width } = use(Context)!
+  const { width } = useRequiredContext(Context)
   const [min, setMin] = useState<Size>('2xl')
   const [max, setMax] = useState<Size>('6xl')
   const heading = useRef<HTMLHeadingElement>(null)
   const [px, setPx] = useState(0)
   useEffect(() => {
-    const el = heading.current!
+    const el = heading.current
+    if (!el) return
     const measure = () => setPx(+parseFloat(getComputedStyle(el).fontSize).toFixed(1))
     measure()
     const observer = new ResizeObserver(measure)
@@ -165,12 +169,12 @@ function Fluid() {
               '--font-size': 'var(--fluid-text-size-clamp_sm-lg)',
               '--fluid-text-size-min': sizes[min],
               '--fluid-text-size-max': sizes[max],
-              '--preview-width': width + 'px',
-              '--stack_preview-width': 'calc(37rem + 50cqw)',
+              '--preview-width': width / 4,
+              '--stack_preview-width': 'var(--size_stackedPreview)',
               '--margin': '0',
-              '--font-weight': 600,
+              '--font-weight': 'var(--weight_sample)',
               '--line-height': 1.1,
-              '--letter-spacing': '-.055em',
+              '--letter-spacing': 'var(--tracking_sample)',
               '--text-align': 'center',
               '--white-space': 'nowrap',
               '--color': 'var(--color_paper)',
@@ -309,15 +313,15 @@ function Sky() {
             {': {\n  '}
             <b>'sky-color'</b>
             {': {\n'}
-            {Object.entries(skyColors).map(([name, hex]) => (
+            {skyNames.map((name) => (
               <Fragment key={name}>
                 {'    '}
                 <span className={active && name === palette[active] ? 'changed' : ''}>
                   <b>{name}</b>
                   {': '}
-                  <em>'{hex}'</em>,
+                  <em>'{skyColors[name]}'</em>,
                 </span>{' '}
-                <span className="chip" style={css({ '--background-color': hex })} />
+                <span className="chip" style={css({ '--background-color': colors[name] })} />
                 {'\n'}
               </Fragment>
             ))}
@@ -362,7 +366,7 @@ function Sky() {
                   id={'stop-' + k}
                   label={k + ' color token'}
                   value={palette[k]}
-                  chip={skyColors[palette[k]]}
+                  chip={colors[palette[k]]}
                   options={colors}
                   change={(value) => {
                     setPalette({ ...palette, [k]: value })
@@ -390,29 +394,22 @@ const Context = createContext<ReturnType<typeof useSplit> | null>(null)
 export function Properties({ children }: { children: ReactNode }) {
   const state = useSplit()
   const { split } = state
-  const [available, setAvailable] = useState<number>()
-  const frame = useRef<HTMLDivElement>(null)
-  useEffect(() => {
-    const observer = new ResizeObserver(([entry]) => setAvailable(entry.contentRect.width - 38))
-    observer.observe(frame.current!)
-    return () => observer.disconnect()
-  }, [])
-  const min = Math.max(310, (available ?? 0) * 0.3)
-  const left = available ? min + split * (available - 2 * min) + 'px' : '1fr'
+  const available = '100% - 2.375rem'
+  const min = 'max(19.375rem, (100% - 2.375rem) * 0.3)'
+  const left = `calc(${min} + ${split} * (${available} - 2 * ${min}))`
   return (
     <section
       id="custom-properties"
       className="studio"
       aria-labelledby="propertiesTitle"
-      style={css({ '--padding-block': 'clamp(60px,6.8vw,98px)' })}
+      style={css({ '--padding-block': 'var(--space_propertiesBlock)' })}
     >
       <header>
         <h2 id="propertiesTitle">Connect custom properties to your theme</h2>
       </header>
       <div
         className="prints"
-        ref={frame}
-        style={css({ '--desktop_grid-template-columns': left + ' 38px 1fr' })}
+        style={css({ '--desktop_grid-template-columns': left + ' 2.375rem 1fr' })}
       >
         <Context.Provider value={state}>{children}</Context.Provider>{' '}
       </div>
@@ -421,14 +418,18 @@ export function Properties({ children }: { children: ReactNode }) {
 }
 
 function Divider() {
-  const { width, split, setSplit } = use(Context)!
+  const { width, split, setSplit } = useRequiredContext(Context)
   const [dragging, setDragging] = useState(false)
   const drag = useRef<{ id: number; x: number; start: number } | null>(null)
   const clamp = (value: number) => setSplit(Math.max(0, Math.min(1, value)))
   function move(e: PointerEvent<HTMLDivElement>) {
     if (drag.current?.id !== e.pointerId) return
-    const available = e.currentTarget.parentElement!.clientWidth - e.currentTarget.offsetWidth
-    const travel = available - 2 * Math.max(310, available * 0.3)
+    const parent = e.currentTarget.parentElement
+    if (!parent) return
+    const available = parent.clientWidth - e.currentTarget.offsetWidth
+    const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const travel = available - 2 * Math.max(19.375 * rootSize, available * 0.3)
+    if (travel <= 0) return
     clamp(drag.current.start + (e.clientX - drag.current.x) / travel)
   }
   function keyDown(e: KeyboardEvent) {

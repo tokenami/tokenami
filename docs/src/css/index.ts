@@ -1,2 +1,2 @@
-export { css } from '@tokenami/css'
+export { css, type Variants, type TokenValue } from '@tokenami/css'
 export * from './shared'

@@ -1,5 +1,6 @@
 'use client'
-import { createContext, use } from 'react'
+import { createContext } from 'react'
+import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
 import { css } from '@/css'
 import { panel, section } from '@/css'
@@ -7,9 +8,9 @@ import { panel, section } from '@/css'
 const stage = css({
   '--display': 'grid',
   '--place-items': 'center',
-  '--height': '120px',
-  '--stack_height': '110px',
-  '--border-block': '1px solid var(--color_line)',
+  '--height': '7.5rem',
+  '--stack_height': '6.875rem',
+  '--border-block': '0.0625rem solid var(--color_line)',
   '--background': 'var(--gradient_dots)',
 })
 function Menu({
@@ -27,10 +28,21 @@ function Menu({
       className={tokenami ? 'tkMenu' : 'plainMenu'}
       data-hover={hovered ? '' : undefined}
       data-focus={focused ? '' : undefined}
-      style={tokenami ? css({ '--pointer_color': 'coral', '--keyboard_color': 'plum' }) : undefined}
+      style={
+        tokenami
+          ? css({
+              '--pointer_color': 'var(--color_demoHover)',
+              '--keyboard_color': 'var(--color_plum)',
+            })
+          : undefined
+      }
     >
       Menu
-      <svg viewBox="0 0 10 10" fill="none" style={css({ '--width': '10px', '--height': '10px' })}>
+      <svg
+        viewBox="0 0 10 10"
+        fill="none"
+        style={css({ '--width': '0.625rem', '--height': '0.625rem' })}
+      >
         <path
           d="M1.5 3.25 5 6.75 8.5 3.25"
           stroke="currentColor"
@@ -44,7 +56,12 @@ function Menu({
 }
 const status = (winner: string) =>
   css({
-    '--color': winner === 'Hover' ? 'coral' : winner === 'Focus' ? 'plum' : 'var(--color_paper)',
+    '--color':
+      winner === 'Hover'
+        ? 'var(--color_demoHover)'
+        : winner === 'Focus'
+          ? 'var(--color_plum)'
+          : 'var(--color_paper)',
   })
 
 function useStates() {
@@ -71,7 +88,7 @@ export function Root({ children }: React.PropsWithChildren) {
 }
 
 export function Controls() {
-  const { hovered, focused, setHovered, setFocused } = use(Context)!
+  const { hovered, focused, setHovered, setFocused } = useRequiredContext(Context)
   return (
     <div className="toggles" role="group" aria-label="Preview button states">
       <label>
@@ -103,7 +120,7 @@ export function Panels({ children }: React.PropsWithChildren) {
         '--display': 'grid',
         '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
         '--stack_grid-template-columns': '100%',
-        '--gap': '22px',
+        '--gap': 5.5,
       })}
     >
       {children}
@@ -111,7 +128,7 @@ export function Panels({ children }: React.PropsWithChildren) {
   )
 }
 export function Plain() {
-  const { hovered, focused } = use(Context)!
+  const { hovered, focused } = useRequiredContext(Context)
   const cssWin = hovered ? 'Hover' : focused ? 'Focus' : 'Base'
   return (
     <article style={panel}>
@@ -147,7 +164,7 @@ export function Plain() {
   )
 }
 export function Tokenami() {
-  const { hovered, focused } = use(Context)!
+  const { hovered, focused } = useRequiredContext(Context)
   const tkWin = focused ? 'Focus' : hovered ? 'Hover' : 'Base'
   return (
     <article style={panel}>

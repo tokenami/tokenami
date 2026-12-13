@@ -1,3 +1,4 @@
+import type { TokenValue } from '@tokenami/css'
 import { Guide } from '@/art/Guide'
 import { css } from '@/css'
 import { Butterfly } from '@/art/Butterfly'
@@ -27,7 +28,7 @@ export default function Home() {
         <div
           className="heroInner"
           style={css({
-            '--width': 'min(86.6667%,1248px)',
+            '--width': 'min(86.6667%,78rem)',
             '--margin-inline': 'auto',
             '--phone_width': '90%',
           })}
@@ -36,9 +37,9 @@ export default function Home() {
             <a
               className="brand"
               style={css({
-                '--font-size': '30px',
-                '--tablet_font-size': '26px',
-                '--phone_font-size': '23px',
+                '--font-size': 'var(--font-size_brand)',
+                '--tablet_font-size': 'var(--font-size_brandTablet)',
+                '--phone_font-size': 'var(--font-size_brandPhone)',
               })}
               href="#Hero"
             >
@@ -49,12 +50,12 @@ export default function Home() {
                   width="33.4"
                   height="33.4"
                   rx="0"
-                  fill="var(--color_lightCoral)"
+                  fill={'var(--color_lightCoral)' satisfies TokenValue<'color'>}
                   stroke="none"
                 />
                 <path
                   d="M69.35 36.6h33.4v66.8L69.35 70ZM69.35 103.4h33.4a33.4 33.4 0 0 0 33.4 33.4v33.4a66.8 66.8 0 0 1-66.8-66.8Z"
-                  fill="var(--color_coral)"
+                  fill={'var(--color_coral)' satisfies TokenValue<'color'>}
                 />
               </svg>
               Tokenami
@@ -94,15 +95,15 @@ export default function Home() {
               className="frameworks"
               style={css({
                 '--grid-area': 'frameworks',
-                '--color': '#a6a6b1',
-                '--gap': 'clamp(18px,2.25vw,32px)',
+                '--color': 'var(--color_logos)',
+                '--gap': 'var(--space_logos)',
                 '--white-space': 'nowrap',
                 '--tablet_justify-content': 'center',
                 '--tablet_width': '100%',
-                '--tablet_margin-top': '36px',
-                '--phone_font-size': '14px',
+                '--tablet_margin-top': 9,
+                '--phone_font-size': 'var(--font-size_sm)',
                 '--phone_gap': 4,
-                '--phone_margin-top': '26px',
+                '--phone_margin-top': 6.5,
               })}
             >
               Works with
@@ -177,11 +178,11 @@ export default function Home() {
         <div
           id="labs"
           style={css({
-            '--font': '16px/1.5 var(--font_sans)',
+            '--font': '1rem/1.5 var(--font_sans)',
             '--color': 'var(--color_paper)',
-            '--max-width': '1440px',
+            '--max-width': '90rem',
             '--margin': 'auto',
-            '--padding': '0 min(6.67%,96px)',
+            '--padding': 'var(--space_content)',
             '--box-sizing': 'border-box',
           })}
         >
@@ -213,8 +214,9 @@ export default function Home() {
           <footer
             style={css({
               '--border-top': 'var(--border_panel)',
-              '--padding': '20px 0 40px',
-              '--color': '#c1cad7',
+              '--padding-top': 5,
+              '--padding-bottom': 10,
+              '--color': 'var(--color_footer)',
             })}
           >
             <a href="#Hero">↑ &nbsp; Back to top</a>
