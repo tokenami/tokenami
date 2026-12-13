@@ -1,3 +1,4 @@
+import { Guide } from '@/art/Guide'
 import { css } from '@/css'
 import { Panel } from './panel'
 
@@ -11,6 +12,7 @@ export function Compilation() {
       <h2
         id="compilationTitle"
         style={css({
+          '--position': 'relative',
           '--margin': '0',
           '--font-size': 'var(--font-size_title)',
           '--font-weight': 'var(--weight_title)',
@@ -18,6 +20,13 @@ export function Compilation() {
           '--line-height': 1.14,
         })}
       >
+        <Guide
+          style={{
+            '--left': '-1rem',
+            '--top': '100%',
+            '--width': 'max(26rem,62%)',
+          }}
+        />
         Tell Tokenami what you're styling
       </h2>
       <p

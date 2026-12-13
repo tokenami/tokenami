@@ -1,21 +1,13 @@
-import { css } from '@tokenami/css'
-export function Guide() {
+import type { ComponentProps } from 'react'
+import { css, type TokenamiStyle } from '@/css'
+
+export function Guide({ className, style, ...props }: TokenamiStyle<ComponentProps<'svg'>>) {
+  const [cn, sx] = guide()
   return (
     <svg
-      className="guide"
-      style={css({
-        '--position': 'absolute',
-        '--z-index': -1,
-        '--pointer-events': 'none',
-        '--left': '50%',
-        '--top': '50%',
-        '--transform': 'translate(-50%,-50%)',
-        '--width': '115%',
-        '--height': 'auto',
-        '--aspect-ratio': '1',
-        '--mask-image': 'linear-gradient(#0005 0%,black 18% 85%,transparent 96%)',
-        '--stack_mask-image': 'none',
-      })}
+      {...props}
+      className={cn('guide', className)}
+      style={sx(style)}
       viewBox="-720 -720 1440 1440"
       aria-hidden="true"
       fill="none"
@@ -102,3 +94,17 @@ export function Guide() {
     </svg>
   )
 }
+
+const guide = css.compose({
+  '--position': 'absolute',
+  '--z-index': -1,
+  '--pointer-events': 'none',
+  '--left': '50%',
+  '--top': '50%',
+  '--transform': 'translate(-50%,-50%)',
+  '--width': '115%',
+  '--height': 'auto',
+  '--aspect-ratio': '1',
+  '--mask-image': 'linear-gradient(#0005 0%,black 18% 85%,transparent 96%)',
+  '--stack_mask-image': 'none',
+})

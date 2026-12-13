@@ -237,7 +237,7 @@ export default function Home() {
           </Hero.Root>
         </div>
       </header>
-      <main>
+      <main style={css({ '--isolation': 'isolate' })}>
         <Compare.Root>
           <Compare.Intro />
           <Compare.DocsLink />
