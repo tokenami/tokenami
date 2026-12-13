@@ -7,8 +7,7 @@ export function Butterfly() {
   const hoverInk = useInk()
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
-  const preview = hovered || focused
-  const ink = preview ? hoverInk : 'coral'
+  const ink = hovered || focused ? hoverInk : 'coral'
   return (
     <svg
       className="butterflyArt"
@@ -469,16 +468,11 @@ export function Butterfly() {
           onPointerCancel={() => setHovered(false)}
           onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
           onBlur={() => setFocused(false)}
-          style={css(
-            {
-              '--pointer-events': 'auto',
-              '--focus_outline': '0.125rem solid var(--color_peach)',
-              '--focus_outline-offset': '0.25rem',
-              '--motion_transition': 'filter .3s',
-            },
-            // Coral is also the resting colour. Lift its highlights during the preview.
-            preview && ink === 'coral' && { '--filter': 'brightness(1.12) saturate(.85)' },
-          )}
+          style={css({
+            '--pointer-events': 'auto',
+            '--focus_outline': '0.125rem solid var(--color_peach)',
+            '--focus_outline-offset': '0.25rem',
+          })}
         >
           <g transform="scale(-1.02 .98) skewX(-3)">
             <path d="M0 -14L181 22L218 142L132 216L47 176Z" fill="url(#g6)" />

@@ -742,6 +742,29 @@ export function Properties({ children }: { children: ReactNode }) {
         >
           Connect custom properties to your theme
         </h2>
+        <p
+          style={css({
+            '--margin': '0.9375rem auto 0',
+            '--max-width': '42em',
+            '--color': 'var(--color_dim)',
+            '--font-size': 'var(--font-size_description)',
+            '--letter-spacing': 'var(--tracking_copy)',
+            '--text-wrap': 'pretty',
+            '--stack_margin-inline': '0',
+          })}
+        >
+          Define your own custom properties in{' '}
+          <code
+            style={css({
+              '--font': '.92em var(--font_mono)',
+              '--color': 'var(--color_peach)',
+              '--white-space': 'nowrap',
+            })}
+          >
+            tokenami.config.ts
+          </code>
+          . These examples for fluid type and gradient stops aren’t built into Tokenami.
+        </p>
       </header>
       <div
         className="prints"

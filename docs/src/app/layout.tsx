@@ -6,7 +6,7 @@ import './tokenami.css'
 export const metadata: Metadata = {
   title: 'Tokenami — What if hover:bg-${color} just worked?',
   description:
-    'Utility-first CSS for dynamic UIs. Built for type-safe design systems. Powered by intent-driven compilation.',
+    'Utility-first CSS for dynamic UIs. Built for type-safe design systems, and powered by intent-driven compilation.',
   icons: { icon: '/logo.svg' },
 }
 

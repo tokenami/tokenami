@@ -50,7 +50,7 @@ export function Compilation() {
           <span style={heading}>You write</span>
           <span style={heading}>Tokenami generates</span>
         </div>
-        <dl style={css({ '--margin': '0' })}>
+        <dl style={css({ '--display': 'grid', '--grid-auto-rows': '1fr', '--margin': '0' })}>
           <div style={row}>
             <dt style={source}>
               <code style={snippet}>
@@ -94,7 +94,7 @@ export function Compilation() {
             <dd style={result}>
               <h3 style={label}>Utilities that keep your stylesheet lean</h3>
               Tokenami generates a reusable rule for each property instead of a class for every
-              value. The same rule supports any number of values, even those determined at runtime.
+              value. The same rule supports any number of values.
             </dd>
           </div>
         </dl>
@@ -145,7 +145,7 @@ const result = css({
   '--padding-block': 6,
   '--padding-inline': 7,
   '--color': 'var(--color_dim)',
-  '--font-size': 'var(--font-size_lg)',
+  '--font-size': 'var(--font-size_caption)',
   '--letter-spacing': 'var(--tracking_copy)',
   '--stack_padding-inline': 4,
   '--narrow_padding-inline': 3,

@@ -48,10 +48,15 @@ export function Root({ children }: React.PropsWithChildren) {
               '--font-size': 'var(--font-size_description)',
               '--color': 'var(--color_dim)',
               '--margin': '0.9375rem 0 0',
+              '--max-width': '32em',
+              '--line-height': 1.5,
+              '--text-wrap': 'pretty',
               '--letter-spacing': 'var(--tracking_copy)',
             })}
           >
-            Pass a hover color through props. Watch what changes in the code.
+            This link uses a class for the hover state and <code style={inlineCode}>--accent</code>{' '}
+            for the color. Toggle to Tokenami to see how{' '}
+            <code style={inlineCode}>--hover_color</code> combines both.
           </p>
         </div>
         <div
@@ -412,6 +417,12 @@ export function DocsLink() {
     </article>
   )
 }
+
+const inlineCode = css({
+  '--font': '.92em var(--font_mono)',
+  '--color': 'var(--color_peach)',
+  '--white-space': 'nowrap',
+})
 
 const modeButtonStyle = css({
   '--display': 'flex',

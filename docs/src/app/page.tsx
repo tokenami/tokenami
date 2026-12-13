@@ -185,69 +185,70 @@ export default function Home() {
               })}
             >
               Works with
-              <svg
-                style={css({
-                  '--width': 'min(60%,17.5rem)',
-                  '--height': 'auto',
-                  '--phone_width': 'min(65%,14.0625rem)',
-                })}
-                viewBox="195 780 280 39"
-                role="img"
-                aria-label="React, Vue, React Native, Solid and Qwik"
-              >
-                <g transform="translate(214 799)" fill="none" stroke="#c2c3cb" strokeWidth="1.55">
-                  <ellipse rx="16.5" ry="6.25" transform="rotate(0)" />
-                  <ellipse rx="16.5" ry="6.25" transform="rotate(60)" />
-                  <ellipse rx="16.5" ry="6.25" transform="rotate(120)" />
-                </g>
-                <circle cx="214" cy="799" r="3" fill="#c2c3cb" />
-                <polygon
-                  points="260,786 267,786 276,802 285,786 292,786 276,814"
-                  fill="#c2c3cb"
-                  opacity="1"
-                />
-                <polygon
-                  points="267,786 272,786 276,793 280,786 285,786 276,802"
-                  fill="#888a99"
-                  opacity="1"
-                />
-                <g transform="translate(336 799)">
-                  <path d="M0 -17L15 -8.5V8.5L0 17 -15 8.5V-8.5Z" fill="#c2c3cb" />
-                  <ellipse
-                    rx="12"
-                    ry="4.6"
-                    fill="none"
-                    stroke="#101522"
-                    strokeWidth="1.35"
-                    transform="rotate(40)"
+              <Hero.Frameworks>
+                <Hero.Framework name="React" viewBox="195 780 39 39">
+                  <g transform="translate(214 799)" fill="none" stroke="#c2c3cb" strokeWidth="1.55">
+                    <ellipse rx="16.5" ry="6.25" transform="rotate(0)" />
+                    <ellipse rx="16.5" ry="6.25" transform="rotate(60)" />
+                    <ellipse rx="16.5" ry="6.25" transform="rotate(120)" />
+                  </g>
+                  <circle cx="214" cy="799" r="3" fill="#c2c3cb" />
+                </Hero.Framework>
+                <Hero.Framework name="Vue" viewBox="257 780 39 39">
+                  <polygon
+                    points="260,786 267,786 276,802 285,786 292,786 276,814"
+                    fill="#c2c3cb"
+                    opacity="1"
                   />
-                  <ellipse
-                    rx="12"
-                    ry="4.6"
-                    fill="none"
-                    stroke="#101522"
-                    strokeWidth="1.35"
-                    transform="rotate(-40)"
+                  <polygon
+                    points="267,786 272,786 276,793 280,786 285,786 276,802"
+                    fill="#888a99"
+                    opacity="1"
                   />
-                  <circle cx="0" cy="0" r="2" fill="#101522" />
-                </g>
-                <g transform="translate(396 799)">
-                  <path d="M-16 -3L-8 -14Q1 -18 16 -10L9 3Z" fill="#868696" />
-                  <path d="M-16 -3Q-11 -14 11 -3L8 3Z" fill="#c2c3cb" />
-                  <path d="M-16 9L-9 -2 16 4 8 15Q-2 18 -16 9Z" fill="#c2c3cb" />
-                  <path d="M-9 -2Q1 -6 16 4Q10 14 -9 -2Z" fill="#868696" />
-                </g>
-                <polygon
-                  points="448,785 464,785 473,799 466,808 471,817 460,813 447,813 439,799"
-                  fill="#c2c3cb"
-                  opacity="1"
-                />
-                <polygon
-                  points="448,785 463,800 458,800 470,816 451,798 456,798"
-                  fill="#101522"
-                  opacity="1"
-                />
-              </svg>
+                </Hero.Framework>
+                <Hero.Framework name="React Native" viewBox="317 780 39 39">
+                  <g transform="translate(336 799)">
+                    <path d="M0 -17L15 -8.5V8.5L0 17 -15 8.5V-8.5Z" fill="#c2c3cb" />
+                    <ellipse
+                      rx="12"
+                      ry="4.6"
+                      fill="none"
+                      stroke="#101522"
+                      strokeWidth="1.35"
+                      transform="rotate(40)"
+                    />
+                    <ellipse
+                      rx="12"
+                      ry="4.6"
+                      fill="none"
+                      stroke="#101522"
+                      strokeWidth="1.35"
+                      transform="rotate(-40)"
+                    />
+                    <circle cx="0" cy="0" r="2" fill="#101522" />
+                  </g>
+                </Hero.Framework>
+                <Hero.Framework name="Solid" viewBox="377 780 39 39">
+                  <g transform="translate(396 799)">
+                    <path d="M-16 -3L-8 -14Q1 -18 16 -10L9 3Z" fill="#868696" />
+                    <path d="M-16 -3Q-11 -14 11 -3L8 3Z" fill="#c2c3cb" />
+                    <path d="M-16 9L-9 -2 16 4 8 15Q-2 18 -16 9Z" fill="#c2c3cb" />
+                    <path d="M-9 -2Q1 -6 16 4Q10 14 -9 -2Z" fill="#868696" />
+                  </g>
+                </Hero.Framework>
+                <Hero.Framework name="Qwik" viewBox="437 780 39 39">
+                  <polygon
+                    points="448,785 464,785 473,799 466,808 471,817 460,813 447,813 439,799"
+                    fill="#c2c3cb"
+                    opacity="1"
+                  />
+                  <polygon
+                    points="448,785 463,800 458,800 470,816 451,798 456,798"
+                    fill="#101522"
+                    opacity="1"
+                  />
+                </Hero.Framework>
+              </Hero.Frameworks>
             </div>
             <Hero.Palette />
           </Hero.Root>

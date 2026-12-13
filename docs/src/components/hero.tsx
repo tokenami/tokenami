@@ -1,13 +1,12 @@
 'use client'
-import type { Variants } from '@/css'
-import { createContext } from 'react'
+import { Tooltip } from '@base-ui/react/tooltip'
+import { createContext, useEffect, useState, type ReactNode } from 'react'
+import { css, type TokenamiStyle, type Variants } from '@/css'
 import { useRequiredContext } from './use-required-context'
-import { useState, useEffect, type ReactNode } from 'react'
-import { css } from '@/css'
 
 const command = 'npm i -D tokenami && npm i @tokenami/css'
 type Ink = Required<Variants<typeof swatch>>['ink']
-const palette = ['coral', 'amber', 'mint', 'iris'] as const satisfies readonly Ink[]
+const palette = ['amber', 'mint', 'iris'] as const satisfies readonly Ink[]
 
 function useHeroState() {
   const [ink, setInk] = useState<Ink>('iris')
@@ -126,7 +125,7 @@ function HeroIntro() {
           '--phone_line-height': 1.48,
         })}
       >
-        Utility-first CSS for dynamic UIs. Built for type-safe design systems. Powered by
+        Utility-first CSS for dynamic UIs. Built for type-safe design systems, and powered by
         intent-driven compilation.
       </p>
       <div
@@ -246,6 +245,84 @@ function HeroIntro() {
     </div>
   )
 }
+
+export function Frameworks({ children }: { children: ReactNode }) {
+  return (
+    <Tooltip.Provider delay={200}>
+      <div
+        style={css({
+          '--display': 'flex',
+          '--justify-content': 'space-between',
+          '--width': 'min(60%,17.5rem)',
+          '--phone_width': 'min(65%,14.0625rem)',
+        })}
+      >
+        {children}
+      </div>
+    </Tooltip.Provider>
+  )
+}
+
+type FrameworkProps = TokenamiStyle<{
+  name: string
+  viewBox: string
+  children: ReactNode
+}>
+
+export function Framework({ name, viewBox, children, style }: FrameworkProps) {
+  const [openedBy, setOpenedBy] = useState<'press' | 'hoverOrFocus' | null>(null)
+  const [cn, sx] = framework()
+  return (
+    <Tooltip.Root
+      open={openedBy !== null}
+      onOpenChange={(open, details) => {
+        // A tap can also fire a synthetic mouseleave on hybrid devices.
+        if (openedBy === 'press' && details.reason === 'trigger-hover') return
+        setOpenedBy(open ? 'hoverOrFocus' : null)
+      }}
+    >
+      <Tooltip.Trigger
+        type="button"
+        aria-label={name}
+        className={cn()}
+        style={sx(style)}
+        closeOnClick={false}
+        onClick={() => setOpenedBy(openedBy ? null : 'press')}
+      >
+        <svg viewBox={viewBox} aria-hidden="true">
+          {children}
+        </svg>
+      </Tooltip.Trigger>
+      <Tooltip.Portal>
+        <Tooltip.Positioner side="top" sideOffset={8} style={css({ '--z-index': 20 })}>
+          <Tooltip.Popup
+            role="tooltip"
+            style={css({
+              '--background-color': 'var(--color_tile)',
+              '--color': 'var(--color_paper)',
+              '--border': 'var(--border_panel)',
+              '--border-radius': 'var(--radius_xs)',
+              '--padding-block': 1.25,
+              '--padding-inline': 2.5,
+              '--font': 'var(--font-size_sm)/1.4 var(--font_sans)',
+              '--white-space': 'nowrap',
+            })}
+          >
+            {name}
+          </Tooltip.Popup>
+        </Tooltip.Positioner>
+      </Tooltip.Portal>
+    </Tooltip.Root>
+  )
+}
+
+const framework = css.compose({
+  '--width': '14%',
+  '--aspect-ratio': '1',
+  '--display': 'grid',
+  '--place-items': 'center',
+})
+
 function HeroPalette() {
   const { ink, setInk } = useRequiredContext(Context)
   return (
@@ -355,7 +432,6 @@ const swatch = css.compose({
   '--background-image': 'var(--gradient_folded)',
   variants: {
     ink: {
-      coral: { '--mix-bg-color': 'var(--color_coral)', '--mix-bg-percent': 29 },
       amber: { '--mix-bg-color': 'var(--color_amber)', '--mix-bg-percent': 21 },
       mint: { '--mix-bg-color': 'var(--color_mint)', '--mix-bg-percent': 24 },
       iris: { '--mix-bg-color': 'var(--color_iris)', '--mix-bg-percent': 20 },

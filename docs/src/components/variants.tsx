@@ -47,7 +47,7 @@ export function Root({ children }: { children: ReactNode }) {
           >
             Give one button multiple sizes and colours. Tokenami’s{' '}
             <code style={css({ '--color': 'var(--color_peach)' })}>css.compose</code> lets you
-            define variants alongside your base styles using the same theme tokens.
+            define variants alongside your base styles using your theme tokens.
           </p>
         </div>
       </header>
