@@ -18,6 +18,7 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
     >
       <header
         style={css({
+          '--container-type': 'inline-size',
           '--display': 'flex',
           '--align-items': 'center',
           '--justify-content': 'space-between',

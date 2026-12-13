@@ -1,4 +1,5 @@
 'use client'
+import { ConfigCode } from './config-code'
 import type { TokenValue, TokenamiStyle } from '@tokenami/css'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
@@ -554,98 +555,100 @@ function Sky() {
         file="sky"
         config={
           <pre style={skySourceStyle} id="skyConfigCode">
-            <b style={attributeStyle}>customProperties</b>
-            {': {\n'}
-            {stops.map((k) => (
-              <span
-                style={css(
-                  {},
-                  active === k && {
-                    '--display': 'inline-block',
-                    '--background': 'var(--color_soft)',
-                    '--box-shadow': '-0.1875rem 0 var(--color_coral)',
-                    '--padding-block': 0,
-                    '--padding-inline': 2.25,
-                    '--margin': '0 -0.5625rem',
-                    '--border-radius': 'var(--radius_demoChange)',
-                  },
-                )}
-                key={k}
-                className={active === k ? 'changed' : ''}
-              >
-                {"  'gradient-" + k + "': ["}
-                <em style={stringLiteralStyle}>'sky-color'</em>
-                {'],\n'}
-              </span>
-            ))}
-            {'},\n'}
-            <b style={attributeStyle}>theme</b>
-            {': {\n  '}
-            <b style={attributeStyle}>'sky-color'</b>
-            {': {\n'}
-            {skyNames.map((name) => (
-              <Fragment key={name}>
-                {'    '}
+            <ConfigCode hasTheme>
+              <b style={attributeStyle}>customProperties</b>
+              {': {\n'}
+              {stops.map((k) => (
                 <span
                   style={css(
                     {},
-                    active &&
-                      name === palette[active] && {
-                        '--display': 'inline-block',
-                        '--background': 'var(--color_soft)',
-                        '--box-shadow': '-0.1875rem 0 var(--color_coral)',
-                        '--padding-block': 0,
-                        '--padding-inline': 2.25,
-                        '--margin': '0 -0.5625rem',
-                        '--border-radius': 'var(--radius_demoChange)',
-                      },
+                    active === k && {
+                      '--display': 'inline-block',
+                      '--background': 'var(--color_soft)',
+                      '--box-shadow': '-0.1875rem 0 var(--color_coral)',
+                      '--padding-block': 0,
+                      '--padding-inline': 2.25,
+                      '--margin': '0 -0.5625rem',
+                      '--border-radius': 'var(--radius_demoChange)',
+                    },
                   )}
-                  className={active && name === palette[active] ? 'changed' : ''}
+                  key={k}
+                  className={active === k ? 'changed' : ''}
                 >
-                  <b style={attributeStyle}>{name}</b>
-                  {': '}
-                  <em style={stringLiteralStyle}>'{skyColors[name]}'</em>,
-                </span>{' '}
-                <span
-                  className="chip"
-                  style={css({
-                    '--display': 'inline-block',
-                    '--width': '.84em',
-                    '--height': '.84em',
-                    '--border-radius': 'var(--radius_round)',
-                    '--border': 'var(--border_demoChip)',
-                    '--background-color': colors[name],
-                  })}
-                />
-                {'\n'}
-              </Fragment>
-            ))}
-            {'  },\n  '}
-            <b style={attributeStyle}>gradient</b>
-            {': {\n    '}
-            <b style={attributeStyle}>demoSky</b>
-            {': '}
-            <em style={stringLiteralStyle}>
-              {
-                '`linear-gradient(165deg,\n      var(--gradient-from),\n      var(--gradient-via) 48%,\n      var(--gradient-to) 85%)`'
-              }
-            </em>
-            {',\n  },\n},\n'}
-            <b style={attributeStyle}>properties</b>
-            {': {'}
-            <span
-              style={css({
-                '--smallCard_after_content': "'\\A  '",
-                '--smallEditor_after_content': "'\\A  '",
-              })}
-              className="wrap"
-            >
-              {' '}
-            </span>
-            <em style={stringLiteralStyle}>'background-image'</em>
-            {': ['}
-            <em style={stringLiteralStyle}>'gradient'</em>
-            {'] }'}
+                  {"    'gradient-" + k + "': ["}
+                  <em style={stringLiteralStyle}>'sky-color'</em>
+                  {'],\n'}
+                </span>
+              ))}
+              {'  },\n  '}
+              <b style={attributeStyle}>theme</b>
+              {': {\n    '}
+              <b style={attributeStyle}>'sky-color'</b>
+              {': {\n'}
+              {skyNames.map((name) => (
+                <Fragment key={name}>
+                  {'      '}
+                  <span
+                    style={css(
+                      {},
+                      active &&
+                        name === palette[active] && {
+                          '--display': 'inline-block',
+                          '--background': 'var(--color_soft)',
+                          '--box-shadow': '-0.1875rem 0 var(--color_coral)',
+                          '--padding-block': 0,
+                          '--padding-inline': 2.25,
+                          '--margin': '0 -0.5625rem',
+                          '--border-radius': 'var(--radius_demoChange)',
+                        },
+                    )}
+                    className={active && name === palette[active] ? 'changed' : ''}
+                  >
+                    <b style={attributeStyle}>{name}</b>
+                    {': '}
+                    <em style={stringLiteralStyle}>'{skyColors[name]}'</em>,
+                  </span>{' '}
+                  <span
+                    className="chip"
+                    style={css({
+                      '--display': 'inline-block',
+                      '--width': '.84em',
+                      '--height': '.84em',
+                      '--border-radius': 'var(--radius_round)',
+                      '--border': 'var(--border_demoChip)',
+                      '--background-color': colors[name],
+                    })}
+                  />
+                  {'\n'}
+                </Fragment>
+              ))}
+              {'    },\n    '}
+              <b style={attributeStyle}>gradient</b>
+              {': {\n      '}
+              <b style={attributeStyle}>demoSky</b>
+              {': '}
+              <em style={stringLiteralStyle}>
+                {
+                  '`linear-gradient(165deg,\n        var(--gradient-from),\n        var(--gradient-via) 48%,\n        var(--gradient-to) 85%)`'
+                }
+              </em>
+              {',\n    },\n  },\n  '}
+              <b style={attributeStyle}>properties</b>
+              {': {'}
+              <span
+                style={css({
+                  '--smallCard_after_content': "'\\A  '",
+                  '--smallEditor_after_content': "'\\A  '",
+                })}
+                className="wrap"
+              >
+                {' '}
+              </span>
+              <em style={stringLiteralStyle}>'background-image'</em>
+              {': ['}
+              <em style={stringLiteralStyle}>'gradient'</em>
+              {'] }'}
+            </ConfigCode>
           </pre>
         }
       >
@@ -763,8 +766,8 @@ export function Properties({ children }: { children: ReactNode }) {
           >
             tokenami.config.ts
           </code>{' '}
-          to control which theme tokens they accept. Here we use them to set the font size range
-          and the color of each gradient stop.
+          to control which theme tokens they accept. Here we use them to set the font size range and
+          the color of each gradient stop.
         </p>
       </header>
       <div
@@ -911,46 +914,50 @@ export { Properties as Root, Fluid, Divider, Sky }
 function FluidConfig() {
   return (
     <pre style={fluidSourceStyle}>
-      <b style={attributeStyle}>{'customProperties'}</b>
-      {': {\n  '}
-      <u style={codeKeyStyle}>{"'fluid-text-size-min'"}</u>
-      {': ['}
-      <em style={stringLiteralStyle}>{"'fluid-text-size'"}</em>
-      {'],\n  '}
-      <u style={codeKeyStyle}>{"'fluid-text-size-max'"}</u>
-      {': ['}
-      <em style={stringLiteralStyle}>{"'fluid-text-size'"}</em>
-      {'],\n},\n'}
-      <b style={attributeStyle}>{'properties'}</b>
-      {': {\n  '}
-      <u style={codeKeyStyle}>{"'font-size'"}</u>
-      {': ['}
-      <em style={stringLiteralStyle}>{"'fluid-text-size-clamp'"}</em>
-      {'],\n},\n'}
-      <b style={attributeStyle}>{'theme'}</b>
-      {': {\n  '}
-      <u style={codeKeyStyle}>{"'fluid-text-size'"}</u>
-      {': {\n    '}
-      <em style={stringLiteralStyle}>{"'xl'"}</em>
-      {': 1.25, '}
-      <em style={stringLiteralStyle}>{"'2xl'"}</em>
-      {': 1.5, '}
-      <em style={stringLiteralStyle}>{"'3xl'"}</em>
-      {': 1.875,\n    '}
-      <em style={stringLiteralStyle}>{"'4xl'"}</em>
-      {': 2.25, '}
-      <em style={stringLiteralStyle}>{"'5xl'"}</em>
-      {': 3, '}
-      <em style={stringLiteralStyle}>{"'6xl'"}</em>
-      {': 3.75,\n  },\n  '}
-      <u style={codeKeyStyle}>{"'fluid-text-size-clamp'"}</u>
-      {': {\n    '}
-      <em style={stringLiteralStyle}>{"'sm-lg'"}</em>
-      {': '}
-      <strong style={functionNameStyle}>{'fluid'}</strong>
-      {'({\n      property: '}
-      <em style={stringLiteralStyle}>{"'fluid-text-size'"}</em>
-      {',\n      from: 640, to: 1024, divider: 1,\n    }),\n  },\n},'}
+      <ConfigCode hasTheme>
+        <b style={attributeStyle}>{'customProperties'}</b>
+        {': {\n    '}
+        <u style={codeKeyStyle}>{"'fluid-text-size-min'"}</u>
+        {': ['}
+        <em style={stringLiteralStyle}>{"'fluid-text-size'"}</em>
+        {'],\n    '}
+        <u style={codeKeyStyle}>{"'fluid-text-size-max'"}</u>
+        {': ['}
+        <em style={stringLiteralStyle}>{"'fluid-text-size'"}</em>
+        {'],\n  },\n  '}
+        <b style={attributeStyle}>{'properties'}</b>
+        {': {\n    '}
+        <u style={codeKeyStyle}>{"'font-size'"}</u>
+        {': ['}
+        <em style={stringLiteralStyle}>{"'fluid-text-size-clamp'"}</em>
+        {'],\n  },\n  '}
+        <b style={attributeStyle}>{'theme'}</b>
+        {': {\n    '}
+        <u style={codeKeyStyle}>{"'fluid-text-size'"}</u>
+        {': {\n      '}
+        <em style={stringLiteralStyle}>{"'xl'"}</em>
+        {': 1.25, '}
+        <em style={stringLiteralStyle}>{"'2xl'"}</em>
+        {': 1.5, '}
+        <em style={stringLiteralStyle}>{"'3xl'"}</em>
+        {': 1.875,\n      '}
+        <em style={stringLiteralStyle}>{"'4xl'"}</em>
+        {': 2.25, '}
+        <em style={stringLiteralStyle}>{"'5xl'"}</em>
+        {': 3, '}
+        <em style={stringLiteralStyle}>{"'6xl'"}</em>
+        {': 3.75,\n    },\n    '}
+        <u style={codeKeyStyle}>{"'fluid-text-size-clamp'"}</u>
+        {': {\n      '}
+        <em style={stringLiteralStyle}>{"'sm-lg'"}</em>
+        {': '}
+        <em style={stringLiteralStyle}>
+          {
+            '`clamp(\n        var(--fluid-text-size-min) * 1rem,\n        var(--fluid-text-size-min) * 1rem +\n          (var(--fluid-text-size-max) - var(--fluid-text-size-min)) *\n          (var(--preview-width) - 40rem) / 24,\n        var(--fluid-text-size-max) * 1rem\n      )`'
+          }
+        </em>
+        {',\n    },\n  },'}
+      </ConfigCode>
     </pre>
   )
 }

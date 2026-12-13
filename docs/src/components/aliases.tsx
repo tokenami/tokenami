@@ -1,4 +1,5 @@
 'use client'
+import { ConfigCode } from './config-code'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
@@ -160,51 +161,53 @@ function AliasEditor() {
         id="aliasConfig"
         aria-label="Tokenami alias configuration"
       >
-        <b
-          style={css({
-            '--color': 'var(--color_prop)',
-            '--font-weight': 'var(--weight_regular)',
-          })}
-        >
-          {'aliases'}
-        </b>
-        {': {\n'}
-        {logical ? (
-          <span
+        <ConfigCode>
+          <b
             style={css({
-              '--display': 'inline-block',
-              '--background': 'var(--color_soft)',
-              '--box-shadow': '-0.1875rem 0 var(--color_coral)',
-              '--padding-block': 0,
-              '--padding-inline': 2.25,
-              '--margin': '0 -0.5625rem',
-              '--border-radius': 'var(--radius_demoChange)',
-              '--smallPhone_padding-inline': 1.25,
-              '--smallPhone_margin-inline': '-0.3125rem',
+              '--color': 'var(--color_prop)',
+              '--font-weight': 'var(--weight_regular)',
             })}
-            id="aliasLine"
-            className="changed"
           >
-            {'  '}
-            <u style={codeKeyStyle}>{"'padding-left'"}</u>
-            {': ['}
-            <em
+            {'aliases'}
+          </b>
+          {': {\n'}
+          {logical ? (
+            <span
               style={css({
-                '--font-style': 'normal',
-                '--color': 'var(--color_string)',
-                '--tiny_before_content': "'\\A  '",
+                '--display': 'inline-block',
+                '--background': 'var(--color_soft)',
+                '--box-shadow': '-0.1875rem 0 var(--color_coral)',
+                '--padding-block': 0,
+                '--padding-inline': 2.25,
+                '--margin': '0 -0.5625rem',
+                '--border-radius': 'var(--radius_demoChange)',
+                '--smallPhone_padding-inline': 1.25,
+                '--smallPhone_margin-inline': '-0.3125rem',
               })}
+              id="aliasLine"
+              className="changed"
             >
-              {"'padding-inline-start'"}
-            </em>
-            {'],'}
-          </span>
-        ) : (
-          <small style={css({ '--color': 'var(--color_muted)', '--font': 'inherit' })}>
-            {'  // No aliases'}
-          </small>
-        )}
-        {'\n},'}
+              {'    '}
+              <u style={codeKeyStyle}>{"'padding-left'"}</u>
+              {': ['}
+              <em
+                style={css({
+                  '--font-style': 'normal',
+                  '--color': 'var(--color_string)',
+                  '--tiny_before_content': "'\\A  '",
+                })}
+              >
+                {"'padding-inline-start'"}
+              </em>
+              {'],'}
+            </span>
+          ) : (
+            <small style={css({ '--color': 'var(--color_muted)', '--font': 'inherit' })}>
+              {'    // No aliases'}
+            </small>
+          )}
+          {'\n  },'}
+        </ConfigCode>
       </pre>
       <div
         style={css({

@@ -267,7 +267,9 @@ export default function Home() {
           })}
         >
           <Compilation />
-          <Compare.Root guide={<Guide style={{ '--left': '-1rem' }} />}>
+          <Compare.Root
+            guide={<Guide style={{ '--left': '-1rem', '--width': 'max(26rem,62cqi)' }} />}
+          >
             <Compare.Intro />
             <Compare.DocsLink />
           </Compare.Root>

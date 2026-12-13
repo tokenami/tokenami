@@ -1,4 +1,5 @@
 'use client'
+import { ConfigCode } from './config-code'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
@@ -273,9 +274,12 @@ export function Tokenami() {
           </span>
         </div>
         <pre style={sourceBlockStyle} id="tkCode">
-          {"selectors: {\n  hover: '&"}
-          <mark style={highlightStyle}>{':not(:disabled)'}</mark>
-          {":hover',\n  focus: '&:focus',\n}\n\ncss({\n  '--hover_color': "}
+          <ConfigCode>
+            {"selectors: {\n    hover: '&"}
+            <mark style={highlightStyle}>{':not(:disabled)'}</mark>
+            {":hover',\n    focus: '&:focus',\n  },"}
+          </ConfigCode>
+          {"\n\ncss({\n  '--hover_color': "}
           <em style={stringLiteralStyle}>{"'coral'"}</em>
           {",\n  '--focus_color': "}
           <em style={stringLiteralStyle}>{"'plum'"}</em>

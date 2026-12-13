@@ -1,4 +1,5 @@
 'use client'
+import { ConfigCode } from './config-code'
 import { createContext, useRef, useState } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { css } from '@/css'
@@ -164,24 +165,26 @@ export function Editor() {
             '--smallPhone_font-size': 'var(--font-size_2xs)',
           })}
         >
-          <span style={focusTextStyle}>{'selectors'}</span>
-          {': {\n  hover: '}
-          <em style={stringLiteralStyle}>
-            {"'&:hover"}
-            <mark
-              style={css({
-                '--color': 'var(--color_peach)',
-                '--background': 'var(--color_soft)',
-                '--border-radius': 'var(--radius_demoMeter)',
-              })}
-              id="focusEdit"
-              hidden={!group}
-            >
-              {', &:focus-visible'}
-            </mark>
-            {"'"}
-          </em>
-          {',\n}'}
+          <ConfigCode>
+            <span style={focusTextStyle}>{'selectors'}</span>
+            {': {\n    hover: '}
+            <em style={stringLiteralStyle}>
+              {"'&:hover"}
+              <mark
+                style={css({
+                  '--color': 'var(--color_peach)',
+                  '--background': 'var(--color_soft)',
+                  '--border-radius': 'var(--radius_demoMeter)',
+                })}
+                id="focusEdit"
+                hidden={!group}
+              >
+                {', &:focus-visible'}
+              </mark>
+              {"'"}
+            </em>
+            {',\n  }'}
+          </ConfigCode>
         </pre>
         <div
           style={css({
