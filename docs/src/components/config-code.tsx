@@ -1,5 +1,5 @@
+import * as Code from './code'
 import type { ReactNode } from 'react'
-import { css } from '@/css'
 
 export function ConfigCode({
   children,
@@ -9,34 +9,29 @@ export function ConfigCode({
   hasTheme?: boolean
 }) {
   return (
-    <code>
-      <span style={keyword}>import</span>
+    <Code.Inline>
+      <Code.Keyword>import</Code.Keyword>
       {' { createConfig } '}
-      <span style={keyword}>from</span> <span style={literal}>{"'@tokenami/css'"}</span>
+      <Code.Keyword>from</Code.Keyword> <Code.StringLiteral>{"'@tokenami/css'"}</Code.StringLiteral>
       {'\n\n'}
-      <span style={keyword}>export default</span>{' '}
-      <span style={css({ '--color': 'var(--color_function)' })}>createConfig</span>
+      <Code.Keyword>export default</Code.Keyword> <Code.Call>createConfig</Code.Call>
       {'({\n  '}
-      <span style={key}>include</span>
+      <Code.Property>include</Code.Property>
       {': ['}
-      <span style={literal}>{"'./src/**/*.{ts,tsx}'"}</span>
+      <Code.StringLiteral>{"'./src/**/*.{ts,tsx}'"}</Code.StringLiteral>
       {'],\n  '}
-      <span style={key}>themeSelector</span>
+      <Code.Property>themeSelector</Code.Property>
       {': () => '}
-      <span style={literal}>{"':root'"}</span>
+      <Code.StringLiteral>{"':root'"}</Code.StringLiteral>
       {',\n  '}
       {!hasTheme && (
         <>
-          <span style={key}>theme</span>
+          <Code.Property>theme</Code.Property>
           {': {},\n  '}
         </>
       )}
       {children}
       {'\n})'}
-    </code>
+    </Code.Inline>
   )
 }
-
-const keyword = css({ '--color': 'var(--color_keyword)' })
-const literal = css({ '--color': 'var(--color_string)' })
-const key = css({ '--color': 'var(--color_prop)' })

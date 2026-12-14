@@ -6,8 +6,7 @@ import { css } from '@tokenami/css'
 export function Butterfly() {
   const hoverInk = useInk()
   const [hovered, setHovered] = useState(false)
-  const [focused, setFocused] = useState(false)
-  const ink = hovered || focused ? hoverInk : 'coral'
+  const ink = hovered ? hoverInk : 'coral'
   return (
     <svg
       style={css({
@@ -459,18 +458,11 @@ export function Butterfly() {
         <g
           transform="translate(1051 461) rotate(-16) scale(.97)"
           role="img"
-          aria-label={`Origami butterfly. Hover, focus or hold to preview ${hoverInk}.`}
-          tabIndex={0}
+          aria-label={`Origami butterfly. Hover or hold to preview ${hoverInk}.`}
           onPointerEnter={() => setHovered(true)}
           onPointerLeave={() => setHovered(false)}
           onPointerCancel={() => setHovered(false)}
-          onFocus={(event) => setFocused(event.currentTarget.matches(':focus-visible'))}
-          onBlur={() => setFocused(false)}
-          style={css({
-            '--pointer-events': 'auto',
-            '--focus_outline': '0.125rem solid var(--color_peach)',
-            '--focus_outline-offset': '0.25rem',
-          })}
+          style={css({ '--pointer-events': 'auto' })}
         >
           <g transform="scale(-1.02 .98) skewX(-3)">
             <path d="M0 -14L181 22L218 142L132 216L47 176Z" fill="url(#g6)" />

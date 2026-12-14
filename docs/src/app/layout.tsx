@@ -1,6 +1,7 @@
 import { css } from '@/css'
 import type { Metadata } from 'next'
 import type { ReactNode } from 'react'
+import './fonts.css'
 import './tokenami.css'
 
 export const metadata: Metadata = {

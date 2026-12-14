@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 324" preserveAspectRatio="none" aria-hidden="true">
-<defs><filter id="paperBirdgrain" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
- <feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch" seed="12"/>
- <feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="linear" slope="2.7" intercept="-.85"/><feFuncG type="linear" slope="2.7" intercept="-.85"/><feFuncB type="linear" slope="2.7" intercept="-.85"/><feFuncA type="linear" slope="0" intercept="1"/></feComponentTransfer></filter></defs>
-<rect width="500" height="324" filter="url(#paperBirdgrain)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 500 324"><defs><filter id="a" width="100%" height="100%" x="0%" y="0%" color-interpolation-filters="sRGB"><feTurbulence baseFrequency=".8" numOctaves="3" seed="12" stitchTiles="stitch" type="fractalNoise"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR intercept="-.85" slope="2.7" type="linear"/><feFuncG intercept="-.85" slope="2.7" type="linear"/><feFuncB intercept="-.85" slope="2.7" type="linear"/><feFuncA intercept="1" slope="0" type="linear"/></feComponentTransfer></filter></defs><path d="M0 0H500V324H0z" filter="url(#a)"/></svg>

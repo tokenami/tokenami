@@ -1,0 +1,35 @@
+@font-face {
+  font-family: 'Geist';
+  src: url('/geist.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+/* Tokenami Mono is the Latin subset of Liberation Mono, renamed under the OFL. */
+
+@font-face {
+  font-family: 'Tokenami Mono';
+  src: url('/liberation-mono-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Tokenami Mono';
+  src: url('/liberation-mono-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans Arabic';
+  src: url('/noto-sans-arabic-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Noto Sans Arabic';
+  src: url('/noto-sans-arabic-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}

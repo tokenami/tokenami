@@ -1,4 +1,5 @@
 'use client'
+import * as Code from './code'
 import { Tooltip } from '@base-ui/react/tooltip'
 import { createContext, useEffect, useState, type ReactNode } from 'react'
 import { css, type TokenamiStyle, type Variants } from '@/css'
@@ -82,7 +83,7 @@ function HeroIntro() {
         })}
       >
         What if{' '}
-        <code
+        <Code.Inline
           style={css({
             '--display': 'block',
             '--width': 'max-content',
@@ -101,7 +102,7 @@ function HeroIntro() {
           })}
         >
           {'hover:bg-${color}'}
-        </code>{' '}
+        </Code.Inline>{' '}
         just worked?
       </h1>
       <p
@@ -181,7 +182,7 @@ function HeroIntro() {
             type="button"
             aria-label="Copy both install commands for tokenami and @tokenami/css"
           >
-            <code
+            <Code.Inline
               style={css({
                 '--font-size': 'var(--font-size_sm)',
                 '--white-space': 'nowrap',
@@ -192,7 +193,7 @@ function HeroIntro() {
               })}
             >
               {command}
-            </code>
+            </Code.Inline>
             <svg
               style={css({
                 '--width': '1.25rem',
@@ -357,7 +358,7 @@ function HeroPalette() {
           )
         })}
       </div>
-      <code
+      <Code.Inline
         style={css({
           '--font-family': 'var(--font_sans)',
           '--font-size': 'var(--font-size_sm)',
@@ -368,7 +369,7 @@ function HeroPalette() {
       >
         --hover_background-color: var(--color_
         <span style={css({ '--display': 'inline-block', '--width': '3.75em' })}>{ink})</span>
-      </code>
+      </Code.Inline>
     </div>
   )
 }

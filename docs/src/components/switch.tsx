@@ -33,6 +33,6 @@ const input = css.compose({
   '--appearance': 'none',
   '--cursor': 'pointer',
   '--checked_background': 'var(--gradient_demoSwitchOn)',
-  '--focus_outline': '0.125rem solid var(--color_coral)',
+  '--focus_outline': 'var(--border_focus)',
   '--focus_outline-offset': '0.1875rem',
 })

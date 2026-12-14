@@ -112,7 +112,7 @@ function Navigation() {
       <span
         style={css({
           '--height': '1.4375rem',
-          '--border-left': '0.0625rem solid #fff5e836',
+          '--border-left': 'var(--border_divider)',
         })}
         aria-hidden="true"
       ></span>
@@ -161,7 +161,7 @@ export default function Home() {
             '--min-height': 'var(--space_header)',
             '--phone_min-height': 'var(--space_phoneHeader)',
             '--justify-content': 'space-between',
-            '--border-bottom': '0.0625rem solid #f3dcd126',
+            '--border-bottom': 'var(--border_header)',
             '--display': 'flex',
             '--align-items': 'center',
           },

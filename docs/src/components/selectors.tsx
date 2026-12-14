@@ -1,4 +1,5 @@
 'use client'
+import * as Code from './code'
 import * as Demo from './demo'
 import * as Switch from './switch'
 import { ConfigCode } from './config-code'
@@ -16,16 +17,16 @@ const Context = createContext<[boolean, React.Dispatch<React.SetStateAction<bool
 export function Root({ children, guide }: React.PropsWithChildren<{ guide: React.ReactNode }>) {
   const state = useState(true)
   return (
-    <Demo.Root id="keyboard" aria-labelledby="keyboard-title">
+    <Demo.Root id="keyboard" aria-labelledby="selector-groups">
       <header>
-        <Demo.Title id="keyboard-title" style={{ '--position': 'relative' }}>
+        <Demo.Title id="selector-groups" style={{ '--position': 'relative' }}>
           {guide}
           Group selectors under one name
         </Demo.Title>
         <Demo.Description style={{ '--max-width': '54.0625rem' }}>
           Define a group once and reuse it across components. For example, pair{' '}
-          <Demo.Code>:hover</Demo.Code> with <Demo.Code>:focus-visible</Demo.Code> so every{' '}
-          <Demo.Code>--hover_*</Demo.Code> utility also styles keyboard focus.
+          <Code.Mention>:hover</Code.Mention> with <Code.Mention>:focus-visible</Code.Mention> so
+          every <Code.Mention>--hover_*</Code.Mention> utility also styles keyboard focus.
         </Demo.Description>
       </header>
       <Panel
@@ -47,10 +48,10 @@ export function Editor() {
   return (
     <div
       style={css({
-        '--border-right': '0.0625rem solid var(--color_line)',
+        '--border-right': 'var(--border_panel)',
         '--background': 'var(--color_panel)',
         '--tablet_border': 'var(--border_none)',
-        '--tablet_border-bottom': '0.0625rem solid var(--color_line)',
+        '--tablet_border-bottom': 'var(--border_panel)',
       })}
     >
       <div style={fileHeadingStyle}>
@@ -96,15 +97,13 @@ export function Editor() {
           '--smallPhone_padding-inline': 3.25,
         })}
       >
-        <pre
+        <Code.Root
           style={css({
             '--padding-block': 0,
             '--padding-inline': 0,
-            '--margin': '0',
             '--background': 'var(--gradient_none)',
             '--border': 'var(--border_none)',
             '--border-radius': 'var(--radius_lg)',
-            '--color': 'var(--color_syntax)',
             '--min-height': '0',
             '--line-height': 'var(--leading_relaxed)',
             '--font-size': 'var(--font-size_code)',
@@ -115,16 +114,16 @@ export function Editor() {
           })}
         >
           <ConfigCode>
-            <span style={focusTextStyle}>{'selectors'}</span>
+            <Code.Property style={focusTextStyle}>{'selectors'}</Code.Property>
             {': {\n    hover: '}
-            <em style={stringLiteralStyle}>
+            <Code.StringLiteral>
               {"'&:hover"}
-              <Demo.Highlight hidden={!group}>{', &:focus-visible'}</Demo.Highlight>
+              <Code.Highlight hidden={!group}>{', &:focus-visible'}</Code.Highlight>
               {"'"}
-            </em>
+            </Code.StringLiteral>
             {',\n  }'}
           </ConfigCode>
-        </pre>
+        </Code.Root>
         <div
           style={css({
             '--font-size': 'var(--font-size_sm)',
@@ -136,15 +135,13 @@ export function Editor() {
         >
           DownloadLink.tsx
         </div>
-        <pre
+        <Code.Root
           style={css({
             '--padding-block': 0,
             '--padding-inline': 0,
-            '--margin': '0',
             '--background': 'var(--gradient_none)',
             '--border': 'var(--border_none)',
             '--border-radius': 'var(--radius_lg)',
-            '--color': 'var(--color_syntax)',
             '--min-height': '6.8em',
             '--line-height': 'var(--leading_relaxed)',
             '--font-size': 'var(--font-size_code)',
@@ -154,13 +151,13 @@ export function Editor() {
             '--smallPhone_font-size': 'var(--font-size_xs)',
           })}
         >
-          <span style={focusTextStyle}>{'css'}</span>
+          <Code.Property style={focusTextStyle}>{'css'}</Code.Property>
           {'({\n  '}
-          <em style={stringLiteralStyle}>{"'--hover_background'"}</em>
+          <Code.StringLiteral>{"'--hover_background'"}</Code.StringLiteral>
           {': accent,\n  '}
-          <em style={stringLiteralStyle}>{"'--hover_color'"}</em>
+          <Code.StringLiteral>{"'--hover_color'"}</Code.StringLiteral>
           {": 'var(--color_night)',\n})"}
-        </pre>
+        </Code.Root>
       </div>
     </div>
   )
@@ -276,7 +273,7 @@ export function Preview() {
                   '--padding': 'var(--space_demoDownload)',
                   '--font-size': 'var(--font-size_demoDownload)',
                   '--font-weight': 'var(--weight_semibold)',
-                  '--keyboard_outline': '0.125rem solid #f8f2df',
+                  '--keyboard_outline': 'var(--border_focusLight)',
                   '--keyboard_outline-offset': '0.25rem',
                 },
                 group
@@ -338,7 +335,7 @@ const fileHeadingStyle = css({
   '--padding-inline': 6.5,
   '--min-height': '4.5rem',
   '--justify-content': 'space-between',
-  '--border-bottom': '0.0625rem solid var(--color_line)',
+  '--border-bottom': 'var(--border_panel)',
   '--font-size': 'var(--font-size_base)',
   '--font-weight': 'var(--weight_medium)',
   '--background': 'var(--color_panel)',
@@ -364,5 +361,3 @@ const fileLabelStyle = css({
 })
 
 const focusTextStyle = css({ '--color': 'var(--color_demoCrane)' })
-
-const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })

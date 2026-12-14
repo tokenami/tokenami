@@ -1,4 +1,5 @@
 'use client'
+import * as Code from './code'
 import * as Demo from './demo'
 import * as Switch from './switch'
 import { ConfigCode } from './config-code'
@@ -21,17 +22,17 @@ export function Aliases({ children }: { children: React.ReactNode }) {
   return (
     <Demo.Root
       id="aliases"
-      aria-labelledby="alias-title"
+      aria-labelledby="property-aliases"
       style={{ '--padding': 'var(--space_demoPanelInset)' }}
     >
       <header style={css({ '--gap': 5.5, '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)' })}>
-        <Demo.Title id="alias-title" style={{ '--text-wrap': 'balance' }}>
+        <Demo.Title id="property-aliases" style={{ '--text-wrap': 'balance' }}>
           Define your own property aliases
         </Demo.Title>
         <Demo.Description style={{ '--max-width': '59.375rem' }}>
           Give one or more CSS properties a shorthand, or remap a name your components already use.
-          Here, <Demo.Code>--padding-left</Demo.Code> maps to{' '}
-          <Demo.Code>padding-inline-start</Demo.Code> so spacing follows the text direction.
+          Here, <Code.Mention>--padding-left</Code.Mention> maps to{' '}
+          <Code.Mention>padding-inline-start</Code.Mention> so spacing follows the text direction.
         </Demo.Description>
       </header>
       <Panel
@@ -53,7 +54,7 @@ function AliasEditor() {
   return (
     <div
       style={css({
-        '--border-right': '0.0625rem solid var(--color_line)',
+        '--border-right': 'var(--border_panel)',
         '--background': 'var(--color_panel)',
         '--min-width': '0',
         '--tablet_border': 'var(--border_none)',
@@ -98,14 +99,12 @@ function AliasEditor() {
           Logical alias
         </Switch.Root>
       </div>
-      <pre
+      <Code.Root
         style={css({
           '--padding': 'var(--space_demoAliasCodeInset)',
-          '--margin': '0',
           '--background': 'var(--gradient_none)',
           '--border': 'var(--border_none)',
           '--border-radius': 'var(--radius_square)',
-          '--color': 'var(--color_syntax)',
           '--min-height': 'auto',
           '--line-height': 'var(--leading_relaxed)',
           '--font-size': 'var(--font-size_demoStudio)',
@@ -116,20 +115,13 @@ function AliasEditor() {
         aria-label="Tokenami alias configuration"
       >
         <ConfigCode>
-          <b
-            style={css({
-              '--color': 'var(--color_prop)',
-              '--font-weight': 'var(--weight_normal)',
-            })}
-          >
-            {'aliases'}
-          </b>
+          <Code.Property>{'aliases'}</Code.Property>
           {': {\n'}
           {logical ? (
-            <span
+            <Code.Line
+              highlighted
               style={css({
                 '--display': 'inline-block',
-                '--background': 'var(--color_demoHighlight)',
                 '--box-shadow': '-0.1875rem 0 var(--color_prop)',
                 '--padding-block': 0,
                 '--padding-inline': 2.25,
@@ -140,19 +132,13 @@ function AliasEditor() {
               })}
             >
               {'    '}
-              <u style={codeKeyStyle}>{"'padding-left'"}</u>
+              <Code.Key>{"'padding-left'"}</Code.Key>
               {': ['}
-              <em
-                style={css({
-                  '--font-style': 'normal',
-                  '--color': 'var(--color_string)',
-                  '--tinyCard_before_content': "'\\A  '",
-                })}
-              >
+              <Code.StringLiteral style={css({ '--tinyCard_before_content': "'\\A  '" })}>
                 {"'padding-inline-start'"}
-              </em>
+              </Code.StringLiteral>
               {'],'}
-            </span>
+            </Code.Line>
           ) : (
             <small style={css({ '--color': 'var(--color_muted)', '--font-size': 'inherit' })}>
               {'    // No aliases'}
@@ -160,7 +146,7 @@ function AliasEditor() {
           )}
           {'\n  },'}
         </ConfigCode>
-      </pre>
+      </Code.Root>
       <div
         style={css({
           '--border-top': 'var(--border_panel)',
@@ -186,14 +172,12 @@ function AliasEditor() {
         </span>{' '}
         Lesson.tsx
       </div>
-      <pre
+      <Code.Root
         style={css({
           '--padding': 'var(--space_demoAliasCodeInset)',
-          '--margin': '0',
           '--background': 'var(--gradient_none)',
           '--border': 'var(--border_none)',
           '--border-radius': 'var(--radius_square)',
-          '--color': 'var(--color_syntax)',
           '--min-height': 'auto',
           '--line-height': 'var(--leading_relaxed)',
           '--font-size': 'var(--font-size_demoStudio)',
@@ -203,41 +187,28 @@ function AliasEditor() {
         aria-label="Lesson component"
       >
         {'<'}
-        <u style={codeKeyStyle}>{'div'}</u>{' '}
-        <b
-          style={css({
-            '--color': 'var(--color_prop)',
-            '--font-weight': 'var(--weight_normal)',
-            '--tinyCard_before_content': "'\\A  '",
-          })}
-        >
+        <Code.Tag>div</Code.Tag>{' '}
+        <Code.Property style={css({ '--tinyCard_before_content': "'\\A  '" })}>
           {'style'}
-        </b>
+        </Code.Property>
         {'={'}
-        <strong
-          style={css({
-            '--font-weight': 'var(--weight_normal)',
-            '--color': 'var(--color_function)',
-          })}
-        >
-          {'css'}
-        </strong>
+        <Code.Call>{'css'}</Code.Call>
         {'({ '}
-        <u style={codeKeyStyle}>{"'--padding-left'"}</u>
+        <Code.Key>{"'--padding-left'"}</Code.Key>
         {': '}
-        <i style={css({ '--font-style': 'normal', '--color': 'var(--color_keyword)' })}>{'6'}</i>
+        <Code.Number style={css({ '--color': 'var(--color_keyword)' })}>6</Code.Number>
         {' })}>\n  <'}
-        <u style={codeKeyStyle}>{'h3'}</u>
+        <Code.Tag>h3</Code.Tag>
         {'>{title}</'}
-        <u style={codeKeyStyle}>{'h3'}</u>
+        <Code.Tag>h3</Code.Tag>
         {'>\n  <'}
-        <u style={codeKeyStyle}>{'p'}</u>
+        <Code.Tag>p</Code.Tag>
         {'>{difficulty} · {folds}</'}
-        <u style={codeKeyStyle}>{'p'}</u>
+        <Code.Tag>p</Code.Tag>
         {'>\n</'}
-        <u style={codeKeyStyle}>{'div'}</u>
+        <Code.Tag>div</Code.Tag>
         {'>'}
-      </pre>
+      </Code.Root>
     </div>
   )
 }
@@ -459,7 +430,7 @@ function AliasPreview() {
                   '--position': 'absolute',
                   '--inset': flip ? '-0.375rem 0 -0.375rem auto' : '-0.375rem auto -0.375rem 0',
                   '--background': 'var(--gradient_demoSpacing)',
-                  '--border-inline': '0.0625rem dashed var(--color_edgeCoral)',
+                  '--border-inline': 'var(--border_demoSpacing)',
                   '--width': '1.5rem',
                   '--pointer-events': 'none',
                 })}
@@ -481,7 +452,7 @@ function AliasPreview() {
           })}
           aria-live="polite"
         >
-          <code
+          <Code.Inline
             style={css({
               '--font-size': 'var(--font-size_sm)',
               '--color': 'var(--color_peach)',
@@ -489,7 +460,7 @@ function AliasPreview() {
             })}
           >
             dir="{rtl ? 'rtl' : 'ltr'}"
-          </code>
+          </Code.Inline>
           <span aria-hidden="true">→</span>
           <span>1.5rem on the {flip ? 'right' : 'left'}</span>
         </div>
@@ -507,7 +478,7 @@ const sourcePanelStyle = css({
   '--font-size': 'var(--font-size_base)',
   '--font-weight': 'var(--weight_medium)',
   '--letter-spacing': 'var(--tracking_nav)',
-  '--border-bottom': '0.0625rem solid var(--color_line)',
+  '--border-bottom': 'var(--border_panel)',
   '--display': 'flex',
   '--align-items': 'center',
   '--gap': 3,
@@ -522,5 +493,3 @@ const sourcePanelStyle = css({
   '--smallPhone_flex-wrap': 'wrap',
   '--tinyCard_font-size': 'var(--font-size_xs)',
 })
-
-const codeKeyStyle = css({ '--color': 'var(--color_peach)', '--text-decoration': 'none' })

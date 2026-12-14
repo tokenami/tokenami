@@ -1,4 +1,5 @@
 'use client'
+import * as Code from './code'
 import * as Demo from './demo'
 import { ConfigCode } from './config-code'
 import type { TokenValue, TokenamiStyle } from '@tokenami/css'
@@ -122,7 +123,7 @@ function Editor({
         style={css({
           '--display': 'flex',
           '--background': 'var(--color_panel)',
-          '--border-bottom': '0.0625rem solid var(--color_line)',
+          '--border-bottom': 'var(--border_panel)',
         })}
         role="tablist"
         aria-label={name + ' files'}
@@ -144,7 +145,7 @@ function Editor({
               '--gap': 2.5,
               '--padding': 'var(--space_demoEditorTabInset)',
               '--border-radius': 'var(--radius_square)',
-              '--border-right': '0.0625rem solid var(--color_line)',
+              '--border-right': 'var(--border_panel)',
               '--white-space': 'nowrap',
               '--hover_color': 'var(--color_paper)',
               '--hover_background': 'var(--color_tile)',
@@ -152,7 +153,7 @@ function Editor({
               '--selected_background': 'var(--color_code)',
               '--selected_box-shadow':
                 'inset 0 0.125rem var(--color_coral),0 0.0625rem var(--color_code)',
-              '--focus_outline': '0.125rem solid var(--color_coral)',
+              '--focus_outline': 'var(--border_focus)',
               '--focus_outline-offset': '-0.1875rem',
               '--desktop_padding': 'var(--space_demoEditorTabInsetDesktop)',
               '--desktop_height': '3.125rem',
@@ -201,7 +202,7 @@ function Editor({
             '--scrollbar-width': 'thin',
             '--scrollbar-color': '#3b4558 transparent',
             '--color-scheme': 'dark',
-            '--focus_outline': '0.125rem solid var(--color_coral)',
+            '--focus_outline': 'var(--border_focus)',
             '--focus_outline-offset': '-0.1875rem',
             '--desktop_height': '21.125rem',
             '--tinyCard_height': 'calc(9lh + 6.75rem)',
@@ -317,7 +318,7 @@ const resetButton = css.compose({
   '--disabled_cursor': 'default',
   '--disabled_background': 'var(--color_demoResetMuted)',
   '--hover_background': 'var(--color_panel)',
-  '--hover_border-color': '#fff8',
+  '--hover_border-color': 'var(--color_overlayHover)',
   '--smallPhone_top': '0.5625rem',
   '--smallPhone_right': '0.5625rem',
   '--smallPhone_font-size': 'var(--font-size_xs)',
@@ -380,10 +381,10 @@ function Fluid() {
       }}
       as="section"
       id="fluid"
-      aria-labelledby="fluid-title"
+      aria-labelledby="fluid-type"
     >
       <header style={demoHeaderStyle}>
-        <h3 style={demoTitleStyle} id="fluid-title">
+        <h3 style={demoTitleStyle} id="fluid-type">
           Fluid type
         </h3>
         <p style={descriptionStyle}>
@@ -471,20 +472,20 @@ function Fluid() {
         </div>
       </div>
       <Editor file="type" name="Heading.tsx" config={<FluidConfig />}>
-        <pre style={fluidSourceStyle}>
+        <Code.Root style={fluidSourceStyle}>
           {'<'}
-          <u style={codeKeyStyle}>h2</u> <b style={attributeStyle}>style</b>
+          <Code.Tag>h2</Code.Tag> <Code.Property>style</Code.Property>
           {'={'}
-          <strong style={functionNameStyle}>css</strong>
+          <Code.Call>css</Code.Call>
           {'({\n  '}
-          <u style={codeKeyStyle}>'--font-size'</u>
+          <Code.Key>'--font-size'</Code.Key>
           {':\n  '}
           <span style={css({ '--tinyCard_display': 'none' })}>{'  '}</span>
-          <em style={stringLiteralStyle}>'var(--fluid-text-size-clamp_sm-lg)'</em>
+          <Code.StringLiteral>'var(--fluid-text-size-clamp_sm-lg)'</Code.StringLiteral>
           {',\n  '}
-          <u style={codeKeyStyle}>'--fluid-text-size-min'</u>
+          <Code.Key>'--fluid-text-size-min'</Code.Key>
           {':\n    '}
-          <em style={stringLiteralStyle}>
+          <Code.StringLiteral>
             'var(--fluid-text-size_
             <Pick
               label="Minimum size token"
@@ -494,11 +495,11 @@ function Fluid() {
               disabled={(i) => i >= Object.keys(sizes).indexOf(max)}
             />
             )'
-          </em>
+          </Code.StringLiteral>
           {',\n  '}
-          <u style={codeKeyStyle}>'--fluid-text-size-max'</u>
+          <Code.Key>'--fluid-text-size-max'</Code.Key>
           {':\n    '}
-          <em style={stringLiteralStyle}>
+          <Code.StringLiteral>
             'var(--fluid-text-size_
             <Pick
               label="Maximum size token"
@@ -508,11 +509,11 @@ function Fluid() {
               disabled={(i) => i <= Object.keys(sizes).indexOf(min)}
             />
             )'
-          </em>
+          </Code.StringLiteral>
           {',\n})}>\n  Crane folding\n</'}
-          <u style={codeKeyStyle}>h2</u>
+          <Code.Tag>h2</Code.Tag>
           {'>'}
-        </pre>
+        </Code.Root>
       </Editor>
     </Panel>
   )
@@ -540,10 +541,10 @@ function Boat() {
       }}
       as="section"
       id="gradients"
-      aria-labelledby="boat-title"
+      aria-labelledby="gradient-stops"
     >
       <header style={demoHeaderStyle}>
-        <h3 style={demoTitleStyle} id="boat-title">
+        <h3 style={demoTitleStyle} id="gradient-stops">
           Gradient stops
         </h3>
         <p style={descriptionStyle}>Choose a colour for each stop in the code.</p>
@@ -595,9 +596,9 @@ function Boat() {
         name="Boat.tsx"
         file="boat"
         config={
-          <pre style={boatSourceStyle}>
+          <Code.Root style={boatSourceStyle}>
             <ConfigCode hasTheme>
-              <b style={attributeStyle}>customProperties</b>
+              <Code.Property>customProperties</Code.Property>
               {': {\n'}
               {stops.map((k) => (
                 <span
@@ -616,14 +617,14 @@ function Boat() {
                   key={k}
                 >
                   {"    'gradient-" + k + "': ["}
-                  <em style={stringLiteralStyle}>'gradient-color'</em>
+                  <Code.StringLiteral>'gradient-color'</Code.StringLiteral>
                   {'],\n'}
                 </span>
               ))}
               {'  },\n  '}
-              <b style={attributeStyle}>theme</b>
+              <Code.Property>theme</Code.Property>
               {': {\n    '}
-              <b style={attributeStyle}>'gradient-color'</b>
+              <Code.Property>'gradient-color'</Code.Property>
               {': {\n'}
               {gradientNames.map((name) => (
                 <Fragment key={name}>
@@ -643,9 +644,9 @@ function Boat() {
                         },
                     )}
                   >
-                    <b style={attributeStyle}>{name}</b>
+                    <Code.Property>{name}</Code.Property>
                     {': '}
-                    <em style={stringLiteralStyle}>'{gradientColors[name]}'</em>,
+                    <Code.StringLiteral>'{gradientColors[name]}'</Code.StringLiteral>,
                   </span>{' '}
                   <span
                     style={css({
@@ -661,15 +662,15 @@ function Boat() {
                 </Fragment>
               ))}
               {'    },\n    '}
-              <b style={attributeStyle}>gradient</b>
+              <Code.Property>gradient</Code.Property>
               {': {\n      '}
-              <b style={attributeStyle}>demoGlow</b>
+              <Code.Property>demoGlow</Code.Property>
               {': '}
-              <em style={stringLiteralStyle}>
+              <Code.StringLiteral>
                 {'`' + paperGlow.replaceAll('\n', '\n        ') + '`'}
-              </em>
+              </Code.StringLiteral>
               {',\n    },\n  },\n  '}
-              <b style={attributeStyle}>properties</b>
+              <Code.Property>properties</Code.Property>
               {': {'}
               <span
                 style={css({
@@ -678,21 +679,21 @@ function Boat() {
               >
                 {' '}
               </span>
-              <em style={stringLiteralStyle}>'background-image'</em>
+              <Code.StringLiteral>'background-image'</Code.StringLiteral>
               {': ['}
-              <em style={stringLiteralStyle}>'gradient'</em>
+              <Code.StringLiteral>'gradient'</Code.StringLiteral>
               {'] }'}
             </ConfigCode>
-          </pre>
+          </Code.Root>
         }
       >
-        <pre style={boatSourceStyle}>
+        <Code.Root style={boatSourceStyle}>
           {'<'}
-          <u style={codeKeyStyle}>div</u> <b style={attributeStyle}>style</b>
+          <Code.Tag>div</Code.Tag> <Code.Property>style</Code.Property>
           {'={'}
-          <strong style={functionNameStyle}>css</strong>
+          <Code.Call>css</Code.Call>
           {'({\n  '}
-          <u style={codeKeyStyle}>'--background-image'</u>:
+          <Code.Key>'--background-image'</Code.Key>:
           <span
             style={css({
               '--tinyCard_after_content': "'\\A    '",
@@ -700,14 +701,14 @@ function Boat() {
           >
             {' '}
           </span>
-          <em style={stringLiteralStyle}>'var(--gradient_demoGlow)'</em>
+          <Code.StringLiteral>'var(--gradient_demoGlow)'</Code.StringLiteral>
           {',\n'}
           {stops.map((k) => (
             <Fragment key={k}>
               {'  '}
-              <u style={codeKeyStyle}>'--gradient-{k}'</u>
+              <Code.Key>'--gradient-{k}'</Code.Key>
               {':\n    '}
-              <em style={stringLiteralStyle}>
+              <Code.StringLiteral>
                 'var(--gradient-color_
                 <Pick
                   label={k + ' colour token'}
@@ -720,12 +721,12 @@ function Boat() {
                   }}
                 />
                 )'
-              </em>
+              </Code.StringLiteral>
               {',\n'}
             </Fragment>
           ))}
           {'})} />'}
-        </pre>
+        </Code.Root>
       </Editor>
     </Panel>
   )
@@ -746,7 +747,7 @@ export function Properties({ children }: { children: ReactNode }) {
   return (
     <Demo.Root
       id="custom-properties"
-      aria-labelledby="properties-title"
+      aria-labelledby="theme-properties"
       style={{
         '--padding': 'var(--space_demoPanelInset)',
         '--padding-block': 'var(--space_demoPropertiesBlock)',
@@ -762,7 +763,7 @@ export function Properties({ children }: { children: ReactNode }) {
           '--tablet_text-align': 'left',
         })}
       >
-        <Demo.Title id="properties-title" style={{ '--text-wrap': 'balance' }}>
+        <Demo.Title id="theme-properties" style={{ '--text-wrap': 'balance' }}>
           Connect custom properties to your theme
         </Demo.Title>
         <Demo.Description
@@ -772,9 +773,9 @@ export function Properties({ children }: { children: ReactNode }) {
             '--tablet_margin-inline': '0',
           }}
         >
-          Define your own custom properties in <Demo.Code>tokenami.config.ts</Demo.Code> to control
-          which theme tokens they accept. Here we use them to set the font size range and the colour
-          of each gradient stop.
+          Define your own custom properties in <Code.Mention>tokenami.config.ts</Code.Mention> to
+          control which theme tokens they accept. Here we use them to set the font size range and
+          the colour of each gradient stop.
         </Demo.Description>
       </header>
       <div
@@ -848,14 +849,14 @@ function Divider() {
         '--desktop_cursor': 'col-resize',
         '--desktop_touch-action': 'none',
         '--desktop_user-select': 'none',
-        '--desktop_outline': 'none',
+        '--desktop_outline': 'var(--border_none)',
         '--desktop_z-index': '2',
         '--desktop_before_content': "''",
         '--desktop_before_position': 'absolute',
         '--desktop_before_inset': '0 auto',
         '--desktop_before_width': '0.0625rem',
         '--desktop_before_background': 'var(--gradient_demoDivider)',
-        '--desktop_focusHandle_outline': '0.125rem solid #ffb28c',
+        '--desktop_focusHandle_outline': 'var(--border_focusPeach)',
         '--desktop_focusHandle_outline-offset': '0.1875rem',
         '--desktop_handle_color': 'var(--color_night)',
         '--desktop_handle_background': 'var(--color_coral)',
@@ -919,52 +920,52 @@ function Divider() {
 export { Properties as Root, Fluid, Divider, Boat }
 function FluidConfig() {
   return (
-    <pre style={fluidSourceStyle}>
+    <Code.Root style={fluidSourceStyle}>
       <ConfigCode hasTheme>
-        <b style={attributeStyle}>{'customProperties'}</b>
+        <Code.Property>{'customProperties'}</Code.Property>
         {': {\n    '}
-        <u style={codeKeyStyle}>{"'fluid-text-size-min'"}</u>
+        <Code.Key>{"'fluid-text-size-min'"}</Code.Key>
         {': ['}
-        <em style={stringLiteralStyle}>{"'fluid-text-size'"}</em>
+        <Code.StringLiteral>{"'fluid-text-size'"}</Code.StringLiteral>
         {'],\n    '}
-        <u style={codeKeyStyle}>{"'fluid-text-size-max'"}</u>
+        <Code.Key>{"'fluid-text-size-max'"}</Code.Key>
         {': ['}
-        <em style={stringLiteralStyle}>{"'fluid-text-size'"}</em>
+        <Code.StringLiteral>{"'fluid-text-size'"}</Code.StringLiteral>
         {'],\n  },\n  '}
-        <b style={attributeStyle}>{'properties'}</b>
+        <Code.Property>{'properties'}</Code.Property>
         {': {\n    '}
-        <u style={codeKeyStyle}>{"'font-size'"}</u>
+        <Code.Key>{"'font-size'"}</Code.Key>
         {': ['}
-        <em style={stringLiteralStyle}>{"'fluid-text-size-clamp'"}</em>
+        <Code.StringLiteral>{"'fluid-text-size-clamp'"}</Code.StringLiteral>
         {'],\n  },\n  '}
-        <b style={attributeStyle}>{'theme'}</b>
+        <Code.Property>{'theme'}</Code.Property>
         {': {\n    '}
-        <u style={codeKeyStyle}>{"'fluid-text-size'"}</u>
+        <Code.Key>{"'fluid-text-size'"}</Code.Key>
         {': {\n      '}
-        <em style={stringLiteralStyle}>{"'xl'"}</em>
+        <Code.StringLiteral>{"'xl'"}</Code.StringLiteral>
         {': 1.25, '}
-        <em style={stringLiteralStyle}>{"'2xl'"}</em>
+        <Code.StringLiteral>{"'2xl'"}</Code.StringLiteral>
         {': 1.5, '}
-        <em style={stringLiteralStyle}>{"'3xl'"}</em>
+        <Code.StringLiteral>{"'3xl'"}</Code.StringLiteral>
         {': 1.875,\n      '}
-        <em style={stringLiteralStyle}>{"'4xl'"}</em>
+        <Code.StringLiteral>{"'4xl'"}</Code.StringLiteral>
         {': 2.25, '}
-        <em style={stringLiteralStyle}>{"'5xl'"}</em>
+        <Code.StringLiteral>{"'5xl'"}</Code.StringLiteral>
         {': 3, '}
-        <em style={stringLiteralStyle}>{"'6xl'"}</em>
+        <Code.StringLiteral>{"'6xl'"}</Code.StringLiteral>
         {': 3.75,\n    },\n    '}
-        <u style={codeKeyStyle}>{"'fluid-text-size-clamp'"}</u>
+        <Code.Key>{"'fluid-text-size-clamp'"}</Code.Key>
         {': {\n      '}
-        <em style={stringLiteralStyle}>{"'sm-lg'"}</em>
+        <Code.StringLiteral>{"'sm-lg'"}</Code.StringLiteral>
         {': '}
-        <em style={stringLiteralStyle}>
+        <Code.StringLiteral>
           {
             '`clamp(\n        var(--fluid-text-size-min) * 1rem,\n        var(--fluid-text-size-min) * 1rem +\n          (var(--fluid-text-size-max) - var(--fluid-text-size-min)) *\n          (var(--preview-width) - 40rem) / 24,\n        var(--fluid-text-size-max) * 1rem\n      )`'
           }
-        </em>
+        </Code.StringLiteral>
         {',\n    },\n  },'}
       </ConfigCode>
-    </pre>
+    </Code.Root>
   )
 }
 
@@ -1017,11 +1018,9 @@ const descriptionStyle = css({
 
 const fluidSourceStyle = css({
   '--padding': 'var(--space_demoCodeInset)',
-  '--margin': '0',
   '--background': 'var(--gradient_none)',
   '--border': 'var(--border_none)',
   '--border-radius': 'var(--radius_square)',
-  '--color': 'var(--color_syntax)',
   '--min-height': '0',
   '--line-height': 'var(--leading_relaxed)',
   '--font-size': 'inherit',
@@ -1032,27 +1031,11 @@ const fluidSourceStyle = css({
   '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
 })
 
-const codeKeyStyle = css({ '--color': 'var(--color_peach)', '--text-decoration': 'none' })
-
-const attributeStyle = css({
-  '--color': 'var(--color_prop)',
-  '--font-weight': 'var(--weight_normal)',
-})
-
-const functionNameStyle = css({
-  '--font-weight': 'var(--weight_normal)',
-  '--color': 'var(--color_function)',
-})
-
-const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })
-
 const boatSourceStyle = css({
   '--padding': 'var(--space_demoCodeInset)',
-  '--margin': '0',
   '--background': 'var(--gradient_none)',
   '--border': 'var(--border_none)',
   '--border-radius': 'var(--radius_square)',
-  '--color': 'var(--color_syntax)',
   '--min-height': '0',
   '--line-height': 'var(--leading_relaxed)',
   '--font-size': 'var(--font-size_demoSnippet)',

@@ -1,4 +1,5 @@
 'use client'
+import * as Code from './code'
 import * as Demo from './demo'
 import * as Switch from './switch'
 import { ConfigCode } from './config-code'
@@ -13,7 +14,7 @@ const stage = css({
   '--place-items': 'center',
   '--height': '7.5rem',
   '--tablet_height': '6.875rem',
-  '--border-block': '0.0625rem solid var(--color_line)',
+  '--border-block': 'var(--border_panel)',
   '--background': 'var(--gradient_demoMenuDots)',
 })
 function Menu({
@@ -84,7 +85,7 @@ export function Root({ children }: React.PropsWithChildren) {
   return (
     <Demo.Root
       id="specificity"
-      aria-labelledby="specific-title"
+      aria-labelledby="selector-specificity"
       style={{
         '--display': 'grid',
         '--grid-template-columns': 'minmax(0,1fr) auto',
@@ -95,7 +96,7 @@ export function Root({ children }: React.PropsWithChildren) {
       }}
     >
       <header>
-        <Demo.Title id="specific-title">Scale without specificity creep</Demo.Title>
+        <Demo.Title id="selector-specificity">Scale without specificity creep</Demo.Title>
         <Demo.Description>
           Define selectors in your Tokenami config to flatten their specificity. When multiple
           selectors set the same property, specificity follows config order regardless of any new
@@ -187,14 +188,14 @@ export function Plain() {
             <b style={scoreStyle}>0,2,0</b>
           </span>
         </div>
-        <pre style={sourceBlockStyle}>
-          <Demo.Highlight>:not(:disabled)</Demo.Highlight>
+        <Code.Root style={sourceBlockStyle}>
+          <Code.Highlight>:not(:disabled)</Code.Highlight>
           {':hover {\n  color: '}
-          <em style={stringLiteralStyle}>{'coral'}</em>
+          <Code.StringLiteral>{'coral'}</Code.StringLiteral>
           {';\n}\n\n:focus {\n  color: '}
-          <em style={stringLiteralStyle}>{'plum'}</em>
+          <Code.StringLiteral>{'plum'}</Code.StringLiteral>
           {';\n}'}
-        </pre>
+        </Code.Root>
       </div>
     </Panel>
   )
@@ -246,40 +247,39 @@ export function Tokenami() {
             <b style={scoreStyle}>0,1,0</b>
           </span>
         </div>
-        <pre style={sourceBlockStyle}>
+        <Code.Root style={sourceBlockStyle}>
           <ConfigCode>
-            <span style={propertyStyle}>selectors</span>
+            <Code.Property>selectors</Code.Property>
             {': {\n    '}
-            <span style={propertyStyle}>hover</span>
+            <Code.Property>hover</Code.Property>
             {': '}
-            <span style={stringLiteralStyle}>
+            <Code.StringLiteral>
               {"'&"}
-              <Demo.Highlight>:not(:disabled)</Demo.Highlight>
+              <Code.Highlight>:not(:disabled)</Code.Highlight>
               {":hover'"}
-            </span>
+            </Code.StringLiteral>
             {',\n    '}
-            <span style={propertyStyle}>focus</span>
+            <Code.Property>focus</Code.Property>
             {': '}
-            <span style={stringLiteralStyle}>{"'&:focus'"}</span>
+            <Code.StringLiteral>{"'&:focus'"}</Code.StringLiteral>
             {',\n  },'}
           </ConfigCode>
           {'\n\n'}
-          <code>
-            <span style={css({ '--color': 'var(--color_keyword)' })}>const</span>{' '}
-            <span style={propertyStyle}>menu</span>
+          <Code.Inline>
+            <Code.Keyword>const</Code.Keyword> <Code.Property>menu</Code.Property>
             {' = '}
-            <span style={css({ '--color': 'var(--color_function)' })}>css</span>
+            <Code.Call>css</Code.Call>
             {'({\n  '}
-            <span style={styleKey}>{"'--hover_color'"}</span>
+            <Code.Key>{"'--hover_color'"}</Code.Key>
             {': '}
-            <span style={stringLiteralStyle}>{"'coral'"}</span>
+            <Code.StringLiteral>{"'coral'"}</Code.StringLiteral>
             {',\n  '}
-            <span style={styleKey}>{"'--focus_color'"}</span>
+            <Code.Key>{"'--focus_color'"}</Code.Key>
             {': '}
-            <span style={stringLiteralStyle}>{"'plum'"}</span>
+            <Code.StringLiteral>{"'plum'"}</Code.StringLiteral>
             {',\n})'}
-          </code>
-        </pre>
+          </Code.Inline>
+        </Code.Root>
       </div>
     </Panel>
   )
@@ -380,7 +380,6 @@ const sourceBlockStyle = css({
   '--background': 'var(--color_code)',
   '--border': 'var(--border_hover)',
   '--border-radius': 'var(--radius_lg)',
-  '--color': 'var(--color_syntax)',
   '--font-size': 'var(--font-size_demoCode)',
   '--min-height': 'calc(13.95em + 2.375rem)',
   '--margin-bottom': '0',
@@ -388,7 +387,3 @@ const sourceBlockStyle = css({
   '--tablet_padding-inline': 3.5,
   '--tablet_min-height': 'auto',
 })
-
-const propertyStyle = css({ '--color': 'var(--color_prop)' })
-const styleKey = css({ '--color': 'var(--color_peach)' })
-const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })

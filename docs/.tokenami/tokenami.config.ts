@@ -16,13 +16,6 @@ const palette = {
 const rem = (value: number) => `${value / 16}rem` as const
 const demoDots = `radial-gradient(${palette.ice(0.149)} 0.05625rem,${palette.transparent} 0.0625rem) center/1.3125rem 1.3125rem`
 
-const fontFace = {
-  fontFamily: 'Geist',
-  src: 'url("/geist.woff2") format("woff2")',
-  fontWeight: '100 900',
-  fontDisplay: 'swap',
-} as const
-
 export default createConfig({
   include: ['./src/**/*.{tsx,ts,jsx}'],
   strict: true,
@@ -56,6 +49,8 @@ export default createConfig({
       iris: 'oklch(71.26% 0.1166 279.17)',
       soft: palette.coral(0.15),
       edgeCoral: palette.coral(0.4),
+      controlHover: '#89a4bf',
+      overlayHover: palette.white(0.533),
 
       // Demos
       demoAngle: 'oklch(77.92% 0.1341 40.39)',
@@ -77,7 +72,7 @@ export default createConfig({
     },
     font: {
       sans: "Geist, 'Noto Sans Arabic', system-ui, sans-serif",
-      mono: "'Liberation Mono', monospace",
+      mono: "'Tokenami Mono', monospace",
     },
     'font-size': {
       xs: rem(12),
@@ -217,10 +212,16 @@ export default createConfig({
       action: `0.0625rem solid ${palette.white(0.329)}`,
       none: 'none',
       panel: '0.0625rem solid var(--color_line)',
+      header: '0.0625rem solid color-mix(in srgb, var(--color_paper) 15%, transparent)',
+      divider: '0.0625rem solid color-mix(in srgb, var(--color_paper) 21%, transparent)',
+      focus: '0.125rem solid var(--color_coral)',
+      focusLight: '0.125rem solid var(--color_paper)',
+      focusPeach: '0.125rem solid var(--color_peach)',
 
       // Demos
+      demoSpacing: '0.0625rem dashed var(--color_edgeCoral)',
       demoMenuRing: '0.125rem solid #a6a9ff',
-      demoChevron: 'solid oklch(87.02% 0.0312 245.15)',
+      demoChevron: '0.125rem solid oklch(87.02% 0.0312 245.15)',
       demoChip: `0.0625rem solid ${palette.white(0.4)}`,
       demoOverlay: `0.0625rem solid ${palette.white(0.208)}`,
       demoControl: '0.0625rem solid oklch(50.22% 0.0471 257.53)',
@@ -314,6 +315,28 @@ export default createConfig({
     'border-radius': ['radius'],
     border: ['border'],
     'border-top': ['border'],
+    'border-right': ['border'],
+    'border-bottom': ['border'],
+    'border-left': ['border'],
+    'border-block': ['border'],
+    'border-inline': ['border'],
+    'border-block-start': ['border'],
+    'border-block-end': ['border'],
+    'border-inline-start': ['border'],
+    'border-inline-end': ['border'],
+    'border-color': ['color'],
+    'border-top-color': ['color'],
+    'border-right-color': ['color'],
+    'border-bottom-color': ['color'],
+    'border-left-color': ['color'],
+    'border-block-color': ['color'],
+    'border-inline-color': ['color'],
+    'border-block-start-color': ['color'],
+    'border-block-end-color': ['color'],
+    'border-inline-start-color': ['color'],
+    'border-inline-end-color': ['color'],
+    outline: ['border'],
+    'outline-color': ['color'],
   },
   customProperties: {
     'mix-bg-color': ['color'],
@@ -328,7 +351,6 @@ export default createConfig({
   },
   keyframes: { revealCode: { from: { opacity: 0.45, transform: 'translateY(0.25rem)' } } },
   globalStyles: {
-    '@font-face': fontFace,
     html: { fontFamily: 'var(--font_sans)', lineHeight: 'var(--leading_normal)' },
     'button,input,select,textarea': { font: 'inherit' },
     'pre,code,kbd,samp': { fontFamily: 'var(--font_mono)', fontSize: 'inherit' },
@@ -338,13 +360,13 @@ export default createConfig({
     'a,button': {
       cursor: 'pointer',
       background: palette.transparent,
-      border: '0',
+      border: 'var(--border_none)',
       padding: '0',
       borderRadius: 'var(--radius_sm)',
     },
     'a:hover,button:hover': { background: palette.white(0.067) },
     ':is(a,button):focus-visible': {
-      outline: '0.125rem solid var(--color_coral)',
+      outline: 'var(--border_focus)',
       outlineOffset: '0.1875rem',
     },
     '*': { boxSizing: 'border-box' },

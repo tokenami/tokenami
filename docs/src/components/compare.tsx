@@ -1,4 +1,5 @@
 'use client'
+import * as Code from './code'
 import * as Demo from './demo'
 import type { TokenValue } from '@tokenami/css'
 import { createContext, use, useState } from 'react'
@@ -27,9 +28,9 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
             From classes to properties
           </Demo.Title>
           <Demo.Description style={{ '--max-width': '32em' }}>
-            This link uses a class for the hover state and <Demo.Code>--accent</Demo.Code> for the
-            colour. Toggle to Tokenami to see how <Demo.Code>--hover_color</Demo.Code> combines
-            both.
+            This link uses a class for the hover state and <Code.Mention>--accent</Code.Mention> for
+            the colour. Toggle to Tokenami to see how <Code.Mention>--hover_color</Code.Mention>{' '}
+            combines both.
           </Demo.Description>
         </div>
         <div
@@ -112,98 +113,100 @@ export function Intro() {
           {after ? 'Tokenami' : 'Classes'}
         </small>
       </h3>
-      <pre style={sourceBlockStyle} hidden={after}>
-        <span style={codeLineStyle}>
-          <u style={keywordStyle}>{'import'}</u>
+      <Code.Root style={sourceBlockStyle} hidden={after}>
+        <Code.Line style={codeLineStyle}>
+          <Code.Keyword>{'import'}</Code.Keyword>
           {' { '}
-          <b style={functionNameStyle}>{'DocsLink'}</b>
+          <Code.Call>{'DocsLink'}</Code.Call>
           {' } '}
-          <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'./DocsLink'"}</i>
-        </span>
-        <span style={codeLineStyle}></span>
-        <span style={codeLineStyle}>
-          <u style={keywordStyle}>{'function'}</u> <b style={functionNameStyle}>{'Intro'}</b>
+          <Code.Keyword>{'from'}</Code.Keyword>{' '}
+          <Code.StringLiteral>{"'./DocsLink'"}</Code.StringLiteral>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}></Code.Line>
+        <Code.Line style={codeLineStyle}>
+          <Code.Keyword>{'function'}</Code.Keyword> <Code.Call>{'Intro'}</Code.Call>
           {'({ '}
-          <em style={propertyNameStyle}>{'accent'}</em>
+          <Code.Property>{'accent'}</Code.Property>
           {' }) {'}
-        </span>
-        <span style={codeLineStyle}>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>
           {'  '}
-          <u style={keywordStyle}>{'return'}</u>
+          <Code.Keyword>{'return'}</Code.Keyword>
           {' ('}
-        </span>
-        <span style={codeLineStyle}>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>
           {'    <'}
-          <b style={functionNameStyle}>{'DocsLink'}</b>
-        </span>
-        <span style={codeLineStyle}>
+          <Code.Call>{'DocsLink'}</Code.Call>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>
           {'      '}
-          <em style={propertyNameStyle}>{'href'}</em>
+          <Code.Property>{'href'}</Code.Property>
           {'='}
-          <i style={stringLiteralStyle}>{'"/docs"'}</i>
-        </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle}>
+          <Code.StringLiteral>{'"/docs"'}</Code.StringLiteral>
+        </Code.Line>
+        <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <em style={propertyNameStyle}>{'className'}</em>
+          <Code.Property>{'className'}</Code.Property>
           {'='}
-          <i style={stringLiteralStyle}>{'"hover:text-(color:--accent)"'}</i>
-        </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle}>
+          <Code.StringLiteral>{'"hover:text-(color:--accent)"'}</Code.StringLiteral>
+        </Code.Line>
+        <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <em style={propertyNameStyle}>{'style'}</em>
+          <Code.Property>{'style'}</Code.Property>
           {'={{ '}
-          <i style={stringLiteralStyle}>{"'--accent'"}</i>
+          <Code.StringLiteral>{"'--accent'"}</Code.StringLiteral>
           {': '}
-          <em style={propertyNameStyle}>{'accent'}</em>
+          <Code.Property>{'accent'}</Code.Property>
           {' }}'}
-        </span>
-        <span style={codeLineStyle}>{'    />'}</span>
-        <span style={codeLineStyle}>{'  )'}</span>
-        <span style={codeLineStyle}>{'}'}</span>
-      </pre>
-      <pre style={sourceBlockStyle} hidden={!after}>
-        <span style={codeLineStyle}>
-          <u style={keywordStyle}>{'import'}</u>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>{'    />'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'  )'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'}'}</Code.Line>
+      </Code.Root>
+      <Code.Root style={sourceBlockStyle} hidden={!after}>
+        <Code.Line style={codeLineStyle}>
+          <Code.Keyword>{'import'}</Code.Keyword>
           {' { '}
-          <b style={functionNameStyle}>{'DocsLink'}</b>
+          <Code.Call>{'DocsLink'}</Code.Call>
           {' } '}
-          <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'./DocsLink'"}</i>
-        </span>
-        <span style={codeLineStyle}></span>
-        <span style={codeLineStyle}>
-          <u style={keywordStyle}>{'function'}</u> <b style={functionNameStyle}>{'Intro'}</b>
+          <Code.Keyword>{'from'}</Code.Keyword>{' '}
+          <Code.StringLiteral>{"'./DocsLink'"}</Code.StringLiteral>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}></Code.Line>
+        <Code.Line style={codeLineStyle}>
+          <Code.Keyword>{'function'}</Code.Keyword> <Code.Call>{'Intro'}</Code.Call>
           {'({ '}
-          <em style={propertyNameStyle}>{'accent'}</em>
+          <Code.Property>{'accent'}</Code.Property>
           {' }) {'}
-        </span>
-        <span style={codeLineStyle}>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>
           {'  '}
-          <u style={keywordStyle}>{'return'}</u>
+          <Code.Keyword>{'return'}</Code.Keyword>
           {' ('}
-        </span>
-        <span style={codeLineStyle}>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>
           {'    <'}
-          <b style={functionNameStyle}>{'DocsLink'}</b>
-        </span>
-        <span style={codeLineStyle}>
+          <Code.Call>{'DocsLink'}</Code.Call>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>
           {'      '}
-          <em style={propertyNameStyle}>{'href'}</em>
+          <Code.Property>{'href'}</Code.Property>
           {'='}
-          <i style={stringLiteralStyle}>{'"/docs"'}</i>
-        </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle}>
+          <Code.StringLiteral>{'"/docs"'}</Code.StringLiteral>
+        </Code.Line>
+        <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <em style={propertyNameStyle}>{'style'}</em>
+          <Code.Property>{'style'}</Code.Property>
           {'={{ '}
-          <i style={stringLiteralStyle}>{"'--hover_color'"}</i>
+          <Code.StringLiteral>{"'--hover_color'"}</Code.StringLiteral>
           {': '}
-          <em style={propertyNameStyle}>{'accent'}</em>
+          <Code.Property>{'accent'}</Code.Property>
           {' }}'}
-        </span>
-        <span style={codeLineStyle}>{'    />'}</span>
-        <span style={codeLineStyle}>{'  )'}</span>
-        <span style={codeLineStyle}>{'}'}</span>
-      </pre>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>{'    />'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'  )'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'}'}</Code.Line>
+      </Code.Root>
     </article>
   )
 }
@@ -212,8 +215,8 @@ export function DocsLink() {
   return (
     <article
       style={css({
-        '--border-left': '0.0625rem solid var(--color_line)',
-        '--tablet_border-left': '0',
+        '--border-left': 'var(--border_panel)',
+        '--tablet_border-left': 'var(--border_none)',
         '--tablet_border-top': 'var(--border_panel)',
       })}
     >
@@ -232,113 +235,114 @@ export function DocsLink() {
           {after ? 'Tokenami' : 'Classes'}
         </small>
       </h3>
-      <pre style={sourceBlockStyle} hidden={after}>
-        <span style={after ? tokenamiLineStyle : classesLineStyle}>
-          <u style={keywordStyle}>{'import'}</u>
+      <Code.Root style={sourceBlockStyle} hidden={after}>
+        <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
+          <Code.Keyword>{'import'}</Code.Keyword>
           {' { '}
-          <b style={functionNameStyle}>{'clsx'}</b>
+          <Code.Call>{'clsx'}</Code.Call>
           {' } '}
-          <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'clsx'"}</i>
-        </span>
-        <span style={codeLineStyle}></span>
-        <span style={codeLineStyle}>
-          <u style={keywordStyle}>{'export'}</u> <u style={keywordStyle}>{'function'}</u>{' '}
-          <b style={functionNameStyle}>{'DocsLink'}</b>
+          <Code.Keyword>{'from'}</Code.Keyword> <Code.StringLiteral>{"'clsx'"}</Code.StringLiteral>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}></Code.Line>
+        <Code.Line style={codeLineStyle}>
+          <Code.Keyword>{'export'}</Code.Keyword> <Code.Keyword>{'function'}</Code.Keyword>{' '}
+          <Code.Call>{'DocsLink'}</Code.Call>
           {'({ '}
-          <em style={propertyNameStyle}>{'href'}</em>
+          <Code.Property>{'href'}</Code.Property>
           {', '}
-          <em style={propertyNameStyle}>{'className'}</em>
+          <Code.Property>{'className'}</Code.Property>
           {', '}
-          <em style={propertyNameStyle}>{'style'}</em>
+          <Code.Property>{'style'}</Code.Property>
           {' }) {'}
-        </span>
-        <span style={codeLineStyle}>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>
           {'  '}
-          <u style={keywordStyle}>{'return'}</u>
+          <Code.Keyword>{'return'}</Code.Keyword>
           {' ('}
-        </span>
-        <span style={codeLineStyle}>{'    <a'}</span>
-        <span style={codeLineStyle}>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>{'    <a'}</Code.Line>
+        <Code.Line style={codeLineStyle}>
           {'      '}
-          <em style={propertyNameStyle}>{'href'}</em>
+          <Code.Property>{'href'}</Code.Property>
           {'={'}
-          <em style={propertyNameStyle}>{'href'}</em>
+          <Code.Property>{'href'}</Code.Property>
           {'}'}
-        </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle}>
+        </Code.Line>
+        <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <em style={propertyNameStyle}>{'className'}</em>
+          <Code.Property>{'className'}</Code.Property>
           {'={'}
-          <b style={functionNameStyle}>{'clsx'}</b>
+          <Code.Call>{'clsx'}</Code.Call>
           {'('}
-          <i style={stringLiteralStyle}>{"'inline-flex'"}</i>
+          <Code.StringLiteral>{"'inline-flex'"}</Code.StringLiteral>
           {', '}
-          <em style={propertyNameStyle}>{'className'}</em>
+          <Code.Property>{'className'}</Code.Property>
           {')}'}
-        </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle}>
+        </Code.Line>
+        <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <em style={propertyNameStyle}>{'style'}</em>
+          <Code.Property>{'style'}</Code.Property>
           {'={'}
-          <em style={propertyNameStyle}>{'style'}</em>
+          <Code.Property>{'style'}</Code.Property>
           {'}'}
-        </span>
-        <span style={codeLineStyle}>{'    >'}</span>
-        <span style={codeLineStyle}>{'      Read the docs'}</span>
-        <span style={codeLineStyle}>{'    </a>'}</span>
-        <span style={codeLineStyle}>{'  )'}</span>
-        <span style={codeLineStyle}>{'}'}</span>
-      </pre>
-      <pre style={sourceBlockStyle} hidden={!after}>
-        <span style={after ? tokenamiLineStyle : classesLineStyle}>
-          <u style={keywordStyle}>{'import'}</u>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>{'    >'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'      Read the docs'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'    </a>'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'  )'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'}'}</Code.Line>
+      </Code.Root>
+      <Code.Root style={sourceBlockStyle} hidden={!after}>
+        <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
+          <Code.Keyword>{'import'}</Code.Keyword>
           {' { '}
-          <b style={functionNameStyle}>{'css'}</b>
+          <Code.Call>{'css'}</Code.Call>
           {' } '}
-          <u style={keywordStyle}>{'from'}</u> <i style={stringLiteralStyle}>{"'@tokenami/css'"}</i>
-        </span>
-        <span style={codeLineStyle}></span>
-        <span style={codeLineStyle}>
-          <u style={keywordStyle}>{'export'}</u> <u style={keywordStyle}>{'function'}</u>{' '}
-          <b style={functionNameStyle}>{'DocsLink'}</b>
+          <Code.Keyword>{'from'}</Code.Keyword>{' '}
+          <Code.StringLiteral>{"'@tokenami/css'"}</Code.StringLiteral>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}></Code.Line>
+        <Code.Line style={codeLineStyle}>
+          <Code.Keyword>{'export'}</Code.Keyword> <Code.Keyword>{'function'}</Code.Keyword>{' '}
+          <Code.Call>{'DocsLink'}</Code.Call>
           {'({ '}
-          <em style={propertyNameStyle}>{'href'}</em>
+          <Code.Property>{'href'}</Code.Property>
           {', '}
-          <em style={propertyNameStyle}>{'style'}</em>
+          <Code.Property>{'style'}</Code.Property>
           {' }) {'}
-        </span>
-        <span style={codeLineStyle}>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>
           {'  '}
-          <u style={keywordStyle}>{'return'}</u>
+          <Code.Keyword>{'return'}</Code.Keyword>
           {' ('}
-        </span>
-        <span style={codeLineStyle}>{'    <a'}</span>
-        <span style={codeLineStyle}>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>{'    <a'}</Code.Line>
+        <Code.Line style={codeLineStyle}>
           {'      '}
-          <em style={propertyNameStyle}>{'href'}</em>
+          <Code.Property>{'href'}</Code.Property>
           {'={'}
-          <em style={propertyNameStyle}>{'href'}</em>
+          <Code.Property>{'href'}</Code.Property>
           {'}'}
-        </span>
-        <span style={after ? tokenamiLineStyle : classesLineStyle}>
+        </Code.Line>
+        <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <em style={propertyNameStyle}>{'style'}</em>
+          <Code.Property>{'style'}</Code.Property>
           {'={'}
-          <b style={functionNameStyle}>{'css'}</b>
+          <Code.Call>{'css'}</Code.Call>
           {'({ '}
-          <i style={stringLiteralStyle}>{"'--display'"}</i>
+          <Code.StringLiteral>{"'--display'"}</Code.StringLiteral>
           {': '}
-          <i style={stringLiteralStyle}>{"'inline-flex'"}</i>
+          <Code.StringLiteral>{"'inline-flex'"}</Code.StringLiteral>
           {' }, '}
-          <em style={propertyNameStyle}>{'style'}</em>
+          <Code.Property>{'style'}</Code.Property>
           {')}'}
-        </span>
-        <span style={codeLineStyle}>{'    >'}</span>
-        <span style={codeLineStyle}>{'      Read the docs'}</span>
-        <span style={codeLineStyle}>{'    </a>'}</span>
-        <span style={codeLineStyle}>{'  )'}</span>
-        <span style={codeLineStyle}>{'}'}</span>
-      </pre>
+        </Code.Line>
+        <Code.Line style={codeLineStyle}>{'    >'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'      Read the docs'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'    </a>'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'  )'}</Code.Line>
+        <Code.Line style={codeLineStyle}>{'}'}</Code.Line>
+      </Code.Root>
     </article>
   )
 }
@@ -370,7 +374,7 @@ const fileHeadingStyle = css({
   '--margin': '0',
   '--padding-block': 5,
   '--padding-inline': 6.5,
-  '--border-bottom': '0.0625rem solid var(--color_line)',
+  '--border-bottom': 'var(--border_panel)',
   '--font-size': 'var(--font-size_base)',
   '--font-weight': 'var(--weight_medium)',
   '--gap': 3.5,
@@ -385,10 +389,8 @@ const fileHeadingStyle = css({
 
 const sourceBlockStyle = css({
   '--min-height': '13lh',
-  '--margin': '0',
   '--padding': 'var(--space_demoComparisonCodeInset)',
   '--counter-reset': 'ln',
-  '--color': 'var(--color_syntax)',
   '--font-size': 'var(--font-size_demoCompare)',
   '--line-height': 'var(--leading_loose)',
   '--motion_animation': 'revealCode .24s ease-out',
@@ -397,11 +399,9 @@ const sourceBlockStyle = css({
   '--phone_font-size': 'var(--font-size_demoCompactCode)',
 })
 
-const codeLine = {
-  '--display': 'block',
+const codeLineStyle = css({
   '--position': 'relative',
   '--padding-left': 'var(--space_demoIndent)',
-  '--min-height': '1lh',
   '--counter-increment': 'ln',
   '--before_content': 'counter(ln)',
   '--before_white-space': 'nowrap',
@@ -410,25 +410,4 @@ const codeLine = {
   '--before_color': 'var(--color_demoLineNumber)',
   '--before_font-size': 'var(--font-size_demoLineNumber)',
   '--before_top': '0.14em',
-} as const
-
-const codeLineStyle = css(codeLine)
-const tokenamiLineStyle = css(codeLine, {
-  '--background': 'var(--color_demoHighlight)',
-  '--box-shadow': 'inset 0.1875rem 0 var(--color_prop)',
 })
-const classesLineStyle = css(codeLine, {
-  '--background': 'var(--color_soft)',
-  '--box-shadow': 'inset 0.1875rem 0 var(--color_peach)',
-})
-
-const keywordStyle = css({ '--text-decoration': 'none', '--color': 'var(--color_keyword)' })
-
-const functionNameStyle = css({
-  '--font-weight': 'var(--weight_normal)',
-  '--color': 'var(--color_function)',
-})
-
-const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })
-
-const propertyNameStyle = css({ '--font-style': 'normal', '--color': 'var(--color_prop)' })

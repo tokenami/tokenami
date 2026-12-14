@@ -1,4 +1,5 @@
 'use client'
+import * as Code from './code'
 import * as Demo from './demo'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
@@ -8,7 +9,6 @@ import { Panel } from './panel'
 import { pressedProps } from './pressed-props'
 import { Button } from './Button.jsx'
 
-type Row = { key?: string; parts: ReactNode[] }
 function useVariants() {
   const [size, setSize] = useState<'lg' | 'sm'>('lg'),
     [tone, setTone] = useState<'coral' | 'mint'>('coral')
@@ -18,14 +18,14 @@ const Context = createContext<ReturnType<typeof useVariants> | null>(null)
 export function Root({ children }: { children: ReactNode }) {
   const state = useVariants()
   return (
-    <Demo.Root id="compose" aria-labelledby="compose-title">
+    <Demo.Root id="compose" aria-labelledby="component-variants">
       <header style={css({ '--margin-bottom': '2.25rem' })}>
         <div>
-          <Demo.Title id="compose-title">Build variants into your components</Demo.Title>
+          <Demo.Title id="component-variants">Build variants into your components</Demo.Title>
           <Demo.Description>
             Give one button multiple sizes and colours. Tokenami’s{' '}
-            <Demo.Code>css.compose</Demo.Code> lets you define variants alongside your base styles
-            using your theme tokens.
+            <Code.Mention>css.compose</Code.Mention> lets you define variants alongside your base
+            styles using your theme tokens.
           </Demo.Description>
         </div>
       </header>
@@ -46,7 +46,7 @@ export function Preview() {
           '--min-height': '3.75rem',
           '--padding-block': 3.5,
           '--padding-inline': 6.5,
-          '--border-bottom': '0.0625rem solid var(--color_line)',
+          '--border-bottom': 'var(--border_panel)',
           '--font-weight': 'var(--weight_medium)',
           '--display': 'flex',
           '--align-items': 'center',
@@ -142,8 +142,25 @@ export function Preview() {
     </div>
   )
 }
-export function Code({ rows }: { rows: Row[] }) {
+export function VariantLine({ variant, children }: { variant?: string; children: ReactNode }) {
   const { size, tone } = useRequiredContext(Context)
+  return (
+    <Code.Line
+      highlighted={variant === size || variant === tone}
+      style={css({
+        '--width': 'max-content',
+        '--min-width': '100%',
+        '--padding-block': 0,
+        '--padding-inline': 3,
+        '--margin': '0 -0.75rem',
+        '--border-radius': 'var(--radius_2xs)',
+      })}
+    >
+      {children}
+    </Code.Line>
+  )
+}
+export function ButtonCode({ children }: { children: ReactNode }) {
   const [expanded, setExpanded] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
   useEffect(() => {
@@ -158,7 +175,7 @@ export function Code({ rows }: { rows: Row[] }) {
           '--min-height': '3.75rem',
           '--padding-block': 0,
           '--padding-inline': 6.5,
-          '--border-bottom': '0.0625rem solid var(--color_line)',
+          '--border-bottom': 'var(--border_panel)',
           '--font-weight': 'var(--weight_medium)',
           '--display': 'flex',
           '--align-items': 'center',
@@ -187,16 +204,14 @@ export function Code({ rows }: { rows: Row[] }) {
         </span>
       </div>
       <div style={css({ '--position': 'relative', '--background': 'var(--color_code)' })}>
-        <pre
+        <Code.Root
           style={css(
             {
               '--padding-block': 5,
               '--padding-inline': 6.5,
-              '--margin': '0',
               '--background': 'var(--color_clear)',
               '--border': 'var(--border_none)',
               '--border-radius': 'var(--radius_square)',
-              '--color': 'var(--color_syntax)',
               '--font-size': 'var(--font-size_demoCode)',
               '--min-height': '0',
               '--text-wrap': 'nowrap',
@@ -218,30 +233,8 @@ export function Code({ rows }: { rows: Row[] }) {
           id="button-code"
           inert={!expanded}
         >
-          {rows.map(({ key, parts }, index) => (
-            <span
-              style={css(
-                {
-                  '--display': 'block',
-                  '--min-height': '1lh',
-                  '--width': 'max-content',
-                  '--min-width': '100%',
-                  '--padding-block': 0,
-                  '--padding-inline': 3,
-                  '--margin': '0 -0.75rem',
-                  '--border-radius': 'var(--radius_2xs)',
-                },
-                (key === size || key === tone) && {
-                  '--background': 'var(--color_demoHighlight)',
-                  '--box-shadow': 'inset 0.1875rem 0 var(--color_prop)',
-                },
-              )}
-              key={index}
-            >
-              {parts}
-            </span>
-          ))}
-        </pre>
+          {children}
+        </Code.Root>
         <div
           style={css(
             {
