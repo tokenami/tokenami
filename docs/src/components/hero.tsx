@@ -306,6 +306,7 @@ export function Framework({ name, viewBox, children, style }: FrameworkProps) {
 }
 
 const framework = css.compose({
+  '--cursor': 'default',
   '--width': '14%',
   '--aspect-ratio': '1',
   '--display': 'grid',
