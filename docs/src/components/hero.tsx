@@ -379,7 +379,7 @@ const action = css.compose({
   '--text-decoration': 'none',
   '--display': 'flex',
   '--align-items': 'center',
-  '--background-color': 'var(--color_primary)',
+  '--background-color': 'var(--color_coral)',
   '--background-image': 'var(--gradient_sheen)',
   '--color': 'var(--color_ink)',
   '--height': '3.75rem',

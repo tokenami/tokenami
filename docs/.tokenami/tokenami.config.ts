@@ -42,7 +42,6 @@ export default createConfig({
       ink: 'oklch(20.1% 0.0174 359.04)',
       hover: 'oklch(34.03% 0.0341 263.96)',
       peach: 'oklch(81.51% 0.1103 43.38)',
-      primary: 'oklch(67.55% 0.2147 34.18)',
       coral: palette.coral(),
       mint: 'oklch(81.43% 0.058 170.7)',
       amber: 'oklch(84.81% 0.1144 78.32)',
@@ -68,7 +67,6 @@ export default createConfig({
       tint: `color-mix(in oklch, var(--mix-bg-color), ${palette.white()} calc(var(--mix-bg-percent) * 1%))`,
       shade:
         'color-mix(in oklch, var(--mix-bg-color), oklch(0% 0 none) calc(var(--mix-bg-percent) * 1%))',
-      opacity: `color-mix(in oklch, var(--mix-bg-color) calc(var(--mix-bg-percent) * 1%), ${palette.transparent})`,
     },
     font: {
       sans: "Geist, 'Noto Sans Arabic', system-ui, sans-serif",
@@ -79,7 +77,6 @@ export default createConfig({
       sm: rem(14),
       base: rem(16),
       lg: rem(18),
-      xl: rem(20),
       '2xl': rem(24),
 
       // Fluid type

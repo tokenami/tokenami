@@ -56,7 +56,9 @@ export function Compilation() {
               </Code.Inline>
             </dt>
             <dd style={result}>
-              <h3 style={label}>Component classes that keep your markup lean</h3>
+              <h3 style={label}>
+                Component classes that keep your <em style={emphasis}>markup</em> lean
+              </h3>
               <p style={description}>
                 Define your component styles once with <Code.Inline>css.compose()</Code.Inline>.
                 Every instance of that component shares the same CSS class.
@@ -89,7 +91,9 @@ export function Compilation() {
               </Code.Inline>
             </dt>
             <dd style={result}>
-              <h3 style={label}>Utility rules that keep your stylesheet lean</h3>
+              <h3 style={label}>
+                Utility rules that keep your <em style={emphasis}>stylesheet</em> lean
+              </h3>
               <p style={description}>
                 One rule per property, regardless of how many values you use. Both gap values share
                 the same <Code.Inline style={noWrap}>gap: var(--gap)</Code.Inline> rule.
@@ -149,6 +153,7 @@ const result = css({
   '--tablet_padding-block': 4,
 })
 const description = css({ '--margin': '0' })
+const emphasis = css({ '--color': 'var(--color_peach)', '--font-style': 'normal' })
 const label = css({
   '--margin': '0',
   '--text-wrap': 'balance',
