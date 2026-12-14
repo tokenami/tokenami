@@ -344,6 +344,7 @@ export function DocsLink() {
 }
 
 const modeButtonStyle = css({
+  '--border-radius': 'var(--radius_modeButton)',
   '--display': 'flex',
   '--align-items': 'center',
   '--justify-content': 'center',

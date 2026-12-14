@@ -21,6 +21,17 @@ export function Code({ className, style, ...props }: TokenamiStyle<ComponentProp
   return <code {...props} className={cn(className)} style={sx(style)} />
 }
 
+export function Highlight({ className, style, ...props }: TokenamiStyle<ComponentProps<'mark'>>) {
+  const [cn, sx] = highlight()
+  return <mark {...props} className={cn(className)} style={sx(style)} />
+}
+
+const highlight = css.compose({
+  '--color': 'var(--color_prop)',
+  '--background': 'var(--color_demoHighlight)',
+  '--border-radius': 'var(--radius_demoMeter)',
+})
+
 const section = css.compose({ '--padding': 'var(--space_section)' })
 
 const title = css.compose({

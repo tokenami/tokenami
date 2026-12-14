@@ -16,9 +16,9 @@ const Context = createContext<[boolean, React.Dispatch<React.SetStateAction<bool
 export function Root({ children, guide }: React.PropsWithChildren<{ guide: React.ReactNode }>) {
   const state = useState(true)
   return (
-    <Demo.Root id="keyboard" aria-labelledby="keyboardTitle">
+    <Demo.Root id="keyboard" aria-labelledby="keyboard-title">
       <header>
-        <Demo.Title id="keyboardTitle" style={{ '--position': 'relative' }}>
+        <Demo.Title id="keyboard-title" style={{ '--position': 'relative' }}>
           {guide}
           Group selectors under one name
         </Demo.Title>
@@ -119,16 +119,7 @@ export function Editor() {
             {': {\n    hover: '}
             <em style={stringLiteralStyle}>
               {"'&:hover"}
-              <mark
-                style={css({
-                  '--color': 'var(--color_peach)',
-                  '--background': 'var(--color_soft)',
-                  '--border-radius': 'var(--radius_demoMeter)',
-                })}
-                hidden={!group}
-              >
-                {', &:focus-visible'}
-              </mark>
+              <Demo.Highlight hidden={!group}>{', &:focus-visible'}</Demo.Highlight>
               {"'"}
             </em>
             {',\n  }'}
@@ -176,7 +167,6 @@ export function Editor() {
 }
 export function Preview() {
   const [group] = useRequiredContext(Context)
-  const [hovered, setHovered] = useState<string | null>(null)
   const [focused, setFocused] = useState<string | null>(null)
   const links = useRef<HTMLElement>(null)
   const nextIndex = useRef(0)
@@ -184,14 +174,12 @@ export function Preview() {
   function focusNextLink() {
     const link = links.current?.querySelectorAll('a')[nextIndex.current]
     if (!link) return
-    setHovered(null)
     link.focus({ preventScroll: true })
     // Touch-initiated focus doesn't always match :focus-visible.
     setFocused(folds[nextIndex.current].name)
     nextIndex.current = (nextIndex.current + 1) % folds.length
   }
 
-  const active = Boolean(hovered || (group && focused))
   return (
     <div style={css({ '--display': 'flex', '--flex-direction': 'column' })}>
       <div style={fileHeadingStyle}>
@@ -209,7 +197,7 @@ export function Preview() {
         <button
           type="button"
           aria-label="Next link (Tab)"
-          aria-controls="origamiLinks"
+          aria-controls="origami-links"
           onClick={focusNextLink}
           style={css({
             '--display': 'none',
@@ -246,20 +234,18 @@ export function Preview() {
           '--flex-direction': 'column',
           '--justify-content': 'center',
           '--align-items': 'center',
-          '--gap': 9,
           '--padding': 'var(--space_demoKeyboardSurfaceInset)',
           '--flex': '1',
           '--background': 'var(--gradient_demoDots)',
           '--compact_padding-block': 8,
           '--compact_padding-inline': 5,
-          '--tablet_gap': 7,
           '--smallPhone_padding-inline': 3.5,
         })}
       >
         <nav
           ref={links}
-          id="origamiLinks"
-          aria-label="Download origami SVGs"
+          id="origami-links"
+          aria-label="Origami demo links"
           style={css({
             '--width': 'min(100%,32.5rem)',
             '--display': 'grid',
@@ -270,12 +256,9 @@ export function Preview() {
           {folds.map(({ name, accent }) => (
             <a
               key={name}
-              href={'/' + name + '.svg'}
-              download={'tokenami-' + name.toLowerCase() + '.svg'}
-              aria-label={'Download ' + name + ' SVG'}
+              href="#"
+              onClick={(event) => event.preventDefault()}
               data-focus={focused === name ? '' : undefined}
-              onPointerEnter={() => setHovered(name)}
-              onPointerLeave={() => setHovered(null)}
               onFocus={(e) => setFocused(e.currentTarget.matches(':focus-visible') ? name : null)}
               onBlur={() => setFocused(null)}
               style={css(
@@ -345,47 +328,6 @@ export function Preview() {
             </a>
           ))}
         </nav>
-        <div
-          style={css({
-            '--font-family': 'var(--font_mono)',
-            '--font-size': 'var(--font-size_sm)',
-            '--color': 'var(--color_dim)',
-            '--justify-content': 'center',
-            '--gap': 3,
-            '--flex-wrap': 'wrap',
-            '--display': 'flex',
-            '--align-items': 'center',
-            '--smallPhone_gap': 1.5,
-            '--smallPhone_font-size': 'var(--font-size_xs)',
-          })}
-          aria-live="polite"
-        >
-          <span style={css({ '--width': '20ch', '--text-align': 'right' })}>
-            {hovered
-              ? hovered + ' :hover'
-              : focused
-                ? focused + ' :focus-visible'
-                : 'No active link'}
-          </span>
-          <span aria-hidden="true">→</span>Hover styles
-          <b
-            style={css({
-              '--font-weight': 'var(--weight_medium)',
-              '--color': 'var(--color_dim)',
-              '--background': 'var(--color_hover)',
-              '--padding-block': 0.75,
-              '--padding-inline': 2.25,
-              '--border-radius': 'var(--radius_demoTag)',
-              '--min-width': '2.8125rem',
-              '--text-align': 'center',
-              '--active_color': 'var(--color_string)',
-              '--active_background': 'var(--color_demoEnabled)',
-            })}
-            data-on={active ? '' : undefined}
-          >
-            {active ? 'on' : 'off'}
-          </b>
-        </div>
       </div>
     </div>
   )

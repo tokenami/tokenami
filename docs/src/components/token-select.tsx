@@ -106,6 +106,6 @@ const item = css.compose({
   '--justify-content': 'space-between',
   '--padding-block': 1.75,
   '--padding-inline': 2.5,
-  '--border-radius': 'var(--radius_xs)',
+  '--border-radius': 'var(--radius_2xs)',
   '--cursor': 'pointer',
 })

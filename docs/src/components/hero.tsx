@@ -10,7 +10,7 @@ type Ink = Required<Variants<typeof swatch>>['ink']
 const palette = ['amber', 'mint', 'iris'] as const satisfies readonly Ink[]
 
 function useHeroState() {
-  const [ink, setInk] = useState<Ink>('iris')
+  const [ink, setInk] = useState<Ink>('amber')
   return { ink, setInk }
 }
 const Context = createContext<ReturnType<typeof useHeroState> | null>(null)
@@ -307,6 +307,7 @@ export function Framework({ name, viewBox, children, style }: FrameworkProps) {
 
 const framework = css.compose({
   '--cursor': 'default',
+  '--hover_background-color': 'var(--color_clear)',
   '--width': '14%',
   '--aspect-ratio': '1',
   '--display': 'grid',
@@ -340,18 +341,11 @@ function HeroPalette() {
           return (
             <button
               style={css({
-                '--width': '2.4375rem',
+                '--width': '2.75rem',
                 '--height': '2.75rem',
-                '--position': 'relative',
+                '--border-radius': 'var(--radius_swatchButton)',
                 '--display': 'grid',
                 '--place-items': 'center',
-                '--pressedRing_content': "''",
-                '--pressedRing_position': 'absolute',
-                '--pressedRing_width': '2.0625rem',
-                '--pressedRing_height': '2.0625rem',
-                '--pressedRing_border-radius': 'var(--radius_xs)',
-                '--pressedRing_border': 'var(--border_swatch)',
-                '--phone_width': '2.75rem',
               })}
               key={key}
               aria-label={key}
@@ -384,7 +378,7 @@ const action = css.compose({
   '--text-decoration': 'none',
   '--display': 'flex',
   '--align-items': 'center',
-  '--background-color': 'var(--color_coral)',
+  '--background-color': 'var(--color_primary)',
   '--background-image': 'var(--gradient_sheen)',
   '--color': 'var(--color_ink)',
   '--height': '3.75rem',
@@ -410,10 +404,19 @@ const action = css.compose({
 })
 
 const swatch = css.compose({
+  '--position': 'relative',
+  '--display': 'grid',
+  '--place-items': 'center',
   '--width': '1.5rem',
   '--height': '1.5rem',
   '--border-radius': 'var(--radius_2xs)',
   '--background-image': 'var(--gradient_folded)',
+  '--pressedRing_content': "''",
+  '--pressedRing_position': 'absolute',
+  '--pressedRing_width': 'calc(100% + 0.5rem)',
+  '--pressedRing_height': 'calc(100% + 0.5rem)',
+  '--pressedRing_border-radius': 'var(--radius_swatchRing)',
+  '--pressedRing_border': 'var(--border_swatch)',
   variants: {
     ink: {
       amber: { '--mix-bg-color': 'var(--color_amber)', '--mix-bg-percent': 21 },

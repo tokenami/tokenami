@@ -14,6 +14,7 @@ const palette = {
 } as const
 
 const rem = (value: number) => `${value / 16}rem` as const
+const demoDots = `radial-gradient(${palette.ice(0.149)} 0.05625rem,${palette.transparent} 0.0625rem) center/1.3125rem 1.3125rem`
 
 const fontFace = {
   fontFamily: 'Geist',
@@ -48,6 +49,7 @@ export default createConfig({
       ink: 'oklch(20.1% 0.0174 359.04)',
       hover: 'oklch(34.03% 0.0341 263.96)',
       peach: 'oklch(81.51% 0.1103 43.38)',
+      primary: 'oklch(67.55% 0.2147 34.18)',
       coral: palette.coral(),
       mint: 'oklch(81.43% 0.058 170.7)',
       amber: 'oklch(84.81% 0.1144 78.32)',
@@ -58,7 +60,6 @@ export default createConfig({
       // Demos
       demoAngle: 'oklch(77.92% 0.1341 40.39)',
       demoCrane: 'oklch(80.75% 0.1023 287.64)',
-      demoEnabled: 'oklch(31.85% 0.0333 189.52)',
       demoFocus: 'oklch(78.33% 0.1078 326.54)',
       demoHighlight: 'oklch(30.05% 0.0404 245.35)',
       demoHover: 'oklch(73.51% 0.168 40.25)',
@@ -154,11 +155,15 @@ export default createConfig({
       md: rem(9),
       lg: rem(10),
       panel: rem(17),
+      swatchRing: 'calc(var(--radius_2xs) + 0.3125rem)',
+      swatchButton: 'calc(var(--radius_2xs) + 0.625rem)',
+      modeButton: 'calc(var(--radius_xl) - 0.4375rem)',
+      languageGroup: 'calc(var(--radius_xs) + 0.25rem)',
+      menuRing: 'calc(var(--radius_lg) + 0.4375rem)',
 
       // Demos
       demoChange: '0 0.25rem 0.25rem 0',
       demoMeter: '0.1875rem',
-      demoTag: '0.3125rem',
     },
     space: {
       chip: '.5em',
@@ -196,7 +201,7 @@ export default createConfig({
       demoHeaderInsetDesktop: '1.125rem 4.4%',
       demoIndent: '3%',
       demoKeyboardBodyInset: '2.0625rem 1.8125rem 2rem',
-      demoKeyboardSurfaceInset: '2.75rem 1.625rem 2.25rem',
+      demoKeyboardSurfaceInset: '2.5rem 1.625rem',
       demoLesson: 'clamp(1.125rem,7cqw,2rem) 0',
       demoPanelInset: 'clamp(2.8125rem,5.55vw,5rem) 0 clamp(2.8125rem,4.4vw,4rem)',
       demoPhysical: '0 0 0 1.5rem',
@@ -214,6 +219,7 @@ export default createConfig({
       panel: '0.0625rem solid var(--color_line)',
 
       // Demos
+      demoMenuRing: '0.125rem solid #a6a9ff',
       demoChevron: 'solid oklch(87.02% 0.0312 245.15)',
       demoChip: `0.0625rem solid ${palette.white(0.4)}`,
       demoOverlay: `0.0625rem solid ${palette.white(0.208)}`,
@@ -228,7 +234,8 @@ export default createConfig({
       // Demos
       demoButtonDots: `radial-gradient(ellipse 42% 105%,oklch(71.37% 0.1842 38.4 / 0.094),${palette.transparent} 78%),radial-gradient(${palette.ice(0.161)} 0.0625rem,${palette.transparent} 0.0625rem) center/1.3125rem 1.3125rem`,
       demoDivider: `linear-gradient(${palette.transparent},oklch(50.9% 0.043 263.36) 23% 77%,${palette.transparent})`,
-      demoDots: `radial-gradient(ellipse,var(--color_soft),${palette.transparent} 69%),radial-gradient(${palette.ice(0.149)} 0.05625rem,${palette.transparent} 0.0625rem) center/1.3125rem 1.3125rem`,
+      demoDots: `radial-gradient(ellipse,var(--color_soft),${palette.transparent} 69%),${demoDots}`,
+      demoMenuDots: `radial-gradient(circle farthest-side,var(--color_soft),${palette.transparent}),${demoDots}`,
       demoNight: `linear-gradient(164deg,oklch(23.76% 0.0144 346.66),oklch(20.67% 0.0217 288.51) 58%,${palette.midnight})`,
       demoGlow: paperGlow,
       demoSpacing: `repeating-linear-gradient(-45deg,var(--color_soft) 0 0.1875rem,${palette.transparent} 0.1875rem 0.375rem)`,
@@ -263,16 +270,16 @@ export default createConfig({
     interactive: '&:hover, &:focus-visible',
     pointer: '&[data-hover]:not(:disabled)',
     keyboard: '&[data-focus]',
+    keyboardRing: '&[data-focus]::after',
     before: '&::before',
     after: '&::after',
     pressed: '&[data-pressed]',
-    pressedRing: '&[data-pressed]::after',
+    pressedRing: '[data-pressed] > &::after',
     checked: '&:checked',
     within: '&:focus-within',
     selected: '&[data-selected]',
     highlight: '&[data-highlighted]',
     disabled: '&:disabled',
-    active: '&[data-on]',
     dragging: '&:has(> [data-dragging])',
     resizing:
       '[data-resizable]:has(> [data-resize-handle]:is(:hover,:focus-visible,[data-dragging])) &[data-readout]',

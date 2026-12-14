@@ -18,10 +18,10 @@ const Context = createContext<ReturnType<typeof useVariants> | null>(null)
 export function Root({ children }: { children: ReactNode }) {
   const state = useVariants()
   return (
-    <Demo.Root id="compose" aria-labelledby="composeTitle">
+    <Demo.Root id="compose" aria-labelledby="compose-title">
       <header style={css({ '--margin-bottom': '2.25rem' })}>
         <div>
-          <Demo.Title id="composeTitle">Build variants into your components</Demo.Title>
+          <Demo.Title id="compose-title">Build variants into your components</Demo.Title>
           <Demo.Description>
             Give one button multiple sizes and colours. Tokenami’s{' '}
             <Demo.Code>css.compose</Demo.Code> lets you define variants alongside your base styles
@@ -206,6 +206,7 @@ export function Code({ rows }: { rows: Row[] }) {
               '--tablet_padding-block': 4,
               '--tablet_padding-inline': 4,
               '--tablet_font-size': 'var(--font-size_xs)',
+              '--smallPhone_line-height': 'var(--leading_snug)',
             },
             !expanded && {
               '--height': '10.375rem',
@@ -214,7 +215,7 @@ export function Code({ rows }: { rows: Row[] }) {
               '--tablet_height': '8.75rem',
             },
           )}
-          id="buttonCode"
+          id="button-code"
           inert={!expanded}
         >
           {rows.map(({ key, parts }, index) => (
@@ -231,10 +232,8 @@ export function Code({ rows }: { rows: Row[] }) {
                   '--border-radius': 'var(--radius_2xs)',
                 },
                 (key === size || key === tone) && {
-                  '--background': 'var(--mix-bg_opacity)',
-                  '--mix-bg-color': 'var(--color_coral)',
-                  '--mix-bg-percent': 14,
-                  '--box-shadow': 'inset 0.1875rem 0 #ff9168',
+                  '--background': 'var(--color_demoHighlight)',
+                  '--box-shadow': 'inset 0.1875rem 0 var(--color_prop)',
                 },
               )}
               key={index}
@@ -277,7 +276,7 @@ export function Code({ rows }: { rows: Row[] }) {
               '--hover_background': 'var(--color_hover)',
             })}
             type="button"
-            aria-controls="buttonCode"
+            aria-controls="button-code"
             aria-expanded={expanded}
             onClick={() => setExpanded(!expanded)}
             ref={toggle}

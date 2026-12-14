@@ -14,7 +14,7 @@ const stage = css({
   '--height': '7.5rem',
   '--tablet_height': '6.875rem',
   '--border-block': '0.0625rem solid var(--color_line)',
-  '--background': 'var(--gradient_demoDots)',
+  '--background': 'var(--gradient_demoMenuDots)',
 })
 function Menu({
   hovered,
@@ -84,7 +84,7 @@ export function Root({ children }: React.PropsWithChildren) {
   return (
     <Demo.Root
       id="specificity"
-      aria-labelledby="specificTitle"
+      aria-labelledby="specific-title"
       style={{
         '--display': 'grid',
         '--grid-template-columns': 'minmax(0,1fr) auto',
@@ -95,7 +95,7 @@ export function Root({ children }: React.PropsWithChildren) {
       }}
     >
       <header>
-        <Demo.Title id="specificTitle">Scale without specificity creep</Demo.Title>
+        <Demo.Title id="specific-title">Scale without specificity creep</Demo.Title>
         <Demo.Description>
           Define selectors in your Tokenami config to flatten their specificity. When multiple
           selectors set the same property, specificity follows config order regardless of any new
@@ -188,7 +188,7 @@ export function Plain() {
           </span>
         </div>
         <pre style={sourceBlockStyle}>
-          <mark style={highlightStyle}>{':not(:disabled)'}</mark>
+          <Demo.Highlight>:not(:disabled)</Demo.Highlight>
           {':hover {\n  color: '}
           <em style={stringLiteralStyle}>{'coral'}</em>
           {';\n}\n\n:focus {\n  color: '}
@@ -248,15 +248,37 @@ export function Tokenami() {
         </div>
         <pre style={sourceBlockStyle}>
           <ConfigCode>
-            {"selectors: {\n    hover: '&"}
-            <mark style={highlightStyle}>{':not(:disabled)'}</mark>
-            {":hover',\n    focus: '&:focus',\n  },"}
+            <span style={propertyStyle}>selectors</span>
+            {': {\n    '}
+            <span style={propertyStyle}>hover</span>
+            {': '}
+            <span style={stringLiteralStyle}>
+              {"'&"}
+              <Demo.Highlight>:not(:disabled)</Demo.Highlight>
+              {":hover'"}
+            </span>
+            {',\n    '}
+            <span style={propertyStyle}>focus</span>
+            {': '}
+            <span style={stringLiteralStyle}>{"'&:focus'"}</span>
+            {',\n  },'}
           </ConfigCode>
-          {"\n\ncss({\n  '--hover_color': "}
-          <em style={stringLiteralStyle}>{"'coral'"}</em>
-          {",\n  '--focus_color': "}
-          <em style={stringLiteralStyle}>{"'plum'"}</em>
-          {',\n})'}
+          {'\n\n'}
+          <code>
+            <span style={css({ '--color': 'var(--color_keyword)' })}>const</span>{' '}
+            <span style={propertyStyle}>menu</span>
+            {' = '}
+            <span style={css({ '--color': 'var(--color_function)' })}>css</span>
+            {'({\n  '}
+            <span style={styleKey}>{"'--hover_color'"}</span>
+            {': '}
+            <span style={stringLiteralStyle}>{"'coral'"}</span>
+            {',\n  '}
+            <span style={styleKey}>{"'--focus_color'"}</span>
+            {': '}
+            <span style={stringLiteralStyle}>{"'plum'"}</span>
+            {',\n})'}
+          </code>
         </pre>
       </div>
     </Panel>
@@ -269,8 +291,12 @@ const menu = css.compose({
   '--line-height': 'var(--leading_tight)',
   '--background': 'var(--color_tile)',
   '--border': 'var(--border_none)',
-  '--outline-offset': '0.3125rem',
-  '--keyboard_outline': '0.125rem solid #a6a9ff',
+  '--position': 'relative',
+  '--keyboardRing_content': "''",
+  '--keyboardRing_position': 'absolute',
+  '--keyboardRing_inset': '-0.4375rem',
+  '--keyboardRing_border': 'var(--border_demoMenuRing)',
+  '--keyboardRing_border-radius': 'var(--radius_menuRing)',
   '--display': 'inline-flex',
   '--align-items': 'center',
   '--gap': 1.5,
@@ -363,10 +389,6 @@ const sourceBlockStyle = css({
   '--tablet_min-height': 'auto',
 })
 
-const highlightStyle = css({
-  '--color': 'var(--color_peach)',
-  '--background': 'var(--color_soft)',
-  '--border-radius': 'var(--radius_demoMeter)',
-})
-
+const propertyStyle = css({ '--color': 'var(--color_prop)' })
+const styleKey = css({ '--color': 'var(--color_peach)' })
 const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })

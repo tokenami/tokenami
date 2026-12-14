@@ -102,8 +102,8 @@ function Editor({
   const [cn, sx] = editor()
   const [index, setIndex] = useState(0)
   const tabs = [name, 'tokenami.config.ts']
-  const tabId = (i: number) => file + (i ? 'ConfigFile' : 'File')
-  const panelId = (i: number) => file + (i ? 'Config' : 'Component')
+  const tabId = (i: number) => file + (i ? '-config-file' : '-file')
+  const panelId = (i: number) => file + (i ? '-config' : '-component')
   function navigate(e: KeyboardEvent) {
     const next: Record<string, number> = {
       ArrowRight: 1 - index,
@@ -380,10 +380,10 @@ function Fluid() {
       }}
       as="section"
       id="fluid"
-      aria-labelledby="fluidTitle"
+      aria-labelledby="fluid-title"
     >
       <header style={demoHeaderStyle}>
-        <h3 style={demoTitleStyle} id="fluidTitle">
+        <h3 style={demoTitleStyle} id="fluid-title">
           Fluid type
         </h3>
         <p style={descriptionStyle}>
@@ -540,10 +540,10 @@ function Boat() {
       }}
       as="section"
       id="gradients"
-      aria-labelledby="boatTitle"
+      aria-labelledby="boat-title"
     >
       <header style={demoHeaderStyle}>
-        <h3 style={demoTitleStyle} id="boatTitle">
+        <h3 style={demoTitleStyle} id="boat-title">
           Gradient stops
         </h3>
         <p style={descriptionStyle}>Choose a colour for each stop in the code.</p>
@@ -746,7 +746,7 @@ export function Properties({ children }: { children: ReactNode }) {
   return (
     <Demo.Root
       id="custom-properties"
-      aria-labelledby="propertiesTitle"
+      aria-labelledby="properties-title"
       style={{
         '--padding': 'var(--space_demoPanelInset)',
         '--padding-block': 'var(--space_demoPropertiesBlock)',
@@ -762,7 +762,7 @@ export function Properties({ children }: { children: ReactNode }) {
           '--tablet_text-align': 'left',
         })}
       >
-        <Demo.Title id="propertiesTitle" style={{ '--text-wrap': 'balance' }}>
+        <Demo.Title id="properties-title" style={{ '--text-wrap': 'balance' }}>
           Connect custom properties to your theme
         </Demo.Title>
         <Demo.Description
@@ -1011,9 +1011,6 @@ const descriptionStyle = css({
   '--letter-spacing': 'var(--tracking_copy)',
   '--max-width': '52.8125rem',
   '--text-wrap': 'pretty',
-  '--desktop_min-height': '3em',
-  '--desktop_max-width': '27.5rem',
-  '--desktop_text-wrap': 'balance',
   '--smallCard_font-size': 'var(--font-size_sm)',
   '--smallCard_letter-spacing': 'var(--tracking_button)',
 })

@@ -21,11 +21,11 @@ export function Aliases({ children }: { children: React.ReactNode }) {
   return (
     <Demo.Root
       id="aliases"
-      aria-labelledby="aliasTitle"
+      aria-labelledby="alias-title"
       style={{ '--padding': 'var(--space_demoPanelInset)' }}
     >
       <header style={css({ '--gap': 5.5, '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)' })}>
-        <Demo.Title id="aliasTitle" style={{ '--text-wrap': 'balance' }}>
+        <Demo.Title id="alias-title" style={{ '--text-wrap': 'balance' }}>
           Define your own property aliases
         </Demo.Title>
         <Demo.Description style={{ '--max-width': '59.375rem' }}>
@@ -129,8 +129,8 @@ function AliasEditor() {
             <span
               style={css({
                 '--display': 'inline-block',
-                '--background': 'var(--color_soft)',
-                '--box-shadow': '-0.1875rem 0 var(--color_coral)',
+                '--background': 'var(--color_demoHighlight)',
+                '--box-shadow': '-0.1875rem 0 var(--color_prop)',
                 '--padding-block': 0,
                 '--padding-inline': 2.25,
                 '--margin': '0 -0.5625rem',
@@ -284,7 +284,7 @@ function AliasPreview() {
             '--padding-block': 0.75,
             '--padding-inline': 0.75,
             '--border': 'var(--border_panel)',
-            '--border-radius': 'var(--radius_lg)',
+            '--border-radius': 'var(--radius_languageGroup)',
             '--background': 'var(--color_night)',
             '--compact_gap': 1.5,
             '--tablet_gap': 1.75,
