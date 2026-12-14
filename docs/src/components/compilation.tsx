@@ -20,9 +20,9 @@ export function Compilation() {
           style={css({
             '--display': 'grid',
             '--grid-template-columns': '1fr 1fr',
-            '--font-size': 'var(--font-size_lg)',
+            '--font-size': 'var(--font-size_base)',
             '--font-weight': 'var(--weight_medium)',
-            '--stackControls_display': 'none',
+            '--tablet_display': 'none',
           })}
         >
           <span style={heading}>You write</span>
@@ -81,12 +81,12 @@ export function Compilation() {
   )
 }
 
-const heading = css({ '--padding-block': 4.5, '--padding-inline': 7, '--stack_padding-inline': 4 })
+const heading = css({ '--padding-block': 4.5, '--padding-inline': 7, '--tablet_padding-inline': 4 })
 const row = css({
   '--display': 'grid',
   '--grid-template-columns': 'repeat(2, minmax(0, 1fr))',
   '--border-top': 'var(--border_panel)',
-  '--stackControls_grid-template-columns': 'minmax(0, 1fr)',
+  '--tablet_grid-template-columns': 'minmax(0, 1fr)',
 })
 const source = css({
   '--display': 'flex',
@@ -95,17 +95,17 @@ const source = css({
   '--padding-inline': 7,
   '--background': 'var(--color_code)',
   '--color': 'var(--color_syntax)',
-  '--stack_padding-inline': 4,
-  '--narrow_padding-inline': 3,
-  '--stackControls_padding-block': 4,
+  '--tablet_padding-inline': 4,
+  '--smallPhone_padding-inline': 3,
+  '--tablet_padding-block': 4,
 })
 const snippet = css({
-  '--font': 'var(--font-size_base)/1.65 var(--font_mono)',
+  '--font-size': 'var(--font-size_base)',
+  '--line-height': 'var(--leading_relaxed)',
   '--white-space': 'pre-wrap',
   '--overflow-wrap': 'anywhere',
-  '--smallKeyboard_font-size': 'var(--font-size_sm)',
+  '--compact_font-size': 'var(--font-size_sm)',
   '--phone_font-size': 'var(--font-size_xs)',
-  '--narrow_font-size': 'var(--font-size_2xs)',
 })
 const call = css({ '--color': 'var(--color_function)' })
 const property = css({ '--color': 'var(--color_peach)' })
@@ -125,15 +125,15 @@ const result = css({
   '--color': 'var(--color_dim)',
   '--font-size': 'var(--font-size_caption)',
   '--letter-spacing': 'var(--tracking_copy)',
-  '--stack_padding-inline': 4,
-  '--narrow_padding-inline': 3,
-  '--stack_font-size': 'var(--font-size_base)',
-  '--stackControls_padding-block': 4,
+  '--tablet_padding-inline': 4,
+  '--smallPhone_padding-inline': 3,
+  '--tablet_font-size': 'var(--font-size_base)',
+  '--tablet_padding-block': 4,
 })
 const label = css({
   '--margin': '0',
   '--text-wrap': 'balance',
   '--font-weight': 'var(--weight_semibold)',
-  '--font-size': 'var(--font-size_xl)',
+  '--font-size': 'var(--font-size_lg)',
   '--color': 'var(--color_paper)',
 })

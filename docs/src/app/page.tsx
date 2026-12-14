@@ -13,8 +13,6 @@ import * as Specificity from '@/components/specificity'
 import * as Selectors from '@/components/selectors'
 
 const heroContentStyle = css({
-  '--font-family': 'var(--font_sans)',
-  '--line-height': 1.5,
   '--color': 'var(--color_paper)',
   '--width': 'min(86.6667%,78rem)',
   '--margin-inline': 'auto',
@@ -28,8 +26,8 @@ function Logo() {
         '--gap': 2,
         '--min-height': '2.75rem',
         '--letter-spacing': 'var(--tracking_compact)',
-        '--line-height': '1.2',
-        '--font-weight': 'var(--weight_bold)',
+        '--line-height': 'var(--leading_tight)',
+        '--font-weight': 'var(--weight_semibold)',
         '--color': 'inherit',
         '--text-decoration': 'none',
         '--display': 'flex',
@@ -37,9 +35,8 @@ function Logo() {
         '--hover_background': 'var(--gradient_none)',
         '--hover_color': 'var(--color_peach)',
         '--phone_gap': 1.75,
-        '--font-size': 'var(--font-size_3xl)',
-        '--tablet_font-size': 'var(--font-size_2xl)',
-        '--phone_font-size': 'var(--font-size_xl)',
+        '--font-size': 'var(--font-size_2xl)',
+        '--tablet_font-size': 'var(--font-size_lg)',
       })}
       href="#top"
     >
@@ -72,7 +69,7 @@ function Logo() {
           '--background-color': 'var(--color_soft)',
           '--color': 'var(--color_peach)',
           '--font-size': 'var(--font-size_xs)',
-          '--phone_font-size': 'var(--font-size_2xs)',
+          '--tablet_font-size': 'var(--font-size_xs)',
           '--font-weight': 'var(--weight_medium)',
           '--letter-spacing': 'var(--tracking_normal)',
         })}
@@ -80,6 +77,18 @@ function Logo() {
         beta
       </span>
     </a>
+  )
+}
+
+function ExternalArrow() {
+  return (
+    <svg
+      style={css({ '--width': '0.8125rem', '--height': 'auto' })}
+      viewBox="0 0 14 14"
+      aria-hidden="true"
+    >
+      <path d="M2 12 12 2M3 2h9v9" fill="none" stroke="currentColor" strokeWidth="1.5" />
+    </svg>
   )
 }
 
@@ -122,18 +131,16 @@ function Navigation() {
             d="M12 0A12 12 0 0 0 8.2 23.4Q9 23.6 9 22.8V20C5.6 20.7 5 18.4 5 18.4Q4.4 17 3.4 16.6Q3 16 4 16Q5.3 16 6.2 17.5Q7.2 19 9 18.2Q9 17.2 9.9 16.6C5.8 16 4 14.3 4 10.7Q4 8.6 5.6 7Q5 5.6 5.8 3.8Q7 3.5 9.3 5.1Q12 4.4 14.7 5.1Q17 3.5 18.2 3.8Q19 5.6 18.4 7Q20 8.6 20 10.7C20 14.3 18.2 16 14.1 16.6Q15 17.4 15 19V22.8Q15 23.6 15.8 23.4A12 12 0 0 0 12 0"
           />
         </svg>
-        <span style={css({ '--phone_display': 'none' })}>GitHub</span>
-        <svg
+        <span
           style={css({
-            '--width': '0.8125rem',
-            '--height': 'auto',
+            '--display': 'inline-flex',
+            '--align-items': 'center',
+            '--gap': 2.5,
             '--phone_display': 'none',
           })}
-          viewBox="0 0 14 14"
-          aria-hidden="true"
         >
-          <path d="M2 12 12 2M3 2h9v9" fill="none" stroke="currentColor" strokeWidth="1.5" />
-        </svg>
+          GitHub <ExternalArrow />
+        </span>
       </a>
     </nav>
   )
@@ -319,7 +326,7 @@ export default function Home() {
             ↑ &nbsp; Back to top
           </a>
           <a style={footerLinkStyle} href="https://github.com/tokenami/tokenami#installation">
-            Get started with Tokenami &nbsp; ↗
+            Get started with Tokenami <ExternalArrow />
           </a>
         </div>
       </footer>
@@ -328,7 +335,6 @@ export default function Home() {
 }
 
 const contentStyle = css({
-  '--font': '1rem/1.5 var(--font_sans)',
   '--color': 'var(--color_paper)',
   '--max-width': '90rem',
   '--margin': 'auto',
@@ -355,7 +361,6 @@ const footerLinkStyle = css({
   '--color': 'inherit',
   '--text-decoration': 'none',
   '--gap': 2.25,
-  '--font': 'inherit',
   '--padding-block': 2.75,
   '--padding-inline': 4.0,
   '--border-radius': 'var(--radius_md)',

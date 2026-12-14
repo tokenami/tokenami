@@ -26,8 +26,8 @@ const section = css.compose({ '--padding': 'var(--space_section)' })
 const title = css.compose({
   '--margin': '0',
   '--font-size': 'var(--font-size_title)',
-  '--line-height': 1.14,
-  '--font-weight': 'var(--weight_title)',
+  '--line-height': 'var(--leading_tight)',
+  '--font-weight': 'var(--weight_medium)',
   '--letter-spacing': 'var(--tracking_title)',
 })
 
@@ -41,7 +41,7 @@ const description = css.compose({
 })
 
 const code = css.compose({
-  '--font': '.92em var(--font_mono)',
+  '--font-size': 'var(--font-size_inlineToken)',
   '--color': 'var(--color_peach)',
   '--white-space': 'nowrap',
 })

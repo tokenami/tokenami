@@ -12,7 +12,7 @@ const stage = css({
   '--display': 'grid',
   '--place-items': 'center',
   '--height': '7.5rem',
-  '--stack_height': '6.875rem',
+  '--tablet_height': '6.875rem',
   '--border-block': '0.0625rem solid var(--color_line)',
   '--background': 'var(--gradient_demoDots)',
 })
@@ -90,8 +90,8 @@ export function Root({ children }: React.PropsWithChildren) {
         '--grid-template-columns': 'minmax(0,1fr) auto',
         '--column-gap': 10,
         '--row-gap': 9,
-        '--stack_grid-template-columns': '100%',
-        '--stack_row-gap': 5,
+        '--tablet_grid-template-columns': '100%',
+        '--tablet_row-gap': 5,
       }}
     >
       <header>
@@ -139,7 +139,7 @@ export function Panels({ children }: React.PropsWithChildren) {
         '--display': 'grid',
         '--grid-column': '1 / -1',
         '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-        '--stack_grid-template-columns': '100%',
+        '--tablet_grid-template-columns': '100%',
         '--gap': 5.5,
       })}
     >
@@ -158,7 +158,7 @@ export function Plain() {
           aria-live="polite"
           style={css(
             {
-              '--font-size': 'var(--font-size_md)',
+              '--font-size': 'var(--font-size_sm)',
               '--letter-spacing': 'var(--tracking_normal)',
               '--before_content': "''",
               '--before_display': 'inline-block',
@@ -174,7 +174,7 @@ export function Plain() {
           {cssWin} colour
         </span>
       </h3>
-      <div style={css({ '--stack_height': '6.875rem' }, stage)}>
+      <div style={css({ '--tablet_height': '6.875rem' }, stage)}>
         <Menu hovered={hovered} focused={focused} tokenami={false} />
       </div>
       <div style={detailsStyle}>
@@ -210,7 +210,7 @@ export function Tokenami() {
           aria-live="polite"
           style={css(
             {
-              '--font-size': 'var(--font-size_md)',
+              '--font-size': 'var(--font-size_sm)',
               '--letter-spacing': 'var(--tracking_normal)',
               '--before_content': "''",
               '--before_display': 'inline-block',
@@ -226,7 +226,7 @@ export function Tokenami() {
           {tkWin} colour
         </span>
       </h3>
-      <div style={css({ '--stack_height': '6.875rem' }, stage)}>
+      <div style={css({ '--tablet_height': '6.875rem' }, stage)}>
         <Menu hovered={hovered} focused={focused} tokenami={true} />
       </div>
       <div style={detailsStyle}>
@@ -264,7 +264,9 @@ export function Tokenami() {
 }
 
 const menu = css.compose({
-  '--font': '550 var(--font-size_xl) var(--font_sans)',
+  '--font-size': 'var(--font-size_lg)',
+  '--font-weight': 'var(--weight_semibold)',
+  '--line-height': 'var(--leading_tight)',
   '--background': 'var(--color_tile)',
   '--border': 'var(--border_none)',
   '--outline-offset': '0.3125rem',
@@ -286,25 +288,25 @@ const menu = css.compose({
 })
 
 const demoTitleStyle = css({
-  '--font-size': 'var(--font-size_3xl)',
+  '--font-size': 'var(--font-size_2xl)',
   '--margin': '0',
   '--padding-block': 4.5,
   '--padding-inline': 6.5,
   '--letter-spacing': 'var(--tracking_snug)',
-  '--font-weight': 'var(--weight_subheading)',
+  '--font-weight': 'var(--weight_medium)',
   '--display': 'flex',
   '--align-items': 'center',
   '--flex-wrap': 'wrap',
   '--justify-content': 'space-between',
   '--gap': 3,
-  '--stack_padding-block': 4.5,
-  '--stack_padding-inline': 4.5,
+  '--tablet_padding-block': 4.5,
+  '--tablet_padding-inline': 4.5,
 })
 
 const detailsStyle = css({
   '--padding': 'var(--space_demoDetailsInset)',
-  '--stack_padding-block': 4.5,
-  '--stack_padding-inline': 4.5,
+  '--tablet_padding-block': 4.5,
+  '--tablet_padding-inline': 4.5,
 })
 
 const metricStyle = css({
@@ -313,7 +315,7 @@ const metricStyle = css({
   '--flex-wrap': 'wrap',
   '--justify-content': 'space-between',
   '--gap': 3,
-  '--stack_font-size': 'var(--font-size_md)',
+  '--tablet_font-size': 'var(--font-size_sm)',
 })
 
 const weightsStyle = css({
@@ -340,7 +342,9 @@ const inactiveBarStyle = css({
 
 const scoreStyle = css({
   '--margin-left': '0.3125rem',
-  '--font': 'var(--font-size_md) monospace',
+  '--font-family': 'var(--font_mono)',
+  '--font-size': 'var(--font-size_sm)',
+  '--font-weight': 'var(--weight_normal)',
 })
 
 const sourceBlockStyle = css({
@@ -351,14 +355,12 @@ const sourceBlockStyle = css({
   '--border': 'var(--border_hover)',
   '--border-radius': 'var(--radius_lg)',
   '--color': 'var(--color_syntax)',
-  '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
+  '--font-size': 'var(--font-size_demoCode)',
   '--min-height': 'calc(13.95em + 2.375rem)',
-  '--white-space': 'pre-wrap',
-  '--overflow-wrap': 'anywhere',
   '--margin-bottom': '0',
-  '--stack_padding-block': 3.5,
-  '--stack_padding-inline': 3.5,
-  '--stack_min-height': 'auto',
+  '--tablet_padding-block': 3.5,
+  '--tablet_padding-inline': 3.5,
+  '--tablet_min-height': 'auto',
 })
 
 const highlightStyle = css({

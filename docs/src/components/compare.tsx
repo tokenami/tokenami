@@ -8,11 +8,7 @@ const Context = createContext(false)
 export function Root({ children, guide }: React.PropsWithChildren<{ guide: React.ReactNode }>) {
   const [after, setAfter] = useState(false)
   return (
-    <Demo.Root
-      id="compare"
-      aria-label="From classes to properties"
-      style={{ '--font': '1rem var(--font_sans)', '--color': 'var(--color_paper)' }}
-    >
+    <Demo.Root id="compare" aria-label="From classes to properties">
       <header
         style={css({
           '--container-type': 'inline-size',
@@ -29,9 +25,10 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
             {guide}
             From classes to properties
           </Demo.Title>
-          <Demo.Description style={{ '--max-width': '32em', '--line-height': 1.5 }}>
+          <Demo.Description style={{ '--max-width': '32em' }}>
             This link uses a class for the hover state and <Demo.Code>--accent</Demo.Code> for the
-            colour. Toggle to Tokenami to see how <Demo.Code>--hover_color</Demo.Code> combines both.
+            colour. Toggle to Tokenami to see how <Demo.Code>--hover_color</Demo.Code> combines
+            both.
           </Demo.Description>
         </div>
         <div
@@ -54,7 +51,7 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
             Classes
           </button>
           <span
-            style={css({ '--font-size': 'var(--font-size_4xl)', '--margin': '0 0.375rem' })}
+            style={css({ '--font-size': 'var(--font-size_2xl)', '--margin': '0 0.375rem' })}
             aria-hidden="true"
           >
             →
@@ -86,7 +83,7 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
           '--border': 'var(--border_panel)',
           '--border-radius': 'var(--radius_panel)',
           '--overflow': 'hidden',
-          '--stackSources_grid-template-columns': '100%',
+          '--tablet_grid-template-columns': '100%',
         })}
       >
         <Context.Provider value={after}>{children}</Context.Provider>{' '}
@@ -106,7 +103,7 @@ export function Intro() {
             {
               '--margin-left': 'auto',
               '--color': 'var(--color_prop)',
-              '--font-size': 'var(--font-size_md)',
+              '--font-size': 'var(--font-size_sm)',
             },
             !after && { '--color': 'var(--color_peach)' },
           )}
@@ -215,8 +212,8 @@ export function DocsLink() {
     <article
       style={css({
         '--border-left': '0.0625rem solid var(--color_line)',
-        '--stackSources_border-left': '0',
-        '--stackSources_border-top': 'var(--border_panel)',
+        '--tablet_border-left': '0',
+        '--tablet_border-top': 'var(--border_panel)',
       })}
     >
       <h3 style={fileHeadingStyle}>
@@ -226,7 +223,7 @@ export function DocsLink() {
             {
               '--margin-left': 'auto',
               '--color': 'var(--color_prop)',
-              '--font-size': 'var(--font-size_md)',
+              '--font-size': 'var(--font-size_sm)',
             },
             !after && { '--color': 'var(--color_peach)' },
           )}
@@ -352,7 +349,8 @@ const modeButtonStyle = css({
   '--gap': 2.5,
   '--color': 'var(--color_paper)',
   '--position': 'static',
-  '--font': '520 var(--font-size_lg) var(--font_sans)',
+  '--font-size': 'var(--font-size_base)',
+  '--font-weight': 'var(--weight_medium)',
   '--width': 'clamp(7.5rem,11.6vw,10.4375rem)',
   '--height': '3.25rem',
   '--pressed_background': 'var(--mix-bg_tint)',
@@ -361,7 +359,7 @@ const modeButtonStyle = css({
   '--pressed_box-shadow': 'inset 0 0 0 0.0625rem #474d59',
   '--phone_width': '33vw',
   '--phone_height': '2.625rem',
-  '--phone_font-size': 'var(--font-size_md)',
+  '--phone_font-size': 'var(--font-size_sm)',
 })
 
 const fileHeadingStyle = css({
@@ -371,10 +369,13 @@ const fileHeadingStyle = css({
   '--padding-block': 5,
   '--padding-inline': 6.5,
   '--border-bottom': '0.0625rem solid var(--color_line)',
-  '--font': '480 var(--font-size_lg) var(--font_sans)',
+  '--font-size': 'var(--font-size_base)',
+  '--font-weight': 'var(--weight_medium)',
   '--gap': 3.5,
   '--before_content': "'</>'",
-  '--before_font': '600 var(--font-size_xl) monospace',
+  '--before_font-family': 'var(--font_mono)',
+  '--before_font-size': 'var(--font-size_lg)',
+  '--before_font-weight': 'var(--weight_semibold)',
   '--before_color': 'var(--color_demoAngle)',
   '--phone_padding-block': 4,
   '--phone_padding-inline': 4,
@@ -386,11 +387,10 @@ const sourceBlockStyle = css({
   '--padding': 'var(--space_demoComparisonCodeInset)',
   '--counter-reset': 'ln',
   '--color': 'var(--color_syntax)',
-  '--font': 'min(1.065vw,0.9625rem)/1.92 var(--font_mono)',
-  '--white-space': 'pre-wrap',
-  '--overflow-wrap': 'anywhere',
+  '--font-size': 'var(--font-size_demoCompare)',
+  '--line-height': 'var(--leading_loose)',
   '--motion_animation': 'revealCode .24s ease-out',
-  '--stackSources_font-size': 'var(--font-size_demoSmallCode)',
+  '--tablet_font-size': 'var(--font-size_demoSmallCode)',
   '--phone_padding-block': 4,
   '--phone_font-size': 'var(--font-size_demoCompactCode)',
 })
@@ -407,7 +407,7 @@ const codeLine = {
   '--before_right': '103%',
   '--before_color': 'var(--color_demoLineNumber)',
   '--before_font-size': 'var(--font-size_demoLineNumber)',
-  '--before_line-height': '2.23',
+  '--before_top': '0.14em',
 } as const
 
 const codeLineStyle = css(codeLine)
@@ -423,7 +423,7 @@ const classesLineStyle = css(codeLine, {
 const keywordStyle = css({ '--text-decoration': 'none', '--color': 'var(--color_keyword)' })
 
 const functionNameStyle = css({
-  '--font-weight': 'var(--weight_regular)',
+  '--font-weight': 'var(--weight_normal)',
   '--color': 'var(--color_function)',
 })
 

@@ -36,8 +36,9 @@ export function Aliases({ children }: { children: React.ReactNode }) {
       <Panel
         style={{
           '--display': 'grid',
+          '--container-type': 'inline-size',
           '--grid-template-columns': '55% 45%',
-          '--stack_grid-template-columns': '100%',
+          '--tablet_grid-template-columns': '100%',
         }}
       >
         <Context.Provider value={state}>{children}</Context.Provider>{' '}
@@ -54,7 +55,7 @@ function AliasEditor() {
         '--border-right': '0.0625rem solid var(--color_line)',
         '--background': 'var(--color_panel)',
         '--min-width': '0',
-        '--stack_border': 'var(--border_none)',
+        '--tablet_border': 'var(--border_none)',
       })}
     >
       <div style={sourcePanelStyle}>
@@ -63,14 +64,15 @@ function AliasEditor() {
             '--display': 'flex',
             '--align-items': 'center',
             '--gap': 3,
-            '--smallStudio_gap': 1.5,
-            '--stack_gap': 1.75,
-            '--narrow_font-size': 'var(--font-size_2xs)',
+            '--compact_gap': 1.5,
+            '--tablet_gap': 1.75,
           })}
         >
           <span
             style={css({
-              '--font': '600 var(--font-size_xl) monospace',
+              '--font-family': 'var(--font_mono)',
+              '--font-size': 'var(--font-size_lg)',
+              '--font-weight': 'var(--weight_semibold)',
               '--color': 'var(--color_demoAngle)',
               '--smallPhone_display': 'none',
             })}
@@ -82,13 +84,13 @@ function AliasEditor() {
         </div>
         <Switch.Root
           style={{
-            '--font': '450 var(--font-size_md) var(--font_sans)',
+            '--font-size': 'var(--font-size_sm)',
+            '--font-weight': 'var(--weight_medium)',
             '--color': 'var(--color_dim)',
-            '--smallStudio_font-size': 'var(--font-size_xs)',
-            '--smallStudio_gap': 1.5,
-            '--smallPhone_font-size': 'var(--font-size_2xs)',
-            '--narrow_font-size': 'var(--font-size_3xs)',
-            '--narrow_gap': 1,
+            '--compact_font-size': 'var(--font-size_xs)',
+            '--smallPhone_font-size': 'var(--font-size_xs)',
+            '--compact_gap': 1.5,
+            '--tinyCard_gap': 1,
           }}
         >
           <Switch.Input checked={logical} onChange={(e) => setLogical(e.target.checked)} />
@@ -103,16 +105,12 @@ function AliasEditor() {
           '--border': 'var(--border_none)',
           '--border-radius': 'var(--radius_square)',
           '--color': 'var(--color_syntax)',
-          '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
           '--min-height': 'auto',
-          '--white-space': 'pre-wrap',
-          '--overflow-wrap': 'anywhere',
-          '--line-height': '1.59',
+          '--line-height': 'var(--leading_relaxed)',
           '--font-size': 'var(--font-size_demoStudio)',
-          '--stack_padding': 'var(--space_demoAliasCodeInsetStack)',
-          '--stack_min-height': 'auto',
+          '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
           '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
-          '--tiny_min-height': 'calc(4lh + 2.3125rem)',
+          '--tinyCard_min-height': 'calc(4lh + 2.3125rem)',
         })}
         aria-label="Tokenami alias configuration"
       >
@@ -120,7 +118,7 @@ function AliasEditor() {
           <b
             style={css({
               '--color': 'var(--color_prop)',
-              '--font-weight': 'var(--weight_regular)',
+              '--font-weight': 'var(--weight_normal)',
             })}
           >
             {'aliases'}
@@ -147,7 +145,7 @@ function AliasEditor() {
                 style={css({
                   '--font-style': 'normal',
                   '--color': 'var(--color_string)',
-                  '--tiny_before_content': "'\\A  '",
+                  '--tinyCard_before_content': "'\\A  '",
                 })}
               >
                 {"'padding-inline-start'"}
@@ -155,7 +153,7 @@ function AliasEditor() {
               {'],'}
             </span>
           ) : (
-            <small style={css({ '--color': 'var(--color_muted)', '--font': 'inherit' })}>
+            <small style={css({ '--color': 'var(--color_muted)', '--font-size': 'inherit' })}>
               {'    // No aliases'}
             </small>
           )}
@@ -171,12 +169,14 @@ function AliasEditor() {
           '--display': 'flex',
           '--align-items': 'center',
           '--gap': 3,
-          '--stack_padding': 'var(--space_demoFileInsetStack)',
+          '--tablet_padding': 'var(--space_demoFileInsetStack)',
         })}
       >
         <span
           style={css({
-            '--font': '600 var(--font-size_xl) monospace',
+            '--font-family': 'var(--font_mono)',
+            '--font-size': 'var(--font-size_lg)',
+            '--font-weight': 'var(--weight_semibold)',
             '--color': 'var(--color_demoAngle)',
           })}
           aria-hidden="true"
@@ -193,14 +193,10 @@ function AliasEditor() {
           '--border': 'var(--border_none)',
           '--border-radius': 'var(--radius_square)',
           '--color': 'var(--color_syntax)',
-          '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
           '--min-height': 'auto',
-          '--white-space': 'pre-wrap',
-          '--overflow-wrap': 'anywhere',
-          '--line-height': '1.59',
+          '--line-height': 'var(--leading_relaxed)',
           '--font-size': 'var(--font-size_demoStudio)',
-          '--stack_padding': 'var(--space_demoAliasCodeInsetStack)',
-          '--stack_min-height': 'auto',
+          '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
           '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
         })}
         aria-label="Lesson component"
@@ -210,8 +206,8 @@ function AliasEditor() {
         <b
           style={css({
             '--color': 'var(--color_prop)',
-            '--font-weight': 'var(--weight_regular)',
-            '--tiny_before_content': "'\\A  '",
+            '--font-weight': 'var(--weight_normal)',
+            '--tinyCard_before_content': "'\\A  '",
           })}
         >
           {'style'}
@@ -219,10 +215,8 @@ function AliasEditor() {
         {'={'}
         <strong
           style={css({
-            '--font-size': 'var(--font-size_2xl)',
-            '--font-weight': 'var(--weight_subheading)',
+            '--font-weight': 'var(--weight_normal)',
             '--color': 'var(--color_function)',
-            '--font': 'inherit',
           })}
         >
           {'css'}
@@ -258,7 +252,7 @@ function AliasPreview() {
         '--display': 'flex',
         '--flex-direction': 'column',
         '--min-width': '0',
-        '--stack_border-top': 'var(--border_panel)',
+        '--tablet_border-top': 'var(--border_panel)',
       })}
     >
       <div style={sourcePanelStyle}>
@@ -267,8 +261,8 @@ function AliasPreview() {
             '--display': 'flex',
             '--align-items': 'center',
             '--gap': 3,
-            '--smallStudio_gap': 1.5,
-            '--stack_gap': 1.75,
+            '--compact_gap': 1.5,
+            '--tablet_gap': 1.75,
           })}
         >
           <i
@@ -291,8 +285,8 @@ function AliasPreview() {
             '--border': 'var(--border_panel)',
             '--border-radius': 'var(--radius_lg)',
             '--background': 'var(--color_night)',
-            '--smallStudio_gap': 1.5,
-            '--stack_gap': 1.75,
+            '--compact_gap': 1.5,
+            '--tablet_gap': 1.75,
           })}
           role="group"
           aria-label="Lesson language"
@@ -302,7 +296,7 @@ function AliasPreview() {
               '--background': 'var(--color_clear)',
               '--border': 'var(--border_none)',
               '--font-weight': 'var(--weight_medium)',
-              '--font-size': 'var(--font-size_md)',
+              '--font-size': 'var(--font-size_sm)',
               '--position': 'static',
               '--display': 'inline-flex',
               '--align-items': 'center',
@@ -310,24 +304,22 @@ function AliasPreview() {
               '--color': 'var(--color_dim)',
               '--text-decoration': 'none',
               '--gap': 2.25,
-              '--font': '500 var(--font-size_sm) var(--font_sans)',
               '--padding-block': 1.5,
               '--padding-inline': 3.5,
               '--border-radius': 'var(--radius_xs)',
               '--min-width': '4.875rem',
-              '--font-family': 'var(--font_demoRtl)',
-              '--line-height': '1.25rem',
+              '--line-height': 'var(--leading_snug)',
               '--pressed_background': 'var(--color_soft)',
               '--pressed_border-color': 'var(--color_edgeCoral)',
               '--pressed_color': 'var(--color_peach)',
               '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_edgeCoral)',
               '--hover_background': 'var(--color_hover)',
-              '--smallStudio_min-width': '3.75rem',
-              '--smallStudio_padding-block': 1.25,
-              '--smallStudio_padding-inline': 2.25,
+              '--smallPhone_min-width': '3.75rem',
+              '--compact_min-width': '3.75rem',
+              '--compact_padding-block': 1.25,
+              '--compact_padding-inline': 2.25,
               '--smallPhone_font-size': 'var(--font-size_xs)',
-              '--tiny_padding-block': 1.25,
-              '--tiny_padding-inline': 1.75,
+              '--tinyCard_padding-inline': 1.75,
             })}
             type="button"
             aria-pressed={rtl}
@@ -343,7 +335,7 @@ function AliasPreview() {
               '--background': 'var(--color_clear)',
               '--border': 'var(--border_none)',
               '--font-weight': 'var(--weight_medium)',
-              '--font-size': 'var(--font-size_md)',
+              '--font-size': 'var(--font-size_sm)',
               '--position': 'static',
               '--display': 'inline-flex',
               '--align-items': 'center',
@@ -351,23 +343,22 @@ function AliasPreview() {
               '--color': 'var(--color_dim)',
               '--text-decoration': 'none',
               '--gap': 2.25,
-              '--font': '500 var(--font-size_sm) var(--font_sans)',
               '--padding-block': 1.5,
               '--padding-inline': 3.5,
               '--border-radius': 'var(--radius_xs)',
               '--min-width': '4.875rem',
-              '--line-height': '1.25rem',
+              '--line-height': 'var(--leading_snug)',
               '--pressed_background': 'var(--color_soft)',
               '--pressed_border-color': 'var(--color_edgeCoral)',
               '--pressed_color': 'var(--color_peach)',
               '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_edgeCoral)',
               '--hover_background': 'var(--color_hover)',
-              '--smallStudio_min-width': '3.75rem',
-              '--smallStudio_padding-block': 1.25,
-              '--smallStudio_padding-inline': 2.25,
+              '--smallPhone_min-width': '3.75rem',
+              '--compact_min-width': '3.75rem',
+              '--compact_padding-block': 1.25,
+              '--compact_padding-inline': 2.25,
               '--smallPhone_font-size': 'var(--font-size_xs)',
-              '--tiny_padding-block': 1.25,
-              '--tiny_padding-inline': 1.75,
+              '--tinyCard_padding-inline': 1.75,
             })}
             type="button"
             aria-pressed={!rtl}
@@ -388,7 +379,7 @@ function AliasPreview() {
           '--flex': 1,
           '--gap': 6.5,
           '--padding': 'var(--space_demoCanvas)',
-          '--stack_padding': 'var(--space_demoCanvasSmall)',
+          '--tablet_padding': 'var(--space_demoCanvasSmall)',
           '--background': 'var(--gradient_demoDots)',
         })}
       >
@@ -424,8 +415,7 @@ function AliasPreview() {
                   '--display': 'grid',
                   '--gap': 0.75,
                   '--white-space': 'nowrap',
-                  '--line-height': 1.4,
-                  '--font-family': rtl ? 'var(--font_demoRtl)' : 'var(--font_sans)',
+                  '--line-height': 'var(--leading_snug)',
                 },
                 padding,
               )}
@@ -438,13 +428,13 @@ function AliasPreview() {
                   '--flex-wrap': 'wrap',
                   '--justify-content': 'space-between',
                   '--gap': 3,
-                  '--stack_padding-block': 4.5,
-                  '--stack_padding-inline': 4.5,
+                  '--tablet_padding-block': 4.5,
+                  '--tablet_padding-inline': 4.5,
                   '--display': 'block',
                   '--padding': 0,
                   '--margin': '0',
                   '--font-size': 'var(--font-size_demoLesson)',
-                  '--font-weight': 'var(--weight_demoLesson)',
+                  '--font-weight': 'var(--weight_semibold)',
                   '--letter-spacing': rtl ? 'var(--tracking_normal)' : 'var(--tracking_demoLesson)',
                 })}
               >
@@ -492,7 +482,7 @@ function AliasPreview() {
         >
           <code
             style={css({
-              '--font': '.92em var(--font_mono)',
+              '--font-size': 'var(--font-size_sm)',
               '--color': 'var(--color_peach)',
               '--white-space': 'nowrap',
             })}
@@ -513,23 +503,23 @@ const sourcePanelStyle = css({
   '--padding-inline': 'var(--space_demoFluidInset)',
   '--background': 'var(--color_panel)',
   '--justify-content': 'space-between',
-  '--font-size': 'var(--font-size_lg)',
+  '--font-size': 'var(--font-size_base)',
   '--font-weight': 'var(--weight_medium)',
   '--letter-spacing': 'var(--tracking_nav)',
   '--border-bottom': '0.0625rem solid var(--color_line)',
   '--display': 'flex',
   '--align-items': 'center',
   '--gap': 3,
-  '--smallStudio_font-size': 'var(--font-size_md)',
-  '--smallStudio_gap': 1.5,
-  '--stack_height': '3.75rem',
-  '--smallPhone_padding-inline': 3,
+  '--compact_font-size': 'var(--font-size_sm)',
+  '--compact_gap': 1.5,
+  '--tablet_height': '3.75rem',
   '--smallPhone_font-size': 'var(--font-size_sm)',
+  '--smallPhone_padding-inline': 3,
   '--smallPhone_padding-block': 2.5,
   '--smallPhone_height': 'auto',
   '--smallPhone_min-height': '3.75rem',
   '--smallPhone_flex-wrap': 'wrap',
-  '--tiny_font-size': 'var(--font-size_xs)',
+  '--tinyCard_font-size': 'var(--font-size_xs)',
 })
 
 const codeKeyStyle = css({ '--color': 'var(--color_peach)', '--text-decoration': 'none' })

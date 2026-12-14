@@ -29,7 +29,16 @@ const sizes = {
 } as const satisfies Record<string, TokenValue<'fluid-text-size'>>
 type Size = keyof typeof sizes
 const gradientNames = [
-  'flame', 'peach', 'orange', 'ink', 'iris', 'lagoon', 'mint', 'coral', 'honey', 'rose',
+  'flame',
+  'peach',
+  'orange',
+  'ink',
+  'iris',
+  'lagoon',
+  'mint',
+  'coral',
+  'honey',
+  'rose',
 ] as const
 const colors = {
   flame: 'var(--gradient-color_flame)',
@@ -125,7 +134,7 @@ function Editor({
               '--background': 'var(--color_clear)',
               '--border': 'var(--border_none)',
               '--font-weight': 'var(--weight_medium)',
-              '--font-size': 'var(--font-size_md)',
+              '--font-size': 'var(--font-size_demoEditorTab)',
               '--position': 'static',
               '--display': 'inline-flex',
               '--align-items': 'center',
@@ -133,7 +142,6 @@ function Editor({
               '--color': 'var(--color_subtle)',
               '--text-decoration': 'none',
               '--gap': 2.5,
-              '--font': '500 clamp(0.8125rem,1.07vw,0.9375rem) var(--font_sans)',
               '--padding': 'var(--space_demoEditorTabInset)',
               '--border-radius': 'var(--radius_square)',
               '--border-right': '0.0625rem solid var(--color_line)',
@@ -150,10 +158,10 @@ function Editor({
               '--desktop_height': '3.125rem',
               '--desktop_gap': 'var(--space_demoTabGap)',
               '--desktop_font-size': 'var(--font-size_demoTab)',
-              '--smallEditor_padding-block': 3.25,
-              '--smallEditor_padding-inline': 2.75,
-              '--smallEditor_gap': 1.5,
-              '--smallEditor_font-size': 'var(--font-size_xs)',
+              '--smallPhone_padding-block': 3.25,
+              '--smallPhone_padding-inline': 2.75,
+              '--smallPhone_gap': 1.5,
+              '--smallPhone_font-size': 'var(--font-size_xs)',
             })}
             key={title}
             role="tab"
@@ -166,11 +174,11 @@ function Editor({
             <span
               style={css(
                 {
-                  '--font': '600 var(--font-size_md) monospace',
+                  '--font-weight': 'var(--weight_semibold)',
+                  '--font-size': 'var(--font-size_sm)',
+                  '--font-family': 'var(--font_mono)',
                   '--color': 'var(--color_muted)',
                   '--smallCard_display': 'none',
-                  '--smallEditor_font-size': 'var(--font-size_2xs)',
-                  '--narrow_display': 'none',
                 },
                 index === i && { '--color': 'var(--color_peach)' },
               )}
@@ -186,7 +194,7 @@ function Editor({
         <div
           style={css({
             '--font-size': 'var(--font-size_demoMobileSnippet)',
-            '--line-height': '1.75',
+            '--line-height': 'var(--leading_relaxed)',
             '--height': 'calc(8lh + max(3.5rem, 4em) + 3.25rem)',
             '--overflow': 'auto',
             '--scrollbar-width': 'thin',
@@ -195,8 +203,7 @@ function Editor({
             '--focus_outline': '0.125rem solid var(--color_coral)',
             '--focus_outline-offset': '-0.1875rem',
             '--desktop_height': '21.125rem',
-            '--narrow_font-size': 'var(--font-size_tiny)',
-            '--narrow_height': 'calc(9lh + 6.75rem)',
+            '--tinyCard_height': 'calc(9lh + 6.75rem)',
           })}
           key={i}
           role="tabpanel"
@@ -265,15 +272,15 @@ const foldingTitle = css.compose({
   '--left': '0',
   '--width': '100%',
   '--transform': 'translateY(-50%)',
-  '--tinyPreview_transform': 'translateY(-50%) scale(.81)',
+  '--tinyCard_transform': 'translateY(-50%) scale(.81)',
   '--font-size': 'var(--fluid-text-size-clamp_sm-lg)',
   '--fluid-text-size-min': 'var(--fluid-text-size_2xl)',
   '--fluid-text-size-max': 'var(--fluid-text-size_6xl)',
   '--preview-width': 208, // 832px preview at the divider’s midpoint.
-  '--stack_preview-width': 'var(--size_demoStackedPreview)',
+  '--tablet_preview-width': 'var(--size_demoStackedPreview)',
   '--margin': '0',
-  '--font-weight': 'var(--weight_bold)',
-  '--line-height': 1.1,
+  '--font-weight': 'var(--weight_semibold)',
+  '--line-height': 'var(--leading_none)',
   '--letter-spacing': 'var(--tracking_compact)',
   '--text-align': 'center',
   '--white-space': 'nowrap',
@@ -310,12 +317,12 @@ const resetButton = css.compose({
   '--disabled_background': 'var(--color_demoResetMuted)',
   '--hover_background': 'var(--color_panel)',
   '--hover_border-color': '#fff8',
-  '--smallEditor_top': '0.5625rem',
-  '--smallEditor_right': '0.5625rem',
-  '--smallEditor_font-size': 'var(--font-size_2xs)',
-  '--smallEditor_gap': 1.25,
-  '--smallEditor_padding-block': 1.5,
-  '--smallEditor_padding-inline': 2.25,
+  '--smallPhone_top': '0.5625rem',
+  '--smallPhone_right': '0.5625rem',
+  '--smallPhone_font-size': 'var(--font-size_xs)',
+  '--smallPhone_gap': 1.25,
+  '--smallPhone_padding-block': 1.5,
+  '--smallPhone_padding-inline': 2.25,
 })
 
 function ResetButton({ className, style, ...props }: TokenamiStyle<ComponentProps<'button'>>) {
@@ -449,7 +456,9 @@ function Fluid() {
             '--desktop_background': 'var(--color_demoReadout)',
             '--desktop_border': 'var(--border_demoOverlay)',
             '--desktop_color': 'var(--color_paper)',
-            '--desktop_font': 'var(--font-size_xs)/1.4 var(--font_mono)',
+            '--font-family': 'var(--font_mono)',
+            '--font-size': 'var(--font-size_xs)',
+            '--line-height': 'var(--leading_snug)',
             '--desktop_opacity': '0',
             '--desktop_pointer-events': 'none',
           })}
@@ -468,9 +477,7 @@ function Fluid() {
           {'({\n  '}
           <u style={codeKeyStyle}>'--font-size'</u>
           {':\n  '}
-          <span style={css({ '--tinyCard_display': 'none', '--narrow_display': 'none' })}>
-            {'  '}
-          </span>
+          <span style={css({ '--tinyCard_display': 'none' })}>{'  '}</span>
           <em style={stringLiteralStyle}>'var(--fluid-text-size-clamp_sm-lg)'</em>
           {',\n  '}
           <u style={codeKeyStyle}>'--fluid-text-size-min'</u>
@@ -537,9 +544,7 @@ function Boat() {
         <h3 style={demoTitleStyle} id="boatTitle">
           Gradient stops
         </h3>
-        <p style={descriptionStyle}>
-          Choose a colour for each stop in the code.
-        </p>
+        <p style={descriptionStyle}>Choose a colour for each stop in the code.</p>
       </header>
       <div
         style={css({
@@ -667,7 +672,6 @@ function Boat() {
               <span
                 style={css({
                   '--smallCard_after_content': "'\\A  '",
-                  '--smallEditor_after_content': "'\\A  '",
                 })}
               >
                 {' '}
@@ -690,7 +694,6 @@ function Boat() {
           <span
             style={css({
               '--tinyCard_after_content': "'\\A    '",
-              '--narrow_after_content': "'\\A    '",
             })}
           >
             {' '}
@@ -754,7 +757,7 @@ export function Properties({ children }: { children: ReactNode }) {
           '--text-align': 'center',
           '--max-width': '68.75rem',
           '--margin': 'auto',
-          '--stack_text-align': 'left',
+          '--tablet_text-align': 'left',
         })}
       >
         <Demo.Title id="propertiesTitle" style={{ '--text-wrap': 'balance' }}>
@@ -764,7 +767,7 @@ export function Properties({ children }: { children: ReactNode }) {
           style={{
             '--margin': '0.9375rem auto 0',
             '--max-width': '50em',
-            '--stack_margin-inline': '0',
+            '--tablet_margin-inline': '0',
           }}
         >
           Define your own custom properties in <Demo.Code>tokenami.config.ts</Demo.Code> to control
@@ -786,10 +789,10 @@ export function Properties({ children }: { children: ReactNode }) {
           '--desktop_dragging_user-select': 'none',
           '--desktop_dragging_cursor': 'col-resize',
           '--desktop_resizing_opacity': '1',
-          '--stack_grid-template-columns': '100%',
-          '--stack_gap': 6,
-          '--stack_max-width': '40rem',
-          '--stack_margin-inline': 'auto',
+          '--tablet_grid-template-columns': '100%',
+          '--tablet_gap': 6,
+          '--tablet_max-width': '40rem',
+          '--tablet_margin-inline': 'auto',
           '--desktop_grid-template-columns': left + ' 2.375rem 1fr',
         })}
       >
@@ -963,7 +966,7 @@ function FluidConfig() {
 }
 
 const editor = css.compose({
-  '--desktop_container-type': 'inline-size',
+  '--container-type': 'inline-size',
   '--border-top': 'var(--border_panel)',
   '--overflow': 'hidden',
   '--min-width': '0',
@@ -982,20 +985,20 @@ const demoHeaderStyle = css({
 })
 
 const demoTitleStyle = css({
-  '--font-size': 'var(--font-size_3xl)',
+  '--font-size': 'var(--font-size_2xl)',
   '--margin': '0',
   '--padding-block': 0,
   '--padding-inline': 0,
   '--letter-spacing': 'var(--tracking_snug)',
-  '--font-weight': 'var(--weight_subheading)',
+  '--font-weight': 'var(--weight_medium)',
   '--display': 'flex',
-  '--line-height': '1.3',
+  '--line-height': 'var(--leading_tight)',
   '--align-items': 'center',
   '--flex-wrap': 'wrap',
   '--justify-content': 'space-between',
   '--gap': 3,
-  '--stack_padding-block': 4.5,
-  '--stack_padding-inline': 4.5,
+  '--tablet_padding-block': 4.5,
+  '--tablet_padding-inline': 4.5,
 })
 
 const descriptionStyle = css({
@@ -1005,11 +1008,10 @@ const descriptionStyle = css({
   '--letter-spacing': 'var(--tracking_copy)',
   '--max-width': '52.8125rem',
   '--text-wrap': 'pretty',
-  '--desktop_font-size': 'var(--font-size_caption)',
   '--desktop_min-height': '3em',
   '--desktop_max-width': '27.5rem',
   '--desktop_text-wrap': 'balance',
-  '--smallCard_font-size': 'var(--font-size_md)',
+  '--smallCard_font-size': 'var(--font-size_sm)',
   '--smallCard_letter-spacing': 'var(--tracking_button)',
 })
 
@@ -1020,17 +1022,13 @@ const fluidSourceStyle = css({
   '--border': 'var(--border_none)',
   '--border-radius': 'var(--radius_square)',
   '--color': 'var(--color_syntax)',
-  '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
   '--min-height': '0',
-  '--white-space': 'pre-wrap',
-  '--overflow-wrap': 'anywhere',
-  '--line-height': '1.75',
+  '--line-height': 'var(--leading_relaxed)',
   '--font-size': 'inherit',
   '--desktop_font-size': 'var(--font-size_demoSnippet)',
   '--desktop_padding': 'var(--space_demoCodeInsetDesktop)',
-  '--stack_padding': 'var(--space_demoAliasCodeInsetStack)',
-  '--stack_min-height': 'auto',
-  '--smallEditor_padding-inline': 'var(--space_demoCompactInset)',
+  '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
+  '--smallPhone_padding-inline': 'var(--space_demoCompactInset)',
   '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
 })
 
@@ -1038,14 +1036,12 @@ const codeKeyStyle = css({ '--color': 'var(--color_peach)', '--text-decoration':
 
 const attributeStyle = css({
   '--color': 'var(--color_prop)',
-  '--font-weight': 'var(--weight_regular)',
+  '--font-weight': 'var(--weight_normal)',
 })
 
 const functionNameStyle = css({
-  '--font-size': 'var(--font-size_2xl)',
-  '--font-weight': 'var(--weight_subheading)',
+  '--font-weight': 'var(--weight_normal)',
   '--color': 'var(--color_function)',
-  '--font': 'inherit',
 })
 
 const stringLiteralStyle = css({ '--font-style': 'normal', '--color': 'var(--color_string)' })
@@ -1057,19 +1053,14 @@ const boatSourceStyle = css({
   '--border': 'var(--border_none)',
   '--border-radius': 'var(--radius_square)',
   '--color': 'var(--color_syntax)',
-  '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
   '--min-height': '0',
-  '--white-space': 'pre-wrap',
-  '--overflow-wrap': 'anywhere',
-  '--line-height': '1.75',
-  '--font-size': 'inherit',
-  '--desktop_font-size': 'var(--font-size_demoSnippet)',
+  '--line-height': 'var(--leading_relaxed)',
+  '--font-size': 'var(--font-size_demoSnippet)',
   '--desktop_padding': 'var(--space_demoCodeInsetDesktop)',
-  '--smallStudio_font-size': 'var(--font-size_demoFluidCode)',
-  '--stack_padding': 'var(--space_demoAliasCodeInsetStack)',
-  '--stack_min-height': 'auto',
-  '--stack_font-size': 'var(--font-size_demoMobileGradient)',
-  '--smallEditor_padding-inline': 'var(--space_demoCompactInset)',
+  '--compact_font-size': 'var(--font-size_demoFluidCode)',
+  '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
+  '--tablet_font-size': 'var(--font-size_demoMobileGradient)',
+  '--smallPhone_padding-inline': 'var(--space_demoCompactInset)',
   '--smallPhone_font-size': 'var(--font-size_demoNarrowGradient)',
-  '--smallPhone_line-height': '1.55',
+  '--smallPhone_line-height': 'var(--leading_normal)',
 })

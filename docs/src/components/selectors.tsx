@@ -32,7 +32,7 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
         style={{
           '--display': 'grid',
           '--grid-template-columns': '45% 55%',
-          '--stack_grid-template-columns': '100%',
+          '--tablet_grid-template-columns': '100%',
           '--margin-top': 9,
         }}
       >
@@ -49,8 +49,8 @@ export function Editor() {
       style={css({
         '--border-right': '0.0625rem solid var(--color_line)',
         '--background': 'var(--color_panel)',
-        '--stack_border': 'var(--border_none)',
-        '--stack_border-bottom': '0.0625rem solid var(--color_line)',
+        '--tablet_border': 'var(--border_none)',
+        '--tablet_border-bottom': '0.0625rem solid var(--color_line)',
       })}
     >
       <div style={fileHeadingStyle}>
@@ -75,9 +75,9 @@ export function Editor() {
         </div>
         <Switch.Root
           style={{
-            '--font': '400 var(--font-size_md) var(--font_sans)',
+            '--font-size': 'var(--font-size_sm)',
+            '--font-weight': 'var(--weight_normal)',
             '--color': 'var(--color_dim)',
-            '--smallPhone_font-size': 'var(--font-size_sm)',
           }}
         >
           <Switch.Input checked={group} onChange={(e) => setGroup(e.target.checked)} />
@@ -88,10 +88,10 @@ export function Editor() {
         style={css({
           '--padding': 'var(--space_demoKeyboardBodyInset)',
           '--background': 'var(--color_panel)',
-          '--smallKeyboard_padding-block': 6.25,
-          '--smallKeyboard_padding-inline': 4,
-          '--stack_padding-block': 5.5,
-          '--stack_padding-inline': 5.5,
+          '--compact_padding-block': 6.25,
+          '--compact_padding-inline': 4,
+          '--tablet_padding-block': 5.5,
+          '--tablet_padding-inline': 5.5,
           '--smallPhone_padding-block': 4.5,
           '--smallPhone_padding-inline': 3.25,
         })}
@@ -105,16 +105,13 @@ export function Editor() {
             '--border': 'var(--border_none)',
             '--border-radius': 'var(--radius_lg)',
             '--color': 'var(--color_syntax)',
-            '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
             '--min-height': '0',
-            '--white-space': 'pre-wrap',
-            '--overflow-wrap': 'anywhere',
-            '--line-height': '1.7',
+            '--line-height': 'var(--leading_relaxed)',
             '--font-size': 'var(--font-size_code)',
-            '--stack_padding-block': 3.5,
-            '--stack_padding-inline': 3.5,
-            '--stack_min-height': 'auto',
-            '--smallPhone_font-size': 'var(--font-size_2xs)',
+            '--tablet_padding-block': 3.5,
+            '--tablet_padding-inline': 3.5,
+            '--tablet_min-height': 'auto',
+            '--smallPhone_font-size': 'var(--font-size_xs)',
           })}
         >
           <ConfigCode>
@@ -139,7 +136,7 @@ export function Editor() {
         </pre>
         <div
           style={css({
-            '--font-size': 'var(--font-size_md)',
+            '--font-size': 'var(--font-size_sm)',
             '--color': 'var(--color_subtle)',
             '--border-top': 'var(--border_panel)',
             '--padding': 'var(--space_demoUsageLabelInset)',
@@ -157,16 +154,13 @@ export function Editor() {
             '--border': 'var(--border_none)',
             '--border-radius': 'var(--radius_lg)',
             '--color': 'var(--color_syntax)',
-            '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
             '--min-height': '6.8em',
-            '--white-space': 'pre-wrap',
-            '--overflow-wrap': 'anywhere',
-            '--line-height': '1.7',
+            '--line-height': 'var(--leading_relaxed)',
             '--font-size': 'var(--font-size_code)',
-            '--stack_padding-block': 3.5,
-            '--stack_padding-inline': 3.5,
-            '--stack_min-height': 'auto',
-            '--smallPhone_font-size': 'var(--font-size_2xs)',
+            '--tablet_padding-block': 3.5,
+            '--tablet_padding-inline': 3.5,
+            '--tablet_min-height': 'auto',
+            '--smallPhone_font-size': 'var(--font-size_xs)',
           })}
         >
           <span style={focusTextStyle}>{'css'}</span>
@@ -219,24 +213,23 @@ export function Preview() {
           onClick={focusNextLink}
           style={css({
             '--display': 'none',
-            '--stack_display': 'inline-flex',
+            '--tablet_display': 'inline-flex',
             '--touch_display': 'inline-flex',
             '--align-items': 'center',
             '--gap': 2,
             '--padding-inline': 3,
             '--min-height': '2.5rem',
-            '--narrow_padding-inline': 2,
+            '--smallPhone_padding-inline': 2,
             '--background': 'var(--color_tile)',
             '--hover_background': 'var(--color_hover)',
             '--border': 'var(--border_panel)',
             '--color': 'var(--color_paper)',
-            '--font': 'inherit',
           })}
         >
           Next
           <kbd
             style={css({
-              '--font': 'var(--font-size_2xs) var(--font_mono)',
+              '--font-size': 'var(--font-size_xs)',
               '--border': 'var(--border_demoControl)',
               '--border-radius': 'var(--radius_2xs)',
               '--padding-inline': 1.5,
@@ -257,9 +250,9 @@ export function Preview() {
           '--padding': 'var(--space_demoKeyboardSurfaceInset)',
           '--flex': '1',
           '--background': 'var(--gradient_demoDots)',
-          '--smallKeyboard_padding-block': 8,
-          '--smallKeyboard_padding-inline': 5,
-          '--stack_gap': 7,
+          '--compact_padding-block': 8,
+          '--compact_padding-inline': 5,
+          '--tablet_gap': 7,
           '--smallPhone_padding-inline': 3.5,
         })}
       >
@@ -298,7 +291,8 @@ export function Preview() {
                   '--border-radius': 'var(--radius_xl)',
                   '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
                   '--padding': 'var(--space_demoDownload)',
-                  '--font': '550 clamp(0.875rem,1.25vw,1.125rem) var(--font_sans)',
+                  '--font-size': 'var(--font-size_demoDownload)',
+                  '--font-weight': 'var(--weight_semibold)',
                   '--keyboard_outline': '0.125rem solid #f8f2df',
                   '--keyboard_outline-offset': '0.25rem',
                 },
@@ -353,7 +347,8 @@ export function Preview() {
         </nav>
         <div
           style={css({
-            '--font': 'var(--font-size_sm) var(--font_mono)',
+            '--font-family': 'var(--font_mono)',
+            '--font-size': 'var(--font-size_sm)',
             '--color': 'var(--color_dim)',
             '--justify-content': 'center',
             '--gap': 3,
@@ -361,7 +356,7 @@ export function Preview() {
             '--display': 'flex',
             '--align-items': 'center',
             '--smallPhone_gap': 1.5,
-            '--smallPhone_font-size': 'var(--font-size_2xs)',
+            '--smallPhone_font-size': 'var(--font-size_xs)',
           })}
           aria-live="polite"
         >
@@ -402,18 +397,19 @@ const fileHeadingStyle = css({
   '--min-height': '4.5rem',
   '--justify-content': 'space-between',
   '--border-bottom': '0.0625rem solid var(--color_line)',
-  '--font': '500 var(--font-size_lg) var(--font_sans)',
+  '--font-size': 'var(--font-size_base)',
+  '--font-weight': 'var(--weight_medium)',
   '--background': 'var(--color_panel)',
   '--display': 'flex',
   '--align-items': 'center',
   '--gap': 3,
-  '--smallKeyboard_padding-block': 3,
-  '--smallKeyboard_padding-inline': 4,
-  '--smallKeyboard_font-size': 'var(--font-size_md)',
-  '--stack_min-height': '3.875rem',
-  '--stack_flex-wrap': 'wrap',
-  '--smallPhone_gap': 1.75,
+  '--compact_padding-block': 3,
+  '--compact_padding-inline': 4,
+  '--compact_font-size': 'var(--font-size_sm)',
+  '--tablet_min-height': '3.875rem',
+  '--tablet_flex-wrap': 'wrap',
   '--smallPhone_font-size': 'var(--font-size_sm)',
+  '--smallPhone_gap': 1.75,
   '--smallPhone_padding-block': 3,
   '--smallPhone_padding-inline': 3,
 })

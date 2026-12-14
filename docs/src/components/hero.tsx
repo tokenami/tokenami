@@ -72,10 +72,10 @@ function HeroIntro() {
     >
       <h1
         style={css({
-          '--font-size': 'var(--font-size_8xl)',
+          '--font-size': 'var(--font-size_hero)',
           '--letter-spacing': 'var(--tracking_tight)',
-          '--font-weight': 'var(--weight_heading)',
-          '--line-height': 1.06,
+          '--font-weight': 'var(--weight_medium)',
+          '--line-height': 'var(--leading_none)',
           '--margin': '0 0 0 -.042em',
           '--tablet_margin-left': '0',
         })}
@@ -92,10 +92,9 @@ function HeroIntro() {
             '--before_inset': '0 -0.3em',
             '--before_border': 'var(--border_panel)',
             '--before_pointer-events': 'none',
-            '--font-family': 'var(--font_mono)',
             '--font-size': 'var(--font-size_inlineCode)',
-            '--font-weight': 'var(--weight_bold)',
-            '--line-height': 1.5,
+            '--font-weight': 'var(--weight_semibold)',
+            '--line-height': 'var(--leading_normal)',
             '--color': 'var(--color_peach)',
             '--white-space': 'nowrap',
           })}
@@ -109,9 +108,7 @@ function HeroIntro() {
           '--margin': '0',
           '--margin-top': 'var(--space_descriptionTop)',
           '--font-size': 'var(--font-size_intro)',
-          '--line-height': 1.54,
           '--letter-spacing': 'var(--tracking_copy)',
-          '--font-weight': 'var(--weight_copy)',
           '--color': 'var(--color_dim)',
           '--text-wrap': 'balance',
           '--max-width': '23em',
@@ -120,7 +117,6 @@ function HeroIntro() {
           '--tablet_font-size': 'var(--font-size_introTablet)',
           '--phone_margin-top': 4,
           '--phone_font-size': 'var(--font-size_base)',
-          '--phone_line-height': 1.48,
         })}
       >
         Utility-first CSS for dynamic UIs. Built for type-safe design systems, and powered by
@@ -186,10 +182,9 @@ function HeroIntro() {
           >
             <code
               style={css({
-                '--font-family': 'var(--font_mono)',
                 '--font-size': 'var(--font-size_sm)',
                 '--white-space': 'nowrap',
-                '--smallDesktop_font-size': 'var(--font-size_xs)',
+                '--compact_font-size': 'var(--font-size_xs)',
                 '--phone_font-family': 'var(--font_sans)',
                 '--phone_font-size': 'var(--font-size_command)',
                 '--phone_letter-spacing': 'var(--tracking_copy)',
@@ -296,7 +291,8 @@ export function Framework({ name, viewBox, children, style }: FrameworkProps) {
               '--border-radius': 'var(--radius_xs)',
               '--padding-block': 1.25,
               '--padding-inline': 2.5,
-              '--font': 'var(--font-size_sm)/1.4 var(--font_sans)',
+              '--font-size': 'var(--font-size_sm)',
+              '--line-height': 'var(--leading_snug)',
               '--white-space': 'nowrap',
             })}
           >
@@ -328,6 +324,7 @@ function HeroPalette() {
         '--row-gap': 1,
         '--flex-wrap': 'wrap',
         '--compact_flex-direction': 'column',
+        '--tablet_flex-direction': 'column',
         '--tablet_margin-top': 2.5,
       })}
     >
@@ -366,12 +363,10 @@ function HeroPalette() {
       </div>
       <code
         style={css({
-          '--font': 'var(--font-size_sm)/1.5rem var(--font_mono)',
+          '--font-family': 'var(--font_sans)',
+          '--font-size': 'var(--font-size_sm)',
           '--color': 'var(--color_syntax)',
-          '--midDesktop_font-size': 'var(--font-size_xs)',
           '--phone_font-size': 'var(--font-size_xs)',
-          '--smallPhone_font-size': 'var(--font-size_2xs)',
-          '--narrow_font-size': 'var(--font-size_tiny)',
         })}
         aria-live="polite"
       >
@@ -401,14 +396,12 @@ const action = css.compose({
   '--font-weight': 'var(--weight_semibold)',
   '--gap': 5,
   '--hover_filter': 'brightness(1.07)',
-  '--middle_padding-block': 0,
-  '--middle_padding-inline': 4.25,
-  '--middle_gap': 3,
-  '--middle_font-size': 'var(--font-size_base)',
+  '--compact_padding-inline': 4.25,
+  '--compact_gap': 3,
+  '--compact_font-size': 'var(--font-size_base)',
   '--phone_height': '3.25rem',
   '--phone_border-radius': 'var(--radius_sm)',
   '--phone_font-size': 'var(--font-size_sm)',
-  '--phone_padding-block': 0,
   '--phone_padding-inline': 3,
   '--phone_gap': 2,
   '--phone_width': '100%',

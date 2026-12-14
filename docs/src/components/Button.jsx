@@ -5,7 +5,7 @@ const button = css.compose({
   '--white-space': 'nowrap',
   '--align-items': 'center',
   '--border': 'var(--border_none)',
-  '--line-height': 1.5,
+  '--line-height': 'var(--leading_normal)',
   '--letter-spacing': 'var(--tracking_button)',
   '--border-radius': 'var(--radius_md)',
   '--font-weight': 'var(--weight_semibold)',

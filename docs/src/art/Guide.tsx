@@ -105,5 +105,5 @@ const guide = css.compose({
   '--height': 'auto',
   '--aspect-ratio': '1',
   '--mask-image': 'linear-gradient(#0005 0%,black 18% 85%,transparent 96%)',
-  '--stack_mask-image': 'none',
+  '--tablet_mask-image': 'none',
 })

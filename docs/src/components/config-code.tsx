@@ -9,7 +9,7 @@ export function ConfigCode({
   hasTheme?: boolean
 }) {
   return (
-    <code style={css({ '--font': 'inherit' })}>
+    <code>
       <span style={keyword}>import</span>
       {' { createConfig } '}
       <span style={keyword}>from</span> <span style={literal}>{"'@tokenami/css'"}</span>

@@ -50,10 +50,10 @@ export function Preview() {
           '--display': 'flex',
           '--align-items': 'center',
           '--gap': 2.5,
-          '--stackControls_padding-inline': 4,
-          '--stackControls_flex-direction': 'column',
-          '--stackControls_align-items': 'stretch',
-          '--stackControls_gap': 4,
+          '--tablet_padding-inline': 4,
+          '--tablet_flex-direction': 'column',
+          '--tablet_align-items': 'stretch',
+          '--tablet_gap': 4,
         })}
       >
         <span
@@ -75,12 +75,12 @@ export function Preview() {
             '--gap': 2.5,
             '--display': 'flex',
             '--align-items': 'center',
-            '--stackControls_justify-content': 'space-between',
-            '--stackControls_gap': 3,
-            '--stackControls_flex-wrap': 'wrap',
-            '--wrapChoices_display': 'grid',
-            '--wrapChoices_grid-template-columns': '100%',
-            '--wrapChoices_gap': 2.5,
+            '--tablet_justify-content': 'space-between',
+            '--tablet_gap': 3,
+            '--tablet_flex-wrap': 'wrap',
+            '--phone_display': 'grid',
+            '--phone_grid-template-columns': '100%',
+            '--phone_gap': 2.5,
           })}
         >
           <div style={choiceGroupStyle} role="group" aria-label="Size">
@@ -131,7 +131,7 @@ export function Preview() {
           '--gap': 5,
           '--min-height': '13.875rem',
           '--background': 'var(--gradient_demoButtonDots)',
-          '--stackControls_min-height': '11.5rem',
+          '--tablet_min-height': '11.5rem',
         })}
       >
         <Button size={size} tone={tone}>
@@ -162,7 +162,7 @@ export function Code({ rows }: { rows: Row[] }) {
           '--display': 'flex',
           '--align-items': 'center',
           '--gap': 2.5,
-          '--stackControls_padding-inline': 4,
+          '--tablet_padding-inline': 4,
         })}
       >
         <span style={css({ '--display': 'flex', '--align-items': 'center', '--gap': 2.5 })}>
@@ -196,24 +196,21 @@ export function Code({ rows }: { rows: Row[] }) {
               '--border': 'var(--border_none)',
               '--border-radius': 'var(--radius_square)',
               '--color': 'var(--color_syntax)',
-              '--font': 'clamp(0.8125rem,1.12vw,1rem)/1.55 var(--font_mono)',
+              '--font-size': 'var(--font-size_demoCode)',
               '--min-height': '0',
-              '--white-space': 'pre',
-              '--overflow-wrap': 'anywhere',
-              '--line-height': '1.55',
+              '--text-wrap': 'nowrap',
+              '--line-height': 'var(--leading_normal)',
               '--overflow-x': 'auto',
-              '--stack_padding-block': 3.5,
-              '--stack_padding-inline': 3.5,
-              '--stack_min-height': 'auto',
-              '--stackControls_padding-block': 4,
-              '--stackControls_padding-inline': 4,
-              '--stackControls_font-size': 'var(--font-size_xs)',
+              '--tablet_min-height': 'auto',
+              '--tablet_padding-block': 4,
+              '--tablet_padding-inline': 4,
+              '--tablet_font-size': 'var(--font-size_xs)',
             },
             !expanded && {
               '--height': '10.375rem',
               '--overflow': 'hidden',
               '--mask-image': 'linear-gradient(black 30%,transparent 85%)',
-              '--stackControls_height': '8.75rem',
+              '--tablet_height': '8.75rem',
             },
           )}
           id="buttonCode"
@@ -268,7 +265,6 @@ export function Code({ rows }: { rows: Row[] }) {
               '--color': 'inherit',
               '--text-decoration': 'none',
               '--gap': 2,
-              '--font': 'inherit',
               '--padding-block': 1.75,
               '--padding-inline': 4,
               '--border-radius': 'var(--radius_pill)',
@@ -312,13 +308,13 @@ export function Code({ rows }: { rows: Row[] }) {
 
 const choiceGroupStyle = css({
   '--color': 'var(--color_dim)',
-  '--font-size': 'var(--font-size_md)',
-  '--font-weight': 'var(--weight_regular)',
+  '--font-size': 'var(--font-size_sm)',
+  '--font-weight': 'var(--weight_normal)',
   '--gap': 2.5,
   '--display': 'flex',
   '--align-items': 'center',
-  '--wrapChoices_display': 'grid',
-  '--wrapChoices_grid-template-columns': '1fr 1.5fr 1.5fr',
+  '--phone_display': 'grid',
+  '--phone_grid-template-columns': '1fr 1.5fr 1.5fr',
 })
 
 const choiceStyle = css({
@@ -333,18 +329,17 @@ const choiceStyle = css({
   '--color': 'inherit',
   '--text-decoration': 'none',
   '--gap': 2.25,
-  '--font': 'inherit',
   '--padding-block': 1.5,
   '--padding-inline': 3,
   '--border-radius': 'var(--radius_xs)',
   '--min-width': '4.75rem',
   '--firstChoice_margin-left': '0.5rem',
-  '--wrapChoices_firstChoice_margin-left': '0',
+  '--phone_firstChoice_margin-left': '0',
   '--pressed_background': 'var(--color_soft)',
   '--pressed_border-color': 'var(--color_edgeCoral)',
   '--pressed_color': 'var(--color_peach)',
   '--hover_background': 'var(--color_hover)',
-  '--wrapChoices_min-width': '0',
-  '--wrapChoices_padding-block': 1.5,
-  '--wrapChoices_padding-inline': 1.5,
+  '--phone_min-width': '0',
+  '--phone_padding-block': 1.5,
+  '--phone_padding-inline': 1.5,
 })
