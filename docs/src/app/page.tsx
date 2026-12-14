@@ -21,24 +21,19 @@ const heroContentStyle = css({
 
 function Logo() {
   return (
-    <a
+    <div
       style={css({
         '--gap': 2,
         '--min-height': '2.75rem',
         '--letter-spacing': 'var(--tracking_compact)',
         '--line-height': 'var(--leading_tight)',
         '--font-weight': 'var(--weight_semibold)',
-        '--color': 'inherit',
-        '--text-decoration': 'none',
         '--display': 'flex',
         '--align-items': 'center',
-        '--hover_background': 'var(--gradient_none)',
-        '--hover_color': 'var(--color_peach)',
         '--phone_gap': 1.75,
         '--font-size': 'var(--font-size_2xl)',
         '--tablet_font-size': 'var(--font-size_lg)',
       })}
-      href="#top"
     >
       <svg
         style={css({ '--width': '.66em', '--height': 'auto' })}
@@ -78,7 +73,7 @@ function Logo() {
       >
         beta
       </span>
-    </a>
+    </div>
   )
 }
 

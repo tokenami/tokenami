@@ -1,14 +1,22 @@
+import type { Variants } from '@tokenami/css'
 import type { ComponentProps, ReactNode } from 'react'
 import { css, type TokenamiStyle } from '@/css'
 
-export function Root({ style, ...props }: TokenamiStyle<ComponentProps<'pre'>>) {
-  return (
-    <pre {...props} style={css({ '--color': 'var(--color_syntax)', '--margin': '0' }, style)} />
-  )
+const root = css.compose({
+  '--color': 'var(--color_syntax)',
+  '--margin': '0',
+})
+
+export function Root({ className, style, ...props }: TokenamiStyle<ComponentProps<'pre'>>) {
+  const [cn, sx] = root()
+  return <pre {...props} className={cn(className)} style={sx(style)} />
 }
 
-export function Inline(props: TokenamiStyle<ComponentProps<'code'>>) {
-  return <code {...props} />
+const inline = css.compose({ '--font-family': 'var(--font_mono)' })
+
+export function Inline({ className, style, ...props }: TokenamiStyle<ComponentProps<'code'>>) {
+  const [cn, sx] = inline()
+  return <code {...props} className={cn(className)} style={sx(style)} />
 }
 
 export function Mention({ className, style, ...props }: TokenamiStyle<ComponentProps<'code'>>) {
@@ -35,41 +43,57 @@ const code = css.compose({
 
 type SpanProps = TokenamiStyle<ComponentProps<'span'>>
 
+const line = css.compose({
+  '--display': 'block',
+  '--min-height': '1lh',
+  variants: {
+    highlight: {
+      current: {
+        '--background': 'var(--color_demoHighlight)',
+        '--box-shadow': 'inset 0.1875rem 0 var(--color_prop)',
+      },
+      previous: {
+        '--background': 'var(--color_soft)',
+        '--box-shadow': 'inset 0.1875rem 0 var(--color_peach)',
+      },
+    },
+  },
+})
+
 export function Line({
   highlighted,
+  className,
   style,
   ...props
 }: SpanProps & { highlighted?: boolean | 'previous' }) {
-  return (
-    <span
-      {...props}
-      style={css(
-        { '--display': 'block', '--min-height': '1lh' },
-        highlighted === true && {
-          '--background': 'var(--color_demoHighlight)',
-          '--box-shadow': 'inset 0.1875rem 0 var(--color_prop)',
-        },
-        highlighted === 'previous' && {
-          '--background': 'var(--color_soft)',
-          '--box-shadow': 'inset 0.1875rem 0 var(--color_peach)',
-        },
-        style,
-      )}
-    />
-  )
+  const [cn, sx] = line({ highlight: highlighted === true ? 'current' : highlighted || undefined })
+  return <span {...props} className={cn(className)} style={sx(style)} />
 }
 
-function token(base: ReturnType<typeof css>) {
-  return function Token({ style, ...props }: SpanProps) {
-    return <span {...props} style={style ? css(base, style) : base} />
+const syntaxToken = css.compose({
+  variants: {
+    kind: {
+      keyword: { '--color': 'var(--color_keyword)' },
+      string: { '--color': 'var(--color_string)' },
+      property: { '--color': 'var(--color_prop)' },
+      key: { '--color': 'var(--color_peach)' },
+      call: { '--color': 'var(--color_function)' },
+    },
+  },
+})
+
+function token(kind: Variants<typeof syntaxToken>['kind']) {
+  return function Token({ className, style, ...props }: SpanProps) {
+    const [cn, sx] = syntaxToken({ kind })
+    return <span {...props} className={cn(className)} style={sx(style)} />
   }
 }
 
-export const Keyword = token(css({ '--color': 'var(--color_keyword)' }))
-export const StringLiteral = token(css({ '--color': 'var(--color_string)' }))
-export const Property = token(css({ '--color': 'var(--color_prop)' }))
-export const Key = token(css({ '--color': 'var(--color_peach)' }))
-export const Call = token(css({ '--color': 'var(--color_function)' }))
+export const Keyword = token('keyword')
+export const StringLiteral = token('string')
+export const Property = token('property')
+export const Key = token('key')
+export const Call = token('call')
 export const Variable = Property
 export const Tag = Key
 export const Number = Key
