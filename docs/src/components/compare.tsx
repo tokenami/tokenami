@@ -2,6 +2,7 @@
 import * as Demo from './demo'
 import type { TokenValue } from '@tokenami/css'
 import { createContext, use, useState } from 'react'
+import { pressedProps } from './pressed-props'
 import { css } from '@/css'
 
 const Context = createContext(false)
@@ -47,7 +48,7 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
           role="group"
           aria-label="Styling approach"
         >
-          <button style={modeButtonStyle} aria-pressed={!after} onClick={() => setAfter(false)}>
+          <button style={modeButtonStyle} {...pressedProps(!after)} onClick={() => setAfter(false)}>
             Classes
           </button>
           <span
@@ -56,7 +57,7 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
           >
             →
           </span>
-          <button style={modeButtonStyle} aria-pressed={after} onClick={() => setAfter(true)}>
+          <button style={modeButtonStyle} {...pressedProps(after)} onClick={() => setAfter(true)}>
             <svg
               style={css({ '--width': '0.875rem', '--height': '1.625rem' })}
               viewBox="69 36 68 135"

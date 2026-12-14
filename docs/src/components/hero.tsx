@@ -2,6 +2,7 @@
 import { Tooltip } from '@base-ui/react/tooltip'
 import { createContext, useEffect, useState, type ReactNode } from 'react'
 import { css, type TokenamiStyle, type Variants } from '@/css'
+import { pressedProps } from './pressed-props'
 import { useRequiredContext } from './use-required-context'
 
 const command = 'npm i -D tokenami && npm i @tokenami/css'
@@ -353,7 +354,7 @@ function HeroPalette() {
               })}
               key={key}
               aria-label={key}
-              aria-pressed={key === ink}
+              {...pressedProps(key === ink)}
               onClick={() => setInk(key)}
             >
               <span className={cn()} style={sx()} />

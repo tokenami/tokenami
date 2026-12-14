@@ -167,6 +167,7 @@ function Editor({
             role="tab"
             id={tabId(i)}
             aria-selected={index === i}
+            data-selected={index === i ? '' : undefined}
             aria-controls={panelId(i)}
             tabIndex={index === i ? 0 : -1}
             onClick={() => setIndex(i)}
@@ -460,6 +461,7 @@ function Fluid() {
             '--font-size': 'var(--font-size_xs)',
             '--line-height': 'var(--leading_snug)',
             '--desktop_opacity': '0',
+            '--desktop_resizing_opacity': '1',
             '--desktop_pointer-events': 'none',
           })}
           data-readout=""
@@ -776,6 +778,7 @@ export function Properties({ children }: { children: ReactNode }) {
         </Demo.Description>
       </header>
       <div
+        data-resizable=""
         style={css({
           '--display': 'grid',
           '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
@@ -788,7 +791,6 @@ export function Properties({ children }: { children: ReactNode }) {
           '--desktop_gap': 0,
           '--desktop_dragging_user-select': 'none',
           '--desktop_dragging_cursor': 'col-resize',
-          '--desktop_resizing_opacity': '1',
           '--tablet_grid-template-columns': '100%',
           '--tablet_gap': 6,
           '--tablet_max-width': '40rem',
@@ -860,6 +862,7 @@ function Divider() {
         '--desktop_handle_border-color': 'var(--color_peach)',
       })}
       role="separator"
+      data-resize-handle=""
       tabIndex={0}
       aria-orientation="vertical"
       aria-controls="fluid gradients"

@@ -98,7 +98,7 @@ const popup = css.compose({
 const item = css.compose({
   '--highlight_background': 'var(--color_hover)',
   '--highlight_outline': 'none',
-  '--chosen_color': 'var(--color_peach)',
+  '--selected_color': 'var(--color_peach)',
   '--unavailable_opacity': 0.45,
   '--unavailable_cursor': 'default',
   '--display': 'flex',

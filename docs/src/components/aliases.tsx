@@ -7,6 +7,7 @@ import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
 import { css, createCss } from '@tokenami/css'
 import { Panel } from './panel'
+import { pressedProps } from './pressed-props'
 import { aliases } from '../aliases'
 const logicalCss = createCss({ aliases })
 function useAliasState() {
@@ -322,7 +323,7 @@ function AliasPreview() {
               '--tinyCard_padding-inline': 1.75,
             })}
             type="button"
-            aria-pressed={rtl}
+            {...pressedProps(rtl)}
             onClick={() => setRtl(true)}
             lang="ar"
             dir="rtl"
@@ -361,7 +362,7 @@ function AliasPreview() {
               '--tinyCard_padding-inline': 1.75,
             })}
             type="button"
-            aria-pressed={!rtl}
+            {...pressedProps(!rtl)}
             onClick={() => setRtl(false)}
           >
             English

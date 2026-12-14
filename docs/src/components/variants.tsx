@@ -5,6 +5,7 @@ import { useRequiredContext } from './use-required-context'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { css } from '@/css'
 import { Panel } from './panel'
+import { pressedProps } from './pressed-props'
 import { Button } from './Button.jsx'
 
 type Row = { key?: string; parts: ReactNode[] }
@@ -88,7 +89,7 @@ export function Preview() {
             <button
               style={choiceStyle}
               value="sm"
-              aria-pressed={size === 'sm'}
+              {...pressedProps(size === 'sm')}
               onClick={() => setSize('sm')}
             >
               Small
@@ -96,7 +97,7 @@ export function Preview() {
             <button
               style={choiceStyle}
               value="lg"
-              aria-pressed={size === 'lg'}
+              {...pressedProps(size === 'lg')}
               onClick={() => setSize('lg')}
             >
               Large
@@ -107,7 +108,7 @@ export function Preview() {
             <button
               style={choiceStyle}
               value="coral"
-              aria-pressed={tone === 'coral'}
+              {...pressedProps(tone === 'coral')}
               onClick={() => setTone('coral')}
             >
               Coral
@@ -115,7 +116,7 @@ export function Preview() {
             <button
               style={choiceStyle}
               value="mint"
-              aria-pressed={tone === 'mint'}
+              {...pressedProps(tone === 'mint')}
               onClick={() => setTone('mint')}
             >
               Mint
