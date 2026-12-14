@@ -49,52 +49,54 @@ type CreateCssOptions = {
   escapeSpecialChars?: boolean;
 };
 
-type RuntimeConfig = Pick<Tokenami.Config, 'aliases'> & CreateCssOptions & { revision?: number };
-
+type RuntimeConfig = Pick<Tokenami.Config, 'aliases'> & CreateCssOptions;
 const runtime: RuntimeConfig = ((globalThis as any)[_TOKENAMI_CSS] ??= {
   escapeSpecialChars: true,
 });
 
+// Share parsed keys across instances, keeping the internal format local to this package version.
+let aliases: RuntimeConfig['aliases'];
+let escapeSpecialChars: boolean | undefined;
+const propertyCache = new Map<string, ParsedProperty[] | null>();
+let revision = 0;
+
+// The app supplies the final alias map. Importing another copy of the package
+// calls createCss({}) and must preserve both settings.
 function createCss(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCssOptions) {
-  // Only retain runtime settings. The app supplies the final alias map.
-  // The default export of another package copy must leave that map alone.
-  let { aliases, escapeSpecialChars } = runtime;
   if ('aliases' in config) runtime.aliases = config.aliases;
-  if (options?.escapeSpecialChars !== undefined)
-    runtime.escapeSpecialChars = options.escapeSpecialChars;
-  if (runtime.aliases !== aliases || runtime.escapeSpecialChars !== escapeSpecialChars) {
-    runtime.revision = (runtime.revision ?? 0) + 1;
-  }
+  runtime.escapeSpecialChars = options?.escapeSpecialChars ?? runtime.escapeSpecialChars;
 
-  let revision = runtime.revision;
-  let propertyCache = new Map<string, ParsedProperty[] | null>();
   let composedStyles = new WeakMap<object, TokenamiCSSResult>();
-
-  let resolve = memoizeStyles();
-
-  // Invalidate on first use, without a global registry retaining instances.
-  function sync() {
-    if (revision !== runtime.revision) {
-      propertyCache.clear();
-      resolve = memoizeStyles();
-      revision = runtime.revision;
-    }
-    return revision;
-  }
-
-  function css(...styles: TokenamiOverride[]) {
-    sync();
-    return resolve(styles);
-  }
+  let css = memoizeStyles() as {
+    (...styles: TokenamiOverride[]): TokenamiCSS;
+    compose<T>(input: TokenamiComposeInput<T>): TokenamiComposeOutput<T>;
+  };
 
   // Keep two generations like createLRUCache. A previous-generation hit is promoted
   // by reference. Reads must never grow the old tree.
-  function memoizeStyles(seed?: TokenamiCSS) {
-    let root = new CacheNode<TokenamiCSS>();
+  function memoizeStyles(base?: StyleInput[]) {
+    let cachedRevision: number;
+    let root: CacheNode<TokenamiCSS> | undefined;
     let previous: CacheNode<TokenamiCSS> | undefined;
-    let size = 0;
+    let size: number;
+    let seed: TokenamiCSS | undefined;
 
-    return (styles: TokenamiOverride[]) => {
+    return (...styles: TokenamiOverride[]) => {
+      // Older copies can change escaping directly, without updating a shared revision.
+      if (aliases !== runtime.aliases || escapeSpecialChars !== runtime.escapeSpecialChars) {
+        aliases = runtime.aliases;
+        escapeSpecialChars = runtime.escapeSpecialChars;
+        propertyCache.clear();
+        revision++;
+      }
+      if (cachedRevision !== revision) {
+        cachedRevision = revision;
+        root = previous = undefined;
+        size = 0;
+        if (base) seed = flatten(base);
+      }
+      if (seed && !styles.length) return seed;
+      root ??= new CacheNode();
       let node = lookup(root, styles, true);
       if (seed && node === root) return seed;
       if (!node.result) {
@@ -133,27 +135,31 @@ function createCss(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCss
     // A shorthand cannot override anything before the first token is written.
     let first = !seed;
 
-    function setProperty(key: string, value: any, isComposed: boolean) {
-      let properties = getProperties(key);
-      if (!properties) {
-        result[key] = value;
-        return;
-      }
-
-      for (let [property, baseProperty, overrides] of properties) {
-        if (!first) {
-          for (let longhand of overrides) {
-            if (composed?.[longhand] !== undefined) {
-              result[longhand] = 'initial';
-            } else if (longhand in result) {
-              delete result[longhand];
+    function apply(style: TokenamiCSSResult, source?: TokenamiCSSResult) {
+      for (let key in style) {
+        let value = style[key];
+        let properties = getProperties(key);
+        if (!properties) {
+          result[key] = value;
+          continue;
+        }
+        for (let [property, baseProperty, overrides] of properties) {
+          if (!first) {
+            for (let longhand of overrides) {
+              if (composed?.[longhand] !== undefined) result[longhand] = 'initial';
+              else if (longhand in result) delete result[longhand];
             }
           }
+          first = false;
+          if (
+            (source === style || source?.[key] !== undefined) &&
+            composed?.[property] === undefined
+          ) {
+            composed![property] = value;
+          } else {
+            result[property] = Tokenami.parseValue(value, baseProperty);
+          }
         }
-        first = false;
-        let keepComposed = isComposed && composed?.[property] === undefined;
-        let target = keepComposed ? composed! : result;
-        target[property] = keepComposed ? value : Tokenami.parseValue(value, baseProperty);
       }
     }
 
@@ -164,14 +170,9 @@ function createCss(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCss
 
       if (composeStyle) {
         if (composed === seedComposed) composed = { ...composed };
-        for (let key in composeStyle) {
-          setProperty(key, composeStyle[key], true);
-        }
+        apply(composeStyle, composeStyle);
       }
-
-      for (let key in style) {
-        setProperty(key, style[key as keyof typeof style], composeStyle?.[key] !== undefined);
-      }
+      apply(style, composeStyle);
     }
 
     if (composed) composedStyles.set(result, composed);
@@ -193,19 +194,14 @@ function createCss(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCss
       let node = variantCache.walk(selectedVariants, true);
       if (node.result) return node.result;
 
-      let internalStyles: StyleInput[] = [];
       let className = '';
-
-      for (let include of includes) {
-        if (typeof include === 'function') {
-          let [cn, sx] = include(selectedVariants);
-          className += cn() + ' ';
-          // Retain the resolver so nested includes pick up later app config.
-          internalStyles.push(sx);
-        } else {
-          internalStyles.push(include);
-        }
-      }
+      let internalStyles: StyleInput[] = includes.map((include) => {
+        if (typeof include !== 'function') return include;
+        let [cn, sx] = include(selectedVariants);
+        className += cn() + ' ';
+        // Keep the resolver so nested includes follow later app settings.
+        return sx;
+      });
 
       className += ownClassName;
       internalStyles.push(baseStyle);
@@ -216,10 +212,6 @@ function createCss(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCss
         let value = group?.[variant as keyof typeof group];
         if (value) internalStyles.push(value);
       }
-
-      let resolvedRevision: number | undefined;
-      let resolvedStyle: TokenamiCSS | undefined;
-      let resolveOverrides: ReturnType<typeof memoizeStyles> | undefined;
 
       let result: ReturnType<TokenamiComposeOutput<T>> = [
         (...classNames) => {
@@ -232,53 +224,42 @@ function createCss(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCss
           return value;
         },
 
-        (...overrides) => {
-          if (!resolvedStyle || resolvedRevision !== runtime.revision) {
-            resolvedRevision = sync();
-            resolvedStyle = flatten(internalStyles);
-            resolveOverrides = undefined;
-          }
-          if (!overrides.length) return resolvedStyle;
-          return (resolveOverrides ??= memoizeStyles(resolvedStyle))(overrides);
-        },
+        memoizeStyles(internalStyles),
       ];
       node.result = result;
       return result;
     };
   };
 
-  /* -------------------------------------------------------------------------------------------------
-   * getProperties
-   * -----------------------------------------------------------------------------------------------*/
+  return css;
+}
 
-  function getProperties(key: string): ParsedProperty[] | null {
-    let cached = propertyCache.get(key);
-    if (cached !== undefined) return cached;
+/* -------------------------------------------------------------------------------------------------
+ * getProperties
+ * -----------------------------------------------------------------------------------------------*/
 
-    if (!/^--[^-]/.test(key)) {
-      propertyCache.set(key, null);
-      return null;
-    }
+function getProperties(key: string): ParsedProperty[] | null {
+  let cached = propertyCache.get(key);
+  if (cached !== undefined) return cached;
 
+  let properties: ParsedProperty[] | null = null;
+  if (/^--[^-]/.test(key)) {
     // Only the last segment is needed. Ignore underscores inside arbitrary selectors.
     let alias = key
       .slice(2)
       .split(/_(?![^{}]*})/)
       .pop()!;
     let prefix = key.slice(0, -alias.length);
-    let properties: ParsedProperty[] = (runtime.aliases?.[alias] || [alias]).map((name) => {
+    properties = (runtime.aliases?.[alias] || [alias]).map((name) => {
       let property = Tokenami.parseProperty((prefix + name) as Tokenami.TokenProperty, runtime);
       let base = prefix === '--' ? property : Tokenami.parseProperty(`--${name}`, runtime);
       let scope = property.slice(0, -name.length);
       let overrides = getLonghands(name).map((key) => (scope + key) as Tokenami.TokenProperty);
       return [property, base, overrides];
     });
-
-    propertyCache.set(key, properties);
-    return properties;
   }
-
-  return css;
+  propertyCache.set(key, properties);
+  return properties;
 }
 
 // Cache unprefixed descendants once per shorthand, across selectors and css

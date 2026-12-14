@@ -520,11 +520,7 @@ import config from '../.tokenami/tokenami.config';
 export const css = createCss(config);
 ```
 
-All copies of `@tokenami/css` in the same JavaScript runtime share aliases and `escapeSpecialChars`. The last explicit setting wins. Calling `createCss({})` leaves both unchanged.
-
-When extending a design system, initialise the app's `css` after the design system. Pass the final alias map from the app config, including any design system aliases you want to keep. A new map replaces the previous one. Use `aliases: {}` to clear it.
-
-Existing `css` and composed style functions pick up changes on their next call. Supply a new alias map instead of mutating the existing map. Style objects already returned are snapshots. On a server, configure the runtime once at startup because concurrent requests share these settings.
+This ensures runtime styles are transformed the same way as your generated stylesheet.
 
 `escapeSpecialChars` defaults to `true`. With Vite, disable it to avoid double-escaping property names, which prevents inline styles from matching the generated stylesheet:
 

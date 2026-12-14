@@ -1,5 +1,30 @@
 import { type Config } from './config';
-import hash from '@emotion/hash';
+
+// MurmurHash2 with the seed and low-byte encoding used by @emotion/hash.
+// Keep class names identical between published stylesheets and newer runtimes.
+const multiply = (word: number) => Math.imul(word, 0x5bd1e995);
+
+function hash(input: string) {
+  let h = 0;
+  let i = 0;
+  while (i < input.length) {
+    let word = 0;
+    let shift = 0;
+    while (shift < 32 && i < input.length) {
+      word |= (input.charCodeAt(i++) & 255) << shift;
+      shift += 8;
+    }
+    // A partial final word is mixed directly into the hash.
+    if (shift < 32) {
+      h = multiply(h ^ word);
+    } else {
+      word = multiply(word);
+      h = multiply(h) ^ multiply(word ^ (word >>> 24));
+    }
+  }
+  h = multiply(h ^ (h >>> 13));
+  return ((h ^ (h >>> 15)) >>> 0).toString(36);
+}
 
 /* -------------------------------------------------------------------------------------------------
  * GridProperty
@@ -250,10 +275,12 @@ function parseProperty<T extends TokenProperty>(
   str: T,
   options?: { escapeSpecialChars?: boolean }
 ) {
-  const { escapeSpecialChars = true } = options || {};
   const noColon = encodeColon(str);
-  if (!escapeSpecialChars) return noColon as T;
-  return noColon.replace(escapeSpecialCharsRegex, (match) => `\\${match}`) as T;
+  return (
+    options?.escapeSpecialChars === false
+      ? noColon
+      : noColon.replace(escapeSpecialCharsRegex, '\\$&')
+  ) as T;
 }
 
 /* -------------------------------------------------------------------------------------------------

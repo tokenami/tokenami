@@ -95,3 +95,18 @@ it('retires both generations and leaves outputs already handed to the caller alo
   expect(ds({ '--n': 0 } as any)).toEqual({ '--height': 'calc(0 * var(--height__calc, 1))' });
   expect(first).toEqual({ '--width': 'calc(0 * var(--width__calc, 1))' });
 });
+
+it('refreshes warm styles when an older package writes the shared escape setting directly', () => {
+  const ds = createCss({}, { escapeSpecialChars: true });
+  const input = { '--{&:hover}_color': 'red' } as any;
+  const [, sx] = ds.compose({ variants: { active: { true: input } } } as any)({ active: true });
+  expect(ds(input)).toEqual({ '--\\{\\&\\;hover\\}_color': 'red' });
+  expect(sx()).toEqual(ds(input));
+
+  // Earlier versions of createCss used Object.assign on the runtime options.
+  Object.assign((globalThis as any)[Symbol.for('@tokenami/css')], { escapeSpecialChars: false });
+  const expected = { '--{&;hover}_color': 'red' };
+  expect(sx()).toEqual(expected);
+  expect(ds(input)).toEqual(expected);
+  expect(createCss({}, { escapeSpecialChars: false })(input)).toEqual(expected);
+});
