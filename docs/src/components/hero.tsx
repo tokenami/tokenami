@@ -375,7 +375,8 @@ function HeroPalette() {
         })}
         aria-live="polite"
       >
-        --hover_background-color: var(--color_{ink})
+        --hover_background-color: var(--color_
+        <span style={css({ '--display': 'inline-block', '--width': '3.75em' })}>{ink})</span>
       </code>
     </div>
   )
