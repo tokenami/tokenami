@@ -11,14 +11,16 @@ import { Panel } from './panel'
 import { pressedProps } from './pressed-props'
 import { aliases } from '../aliases'
 const logicalCss = createCss({ aliases })
-function useAliasState() {
+const Context = createContext<{
+  rtl: boolean
+  setRtl: (rtl: boolean) => void
+  logical: boolean
+  setLogical: (logical: boolean) => void
+} | null>(null)
+
+export function Aliases({ children }: { children: React.ReactNode }) {
   const [rtl, setRtl] = useState(true)
   const [logical, setLogical] = useState(true)
-  return { rtl, setRtl, logical, setLogical }
-}
-const Context = createContext<ReturnType<typeof useAliasState> | null>(null)
-export function Aliases({ children }: { children: React.ReactNode }) {
-  const state = useAliasState()
   return (
     <Demo.Root
       id="aliases"
@@ -43,7 +45,9 @@ export function Aliases({ children }: { children: React.ReactNode }) {
           '--tablet_grid-template-columns': '100%',
         }}
       >
-        <Context.Provider value={state}>{children}</Context.Provider>{' '}
+        <Context.Provider value={{ rtl, setRtl, logical, setLogical }}>
+          {children}
+        </Context.Provider>{' '}
       </Panel>
     </Demo.Root>
   )

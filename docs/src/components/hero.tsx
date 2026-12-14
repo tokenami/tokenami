@@ -10,15 +10,15 @@ const command = 'npm i -D tokenami && npm i @tokenami/css'
 type Ink = Required<Variants<typeof swatch>>['ink']
 const palette = ['amber', 'mint', 'iris'] as const satisfies readonly Ink[]
 
-function useHeroState() {
-  const [ink, setInk] = useState<Ink>('amber')
-  return { ink, setInk }
-}
-const Context = createContext<ReturnType<typeof useHeroState> | null>(null)
+export const InkContext = createContext<{
+  ink: Ink
+  setInk: (ink: Ink) => void
+} | null>(null)
+
 export function Hero({ children }: { children: ReactNode }) {
-  const state = useHeroState()
+  const [ink, setInk] = useState<Ink>('amber')
   return (
-    <Context.Provider value={state}>
+    <InkContext.Provider value={{ ink, setInk }}>
       {' '}
       <div
         style={css({
@@ -40,7 +40,7 @@ export function Hero({ children }: { children: ReactNode }) {
       >
         {children}
       </div>
-    </Context.Provider>
+    </InkContext.Provider>
   )
 }
 function HeroIntro() {
@@ -345,7 +345,7 @@ const framework = css.compose({
 })
 
 function HeroPalette() {
-  const { ink, setInk } = useRequiredContext(Context)
+  const { ink, setInk } = useRequiredContext(InkContext)
   return (
     <div
       style={css({
@@ -427,7 +427,3 @@ const swatch = css.compose({
 })
 
 export { Hero as Root, HeroIntro as Intro, HeroPalette as Palette }
-
-export function useInk() {
-  return useRequiredContext(Context).ink
-}

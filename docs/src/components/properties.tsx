@@ -742,15 +742,15 @@ function Boat() {
   )
 }
 
-function useSplit() {
+const Context = createContext<{
+  split: number
+  setSplit: (split: number) => void
+  width: number
+} | null>(null)
+
+export function Properties({ children }: { children: ReactNode }) {
   const [split, setSplit] = useState(0.5)
   const width = Math.round(640 + 384 * split)
-  return { split, setSplit, width }
-}
-const Context = createContext<ReturnType<typeof useSplit> | null>(null)
-export function Properties({ children }: { children: ReactNode }) {
-  const state = useSplit()
-  const { split } = state
   const available = '100% - 2.375rem'
   const min = 'max(19.375rem, (100% - 2.375rem) * 0.3)'
   const left = `calc(${min} + ${split} * (${available} - 2 * ${min}))`
@@ -809,7 +809,7 @@ export function Properties({ children }: { children: ReactNode }) {
           '--desktop_grid-template-columns': left + ' 2.375rem 1fr',
         })}
       >
-        <Context.Provider value={state}>{children}</Context.Provider>{' '}
+        <Context.Provider value={{ split, setSplit, width }}>{children}</Context.Provider>{' '}
       </div>
     </Demo.Root>
   )

@@ -103,14 +103,16 @@ const status = (winner: string) =>
           : 'var(--color_paper)',
   })
 
-function useStates() {
-  const [hovered, setHovered] = useState(true),
-    [focused, setFocused] = useState(true)
-  return { hovered, focused, setHovered, setFocused }
-}
-const Context = createContext<ReturnType<typeof useStates> | null>(null)
+const Context = createContext<{
+  hovered: boolean
+  setHovered: (hovered: boolean) => void
+  focused: boolean
+  setFocused: (focused: boolean) => void
+} | null>(null)
+
 export function Root({ children }: React.PropsWithChildren) {
-  const state = useStates()
+  const [hovered, setHovered] = useState(true)
+  const [focused, setFocused] = useState(true)
   return (
     <Demo.Root
       id="specificity"
@@ -132,7 +134,9 @@ export function Root({ children }: React.PropsWithChildren) {
           conditions you add in the future.
         </Demo.Description>
       </header>
-      <Context.Provider value={state}>{children}</Context.Provider>
+      <Context.Provider value={{ hovered, focused, setHovered, setFocused }}>
+        {children}
+      </Context.Provider>
     </Demo.Root>
   )
 }

@@ -1,10 +1,11 @@
 'use client'
 import { useState } from 'react'
-import { useInk } from '@/components/hero'
+import { InkContext } from '@/components/hero'
+import { useRequiredContext } from '@/components/use-required-context'
 import { css } from '@tokenami/css'
 
 export function Butterfly() {
-  const hoverInk = useInk()
+  const { ink: hoverInk } = useRequiredContext(InkContext)
   const [hovered, setHovered] = useState(false)
   const ink = hovered ? hoverInk : 'coral'
   return (

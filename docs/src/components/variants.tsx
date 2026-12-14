@@ -1,22 +1,26 @@
 'use client'
 import * as Code from './code'
 import * as Demo from './demo'
-import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { createContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { css } from '@/css'
 import { Panel } from './panel'
 import { pressedProps } from './pressed-props'
 import { Button } from './button.jsx'
 
-function useVariants() {
-  const [size, setSize] = useState<'lg' | 'sm'>('lg'),
-    [tone, setTone] = useState<'coral' | 'mint'>('coral')
-  return { size, setSize, tone, setTone }
-}
-const Context = createContext<ReturnType<typeof useVariants> | null>(null)
+type Size = 'lg' | 'sm'
+type Tone = 'coral' | 'mint'
+
+const Context = createContext<{
+  size: Size
+  setSize: (size: Size) => void
+  tone: Tone
+  setTone: (tone: Tone) => void
+} | null>(null)
+
 export function Root({ children }: { children: ReactNode }) {
-  const state = useVariants()
+  const [size, setSize] = useState<Size>('lg')
+  const [tone, setTone] = useState<Tone>('coral')
   return (
     <Demo.Root id="compose" aria-labelledby="component-variants">
       <header style={css({ '--margin-bottom': '2.25rem' })}>
@@ -30,7 +34,9 @@ export function Root({ children }: { children: ReactNode }) {
         </div>
       </header>
       <Panel>
-        <Context.Provider value={state}>{children}</Context.Provider>{' '}
+        <Context.Provider value={{ size, setSize, tone, setTone }}>
+          {children}
+        </Context.Provider>{' '}
       </Panel>
     </Demo.Root>
   )
