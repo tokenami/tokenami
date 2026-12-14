@@ -275,12 +275,10 @@ function parseProperty<T extends TokenProperty>(
   str: T,
   options?: { escapeSpecialChars?: boolean }
 ) {
+  const { escapeSpecialChars = true } = options || {};
   const noColon = encodeColon(str);
-  return (
-    options?.escapeSpecialChars === false
-      ? noColon
-      : noColon.replace(escapeSpecialCharsRegex, '\\$&')
-  ) as T;
+  if (!escapeSpecialChars) return noColon as T;
+  return noColon.replace(escapeSpecialCharsRegex, (match) => `\\${match}`) as T;
 }
 
 /* -------------------------------------------------------------------------------------------------
