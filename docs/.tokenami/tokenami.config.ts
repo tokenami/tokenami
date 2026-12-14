@@ -165,6 +165,8 @@ export default createConfig({
     },
     space: {
       chip: '.5em',
+      header: 'clamp(5.125rem,6.94vw,6.25rem)',
+      phoneHeader: rem(70),
       navigation: 'clamp(1.25rem,2.6vw,2.375rem)',
       preview: 'clamp(2rem,4vw,3.625rem)',
       introBottom: 'clamp(2rem,4.5vw,4.0625rem)',
@@ -311,6 +313,7 @@ export default createConfig({
     'padding-left': ['grid', 'space'],
     'padding-block': ['grid', 'space'],
     'padding-inline': ['grid', 'space'],
+    'padding-block-start': ['grid', 'space'],
     'padding-top': ['grid'],
     'padding-bottom': ['grid', 'space'],
     'margin-top': ['grid', 'space'],
