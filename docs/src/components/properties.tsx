@@ -474,18 +474,18 @@ function Fluid() {
       <Editor file="type" name="Heading.tsx" config={<FluidConfig />}>
         <Code.Root style={fluidSourceStyle}>
           {'<'}
-          <Code.Tag>h2</Code.Tag> <Code.Property>style</Code.Property>
+          <Code.Token kind="tag">h2</Code.Token> <Code.Token kind="property">style</Code.Token>
           {'={'}
-          <Code.Call>css</Code.Call>
+          <Code.Token kind="call">css</Code.Token>
           {'({\n  '}
-          <Code.Key>'--font-size'</Code.Key>
+          <Code.Token kind="key">'--font-size'</Code.Token>
           {':\n  '}
           <span style={css({ '--tinyCard_display': 'none' })}>{'  '}</span>
-          <Code.StringLiteral>'var(--fluid-text-size-clamp_sm-lg)'</Code.StringLiteral>
+          <Code.Token kind="string">'var(--fluid-text-size-clamp_sm-lg)'</Code.Token>
           {',\n  '}
-          <Code.Key>'--fluid-text-size-min'</Code.Key>
+          <Code.Token kind="key">'--fluid-text-size-min'</Code.Token>
           {':\n    '}
-          <Code.StringLiteral>
+          <Code.Token kind="string">
             'var(--fluid-text-size_
             <Pick
               label="Minimum size token"
@@ -495,11 +495,11 @@ function Fluid() {
               disabled={(i) => i >= Object.keys(sizes).indexOf(max)}
             />
             )'
-          </Code.StringLiteral>
+          </Code.Token>
           {',\n  '}
-          <Code.Key>'--fluid-text-size-max'</Code.Key>
+          <Code.Token kind="key">'--fluid-text-size-max'</Code.Token>
           {':\n    '}
-          <Code.StringLiteral>
+          <Code.Token kind="string">
             'var(--fluid-text-size_
             <Pick
               label="Maximum size token"
@@ -509,9 +509,9 @@ function Fluid() {
               disabled={(i) => i <= Object.keys(sizes).indexOf(min)}
             />
             )'
-          </Code.StringLiteral>
+          </Code.Token>
           {',\n})}>\n  Crane folding\n</'}
-          <Code.Tag>h2</Code.Tag>
+          <Code.Token kind="tag">h2</Code.Token>
           {'>'}
         </Code.Root>
       </Editor>
@@ -598,7 +598,7 @@ function Boat() {
         config={
           <Code.Root style={boatSourceStyle}>
             <ConfigCode hasTheme>
-              <Code.Property>customProperties</Code.Property>
+              <Code.Token kind="property">customProperties</Code.Token>
               {': {\n'}
               {stops.map((k) => (
                 <span
@@ -617,14 +617,14 @@ function Boat() {
                   key={k}
                 >
                   {"    'gradient-" + k + "': ["}
-                  <Code.StringLiteral>'gradient-color'</Code.StringLiteral>
+                  <Code.Token kind="string">'gradient-color'</Code.Token>
                   {'],\n'}
                 </span>
               ))}
               {'  },\n  '}
-              <Code.Property>theme</Code.Property>
+              <Code.Token kind="property">theme</Code.Token>
               {': {\n    '}
-              <Code.Property>'gradient-color'</Code.Property>
+              <Code.Token kind="property">'gradient-color'</Code.Token>
               {': {\n'}
               {gradientNames.map((name) => (
                 <Fragment key={name}>
@@ -644,9 +644,9 @@ function Boat() {
                         },
                     )}
                   >
-                    <Code.Property>{name}</Code.Property>
+                    <Code.Token kind="property">{name}</Code.Token>
                     {': '}
-                    <Code.StringLiteral>'{gradientColors[name]}'</Code.StringLiteral>,
+                    <Code.Token kind="string">'{gradientColors[name]}'</Code.Token>,
                   </span>{' '}
                   <span
                     style={css({
@@ -662,15 +662,15 @@ function Boat() {
                 </Fragment>
               ))}
               {'    },\n    '}
-              <Code.Property>gradient</Code.Property>
+              <Code.Token kind="property">gradient</Code.Token>
               {': {\n      '}
-              <Code.Property>demoGlow</Code.Property>
+              <Code.Token kind="property">demoGlow</Code.Token>
               {': '}
-              <Code.StringLiteral>
+              <Code.Token kind="string">
                 {'`' + paperGlow.replaceAll('\n', '\n        ') + '`'}
-              </Code.StringLiteral>
+              </Code.Token>
               {',\n    },\n  },\n  '}
-              <Code.Property>properties</Code.Property>
+              <Code.Token kind="property">properties</Code.Token>
               {': {'}
               <span
                 style={css({
@@ -679,9 +679,9 @@ function Boat() {
               >
                 {' '}
               </span>
-              <Code.StringLiteral>'background-image'</Code.StringLiteral>
+              <Code.Token kind="string">'background-image'</Code.Token>
               {': ['}
-              <Code.StringLiteral>'gradient'</Code.StringLiteral>
+              <Code.Token kind="string">'gradient'</Code.Token>
               {'] }'}
             </ConfigCode>
           </Code.Root>
@@ -689,11 +689,11 @@ function Boat() {
       >
         <Code.Root style={boatSourceStyle}>
           {'<'}
-          <Code.Tag>div</Code.Tag> <Code.Property>style</Code.Property>
+          <Code.Token kind="tag">div</Code.Token> <Code.Token kind="property">style</Code.Token>
           {'={'}
-          <Code.Call>css</Code.Call>
+          <Code.Token kind="call">css</Code.Token>
           {'({\n  '}
-          <Code.Key>'--background-image'</Code.Key>:
+          <Code.Token kind="key">'--background-image'</Code.Token>:
           <span
             style={css({
               '--tinyCard_after_content': "'\\A    '",
@@ -701,14 +701,14 @@ function Boat() {
           >
             {' '}
           </span>
-          <Code.StringLiteral>'var(--gradient_demoGlow)'</Code.StringLiteral>
+          <Code.Token kind="string">'var(--gradient_demoGlow)'</Code.Token>
           {',\n'}
           {stops.map((k) => (
             <Fragment key={k}>
               {'  '}
-              <Code.Key>'--gradient-{k}'</Code.Key>
+              <Code.Token kind="key">'--gradient-{k}'</Code.Token>
               {':\n    '}
-              <Code.StringLiteral>
+              <Code.Token kind="string">
                 'var(--gradient-color_
                 <Pick
                   label={k + ' colour token'}
@@ -721,7 +721,7 @@ function Boat() {
                   }}
                 />
                 )'
-              </Code.StringLiteral>
+              </Code.Token>
               {',\n'}
             </Fragment>
           ))}
@@ -922,47 +922,47 @@ function FluidConfig() {
   return (
     <Code.Root style={fluidSourceStyle}>
       <ConfigCode hasTheme>
-        <Code.Property>{'customProperties'}</Code.Property>
+        <Code.Token kind="property">{'customProperties'}</Code.Token>
         {': {\n    '}
-        <Code.Key>{"'fluid-text-size-min'"}</Code.Key>
+        <Code.Token kind="key">{"'fluid-text-size-min'"}</Code.Token>
         {': ['}
-        <Code.StringLiteral>{"'fluid-text-size'"}</Code.StringLiteral>
+        <Code.Token kind="string">{"'fluid-text-size'"}</Code.Token>
         {'],\n    '}
-        <Code.Key>{"'fluid-text-size-max'"}</Code.Key>
+        <Code.Token kind="key">{"'fluid-text-size-max'"}</Code.Token>
         {': ['}
-        <Code.StringLiteral>{"'fluid-text-size'"}</Code.StringLiteral>
+        <Code.Token kind="string">{"'fluid-text-size'"}</Code.Token>
         {'],\n  },\n  '}
-        <Code.Property>{'properties'}</Code.Property>
+        <Code.Token kind="property">{'properties'}</Code.Token>
         {': {\n    '}
-        <Code.Key>{"'font-size'"}</Code.Key>
+        <Code.Token kind="key">{"'font-size'"}</Code.Token>
         {': ['}
-        <Code.StringLiteral>{"'fluid-text-size-clamp'"}</Code.StringLiteral>
+        <Code.Token kind="string">{"'fluid-text-size-clamp'"}</Code.Token>
         {'],\n  },\n  '}
-        <Code.Property>{'theme'}</Code.Property>
+        <Code.Token kind="property">{'theme'}</Code.Token>
         {': {\n    '}
-        <Code.Key>{"'fluid-text-size'"}</Code.Key>
+        <Code.Token kind="key">{"'fluid-text-size'"}</Code.Token>
         {': {\n      '}
-        <Code.StringLiteral>{"'xl'"}</Code.StringLiteral>
+        <Code.Token kind="string">{"'xl'"}</Code.Token>
         {': 1.25, '}
-        <Code.StringLiteral>{"'2xl'"}</Code.StringLiteral>
+        <Code.Token kind="string">{"'2xl'"}</Code.Token>
         {': 1.5, '}
-        <Code.StringLiteral>{"'3xl'"}</Code.StringLiteral>
+        <Code.Token kind="string">{"'3xl'"}</Code.Token>
         {': 1.875,\n      '}
-        <Code.StringLiteral>{"'4xl'"}</Code.StringLiteral>
+        <Code.Token kind="string">{"'4xl'"}</Code.Token>
         {': 2.25, '}
-        <Code.StringLiteral>{"'5xl'"}</Code.StringLiteral>
+        <Code.Token kind="string">{"'5xl'"}</Code.Token>
         {': 3, '}
-        <Code.StringLiteral>{"'6xl'"}</Code.StringLiteral>
+        <Code.Token kind="string">{"'6xl'"}</Code.Token>
         {': 3.75,\n    },\n    '}
-        <Code.Key>{"'fluid-text-size-clamp'"}</Code.Key>
+        <Code.Token kind="key">{"'fluid-text-size-clamp'"}</Code.Token>
         {': {\n      '}
-        <Code.StringLiteral>{"'sm-lg'"}</Code.StringLiteral>
+        <Code.Token kind="string">{"'sm-lg'"}</Code.Token>
         {': '}
-        <Code.StringLiteral>
+        <Code.Token kind="string">
           {
             '`clamp(\n        var(--fluid-text-size-min) * 1rem,\n        var(--fluid-text-size-min) * 1rem +\n          (var(--fluid-text-size-max) - var(--fluid-text-size-min)) *\n          (var(--preview-width) - 40rem) / 24,\n        var(--fluid-text-size-max) * 1rem\n      )`'
           }
-        </Code.StringLiteral>
+        </Code.Token>
         {',\n    },\n  },'}
       </ConfigCode>
     </Code.Root>

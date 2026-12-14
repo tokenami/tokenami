@@ -114,13 +114,15 @@ export function Editor() {
           })}
         >
           <ConfigCode>
-            <Code.Property style={focusTextStyle}>{'selectors'}</Code.Property>
+            <Code.Token kind="property" style={focusTextStyle}>
+              {'selectors'}
+            </Code.Token>
             {': {\n    hover: '}
-            <Code.StringLiteral>
+            <Code.Token kind="string">
               {"'&:hover"}
               <Code.Highlight hidden={!group}>{', &:focus-visible'}</Code.Highlight>
               {"'"}
-            </Code.StringLiteral>
+            </Code.Token>
             {',\n  }'}
           </ConfigCode>
         </Code.Root>
@@ -151,11 +153,13 @@ export function Editor() {
             '--smallPhone_font-size': 'var(--font-size_xs)',
           })}
         >
-          <Code.Property style={focusTextStyle}>{'css'}</Code.Property>
+          <Code.Token kind="property" style={focusTextStyle}>
+            {'css'}
+          </Code.Token>
           {'({\n  '}
-          <Code.StringLiteral>{"'--hover_background'"}</Code.StringLiteral>
+          <Code.Token kind="string">{"'--hover_background'"}</Code.Token>
           {': accent,\n  '}
-          <Code.StringLiteral>{"'--hover_color'"}</Code.StringLiteral>
+          <Code.Token kind="string">{"'--hover_color'"}</Code.Token>
           {": 'var(--color_night)',\n})"}
         </Code.Root>
       </div>

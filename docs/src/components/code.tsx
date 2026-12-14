@@ -77,39 +77,31 @@ const syntaxToken = css.compose({
       string: { '--color': 'var(--color_string)' },
       property: { '--color': 'var(--color_prop)' },
       key: { '--color': 'var(--color_peach)' },
+      variable: { '--color': 'var(--color_prop)' },
+      tag: { '--color': 'var(--color_peach)' },
+      number: { '--color': 'var(--color_peach)' },
       call: { '--color': 'var(--color_function)' },
     },
   },
 })
 
-function token(kind: Variants<typeof syntaxToken>['kind']) {
-  return function Token({ className, style, ...props }: SpanProps) {
-    const [cn, sx] = syntaxToken({ kind })
-    return <span {...props} className={cn(className)} style={sx(style)} />
-  }
+type TokenKind = NonNullable<Variants<typeof syntaxToken>['kind']>
+
+export function Token({ kind, className, style, ...props }: SpanProps & { kind: TokenKind }) {
+  const [cn, sx] = syntaxToken({ kind })
+  return <span {...props} className={cn(className)} style={sx(style)} />
 }
 
-export const Keyword = token('keyword')
-export const StringLiteral = token('string')
-export const Property = token('property')
-export const Key = token('key')
-export const Call = token('call')
-export const Variable = Property
-export const Tag = Key
-export const Number = Key
-
-const syntax = {
-  keyword: Keyword,
-  string: StringLiteral,
-  property: Property,
-  key: Key,
-  call: Call,
-  variable: Variable,
-  tag: Tag,
-  number: Number,
-}
-
-const kinds = Object.keys(syntax) as (keyof typeof syntax)[]
+const kinds = [
+  'keyword',
+  'string',
+  'property',
+  'key',
+  'call',
+  'variable',
+  'tag',
+  'number',
+] as const satisfies readonly TokenKind[]
 const tokens =
   /(?<key>'[^']*'(?=:))|(?<string>'[^']*'|"[^"]*")|(?<keyword>\b(?:import|from|const|return|export|function)\b)|(?<tag>(?<=<|<\/)\w+)|(?<property>[\w-]+(?=[:=]))|(?<call>\b\w+(?=\())|(?<variable>\b(?:size|tone|children|cn|sx|css|button)\b)|(?<number>\b\d+\b)/g
 
@@ -129,8 +121,12 @@ export function Source({
     for (const token of line.matchAll(tokens)) {
       const kind = kinds.find((key) => token.groups?.[key] !== undefined)
       if (!kind) continue
-      const Part = syntax[kind]
-      parts.push(line.slice(start, token.index), <Part key={token.index}>{token[0]}</Part>)
+      parts.push(
+        line.slice(start, token.index),
+        <Token kind={kind} key={token.index}>
+          {token[0]}
+        </Token>,
+      )
       start = token.index + token[0].length
     }
     parts.push(line.slice(start))

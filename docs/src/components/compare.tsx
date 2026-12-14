@@ -115,48 +115,49 @@ export function Intro() {
       </h3>
       <Code.Root style={sourceBlockStyle} hidden={after}>
         <Code.Line style={codeLineStyle}>
-          <Code.Keyword>{'import'}</Code.Keyword>
+          <Code.Token kind="keyword">{'import'}</Code.Token>
           {' { '}
-          <Code.Call>{'DocsLink'}</Code.Call>
+          <Code.Token kind="call">{'DocsLink'}</Code.Token>
           {' } '}
-          <Code.Keyword>{'from'}</Code.Keyword>{' '}
-          <Code.StringLiteral>{"'./DocsLink'"}</Code.StringLiteral>
+          <Code.Token kind="keyword">{'from'}</Code.Token>{' '}
+          <Code.Token kind="string">{"'./DocsLink'"}</Code.Token>
         </Code.Line>
         <Code.Line style={codeLineStyle}></Code.Line>
         <Code.Line style={codeLineStyle}>
-          <Code.Keyword>{'function'}</Code.Keyword> <Code.Call>{'Intro'}</Code.Call>
+          <Code.Token kind="keyword">{'function'}</Code.Token>{' '}
+          <Code.Token kind="call">{'Intro'}</Code.Token>
           {'({ '}
-          <Code.Property>{'accent'}</Code.Property>
+          <Code.Token kind="property">{'accent'}</Code.Token>
           {' }) {'}
         </Code.Line>
         <Code.Line style={codeLineStyle}>
           {'  '}
-          <Code.Keyword>{'return'}</Code.Keyword>
+          <Code.Token kind="keyword">{'return'}</Code.Token>
           {' ('}
         </Code.Line>
         <Code.Line style={codeLineStyle}>
           {'    <'}
-          <Code.Call>{'DocsLink'}</Code.Call>
+          <Code.Token kind="call">{'DocsLink'}</Code.Token>
         </Code.Line>
         <Code.Line style={codeLineStyle}>
           {'      '}
-          <Code.Property>{'href'}</Code.Property>
+          <Code.Token kind="property">{'href'}</Code.Token>
           {'='}
-          <Code.StringLiteral>{'"/docs"'}</Code.StringLiteral>
+          <Code.Token kind="string">{'"/docs"'}</Code.Token>
         </Code.Line>
         <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <Code.Property>{'className'}</Code.Property>
+          <Code.Token kind="property">{'className'}</Code.Token>
           {'='}
-          <Code.StringLiteral>{'"hover:text-(color:--accent)"'}</Code.StringLiteral>
+          <Code.Token kind="string">{'"hover:text-(color:--accent)"'}</Code.Token>
         </Code.Line>
         <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <Code.Property>{'style'}</Code.Property>
+          <Code.Token kind="property">{'style'}</Code.Token>
           {'={{ '}
-          <Code.StringLiteral>{"'--accent'"}</Code.StringLiteral>
+          <Code.Token kind="string">{"'--accent'"}</Code.Token>
           {': '}
-          <Code.Property>{'accent'}</Code.Property>
+          <Code.Token kind="property">{'accent'}</Code.Token>
           {' }}'}
         </Code.Line>
         <Code.Line style={codeLineStyle}>{'    />'}</Code.Line>
@@ -165,42 +166,43 @@ export function Intro() {
       </Code.Root>
       <Code.Root style={sourceBlockStyle} hidden={!after}>
         <Code.Line style={codeLineStyle}>
-          <Code.Keyword>{'import'}</Code.Keyword>
+          <Code.Token kind="keyword">{'import'}</Code.Token>
           {' { '}
-          <Code.Call>{'DocsLink'}</Code.Call>
+          <Code.Token kind="call">{'DocsLink'}</Code.Token>
           {' } '}
-          <Code.Keyword>{'from'}</Code.Keyword>{' '}
-          <Code.StringLiteral>{"'./DocsLink'"}</Code.StringLiteral>
+          <Code.Token kind="keyword">{'from'}</Code.Token>{' '}
+          <Code.Token kind="string">{"'./DocsLink'"}</Code.Token>
         </Code.Line>
         <Code.Line style={codeLineStyle}></Code.Line>
         <Code.Line style={codeLineStyle}>
-          <Code.Keyword>{'function'}</Code.Keyword> <Code.Call>{'Intro'}</Code.Call>
+          <Code.Token kind="keyword">{'function'}</Code.Token>{' '}
+          <Code.Token kind="call">{'Intro'}</Code.Token>
           {'({ '}
-          <Code.Property>{'accent'}</Code.Property>
+          <Code.Token kind="property">{'accent'}</Code.Token>
           {' }) {'}
         </Code.Line>
         <Code.Line style={codeLineStyle}>
           {'  '}
-          <Code.Keyword>{'return'}</Code.Keyword>
+          <Code.Token kind="keyword">{'return'}</Code.Token>
           {' ('}
         </Code.Line>
         <Code.Line style={codeLineStyle}>
           {'    <'}
-          <Code.Call>{'DocsLink'}</Code.Call>
+          <Code.Token kind="call">{'DocsLink'}</Code.Token>
         </Code.Line>
         <Code.Line style={codeLineStyle}>
           {'      '}
-          <Code.Property>{'href'}</Code.Property>
+          <Code.Token kind="property">{'href'}</Code.Token>
           {'='}
-          <Code.StringLiteral>{'"/docs"'}</Code.StringLiteral>
+          <Code.Token kind="string">{'"/docs"'}</Code.Token>
         </Code.Line>
         <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <Code.Property>{'style'}</Code.Property>
+          <Code.Token kind="property">{'style'}</Code.Token>
           {'={{ '}
-          <Code.StringLiteral>{"'--hover_color'"}</Code.StringLiteral>
+          <Code.Token kind="string">{"'--hover_color'"}</Code.Token>
           {': '}
-          <Code.Property>{'accent'}</Code.Property>
+          <Code.Token kind="property">{'accent'}</Code.Token>
           {' }}'}
         </Code.Line>
         <Code.Line style={codeLineStyle}>{'    />'}</Code.Line>
@@ -237,53 +239,55 @@ export function DocsLink() {
       </h3>
       <Code.Root style={sourceBlockStyle} hidden={after}>
         <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
-          <Code.Keyword>{'import'}</Code.Keyword>
+          <Code.Token kind="keyword">{'import'}</Code.Token>
           {' { '}
-          <Code.Call>{'clsx'}</Code.Call>
+          <Code.Token kind="call">{'clsx'}</Code.Token>
           {' } '}
-          <Code.Keyword>{'from'}</Code.Keyword> <Code.StringLiteral>{"'clsx'"}</Code.StringLiteral>
+          <Code.Token kind="keyword">{'from'}</Code.Token>{' '}
+          <Code.Token kind="string">{"'clsx'"}</Code.Token>
         </Code.Line>
         <Code.Line style={codeLineStyle}></Code.Line>
         <Code.Line style={codeLineStyle}>
-          <Code.Keyword>{'export'}</Code.Keyword> <Code.Keyword>{'function'}</Code.Keyword>{' '}
-          <Code.Call>{'DocsLink'}</Code.Call>
+          <Code.Token kind="keyword">{'export'}</Code.Token>{' '}
+          <Code.Token kind="keyword">{'function'}</Code.Token>{' '}
+          <Code.Token kind="call">{'DocsLink'}</Code.Token>
           {'({ '}
-          <Code.Property>{'href'}</Code.Property>
+          <Code.Token kind="property">{'href'}</Code.Token>
           {', '}
-          <Code.Property>{'className'}</Code.Property>
+          <Code.Token kind="property">{'className'}</Code.Token>
           {', '}
-          <Code.Property>{'style'}</Code.Property>
+          <Code.Token kind="property">{'style'}</Code.Token>
           {' }) {'}
         </Code.Line>
         <Code.Line style={codeLineStyle}>
           {'  '}
-          <Code.Keyword>{'return'}</Code.Keyword>
+          <Code.Token kind="keyword">{'return'}</Code.Token>
           {' ('}
         </Code.Line>
         <Code.Line style={codeLineStyle}>{'    <a'}</Code.Line>
         <Code.Line style={codeLineStyle}>
           {'      '}
-          <Code.Property>{'href'}</Code.Property>
+          <Code.Token kind="property">{'href'}</Code.Token>
           {'={'}
-          <Code.Property>{'href'}</Code.Property>
+          <Code.Token kind="property">{'href'}</Code.Token>
           {'}'}
         </Code.Line>
         <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <Code.Property>{'className'}</Code.Property>
+          <Code.Token kind="property">{'className'}</Code.Token>
           {'={'}
-          <Code.Call>{'clsx'}</Code.Call>
+          <Code.Token kind="call">{'clsx'}</Code.Token>
           {'('}
-          <Code.StringLiteral>{"'inline-flex'"}</Code.StringLiteral>
+          <Code.Token kind="string">{"'inline-flex'"}</Code.Token>
           {', '}
-          <Code.Property>{'className'}</Code.Property>
+          <Code.Token kind="property">{'className'}</Code.Token>
           {')}'}
         </Code.Line>
         <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <Code.Property>{'style'}</Code.Property>
+          <Code.Token kind="property">{'style'}</Code.Token>
           {'={'}
-          <Code.Property>{'style'}</Code.Property>
+          <Code.Token kind="property">{'style'}</Code.Token>
           {'}'}
         </Code.Line>
         <Code.Line style={codeLineStyle}>{'    >'}</Code.Line>
@@ -294,47 +298,48 @@ export function DocsLink() {
       </Code.Root>
       <Code.Root style={sourceBlockStyle} hidden={!after}>
         <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
-          <Code.Keyword>{'import'}</Code.Keyword>
+          <Code.Token kind="keyword">{'import'}</Code.Token>
           {' { '}
-          <Code.Call>{'css'}</Code.Call>
+          <Code.Token kind="call">{'css'}</Code.Token>
           {' } '}
-          <Code.Keyword>{'from'}</Code.Keyword>{' '}
-          <Code.StringLiteral>{"'@tokenami/css'"}</Code.StringLiteral>
+          <Code.Token kind="keyword">{'from'}</Code.Token>{' '}
+          <Code.Token kind="string">{"'@tokenami/css'"}</Code.Token>
         </Code.Line>
         <Code.Line style={codeLineStyle}></Code.Line>
         <Code.Line style={codeLineStyle}>
-          <Code.Keyword>{'export'}</Code.Keyword> <Code.Keyword>{'function'}</Code.Keyword>{' '}
-          <Code.Call>{'DocsLink'}</Code.Call>
+          <Code.Token kind="keyword">{'export'}</Code.Token>{' '}
+          <Code.Token kind="keyword">{'function'}</Code.Token>{' '}
+          <Code.Token kind="call">{'DocsLink'}</Code.Token>
           {'({ '}
-          <Code.Property>{'href'}</Code.Property>
+          <Code.Token kind="property">{'href'}</Code.Token>
           {', '}
-          <Code.Property>{'style'}</Code.Property>
+          <Code.Token kind="property">{'style'}</Code.Token>
           {' }) {'}
         </Code.Line>
         <Code.Line style={codeLineStyle}>
           {'  '}
-          <Code.Keyword>{'return'}</Code.Keyword>
+          <Code.Token kind="keyword">{'return'}</Code.Token>
           {' ('}
         </Code.Line>
         <Code.Line style={codeLineStyle}>{'    <a'}</Code.Line>
         <Code.Line style={codeLineStyle}>
           {'      '}
-          <Code.Property>{'href'}</Code.Property>
+          <Code.Token kind="property">{'href'}</Code.Token>
           {'={'}
-          <Code.Property>{'href'}</Code.Property>
+          <Code.Token kind="property">{'href'}</Code.Token>
           {'}'}
         </Code.Line>
         <Code.Line style={codeLineStyle} highlighted={after || 'previous'}>
           {'      '}
-          <Code.Property>{'style'}</Code.Property>
+          <Code.Token kind="property">{'style'}</Code.Token>
           {'={'}
-          <Code.Call>{'css'}</Code.Call>
+          <Code.Token kind="call">{'css'}</Code.Token>
           {'({ '}
-          <Code.StringLiteral>{"'--display'"}</Code.StringLiteral>
+          <Code.Token kind="string">{"'--display'"}</Code.Token>
           {': '}
-          <Code.StringLiteral>{"'inline-flex'"}</Code.StringLiteral>
+          <Code.Token kind="string">{"'inline-flex'"}</Code.Token>
           {' }, '}
-          <Code.Property>{'style'}</Code.Property>
+          <Code.Token kind="property">{'style'}</Code.Token>
           {')}'}
         </Code.Line>
         <Code.Line style={codeLineStyle}>{'    >'}</Code.Line>

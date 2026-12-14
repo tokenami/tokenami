@@ -115,7 +115,7 @@ function AliasEditor() {
         aria-label="Tokenami alias configuration"
       >
         <ConfigCode>
-          <Code.Property>{'aliases'}</Code.Property>
+          <Code.Token kind="property">{'aliases'}</Code.Token>
           {': {\n'}
           {logical ? (
             <Code.Line
@@ -132,11 +132,11 @@ function AliasEditor() {
               })}
             >
               {'    '}
-              <Code.Key>{"'padding-left'"}</Code.Key>
+              <Code.Token kind="key">{"'padding-left'"}</Code.Token>
               {': ['}
-              <Code.StringLiteral style={css({ '--tinyCard_before_content': "'\\A  '" })}>
+              <Code.Token kind="string" style={css({ '--tinyCard_before_content': "'\\A  '" })}>
                 {"'padding-inline-start'"}
-              </Code.StringLiteral>
+              </Code.Token>
               {'],'}
             </Code.Line>
           ) : (
@@ -187,26 +187,28 @@ function AliasEditor() {
         aria-label="Lesson component"
       >
         {'<'}
-        <Code.Tag>div</Code.Tag>{' '}
-        <Code.Property style={css({ '--tinyCard_before_content': "'\\A  '" })}>
+        <Code.Token kind="tag">div</Code.Token>{' '}
+        <Code.Token kind="property" style={css({ '--tinyCard_before_content': "'\\A  '" })}>
           {'style'}
-        </Code.Property>
+        </Code.Token>
         {'={'}
-        <Code.Call>{'css'}</Code.Call>
+        <Code.Token kind="call">{'css'}</Code.Token>
         {'({ '}
-        <Code.Key>{"'--padding-left'"}</Code.Key>
+        <Code.Token kind="key">{"'--padding-left'"}</Code.Token>
         {': '}
-        <Code.Number style={css({ '--color': 'var(--color_keyword)' })}>6</Code.Number>
+        <Code.Token kind="number" style={css({ '--color': 'var(--color_keyword)' })}>
+          6
+        </Code.Token>
         {' })}>\n  <'}
-        <Code.Tag>h3</Code.Tag>
+        <Code.Token kind="tag">h3</Code.Token>
         {'>{title}</'}
-        <Code.Tag>h3</Code.Tag>
+        <Code.Token kind="tag">h3</Code.Token>
         {'>\n  <'}
-        <Code.Tag>p</Code.Tag>
+        <Code.Token kind="tag">p</Code.Token>
         {'>{difficulty} · {folds}</'}
-        <Code.Tag>p</Code.Tag>
+        <Code.Token kind="tag">p</Code.Token>
         {'>\n</'}
-        <Code.Tag>div</Code.Tag>
+        <Code.Token kind="tag">div</Code.Token>
         {'>'}
       </Code.Root>
     </div>

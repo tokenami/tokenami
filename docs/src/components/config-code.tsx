@@ -10,23 +10,25 @@ export function ConfigCode({
 }) {
   return (
     <Code.Inline>
-      <Code.Keyword>import</Code.Keyword>
+      <Code.Token kind="keyword">import</Code.Token>
       {' { createConfig } '}
-      <Code.Keyword>from</Code.Keyword> <Code.StringLiteral>{"'@tokenami/css'"}</Code.StringLiteral>
+      <Code.Token kind="keyword">from</Code.Token>{' '}
+      <Code.Token kind="string">{"'@tokenami/css'"}</Code.Token>
       {'\n\n'}
-      <Code.Keyword>export default</Code.Keyword> <Code.Call>createConfig</Code.Call>
+      <Code.Token kind="keyword">export default</Code.Token>{' '}
+      <Code.Token kind="call">createConfig</Code.Token>
       {'({\n  '}
-      <Code.Property>include</Code.Property>
+      <Code.Token kind="property">include</Code.Token>
       {': ['}
-      <Code.StringLiteral>{"'./src/**/*.{ts,tsx}'"}</Code.StringLiteral>
+      <Code.Token kind="string">{"'./src/**/*.{ts,tsx}'"}</Code.Token>
       {'],\n  '}
-      <Code.Property>themeSelector</Code.Property>
+      <Code.Token kind="property">themeSelector</Code.Token>
       {': () => '}
-      <Code.StringLiteral>{"':root'"}</Code.StringLiteral>
+      <Code.Token kind="string">{"':root'"}</Code.Token>
       {',\n  '}
       {!hasTheme && (
         <>
-          <Code.Property>theme</Code.Property>
+          <Code.Token kind="property">theme</Code.Token>
           {': {},\n  '}
         </>
       )}

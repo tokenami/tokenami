@@ -191,9 +191,9 @@ export function Plain() {
         <Code.Root style={sourceBlockStyle}>
           <Code.Highlight>:not(:disabled)</Code.Highlight>
           {':hover {\n  color: '}
-          <Code.StringLiteral>{'coral'}</Code.StringLiteral>
+          <Code.Token kind="string">{'coral'}</Code.Token>
           {';\n}\n\n:focus {\n  color: '}
-          <Code.StringLiteral>{'plum'}</Code.StringLiteral>
+          <Code.Token kind="string">{'plum'}</Code.Token>
           {';\n}'}
         </Code.Root>
       </div>
@@ -249,34 +249,35 @@ export function Tokenami() {
         </div>
         <Code.Root style={sourceBlockStyle}>
           <ConfigCode>
-            <Code.Property>selectors</Code.Property>
+            <Code.Token kind="property">selectors</Code.Token>
             {': {\n    '}
-            <Code.Property>hover</Code.Property>
+            <Code.Token kind="property">hover</Code.Token>
             {': '}
-            <Code.StringLiteral>
+            <Code.Token kind="string">
               {"'&"}
               <Code.Highlight>:not(:disabled)</Code.Highlight>
               {":hover'"}
-            </Code.StringLiteral>
+            </Code.Token>
             {',\n    '}
-            <Code.Property>focus</Code.Property>
+            <Code.Token kind="property">focus</Code.Token>
             {': '}
-            <Code.StringLiteral>{"'&:focus'"}</Code.StringLiteral>
+            <Code.Token kind="string">{"'&:focus'"}</Code.Token>
             {',\n  },'}
           </ConfigCode>
           {'\n\n'}
           <Code.Inline>
-            <Code.Keyword>const</Code.Keyword> <Code.Property>menu</Code.Property>
+            <Code.Token kind="keyword">const</Code.Token>{' '}
+            <Code.Token kind="property">menu</Code.Token>
             {' = '}
-            <Code.Call>css</Code.Call>
+            <Code.Token kind="call">css</Code.Token>
             {'({\n  '}
-            <Code.Key>{"'--hover_color'"}</Code.Key>
+            <Code.Token kind="key">{"'--hover_color'"}</Code.Token>
             {': '}
-            <Code.StringLiteral>{"'coral'"}</Code.StringLiteral>
+            <Code.Token kind="string">{"'coral'"}</Code.Token>
             {',\n  '}
-            <Code.Key>{"'--focus_color'"}</Code.Key>
+            <Code.Token kind="key">{"'--focus_color'"}</Code.Token>
             {': '}
-            <Code.StringLiteral>{"'plum'"}</Code.StringLiteral>
+            <Code.Token kind="string">{"'plum'"}</Code.Token>
             {',\n})'}
           </Code.Inline>
         </Code.Root>

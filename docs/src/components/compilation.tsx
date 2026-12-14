@@ -33,25 +33,34 @@ export function Compilation() {
           <div style={row}>
             <dt style={source}>
               <Code.Inline style={snippet}>
-                <Code.Keyword>const</Code.Keyword> <Code.Variable>button</Code.Variable>
+                <Code.Token kind="keyword">const</Code.Token>{' '}
+                <Code.Token kind="variable">button</Code.Token>
                 {' = '}
-                <Code.Call>css.compose</Code.Call>
+                <Code.Token kind="call">css.compose</Code.Token>
                 {'({\n  '}
-                <Code.Key>'--display'</Code.Key>
+                <Code.Token kind="key">'--display'</Code.Token>
                 {': '}
-                <Code.StringLiteral style={value}>'inline-flex'</Code.StringLiteral>
+                <Code.Token kind="string" style={value}>
+                  'inline-flex'
+                </Code.Token>
                 {',\n  '}
-                <Code.Key>'--align-items'</Code.Key>
+                <Code.Token kind="key">'--align-items'</Code.Token>
                 {': '}
-                <Code.StringLiteral style={value}>'center'</Code.StringLiteral>
+                <Code.Token kind="string" style={value}>
+                  'center'
+                </Code.Token>
                 {',\n  '}
-                <Code.Key>'--padding'</Code.Key>
+                <Code.Token kind="key">'--padding'</Code.Token>
                 {': '}
-                <Code.Number style={{ '--color': 'var(--color_prop)' }}>4</Code.Number>
+                <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
+                  4
+                </Code.Token>
                 {',\n  '}
-                <Code.Key>'--hover_background'</Code.Key>
+                <Code.Token kind="key">'--hover_background'</Code.Token>
                 {': '}
-                <Code.StringLiteral style={value}>'var(--color_coral)'</Code.StringLiteral>
+                <Code.Token kind="string" style={value}>
+                  'var(--color_coral)'
+                </Code.Token>
                 {',\n})'}
               </Code.Inline>
             </dt>
@@ -68,25 +77,33 @@ export function Compilation() {
           <div style={row}>
             <dt style={source}>
               <Code.Inline style={snippet}>
-                <Code.Keyword>const</Code.Keyword> <Code.Variable>tight</Code.Variable>
+                <Code.Token kind="keyword">const</Code.Token>{' '}
+                <Code.Token kind="variable">tight</Code.Token>
                 {' = '}
-                <Code.Call>css</Code.Call>
+                <Code.Token kind="call">css</Code.Token>
                 {'({ '}
-                <Code.Key>'--gap'</Code.Key>
+                <Code.Token kind="key">'--gap'</Code.Token>
                 {': '}
-                <Code.Number style={{ '--color': 'var(--color_prop)' }}>2</Code.Number>
+                <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
+                  2
+                </Code.Token>
                 {' })\n\n'}
-                <Code.Keyword>const</Code.Keyword> <Code.Variable>container</Code.Variable>
+                <Code.Token kind="keyword">const</Code.Token>{' '}
+                <Code.Token kind="variable">container</Code.Token>
                 {' = '}
-                <Code.Call>css</Code.Call>
+                <Code.Token kind="call">css</Code.Token>
                 {'({\n  '}
-                <Code.Key>'--display'</Code.Key>
+                <Code.Token kind="key">'--display'</Code.Token>
                 {': '}
-                <Code.StringLiteral style={value}>'grid'</Code.StringLiteral>
+                <Code.Token kind="string" style={value}>
+                  'grid'
+                </Code.Token>
                 {',\n  '}
-                <Code.Key>'--gap'</Code.Key>
+                <Code.Token kind="key">'--gap'</Code.Token>
                 {': '}
-                <Code.Number style={{ '--color': 'var(--color_prop)' }}>4</Code.Number>
+                <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
+                  4
+                </Code.Token>
                 {',\n})'}
               </Code.Inline>
             </dt>
