@@ -6,17 +6,12 @@ export function Root({ className, style, ...props }: TokenamiStyle<ComponentProp
   return <section {...props} className={cn(className)} style={sx(style)} />
 }
 
+const section = css.compose({ '--padding': 'var(--space_section)' })
+
 export function Title({ className, style, ...props }: TokenamiStyle<ComponentProps<'h2'>>) {
   const [cn, sx] = title()
   return <h2 {...props} className={cn(className)} style={sx(style)} />
 }
-
-export function Description({ className, style, ...props }: TokenamiStyle<ComponentProps<'p'>>) {
-  const [cn, sx] = description()
-  return <p {...props} className={cn(className)} style={sx(style)} />
-}
-
-const section = css.compose({ '--padding': 'var(--space_section)' })
 
 const title = css.compose({
   '--margin': '0',
@@ -25,6 +20,11 @@ const title = css.compose({
   '--font-weight': 'var(--weight_medium)',
   '--letter-spacing': 'var(--tracking_title)',
 })
+
+export function Description({ className, style, ...props }: TokenamiStyle<ComponentProps<'p'>>) {
+  const [cn, sx] = description()
+  return <p {...props} className={cn(className)} style={sx(style)} />
+}
 
 const description = css.compose({
   '--margin': '0.9375rem 0 0',

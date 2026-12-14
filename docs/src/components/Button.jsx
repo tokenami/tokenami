@@ -1,5 +1,15 @@
 import { css } from '@tokenami/css'
 
+/** @param {import("@tokenami/css").TokenamiStyle<import("react").ComponentProps<"button">> & import("@tokenami/css").Variants<typeof button>} props */
+export function Button({ size, tone, children, style, className, ...props }) {
+  const [cn, sx] = button({ size, tone })
+  return (
+    <button type="button" {...props} className={cn(className)} style={sx(style)}>
+      {children}
+    </button>
+  )
+}
+
 const button = css.compose({
   '--display': 'inline-flex',
   '--white-space': 'nowrap',
@@ -24,13 +34,3 @@ const button = css.compose({
     },
   },
 })
-
-/** @param {import("@tokenami/css").TokenamiStyle<import("react").ComponentProps<"button">> & import("@tokenami/css").Variants<typeof button>} props */
-export function Button({ size, tone, children, style, className, ...props }) {
-  const [cn, sx] = button({ size, tone })
-  return (
-    <button type="button" {...props} className={cn(className)} style={sx(style)}>
-      {children}
-    </button>
-  )
-}

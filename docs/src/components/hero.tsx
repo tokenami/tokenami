@@ -235,6 +235,35 @@ function HeroIntro() {
   )
 }
 
+const action = css.compose({
+  '--text-decoration': 'none',
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--background-color': 'var(--color_coral)',
+  '--background-image': 'var(--gradient_sheen)',
+  '--color': 'var(--color_ink)',
+  '--height': '3.75rem',
+  '--justify-content': 'center',
+  '--border-radius': 'var(--radius_lg)',
+  '--border': 'var(--border_action)',
+  '--padding-block': 0,
+  '--padding-inline': 6,
+  '--font-size': 'var(--font-size_lg)',
+  '--letter-spacing': 'var(--tracking_button)',
+  '--font-weight': 'var(--weight_semibold)',
+  '--gap': 5,
+  '--hover_filter': 'brightness(1.07)',
+  '--compact_padding-inline': 4.25,
+  '--compact_gap': 3,
+  '--compact_font-size': 'var(--font-size_base)',
+  '--phone_height': '3.25rem',
+  '--phone_border-radius': 'var(--radius_sm)',
+  '--phone_font-size': 'var(--font-size_sm)',
+  '--phone_padding-inline': 3,
+  '--phone_gap': 2,
+  '--phone_width': '100%',
+})
+
 export function Frameworks({ children }: { children: ReactNode }) {
   return (
     <Tooltip.Provider delay={200}>
@@ -373,36 +402,6 @@ function HeroPalette() {
     </div>
   )
 }
-export { Hero as Root, HeroIntro as Intro, HeroPalette as Palette }
-
-const action = css.compose({
-  '--text-decoration': 'none',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--background-color': 'var(--color_coral)',
-  '--background-image': 'var(--gradient_sheen)',
-  '--color': 'var(--color_ink)',
-  '--height': '3.75rem',
-  '--justify-content': 'center',
-  '--border-radius': 'var(--radius_lg)',
-  '--border': 'var(--border_action)',
-  '--padding-block': 0,
-  '--padding-inline': 6,
-  '--font-size': 'var(--font-size_lg)',
-  '--letter-spacing': 'var(--tracking_button)',
-  '--font-weight': 'var(--weight_semibold)',
-  '--gap': 5,
-  '--hover_filter': 'brightness(1.07)',
-  '--compact_padding-inline': 4.25,
-  '--compact_gap': 3,
-  '--compact_font-size': 'var(--font-size_base)',
-  '--phone_height': '3.25rem',
-  '--phone_border-radius': 'var(--radius_sm)',
-  '--phone_font-size': 'var(--font-size_sm)',
-  '--phone_padding-inline': 3,
-  '--phone_gap': 2,
-  '--phone_width': '100%',
-})
 
 const swatch = css.compose({
   '--position': 'relative',
@@ -426,6 +425,8 @@ const swatch = css.compose({
     },
   },
 })
+
+export { Hero as Root, HeroIntro as Intro, HeroPalette as Palette }
 
 export function useInk() {
   return useRequiredContext(Context).ink

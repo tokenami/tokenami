@@ -221,6 +221,16 @@ function Editor({
   )
 }
 
+const editor = css.compose({
+  '--container-type': 'inline-size',
+  '--border-top': 'var(--border_panel)',
+  '--overflow': 'hidden',
+  '--min-width': '0',
+  '--background-color': 'var(--color_code)',
+  '--align-self': 'start',
+  '--desktop_align-self': 'stretch',
+})
+
 function Pick<T extends string>({
   label,
   value,
@@ -268,6 +278,11 @@ function Pick<T extends string>({
   )
 }
 
+function FoldingTitle({ className, style, ...props }: TokenamiStyle<ComponentProps<'h2'>>) {
+  const [cn, sx] = foldingTitle()
+  return <h2 {...props} className={cn(className)} style={sx(style)} />
+}
+
 const foldingTitle = css.compose({
   '--position': 'absolute',
   '--top': '83%',
@@ -289,9 +304,25 @@ const foldingTitle = css.compose({
   '--color': 'var(--color_paper)',
 })
 
-function FoldingTitle({ className, style, ...props }: TokenamiStyle<ComponentProps<'h2'>>) {
-  const [cn, sx] = foldingTitle()
-  return <h2 {...props} className={cn(className)} style={sx(style)} />
+function ResetButton({ className, style, ...props }: TokenamiStyle<ComponentProps<'button'>>) {
+  const [cn, sx] = resetButton()
+  return (
+    <button {...props} type="button" className={cn(className)} style={sx(style)}>
+      <svg
+        style={css({ '--width': '1rem', '--height': '1rem' })}
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 3v5h5M3 8a7.2 7.2 0 1 1 .1 4.5" />
+      </svg>
+      Reset
+    </button>
+  )
 }
 
 const resetButton = css.compose({
@@ -326,27 +357,6 @@ const resetButton = css.compose({
   '--smallPhone_padding-block': 1.5,
   '--smallPhone_padding-inline': 2.25,
 })
-
-function ResetButton({ className, style, ...props }: TokenamiStyle<ComponentProps<'button'>>) {
-  const [cn, sx] = resetButton()
-  return (
-    <button {...props} type="button" className={cn(className)} style={sx(style)}>
-      <svg
-        style={css({ '--width': '1rem', '--height': '1rem' })}
-        viewBox="0 0 20 20"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M3 3v5h5M3 8a7.2 7.2 0 1 1 .1 4.5" />
-      </svg>
-      Reset
-    </button>
-  )
-}
 
 const defaultMin = '2xl'
 const defaultMax = '6xl'
@@ -968,16 +978,6 @@ function FluidConfig() {
     </Code.Root>
   )
 }
-
-const editor = css.compose({
-  '--container-type': 'inline-size',
-  '--border-top': 'var(--border_panel)',
-  '--overflow': 'hidden',
-  '--min-width': '0',
-  '--background-color': 'var(--color_code)',
-  '--align-self': 'start',
-  '--desktop_align-self': 'stretch',
-})
 
 const demoHeaderStyle = css({
   '--gap': 5.5,

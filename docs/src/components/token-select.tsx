@@ -11,42 +11,6 @@ export function Trigger({ className, style, ...props }: PartProps<Select.Trigger
   return <Select.Trigger {...props} className={cn(className)} style={sx(style)} />
 }
 
-export function Positioner({ className, style, ...props }: PartProps<Select.Positioner.Props>) {
-  const [cn, sx] = positioner()
-  return (
-    <Select.Portal>
-      <Select.Positioner
-        alignItemWithTrigger={false}
-        sideOffset={6}
-        {...props}
-        className={cn(className)}
-        style={sx(style)}
-      />
-    </Select.Portal>
-  )
-}
-
-export function Popup({ children, className, style, ...props }: PartProps<Select.Popup.Props>) {
-  const [cn, sx] = popup()
-  return (
-    <Positioner style={{ '--z-index': 20 }}>
-      <Select.Popup {...props} className={cn(className)} style={sx(style)}>
-        <Select.List>{children}</Select.List>
-      </Select.Popup>
-    </Positioner>
-  )
-}
-
-export function Item({ children, className, style, ...props }: PartProps<Select.Item.Props>) {
-  const [cn, sx] = item()
-  return (
-    <Select.Item {...props} className={cn(className)} style={sx(style)}>
-      <Select.ItemText>{children}</Select.ItemText>
-      <Select.ItemIndicator>✓</Select.ItemIndicator>
-    </Select.Item>
-  )
-}
-
 const trigger = css.compose({
   '--cursor': 'pointer',
   '--after_content': "''",
@@ -80,7 +44,35 @@ const trigger = css.compose({
   '--align-items': 'center',
   '--position': 'relative',
 })
+
+export function Positioner({ className, style, ...props }: PartProps<Select.Positioner.Props>) {
+  const [cn, sx] = positioner()
+  return (
+    <Select.Portal>
+      <Select.Positioner
+        alignItemWithTrigger={false}
+        sideOffset={6}
+        {...props}
+        className={cn(className)}
+        style={sx(style)}
+      />
+    </Select.Portal>
+  )
+}
+
 const positioner = css.compose({ '--isolation': 'isolate' })
+
+export function Popup({ children, className, style, ...props }: PartProps<Select.Popup.Props>) {
+  const [cn, sx] = popup()
+  return (
+    <Positioner style={{ '--z-index': 20 }}>
+      <Select.Popup {...props} className={cn(className)} style={sx(style)}>
+        <Select.List>{children}</Select.List>
+      </Select.Popup>
+    </Positioner>
+  )
+}
+
 const popup = css.compose({
   '--background-color': 'var(--color_panel)',
   '--color': 'var(--color_paper)',
@@ -95,6 +87,17 @@ const popup = css.compose({
   '--max-height': 'var(--available-height)',
   '--overflow': 'auto',
 })
+
+export function Item({ children, className, style, ...props }: PartProps<Select.Item.Props>) {
+  const [cn, sx] = item()
+  return (
+    <Select.Item {...props} className={cn(className)} style={sx(style)}>
+      <Select.ItemText>{children}</Select.ItemText>
+      <Select.ItemIndicator>✓</Select.ItemIndicator>
+    </Select.Item>
+  )
+}
+
 const item = css.compose({
   '--highlight_background': 'var(--color_hover)',
   '--highlight_outline': 'var(--border_none)',

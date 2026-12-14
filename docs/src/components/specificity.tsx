@@ -64,6 +64,35 @@ function Menu({
     </button>
   )
 }
+
+const menu = css.compose({
+  '--font-size': 'var(--font-size_lg)',
+  '--font-weight': 'var(--weight_semibold)',
+  '--line-height': 'var(--leading_tight)',
+  '--background': 'var(--color_tile)',
+  '--border': 'var(--border_none)',
+  '--position': 'relative',
+  '--keyboardRing_content': "''",
+  '--keyboardRing_position': 'absolute',
+  '--keyboardRing_inset': '-0.4375rem',
+  '--keyboardRing_border': 'var(--border_demoMenuRing)',
+  '--keyboardRing_border-radius': 'var(--radius_menuRing)',
+  '--display': 'inline-flex',
+  '--align-items': 'center',
+  '--gap': 1.5,
+  '--padding-block': 3.75,
+  '--padding-inline': 6.75,
+  '--border-radius': 'var(--radius_lg)',
+  variants: {
+    tokenami: {
+      true: {
+        '--pointer_color': 'var(--color_demoHover)',
+        '--keyboard_color': 'var(--color_demoFocus)',
+      },
+    },
+  },
+})
+
 const status = (winner: string) =>
   css({
     '--color':
@@ -285,34 +314,6 @@ export function Tokenami() {
     </Panel>
   )
 }
-
-const menu = css.compose({
-  '--font-size': 'var(--font-size_lg)',
-  '--font-weight': 'var(--weight_semibold)',
-  '--line-height': 'var(--leading_tight)',
-  '--background': 'var(--color_tile)',
-  '--border': 'var(--border_none)',
-  '--position': 'relative',
-  '--keyboardRing_content': "''",
-  '--keyboardRing_position': 'absolute',
-  '--keyboardRing_inset': '-0.4375rem',
-  '--keyboardRing_border': 'var(--border_demoMenuRing)',
-  '--keyboardRing_border-radius': 'var(--radius_menuRing)',
-  '--display': 'inline-flex',
-  '--align-items': 'center',
-  '--gap': 1.5,
-  '--padding-block': 3.75,
-  '--padding-inline': 6.75,
-  '--border-radius': 'var(--radius_lg)',
-  variants: {
-    tokenami: {
-      true: {
-        '--pointer_color': 'var(--color_demoHover)',
-        '--keyboard_color': 'var(--color_demoFocus)',
-      },
-    },
-  },
-})
 
 const demoTitleStyle = css({
   '--font-size': 'var(--font-size_2xl)',

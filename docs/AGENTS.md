@@ -1,0 +1,9 @@
+# Tokenami docs
+
+Follow the styling conventions in [public/llms.txt](public/llms.txt) when editing the site or writing examples.
+
+- Define reusable styled components and compound parts with module-level `css.compose()` declarations immediately below their component functions. Prefer typed variants for recurring choices. Use one module-level React component with a variant prop instead of generating components in a factory.
+- Use `css()` for one-off layouts and utilities. Pass overrides directly to components that accept `TokenamiStyle`. Preserve caller overrides through `cn(className)` and `sx(style)`.
+- Check `.tokenami/tokenami.config.ts` for existing tokens and responsive selectors. Use themed border presets, colour and typography scales. Preserve intentional fluid type.
+- Use `Code.Token` with a `kind` prop for manually highlighted snippets and `Code.Source` for plain JSX source.
+- Run `pnpm typecheck` from this directory after changing styles or components. This runs TypeScript and `tokenami check`.

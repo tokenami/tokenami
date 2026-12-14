@@ -6,15 +6,6 @@ export function Root({ className, style, ...props }: TokenamiStyle<ComponentProp
   return <label {...props} className={cn(className)} style={sx(style)} />
 }
 
-export function Input({
-  className,
-  style,
-  ...props
-}: TokenamiStyle<Omit<ComponentProps<'input'>, 'type'>>) {
-  const [cn, sx] = input()
-  return <input {...props} type="checkbox" className={cn(className)} style={sx(style)} />
-}
-
 const label = css.compose({
   '--cursor': 'pointer',
   '--gap': 3,
@@ -23,6 +14,15 @@ const label = css.compose({
   '--flex-wrap': 'wrap',
   '--justify-content': 'space-between',
 })
+
+export function Input({
+  className,
+  style,
+  ...props
+}: TokenamiStyle<Omit<ComponentProps<'input'>, 'type'>>) {
+  const [cn, sx] = input()
+  return <input {...props} type="checkbox" className={cn(className)} style={sx(style)} />
+}
 
 const input = css.compose({
   '--width': '2rem',
