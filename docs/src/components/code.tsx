@@ -103,9 +103,9 @@ const kinds = [
   'number',
 ] as const satisfies readonly TokenKind[]
 const tokens =
-  /(?<key>'[^']*'(?=:))|(?<string>'[^']*'|"[^"]*")|(?<keyword>\b(?:import|from|const|return|export|function)\b)|(?<tag>(?<=<|<\/)\w+)|(?<property>[\w-]+(?=[:=]))|(?<call>\b\w+(?=\())|(?<variable>\b(?:size|tone|children|cn|sx|css|button)\b)|(?<number>\b\d+\b)/g
+  /(?<key>'[^']*'(?=:))|(?<string>'[^']*'|"[^"]*")|(?<keyword>\b(?:import|from|const|return|export|function|typeof|type(?![=]))\b)|(?<tag>(?<=<|<\/)\w+)|(?<property>[\w-]+(?=[:=]))|(?<call>\b(?:[A-Z]\w*|\w+(?=\()))|(?<variable>\b(?:size|tone|children|cn|sx|css|button)\b)|(?<number>\b\d+\b)/g
 
-// Lightweight highlighting for the JSX snippets used in the demos.
+// Lightweight highlighting for the TSX snippets used in the demos.
 export function Source({
   children,
   highlights = [],

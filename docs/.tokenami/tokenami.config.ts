@@ -17,7 +17,7 @@ const rem = (value: number) => `${value / 16}rem` as const
 const demoDots = `radial-gradient(${palette.ice(0.149)} 0.05625rem,${palette.transparent} 0.0625rem) center/1.3125rem 1.3125rem`
 
 export default createConfig({
-  include: ['./src/**/*.{tsx,ts,jsx}'],
+  include: ['./src/**/*.{tsx,ts}'],
   strict: true,
   grid: rem(4),
   themeSelector: () => ':root',

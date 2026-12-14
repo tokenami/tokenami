@@ -6,7 +6,7 @@ import { createContext, useEffect, useRef, useState, type ReactNode } from 'reac
 import { css } from '@/css'
 import { Panel } from './panel'
 import { pressedProps } from './pressed-props'
-import { Button } from './button.jsx'
+import { Button } from './button'
 
 type Size = 'lg' | 'sm'
 type Tone = 'coral' | 'mint'
@@ -206,7 +206,7 @@ export function ButtonCode({ children }: { children: ReactNode }) {
           >
             <path d="M6 3 1 9l5 6M18 3l5 6-5 6M14 0l-4 18" />
           </svg>
-          button.jsx
+          button.tsx
         </span>
       </div>
       <div style={css({ '--position': 'relative', '--background': 'var(--color_code)' })}>

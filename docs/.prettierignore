@@ -1,4 +1,4 @@
-src/components/button.jsx
+src/components/button.tsx
 src/app/tokenami.css
 .next/
 next-env.d.ts
