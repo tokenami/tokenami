@@ -7,7 +7,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { css } from '@/css'
 import { Panel } from './panel'
 import { pressedProps } from './pressed-props'
-import { Button } from './Button.jsx'
+import { Button } from './button.jsx'
 
 function useVariants() {
   const [size, setSize] = useState<'lg' | 'sm'>('lg'),
@@ -200,7 +200,7 @@ export function ButtonCode({ children }: { children: ReactNode }) {
           >
             <path d="M6 3 1 9l5 6M18 3l5 6-5 6M14 0l-4 18" />
           </svg>
-          Button.jsx
+          button.jsx
         </span>
       </div>
       <div style={css({ '--position': 'relative', '--background': 'var(--color_code)' })}>

@@ -1,6 +1,6 @@
 # Tokenami landing page
 
-This is a Next.js App Router project using React Server Components, TypeScript and a custom Tokenami theme. All artwork and the Geist font are local. See `public/geist-LICENSE.txt` for the font licence.
+This is a Next.js App Router project using React Server Components, TypeScript and a custom Tokenami theme. All artwork and the Geist font are local. See `public/geist-license.txt` for the font licence.
 
 ## Develop
 
@@ -27,7 +27,7 @@ The first command runs TypeScript and Tokenami's config checker. Next.js prerend
 
 - `src/app/layout.tsx` sets metadata, preloads Geist and imports the generated stylesheet.
 - `src/app/page.tsx` is a Server Component. It renders the page, including the artwork, navigation and footer. Interactive demos use client components in `src/components`.
-- `src/components/button-source.tsx` reads and highlights the source of the live `Button.jsx` component on the server. `variants.tsx` handles size, tone and code visibility in the browser.
+- `src/components/button-source.tsx` reads and highlights the source of the live `button.jsx` component on the server. `variants.tsx` handles size, tone and code visibility in the browser.
 - `.tokenami/tokenami.config.ts` defines the custom palette, grid, type scale, gradients, responsive rules, selectors and custom properties. The page uses `@tokenami/css` and the Tokenami CLI without a design system preset.
 - Components colocate their Tokenami styles with JSX using `css` and `css.compose`. Only document defaults and font registration belong in `globalStyles`.
 - `pnpm --filter @tokenami/docs build:css` regenerates `src/app/tokenami.css` automatically before development and production builds. If a change to an imported config module isn't picked up, restart the dev command.

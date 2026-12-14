@@ -292,7 +292,7 @@ export function Preview() {
             >
               <img
                 alt=""
-                src={'/' + name + '.svg'}
+                src={'/' + name.toLowerCase() + '.svg'}
                 style={css({
                   '--width': '68%',
                   '--max-width': '7rem',

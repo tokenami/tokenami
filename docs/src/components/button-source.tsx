@@ -5,7 +5,7 @@ import { ButtonCode, VariantLine } from './variants'
 
 // Highlight the same module that renders the preview, omitting its JSDoc.
 export async function ButtonSource() {
-  const source = await readFile(join(process.cwd(), 'src/components/Button.jsx'), 'utf8')
+  const source = await readFile(join(process.cwd(), 'src/components/button.jsx'), 'utf8')
   return (
     <ButtonCode>
       <Code.Source

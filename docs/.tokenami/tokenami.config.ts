@@ -1,6 +1,6 @@
 import { aliases } from '../src/aliases'
 import { createConfig } from '@tokenami/css'
-import { gradientColors, paperGlow } from '../src/gradientColors'
+import { gradientColors, paperGlow } from '../src/gradient-colors'
 
 const motion = '@media (prefers-reduced-motion: no-preference)'
 

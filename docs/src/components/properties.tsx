@@ -18,7 +18,7 @@ import {
 } from 'react'
 import { css } from '@/css'
 import { Panel } from './panel'
-import { gradientColors, paperGlow } from '../gradientColors'
+import { gradientColors, paperGlow } from '../gradient-colors'
 
 const sizes = {
   xl: 'var(--fluid-text-size_xl)',
