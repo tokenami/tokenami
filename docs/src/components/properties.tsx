@@ -125,8 +125,8 @@ function Editor({
         {tabs.map((title, i) => {
           return (
             <button
-              {...tab()}
               key={title}
+              {...tab()}
               role="tab"
               id={tabId(i)}
               aria-selected={index === i}
@@ -145,8 +145,8 @@ function Editor({
       </div>
       {[children, config].map((content, i) => (
         <div
+          key={tabs[i]}
           {...tabPanel()}
-          key={i}
           role="tabpanel"
           id={panelId(i)}
           aria-labelledby={tabId(i)}
@@ -255,9 +255,7 @@ function Pick<T extends string>({
   return (
     <TokenSelect.Root value={value} onValueChange={(v) => v && change(v)}>
       <TokenSelect.Trigger className={className} style={style} aria-label={label} title={label}>
-        {chip && (
-          <span aria-hidden="true" {...colorChip({ style: { '--background-color': chip } })} />
-        )}
+        {chip && <ColorChip color={chip} />}
         <span aria-hidden="true">{value}</span>
       </TokenSelect.Trigger>
       <TokenSelect.Popup>
@@ -269,6 +267,10 @@ function Pick<T extends string>({
       </TokenSelect.Popup>
     </TokenSelect.Root>
   )
+}
+
+function ColorChip({ color }: { color: TokenValue<'gradient-color'> }) {
+  return <span aria-hidden="true" {...colorChip({ style: { '--background-color': color } })} />
 }
 
 const colorChip = css.compose({
@@ -395,18 +397,47 @@ function Fluid() {
       id="fluid"
       aria-labelledby="fluid-type"
     >
-      <header {...demoHeader()}>
-        <h3 {...demoTitle()} id="fluid-type">
-          Fluid type
-        </h3>
-        <p {...description()}>
-          <span {...dragHint()}>Drag the divider to resize the preview. </span>
+      <DemoHeader>
+        <DemoTitle id="fluid-type">Fluid type</DemoTitle>
+        <Description>
+          <span {...css({ '--display': 'none', '--desktop_display': 'inline' })}>
+            Drag the divider to resize the preview.{' '}
+          </span>
           Set the type range in the code.
-        </p>
-      </header>
-      <div {...fluidPreview()}>
+        </Description>
+      </DemoHeader>
+      <div
+        {...css({
+          '--background': 'var(--gradient_demoNight)',
+          '--isolation': 'isolate',
+          '--width': '100%',
+          '--aspect-ratio': '500/324',
+          '--position': 'relative',
+          '--overflow': 'hidden',
+          '--box-shadow': '0 0.0625rem var(--color_line),0 -0.0625rem var(--color_line)',
+          '--container-type': 'inline-size',
+          '--desktop_height': '100%',
+          '--desktop_aspect-ratio': 'auto',
+          '--desktop_min-height': '0',
+        })}
+      >
         <PaperGlow />
-        <img {...crane()} alt="" src="/paper-crane.svg" />
+        <img
+          {...css({
+            '--position': 'absolute',
+            '--inset': '0',
+            '--width': '100%',
+            '--height': 'auto',
+            '--desktop_height': '100%',
+            '--desktop_width': 'auto',
+            '--desktop_max-width': 'none',
+            '--desktop_left': '50%',
+            '--desktop_transform': 'translateX(-50%)',
+            '--desktop_overflow': 'visible',
+          })}
+          alt=""
+          src="/paper-crane.svg"
+        />
         <FoldingTitle
           ref={heading}
           style={{
@@ -426,12 +457,34 @@ function Fluid() {
             setSplit(0.5)
           }}
         />
-        <div {...measurement()} data-readout="" aria-hidden="true">
+        <div
+          {...css({
+            '--display': 'none',
+            '--desktop_display': 'block',
+            '--desktop_position': 'absolute',
+            '--desktop_top': '0.875rem',
+            '--desktop_left': '0.875rem',
+            '--desktop_border-radius': 'var(--radius_sm)',
+            '--desktop_padding-block': 2,
+            '--desktop_padding-inline': 2.75,
+            '--desktop_background': 'var(--color_demoReadout)',
+            '--desktop_border': 'var(--border_demoOverlay)',
+            '--desktop_color': 'var(--color_paper)',
+            '--font-family': 'var(--font_mono)',
+            '--font-size': 'var(--font-size_xs)',
+            '--line-height': 'var(--leading_snug)',
+            '--desktop_opacity': '0',
+            '--desktop_resizing_opacity': '1',
+            '--desktop_pointer-events': 'none',
+          })}
+          data-readout=""
+          aria-hidden="true"
+        >
           {width}px → {px}px
         </div>
       </div>
       <Editor file="type" name="Heading.tsx" config={<FluidConfig />}>
-        <Code.Root {...fluidSource()}>
+        <FluidSource>
           {'<'}
           <Code.Token kind="tag">h2</Code.Token>
           {' {...'}
@@ -472,10 +525,14 @@ function Fluid() {
           {',\n})}>\n  Crane folding\n</'}
           <Code.Token kind="tag">h2</Code.Token>
           {'>'}
-        </Code.Root>
+        </FluidSource>
       </Editor>
     </Panel>
   )
+}
+
+function DemoHeader({ children }: { children: React.ReactNode }) {
+  return <header {...demoHeader()}>{children}</header>
 }
 
 const demoHeader = css.compose({
@@ -485,6 +542,10 @@ const demoHeader = css.compose({
   '--desktop_container-type': 'inline-size',
   '--desktop_padding': 'var(--space_demoHeaderInsetDesktop)',
 })
+
+function DemoTitle(props: TokenamiStyle<React.ComponentProps<'h3'>>) {
+  return <h3 {...demoTitle(props)} />
+}
 
 const demoTitle = css.compose({
   '--font-size': 'var(--font-size_2xl)',
@@ -501,6 +562,10 @@ const demoTitle = css.compose({
   '--gap': 3,
 })
 
+function Description({ children }: { children: React.ReactNode }) {
+  return <p {...description()}>{children}</p>
+}
+
 const description = css.compose({
   '--margin': '0.4375rem 0 0',
   '--color': 'var(--color_dim)',
@@ -512,54 +577,9 @@ const description = css.compose({
   '--smallCard_letter-spacing': 'var(--tracking_button)',
 })
 
-const dragHint = css.compose({ '--display': 'none', '--desktop_display': 'inline' })
-
-const fluidPreview = css.compose({
-  '--background': 'var(--gradient_demoNight)',
-  '--isolation': 'isolate',
-  '--width': '100%',
-  '--aspect-ratio': '500/324',
-  '--position': 'relative',
-  '--overflow': 'hidden',
-  '--box-shadow': '0 0.0625rem var(--color_line),0 -0.0625rem var(--color_line)',
-  '--container-type': 'inline-size',
-  '--desktop_height': '100%',
-  '--desktop_aspect-ratio': 'auto',
-  '--desktop_min-height': '0',
-})
-
-const crane = css.compose({
-  '--position': 'absolute',
-  '--inset': '0',
-  '--width': '100%',
-  '--height': 'auto',
-  '--desktop_height': '100%',
-  '--desktop_width': 'auto',
-  '--desktop_max-width': 'none',
-  '--desktop_left': '50%',
-  '--desktop_transform': 'translateX(-50%)',
-  '--desktop_overflow': 'visible',
-})
-
-const measurement = css.compose({
-  '--display': 'none',
-  '--desktop_display': 'block',
-  '--desktop_position': 'absolute',
-  '--desktop_top': '0.875rem',
-  '--desktop_left': '0.875rem',
-  '--desktop_border-radius': 'var(--radius_sm)',
-  '--desktop_padding-block': 2,
-  '--desktop_padding-inline': 2.75,
-  '--desktop_background': 'var(--color_demoReadout)',
-  '--desktop_border': 'var(--border_demoOverlay)',
-  '--desktop_color': 'var(--color_paper)',
-  '--font-family': 'var(--font_mono)',
-  '--font-size': 'var(--font-size_xs)',
-  '--line-height': 'var(--leading_snug)',
-  '--desktop_opacity': '0',
-  '--desktop_resizing_opacity': '1',
-  '--desktop_pointer-events': 'none',
-})
+function FluidSource({ children }: { children: React.ReactNode }) {
+  return <Code.Root {...fluidSource()}>{children}</Code.Root>
+}
 
 const fluidSource = css.compose({
   '--font-size': 'var(--font-size_demoMobileSnippet)',
@@ -601,19 +621,44 @@ function Boat() {
       id="gradients"
       aria-labelledby="gradient-stops"
     >
-      <header {...demoHeader()}>
-        <h3 {...demoTitle()} id="gradient-stops">
-          Gradient stops
-        </h3>
-        <p {...description()}>Choose a colour for each stop in the code.</p>
-      </header>
-      <div {...boatPreview()}>
-        <div {...boatCanvas()}>
+      <DemoHeader>
+        <DemoTitle id="gradient-stops">Gradient stops</DemoTitle>
+        <Description>Choose a colour for each stop in the code.</Description>
+      </DemoHeader>
+      <div
+        {...css({
+          '--position': 'relative',
+          '--desktop_height': '100%',
+          '--desktop_aspect-ratio': 'auto',
+          '--desktop_min-height': '0',
+        })}
+      >
+        <div
+          {...css({
+            '--width': '100%',
+            '--aspect-ratio': '500/324',
+            '--position': 'relative',
+            '--overflow': 'hidden',
+            '--box-shadow': '0 0.0625rem var(--color_line),0 -0.0625rem var(--color_line)',
+            '--desktop_height': '100%',
+            '--desktop_aspect-ratio': 'auto',
+            '--desktop_min-height': '0',
+            '--background': 'var(--gradient_demoNight)',
+            '--container-type': 'inline-size',
+          })}
+        >
           <PaperGlow palette={palette} />
           <img
             alt="A folded paper boat against a three-stop gradient"
             src="/sail.svg"
-            {...boatImage()}
+            {...css({
+              '--display': 'block',
+              '--width': '100%',
+              '--height': '86%',
+              '--top': '2%',
+              '--object-fit': 'contain',
+              '--position': 'relative',
+            })}
           />
           <FoldingTitle>Boat folding</FoldingTitle>
         </div>
@@ -627,16 +672,16 @@ function Boat() {
         name="Boat.tsx"
         file="boat"
         config={
-          <Code.Root {...boatSource()}>
+          <BoatSource>
             <ConfigCode hasTheme>
               <Code.Token kind="property">customProperties</Code.Token>
               {': {\n'}
               {stops.map((k) => (
-                <span {...(active === k ? configHighlight() : {})} key={k}>
+                <ConfigHighlight key={k} active={active === k}>
                   {"    'gradient-" + k + "': ["}
                   <Code.Token kind="string">'gradient-color'</Code.Token>
                   {'],\n'}
-                </span>
+                </ConfigHighlight>
               ))}
               {'  },\n  '}
               <Code.Token kind="property">theme</Code.Token>
@@ -646,12 +691,12 @@ function Boat() {
               {gradientNames.map((name) => (
                 <Fragment key={name}>
                   {'      '}
-                  <span {...(active && name === palette[active] ? configHighlight() : {})}>
+                  <ConfigHighlight active={!!active && name === palette[active]}>
                     <Code.Token kind="property">{name}</Code.Token>
                     {': '}
                     <Code.Token kind="string">'{gradientColors[name]}'</Code.Token>,
-                  </span>{' '}
-                  <span {...colorChip({ style: { '--background-color': colors[name] } })} />
+                  </ConfigHighlight>{' '}
+                  <ColorChip color={colors[name]} />
                   {'\n'}
                 </Fragment>
               ))}
@@ -678,10 +723,10 @@ function Boat() {
               <Code.Token kind="string">'gradient'</Code.Token>
               {'] }'}
             </ConfigCode>
-          </Code.Root>
+          </BoatSource>
         }
       >
-        <Code.Root {...boatSource()}>
+        <BoatSource>
           {'<'}
           <Code.Token kind="tag">div</Code.Token>
           {' {...'}
@@ -720,10 +765,14 @@ function Boat() {
             </Fragment>
           ))}
           {'})} />'}
-        </Code.Root>
+        </BoatSource>
       </Editor>
     </Panel>
   )
+}
+
+function ConfigHighlight({ active, children }: { active: boolean; children: ReactNode }) {
+  return <span {...(active ? configHighlight() : {})}>{children}</span>
 }
 
 const configHighlight = css.compose({
@@ -736,34 +785,9 @@ const configHighlight = css.compose({
   '--border-radius': 'var(--radius_demoChange)',
 })
 
-const boatPreview = css.compose({
-  '--position': 'relative',
-  '--desktop_height': '100%',
-  '--desktop_aspect-ratio': 'auto',
-  '--desktop_min-height': '0',
-})
-
-const boatCanvas = css.compose({
-  '--width': '100%',
-  '--aspect-ratio': '500/324',
-  '--position': 'relative',
-  '--overflow': 'hidden',
-  '--box-shadow': '0 0.0625rem var(--color_line),0 -0.0625rem var(--color_line)',
-  '--desktop_height': '100%',
-  '--desktop_aspect-ratio': 'auto',
-  '--desktop_min-height': '0',
-  '--background': 'var(--gradient_demoNight)',
-  '--container-type': 'inline-size',
-})
-
-const boatImage = css.compose({
-  '--display': 'block',
-  '--width': '100%',
-  '--height': '86%',
-  '--top': '2%',
-  '--object-fit': 'contain',
-  '--position': 'relative',
-})
+function BoatSource({ children }: { children: React.ReactNode }) {
+  return <Code.Root {...boatSource()}>{children}</Code.Root>
+}
 
 const boatSource = css.compose({
   '--padding': 'var(--space_demoCodeInset)',
@@ -820,7 +844,24 @@ export function Properties({ children }: { children: ReactNode }) {
       </header>
       <div
         data-resizable=""
-        {...panels({ style: { '--desktop_grid-template-columns': left + ' 2.375rem 1fr' } })}
+        {...css({
+          '--display': 'grid',
+          '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
+          '--gap': 5.5,
+          '--margin-top': 'var(--space_demoCards)',
+          '--align-items': 'start',
+          '--position': 'relative',
+          '--isolation': 'isolate',
+          '--desktop_grid-template-rows': 'auto min(27.15vw,24.4375rem) auto',
+          '--desktop_gap': 0,
+          '--desktop_dragging_user-select': 'none',
+          '--desktop_dragging_cursor': 'col-resize',
+          '--tablet_grid-template-columns': '100%',
+          '--tablet_gap': 6,
+          '--tablet_max-width': '40rem',
+          '--tablet_margin-inline': 'auto',
+          '--desktop_grid-template-columns': left + ' 2.375rem 1fr',
+        })}
       >
         <Context.Provider value={{ split, setSplit, width }}>{children}</Context.Provider>{' '}
       </div>
@@ -834,24 +875,6 @@ const propertiesHeader = css.compose({
   '--max-width': '68.75rem',
   '--margin': 'auto',
   '--tablet_text-align': 'left',
-})
-
-const panels = css.compose({
-  '--display': 'grid',
-  '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-  '--gap': 5.5,
-  '--margin-top': 'var(--space_demoCards)',
-  '--align-items': 'start',
-  '--position': 'relative',
-  '--isolation': 'isolate',
-  '--desktop_grid-template-rows': 'auto min(27.15vw,24.4375rem) auto',
-  '--desktop_gap': 0,
-  '--desktop_dragging_user-select': 'none',
-  '--desktop_dragging_cursor': 'col-resize',
-  '--tablet_grid-template-columns': '100%',
-  '--tablet_gap': 6,
-  '--tablet_max-width': '40rem',
-  '--tablet_margin-inline': 'auto',
 })
 
 function Divider() {
@@ -888,7 +911,30 @@ function Divider() {
 
   return (
     <div
-      {...divider()}
+      {...css({
+        '--display': 'none',
+        '--desktop_grid-column': '2',
+        '--desktop_grid-row': '1/4',
+        '--desktop_align-self': 'stretch',
+        '--desktop_position': 'relative',
+        '--desktop_display': 'grid',
+        '--desktop_place-items': 'center',
+        '--desktop_cursor': 'col-resize',
+        '--desktop_touch-action': 'none',
+        '--desktop_user-select': 'none',
+        '--desktop_outline': 'var(--border_none)',
+        '--desktop_z-index': '2',
+        '--desktop_before_content': "''",
+        '--desktop_before_position': 'absolute',
+        '--desktop_before_inset': '0 auto',
+        '--desktop_before_width': '0.0625rem',
+        '--desktop_before_background': 'var(--gradient_demoDivider)',
+        '--desktop_focusHandle_outline': 'var(--border_focusPeach)',
+        '--desktop_focusHandle_outline-offset': '0.1875rem',
+        '--desktop_handle_color': 'var(--color_night)',
+        '--desktop_handle_background': 'var(--color_coral)',
+        '--desktop_handle_border-color': 'var(--color_peach)',
+      })}
       role="separator"
       data-resize-handle=""
       tabIndex={0}
@@ -914,9 +960,23 @@ function Divider() {
       onDoubleClick={() => setSplit(0.5)}
       onKeyDown={keyDown}
     >
-      <span {...grip()} aria-hidden="true">
+      <span
+        {...css({
+          '--desktop_position': 'relative',
+          '--desktop_display': 'grid',
+          '--desktop_place-items': 'center',
+          '--desktop_width': '2rem',
+          '--desktop_height': '3rem',
+          '--desktop_border-radius': 'var(--radius_lg)',
+          '--desktop_border': 'var(--border_demoControl)',
+          '--desktop_color': 'var(--color_peach)',
+          '--desktop_background': 'var(--color_tile)',
+          '--desktop_box-shadow': '0 0.1875rem 0.75rem #080b164d',
+        })}
+        aria-hidden="true"
+      >
         <svg
-          {...gripIcon()}
+          {...css({ '--desktop_width': '1.625rem', '--desktop_height': '1.625rem' })}
           viewBox="0 0 28 28"
           fill="none"
           stroke="currentColor"
@@ -931,50 +991,10 @@ function Divider() {
   )
 }
 
-const divider = css.compose({
-  '--display': 'none',
-  '--desktop_grid-column': '2',
-  '--desktop_grid-row': '1/4',
-  '--desktop_align-self': 'stretch',
-  '--desktop_position': 'relative',
-  '--desktop_display': 'grid',
-  '--desktop_place-items': 'center',
-  '--desktop_cursor': 'col-resize',
-  '--desktop_touch-action': 'none',
-  '--desktop_user-select': 'none',
-  '--desktop_outline': 'var(--border_none)',
-  '--desktop_z-index': '2',
-  '--desktop_before_content': "''",
-  '--desktop_before_position': 'absolute',
-  '--desktop_before_inset': '0 auto',
-  '--desktop_before_width': '0.0625rem',
-  '--desktop_before_background': 'var(--gradient_demoDivider)',
-  '--desktop_focusHandle_outline': 'var(--border_focusPeach)',
-  '--desktop_focusHandle_outline-offset': '0.1875rem',
-  '--desktop_handle_color': 'var(--color_night)',
-  '--desktop_handle_background': 'var(--color_coral)',
-  '--desktop_handle_border-color': 'var(--color_peach)',
-})
-
-const grip = css.compose({
-  '--desktop_position': 'relative',
-  '--desktop_display': 'grid',
-  '--desktop_place-items': 'center',
-  '--desktop_width': '2rem',
-  '--desktop_height': '3rem',
-  '--desktop_border-radius': 'var(--radius_lg)',
-  '--desktop_border': 'var(--border_demoControl)',
-  '--desktop_color': 'var(--color_peach)',
-  '--desktop_background': 'var(--color_tile)',
-  '--desktop_box-shadow': '0 0.1875rem 0.75rem #080b164d',
-})
-
-const gripIcon = css.compose({ '--desktop_width': '1.625rem', '--desktop_height': '1.625rem' })
-
 export { Properties as Root, Fluid, Divider, Boat }
 function FluidConfig() {
   return (
-    <Code.Root {...fluidSource()}>
+    <FluidSource>
       <ConfigCode hasTheme>
         <Code.Token kind="property">{'customProperties'}</Code.Token>
         {': {\n    '}
@@ -1019,6 +1039,6 @@ function FluidConfig() {
         </Code.Token>
         {',\n    },\n  },'}
       </ConfigCode>
-    </Code.Root>
+    </FluidSource>
   )
 }

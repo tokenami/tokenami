@@ -38,7 +38,7 @@ describe('sheet', () => {
           '--size',
           '--count',
         ],
-        propertySets: [],
+        utilities: [],
         values: [],
         composeBlocks: {},
       },
@@ -63,7 +63,7 @@ describe('sheet', () => {
       },
       tokens: {
         properties: ['--height', '--hover_height', '--z-index'],
-        propertySets: [],
+        utilities: [],
         values: [],
         composeBlocks: {
           '.numeric': { '--height': 4, '--hover_height': '2', '--z-index': 3 } as any,
@@ -86,7 +86,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--color'],
-        propertySets: [['--color']],
+        utilities: ['--color'],
         values: ['var(--color_accent)'],
         composeBlocks: {},
       },
@@ -120,7 +120,7 @@ describe('sheet', () => {
       },
       tokens: {
         properties: ['--background-image'],
-        propertySets: [],
+        utilities: [],
         values: ['var(--gradient_to-b)'],
         composeBlocks: {},
       },
@@ -138,7 +138,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--hover_background-color', '--background-color'],
-        propertySets: [],
+        utilities: [],
         values: ['var(--color_accent)'],
         composeBlocks: {
           '.tk-parent': {
@@ -165,7 +165,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--height', '--hover_height'],
-        propertySets: [],
+        utilities: [],
         values: [],
         composeBlocks: {
           '.tk-parent': {
@@ -197,7 +197,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--focus_color', '--hover_color'],
-        propertySets: [['--focus_color', '--hover_color']],
+        utilities: ['--focus_color', '--hover_color'],
         values: [],
         composeBlocks: {},
       },
@@ -206,7 +206,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--hover_color', '--focus_color'],
-        propertySets: [['--hover_color', '--focus_color']],
+        utilities: ['--hover_color', '--focus_color'],
         values: [],
         composeBlocks: {},
       },
@@ -224,7 +224,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--hover_color', '--{&:hover}_color'],
-        propertySets: [['--hover_color', '--{&:hover}_color']],
+        utilities: ['--hover_color', '--{&:hover}_color'],
         values: [],
         composeBlocks: {},
       },
@@ -233,7 +233,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--{&:hover}_color', '--hover_color'],
-        propertySets: [['--{&:hover}_color', '--hover_color']],
+        utilities: ['--{&:hover}_color', '--hover_color'],
         values: [],
         composeBlocks: {},
       },
@@ -251,7 +251,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--{&:focus}_color', '--{&:hover}_color'],
-        propertySets: [['--{&:focus}_color', '--{&:hover}_color']],
+        utilities: ['--{&:focus}_color', '--{&:hover}_color'],
         values: [],
         composeBlocks: {},
       },
@@ -260,7 +260,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--{&:hover}_color', '--{&:focus}_color'],
-        propertySets: [['--{&:hover}_color', '--{&:focus}_color']],
+        utilities: ['--{&:hover}_color', '--{&:focus}_color'],
         values: [],
         composeBlocks: {},
       },

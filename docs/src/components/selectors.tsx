@@ -47,11 +47,22 @@ export function Editor() {
   const [group, setGroup] = useRequiredContext(Context)
 
   return (
-    <div {...editor()}>
-      <div {...fileHeading()}>
-        <div {...fileLabel()}>
+    <div
+      {...css({
+        '--border-right': 'var(--border_panel)',
+        '--background': 'var(--color_panel)',
+        '--tablet_border': 'var(--border_none)',
+        '--tablet_border-bottom': 'var(--border_demoDivider)',
+      })}
+    >
+      <FileHeading>
+        <FileLabel>
           <svg
-            {...fileIcon()}
+            {...css({
+              '--width': '1.375rem',
+              '--height': '1.25rem',
+              '--smallPhone_display': 'none',
+            })}
             width="22"
             height="20"
             viewBox="0 0 22 20"
@@ -63,7 +74,7 @@ export function Editor() {
             <path d="M6 5 1 10l5 5M16 5l5 5-5 5M13 2 9 18" />
           </svg>
           tokenami.config.ts
-        </div>
+        </FileLabel>
         <Switch.Root
           style={{
             '--font-size': 'var(--font-size_sm)',
@@ -74,9 +85,20 @@ export function Editor() {
           <Switch.Input checked={group} onChange={(e) => setGroup(e.target.checked)} />
           Include focus
         </Switch.Root>
-      </div>
-      <div {...sourcePane()}>
-        <Code.Root {...selectorSource()}>
+      </FileHeading>
+      <div
+        {...css({
+          '--padding': 'var(--space_demoKeyboardBodyInset)',
+          '--background': 'var(--color_panel)',
+          '--compact_padding-block': 6.25,
+          '--compact_padding-inline': 4,
+          '--tablet_padding-block': 5.5,
+          '--tablet_padding-inline': 5.5,
+          '--smallPhone_padding-block': 4.5,
+          '--smallPhone_padding-inline': 3.25,
+        })}
+      >
+        <SelectorSource>
           <ConfigCode>
             <Code.Token kind="property" style={focusTextStyle}>
               {'selectors'}
@@ -89,9 +111,19 @@ export function Editor() {
             </Code.Token>
             {',\n  }'}
           </ConfigCode>
-        </Code.Root>
-        <div {...separator()}>DownloadLink.tsx</div>
-        <Code.Root {...selectorSource({ example: true })}>
+        </SelectorSource>
+        <div
+          {...css({
+            '--font-size': 'var(--font-size_sm)',
+            '--color': 'var(--color_subtle)',
+            '--border-top': 'var(--border_panel)',
+            '--padding': 'var(--space_demoUsageLabelInset)',
+            '--margin-top': 7,
+          })}
+        >
+          DownloadLink.tsx
+        </div>
+        <SelectorSource example>
           {'<'}
           <Code.Token kind="tag">a</Code.Token> <Code.Token kind="property">href</Code.Token>
           {'={url} {...'}
@@ -105,18 +137,15 @@ export function Editor() {
           {": 'var(--color_night)',\n})}>\n  Download\n</"}
           <Code.Token kind="tag">a</Code.Token>
           {'>'}
-        </Code.Root>
+        </SelectorSource>
       </div>
     </div>
   )
 }
 
-const editor = css.compose({
-  '--border-right': 'var(--border_panel)',
-  '--background': 'var(--color_panel)',
-  '--tablet_border': 'var(--border_none)',
-  '--tablet_border-bottom': 'var(--border_demoDivider)',
-})
+function FileHeading({ children }: { children: React.ReactNode }) {
+  return <div {...fileHeading()}>{children}</div>
+}
 
 const fileHeading = css.compose({
   '--padding-block': 3.25,
@@ -141,6 +170,10 @@ const fileHeading = css.compose({
   '--smallPhone_padding-inline': 3,
 })
 
+function FileLabel({ children }: { children: React.ReactNode }) {
+  return <div {...fileLabel()}>{children}</div>
+}
+
 const fileLabel = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
@@ -148,22 +181,9 @@ const fileLabel = css.compose({
   '--smallPhone_gap': 1.5,
 })
 
-const fileIcon = css.compose({
-  '--width': '1.375rem',
-  '--height': '1.25rem',
-  '--smallPhone_display': 'none',
-})
-
-const sourcePane = css.compose({
-  '--padding': 'var(--space_demoKeyboardBodyInset)',
-  '--background': 'var(--color_panel)',
-  '--compact_padding-block': 6.25,
-  '--compact_padding-inline': 4,
-  '--tablet_padding-block': 5.5,
-  '--tablet_padding-inline': 5.5,
-  '--smallPhone_padding-block': 4.5,
-  '--smallPhone_padding-inline': 3.25,
-})
+function SelectorSource({ example, children }: React.PropsWithChildren<{ example?: boolean }>) {
+  return <Code.Root {...selectorSource({ example })}>{children}</Code.Root>
+}
 
 const selectorSource = css.compose({
   variants: { example: { true: { '--min-height': '6.8em' } } },
@@ -179,14 +199,6 @@ const selectorSource = css.compose({
   '--tablet_padding-inline': 3.5,
   '--tablet_min-height': 'auto',
   '--smallPhone_font-size': 'var(--font-size_xs)',
-})
-
-const separator = css.compose({
-  '--font-size': 'var(--font-size_sm)',
-  '--color': 'var(--color_subtle)',
-  '--border-top': 'var(--border_panel)',
-  '--padding': 'var(--space_demoUsageLabelInset)',
-  '--margin-top': 7,
 })
 
 export function Preview() {
@@ -205,25 +217,80 @@ export function Preview() {
   }
 
   return (
-    <div {...previewPane()}>
-      <div {...fileHeading()}>
-        <div {...fileLabel()}>
-          <i {...liveDot()}></i>
+    <div {...css({ '--display': 'flex', '--flex-direction': 'column' })}>
+      <FileHeading>
+        <FileLabel>
+          <i
+            {...css({
+              '--height': '0.5rem',
+              '--width': '0.5rem',
+              '--border-radius': 'var(--radius_round)',
+              '--background': 'var(--color_mint)',
+            })}
+          ></i>
           Live preview
-        </div>
+        </FileLabel>
         <button
           type="button"
           aria-label="Next link (Tab)"
           aria-controls="origami-links"
           onClick={focusNextLink}
-          {...focusButton()}
+          {...css({
+            '--display': 'none',
+            '--tablet_display': 'inline-flex',
+            '--touch_display': 'inline-flex',
+            '--align-items': 'center',
+            '--gap': 2,
+            '--padding-inline': 3,
+            '--min-height': '2.5rem',
+            '--smallPhone_padding-inline': 2,
+            '--background': 'var(--color_tile)',
+            '--hover_background': 'var(--color_hover)',
+            '--border': 'var(--border_panel)',
+            '--color': 'var(--color_paper)',
+          })}
         >
           Next
-          <kbd {...keyCap()}>Tab ⇥</kbd>
+          <kbd
+            {...css({
+              '--compact_font-size': 'var(--font-size_sm)',
+              '--smallPhone_font-size': 'var(--font-size_sm)',
+              '--font-size': 'var(--font-size_xs)',
+              '--border': 'var(--border_demoControl)',
+              '--border-radius': 'var(--radius_2xs)',
+              '--padding-inline': 1.5,
+              '--padding-block': 0.75,
+            })}
+          >
+            Tab ⇥
+          </kbd>
         </button>
-      </div>
-      <div {...canvas()}>
-        <nav ref={links} id="origami-links" aria-label="Origami demo links" {...linkList()}>
+      </FileHeading>
+      <div
+        {...css({
+          '--display': 'flex',
+          '--flex-direction': 'column',
+          '--justify-content': 'center',
+          '--align-items': 'center',
+          '--padding': 'var(--space_demoKeyboardSurfaceInset)',
+          '--flex': '1',
+          '--background': 'var(--gradient_demoDots)',
+          '--compact_padding-block': 8,
+          '--compact_padding-inline': 5,
+          '--smallPhone_padding-inline': 3.5,
+        })}
+      >
+        <nav
+          ref={links}
+          id="origami-links"
+          aria-label="Origami demo links"
+          {...css({
+            '--width': 'min(100%,32.5rem)',
+            '--display': 'grid',
+            '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
+            '--gap': 'var(--space_demoDownloads)',
+          })}
+        >
           {folds.map(({ name, accent }) => (
             <a
               key={name}
@@ -264,60 +331,6 @@ export function Preview() {
     </div>
   )
 }
-
-const previewPane = css.compose({ '--display': 'flex', '--flex-direction': 'column' })
-
-const liveDot = css.compose({
-  '--height': '0.5rem',
-  '--width': '0.5rem',
-  '--border-radius': 'var(--radius_round)',
-  '--background': 'var(--color_mint)',
-})
-
-const focusButton = css.compose({
-  '--display': 'none',
-  '--tablet_display': 'inline-flex',
-  '--touch_display': 'inline-flex',
-  '--align-items': 'center',
-  '--gap': 2,
-  '--padding-inline': 3,
-  '--min-height': '2.5rem',
-  '--smallPhone_padding-inline': 2,
-  '--background': 'var(--color_tile)',
-  '--hover_background': 'var(--color_hover)',
-  '--border': 'var(--border_panel)',
-  '--color': 'var(--color_paper)',
-})
-
-const keyCap = css.compose({
-  '--compact_font-size': 'var(--font-size_sm)',
-  '--smallPhone_font-size': 'var(--font-size_sm)',
-  '--font-size': 'var(--font-size_xs)',
-  '--border': 'var(--border_demoControl)',
-  '--border-radius': 'var(--radius_2xs)',
-  '--padding-inline': 1.5,
-  '--padding-block': 0.75,
-})
-
-const canvas = css.compose({
-  '--display': 'flex',
-  '--flex-direction': 'column',
-  '--justify-content': 'center',
-  '--align-items': 'center',
-  '--padding': 'var(--space_demoKeyboardSurfaceInset)',
-  '--flex': '1',
-  '--background': 'var(--gradient_demoDots)',
-  '--compact_padding-block': 8,
-  '--compact_padding-inline': 5,
-  '--smallPhone_padding-inline': 3.5,
-})
-
-const linkList = css.compose({
-  '--width': 'min(100%,32.5rem)',
-  '--display': 'grid',
-  '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
-  '--gap': 'var(--space_demoDownloads)',
-})
 
 const link = css.compose({
   '--display': 'flex',

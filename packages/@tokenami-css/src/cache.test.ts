@@ -91,8 +91,6 @@ it('scopes nested longhands to their own selector and handles mixed aliases', ()
   expect(style).toEqual({
     '--border-top-width': 'calc(1 * var(--border-top-width__calc, 1))',
     '--md_border': 'solid',
-    '--md_border-top-width': 'initial',
-    '--padding-left': 'initial',
     '--padding': 'calc(3 * var(--padding__calc, 1))',
   });
 });

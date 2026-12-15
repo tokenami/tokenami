@@ -6,10 +6,25 @@ const padded = css.compose({ '--padding': '20px' } as {});
 const reset = css.compose({ '--padding': 'initial' });
 const logical = css.compose({ '--padding-block': '3px', '--padding-block-start': '2px' } as {});
 
+const text = css.compose({ '--font-size': '15px' } as {});
+
 export function Cascade() {
   const override = { '--padding': '20px' } as {};
   return (
     <>
+      <div {...css({ '--font-size': '20px', '--md_font-size': '30px' } as {})}>
+        <span data-testid="own-size" {...css({ '--font-size': '14px' } as {})}>
+          Own
+        </span>
+        <span data-testid="relative-size" {...css({ '--font-size': '0.5em' } as {})}>
+          <span data-testid="inherited-size" {...css({ '--display': 'block' })}>
+            Inherited
+          </span>
+        </span>
+        <span data-testid="component-size" {...text({ style: { '--display': 'block' } })}>
+          Component
+        </span>
+      </div>
       <div {...parent()}>
         <div data-testid="inherit" {...child()} />
       </div>

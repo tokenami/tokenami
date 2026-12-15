@@ -3,7 +3,6 @@ import glob from 'fast-glob';
 import * as fs from 'fs';
 import * as csstree from 'css-tree';
 import ts from 'typescript/lib/tsserverlibrary.js';
-import { parseFragment } from 'parse5';
 import * as pathe from 'pathe';
 import * as sheet from './sheet';
 import * as utils from './utils';
@@ -12,11 +11,12 @@ type Writeable<T> = { -readonly [P in keyof T]: T[P] };
 type ComposeBlock = Record<string, string | number>;
 type ComposeBlocks = Record<`.${string}`, ComposeBlock>;
 
+type Utility = Tokenami.TokenProperty | { key: Tokenami.TokenProperty; id: string };
 interface UsedTokens {
+  utilities: Utility[];
   properties: Tokenami.TokenProperty[];
   values: Tokenami.TokenValue[];
   composeBlocks: ComposeBlocks;
-  propertySets: string[][];
 }
 
 interface FileTokens {
@@ -67,14 +67,14 @@ class TokenStore {
   }
 
   getTokens(): UsedTokens {
+    const utilities = new Set<Utility>();
     let properties: Tokenami.TokenProperty[] = [];
     let values: Tokenami.TokenValue[] = [];
     let composeBlocks: ComposeBlocks = {};
-    const propertySets: string[][] = [];
 
     for (const fileTokens of this.#tokensByFile.values()) {
-      propertySets.push(...fileTokens.current.propertySets);
-      properties = [...properties, ...fileTokens.current.properties];
+      for (const key of fileTokens.current.utilities) utilities.add(key);
+      properties.push(...fileTokens.current.properties);
       values = [...values, ...fileTokens.current.values];
       composeBlocks = Object.assign(
         {},
@@ -84,7 +84,7 @@ class TokenStore {
       );
     }
 
-    return { properties, values, composeBlocks, propertySets };
+    return { properties, values, composeBlocks, utilities: [...utilities] };
   }
 
   #mergePrevComposeBlocks(fileTokens: FileTokens) {
@@ -98,39 +98,99 @@ function scanFileContent(
   content: string,
   theme: Tokenami.Config['theme']
 ): UsedTokens {
-  const propertySets: string[][] = [];
-  const tokens = matchTokens(content, theme);
+  const counts = new Map<string, number>();
+  for (const key of utils.findTokens(content)) counts.set(key, (counts.get(key) ?? 0) + 1);
+  const tokens = matchTokens([...counts.keys()], theme);
   const composeBlocks: ComposeBlocks = {};
-  const scan = (source: string, scriptKind?: ts.ScriptKind) =>
-    Object.assign(composeBlocks, findComposeBlocks(source, propertySets, scriptKind));
-
+  // Utility names come directly from the token scan, even in quoted attributes.
+  // Only extracted component defaults require a JavaScript syntax tree.
   if (/\.css$/i.test(file)) {
-    Object.assign(composeBlocks, findSheetComposeBlocks(content, propertySets));
-  } else if (/\.vue$/i.test(file) && /<(?:template|script)\b/i.test(content)) {
-    // Vue bindings are quoted JavaScript, invisible to the TSX parser.
-    // Parse HTML once so comments, script text and attribute values stay separate.
-    const nodes = parseFragment(content).childNodes.reverse();
-    while (nodes.length) {
-      const node = nodes.pop()!;
-      if (!('tagName' in node)) continue;
-      if (node.tagName === 'script') {
-        const lang = node.attrs.find((attr) => attr.name === 'lang')?.value;
-        const body = node.childNodes[0];
-        if (body && 'value' in body) {
-          scan(body.value, lang === 'tsx' || lang === 'jsx' ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-        }
-        continue;
-      }
-      for (const { name, value } of node.attrs) {
-        if (value && /^(?:v-|:|@)/.test(name)) scan('(' + value + ')', ts.ScriptKind.TS);
-      }
-      const children = 'content' in node ? node.content.childNodes : node.childNodes;
-      for (let i = children.length - 1; i >= 0; i--) nodes.push(children[i]!);
-    }
-  } else {
-    scan(content);
+    const utilities: Utility[] = [];
+    return { ...tokens, utilities, composeBlocks: findSheetComposeBlocks(content, utilities) };
+  } else if (content.includes('compose')) {
+    const scan = (source: string, kind?: ts.ScriptKind) =>
+      Object.assign(composeBlocks, findComposeBlocks(source, counts, kind));
+    if (!/\.[cm]?[jt]sx?$/i.test(file) && /^\s*(?:<|---)/.test(content)) scanMarkup(content, scan);
+    else scan(content);
   }
-  return { ...tokens, composeBlocks, propertySets };
+  const utilities = tokens.properties.filter((key) => counts.get(key)! > 0);
+  return { ...tokens, composeBlocks, utilities };
+}
+
+// Keep JavaScript parsing in TypeScript. Only separate the regions that TSX
+// treats as text (script bodies and quoted bindings) from brace expressions.
+function scanMarkup(source: string, scan: (code: string, kind?: ts.ScriptKind) => void) {
+  const boundary = /<!--|<(script|style)(?=[\s/>])|(?<![=<>!])=\s*(["'])/gi;
+  const opening = /^\s*---[ \t]*\r?\n/.exec(source);
+  if (opening) {
+    const fence = /^---[ \t]*\r?$/gm;
+    fence.lastIndex = opening[0].length;
+    const end = fence.exec(source);
+    if (end) {
+      scan(source.slice(opening[0].length, end.index), ts.ScriptKind.TS);
+      boundary.lastIndex = fence.lastIndex;
+    }
+  }
+
+  // Advance past each region once. Never join text from opposite sides of a comment.
+  let start = boundary.lastIndex;
+  function scanUntil(end: number) {
+    const markup = source.slice(start, end);
+    if (markup.includes('compose')) scan(markup);
+  }
+
+  let match: RegExpExecArray | null;
+  while ((match = boundary.exec(source))) {
+    const [, tag, quote] = match;
+    if (quote) {
+      const end = source.indexOf(quote, boundary.lastIndex);
+      if (end < 0) break;
+      const value = source.slice(boundary.lastIndex, end);
+      boundary.lastIndex = end + 1;
+      if (!value.includes('compose')) continue;
+      scanUntil(match.index);
+      const code = value
+        .replace(/&(?:quot|#34|#x22);/g, '"')
+        .replace(/&(?:apos|#39|#x27);/g, "'")
+        .replace(/&amp;/g, '&');
+      scan('(' + code + ')', ts.ScriptKind.TS);
+      start = boundary.lastIndex;
+      continue;
+    }
+    scanUntil(match.index);
+    if (tag) {
+      const open = tagEnd(source, boundary.lastIndex);
+      if (open < 0) return;
+      const script = tag.toLowerCase() === 'script';
+      const close = script ? /<\/script(?=[\s/>])/gi : /<\/style(?=[\s/>])/gi;
+      close.lastIndex = open + 1;
+      const end = close.exec(source)?.index ?? source.length;
+      if (script) {
+        const jsx = /\blang\s*=\s*["'][jt]sx["']/i.test(source.slice(match.index, open));
+        scan(source.slice(open + 1, end), jsx ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+      }
+      const last = tagEnd(source, end);
+      start = last < 0 ? source.length : last + 1;
+    } else {
+      const end = source.indexOf('-->', boundary.lastIndex);
+      start = end < 0 ? source.length : end + 3;
+    }
+    boundary.lastIndex = start;
+  }
+  scanUntil(source.length);
+}
+
+// A generic type parameter in a quoted attribute can contain '>'.
+function tagEnd(source: string, offset: number) {
+  for (let i = offset; i < source.length; i++) {
+    const char = source[i];
+    if (char === '>') return i;
+    if (char === '"' || char === "'") {
+      i = source.indexOf(char, i + 1);
+      if (i < 0) break;
+    }
+  }
+  return -1;
 }
 
 async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<UsedTokens> {
@@ -149,7 +209,7 @@ async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<Use
 
 function findComposeBlocks(
   content: string,
-  propertySets: string[][],
+  counts: Map<string, number>,
   scriptKind = ts.ScriptKind.TSX
 ): ComposeBlocks {
   const sourceFile = ts.createSourceFile(
@@ -174,15 +234,11 @@ function findComposeBlocks(
       if (isComposeCall(arg.parent) && arg.parent.arguments[0] === arg) {
         // Only the base is extracted. Continue visiting variant objects below.
         const styles = getComposeBlockStyles(node);
-        if (styles) result[`.${Tokenami.generateClassName(styles)}`] = styles;
-      } else {
-        // Include objects passed through variables, variants and component props.
-        const keys: string[] = [];
-        for (const member of node.properties) {
-          if (!ts.isPropertyAssignment(member) || !ts.isStringLiteral(member.name)) continue;
-          if (/^--[^-]/.test(member.name.text)) keys.push(member.name.text);
+        if (styles) {
+          // A key used only in extracted defaults needs no utility selector.
+          for (const key in styles) counts.set(key, (counts.get(key) ?? 0) - 1);
+          result[`.${Tokenami.generateClassName(styles)}`] = styles;
         }
-        if (keys.length) propertySets.push(keys);
       }
     }
 
@@ -234,10 +290,8 @@ function getLiteralValue(node: ts.Expression) {
   }
 }
 
-function matchTokens(content: string, theme: Tokenami.Config['theme']) {
-  const variableMatches = utils
-    .findUniqueTokens(content)
-    .filter((match) => match !== Tokenami.gridProperty());
+function matchTokens(keys: string[], theme: Tokenami.Config['theme']) {
+  const variableMatches = keys.filter((match) => match !== Tokenami.gridProperty());
 
   const values = variableMatches.flatMap((match) => {
     const valueProperty = Tokenami.TokenValue.safeParse(`var(${match})`);
@@ -256,51 +310,37 @@ function matchTokens(content: string, theme: Tokenami.Config['theme']) {
   return { properties, values };
 }
 
-function findSheetComposeBlocks(fileContents: string, propertySets: string[][]) {
+function findSheetComposeBlocks(fileContents: string, utilities: Utility[]) {
   const ast = csstree.parse(fileContents);
   const stylesObject: ComposeBlocks = {};
-  const utilities = new Map<string, Set<string>>();
-  // Invert the generated property rules, including :is() groups. Avoid
-  // treating classes in selector conditions or theme styles as utilities.
-  function collect(rule: csstree.Rule) {
-    const targets = new Set<string>();
-    csstree.walk(rule.prelude, {
-      enter(node: csstree.CssNode) {
-        if (node.type === 'PseudoClassSelector' && node.name !== 'is') return csstree.walk.skip;
-        if (node.type === 'ClassSelector' && /^tk-[a-z0-9]+$/.test(node.name))
-          targets.add('.' + node.name);
-        if (node.type === 'AttributeSelector' && node.name.name === 'style') targets.add('[style]');
-      },
-    });
-    for (const decl of rule.block.children) {
-      if (decl.type !== 'Declaration') continue;
-      const value = csstree.generate(decl.value);
-      const match = /^var\((--.+),\s*revert-layer\)$/.exec(value);
-      if (!match) continue;
-      const key = Tokenami.stringifyProperty(match[1]!);
-      for (const selector of targets) {
-        const keys = utilities.get(selector) ?? new Set<string>();
-        keys.add(key);
-        utilities.set(selector, keys);
-      }
-    }
-  }
-
   csstree.walk(ast, {
     visit: 'Atrule',
     enter(node) {
-      if (
-        node.name === 'layer' &&
-        node.prelude &&
-        csstree.generate(node.prelude) === sheet.LAYERS.BASE
-      ) {
-        csstree.walk(node, { visit: 'Rule', enter: collect });
+      if (node.name !== 'layer' || !node.prelude) return;
+      const layer = csstree.generate(node.prelude);
+      if (layer === sheet.LAYERS.BASE) {
+        // A published component can share its declaration with a utility.
+        csstree.walk(node, {
+          visit: 'Rule',
+          enter(rule) {
+            const selector = csstree.generate(rule.prelude);
+            for (const decl of rule.block.children) {
+              if (decl.type !== 'Declaration') continue;
+              const match = /^var\((--.+),\s*revert-layer\)$/.exec(csstree.generate(decl.value));
+              if (!match) continue;
+              const key = Tokenami.stringifyProperty(match[1]!);
+              for (const id of new Set([
+                Tokenami.propertyClass(key),
+                Tokenami.propertyClass(key, true),
+              ])) {
+                if (selector.match(new RegExp('\\.' + id + '(?![\\w-])')))
+                  utilities.push({ key: key as Tokenami.TokenProperty, id });
+              }
+            }
+          },
+        });
       }
-      if (
-        node.name === 'layer' &&
-        node.prelude &&
-        csstree.generate(node.prelude) === sheet.LAYERS.COMPONENTS
-      ) {
+      if (layer === sheet.LAYERS.COMPONENTS) {
         csstree.walk(node, {
           visit: 'Rule',
           enter(ruleNode) {
@@ -333,9 +373,6 @@ function findSheetComposeBlocks(fileContents: string, propertySets: string[][]) 
     },
   });
 
-  for (const [selector, keys] of utilities) {
-    if (!(selector in stylesObject)) propertySets.push([...keys]);
-  }
   return stylesObject;
 }
 

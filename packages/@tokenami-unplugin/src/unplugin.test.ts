@@ -87,7 +87,7 @@ describe('@tokenami/unplugin', () => {
         const cssFile = await findCssFile(fixture.dist, '.acme-button');
         const css = await readCssFile(fixture.dist, cssFile);
 
-        expect(css).toMatch(/\[style\],\.acme-button\{color:var\(--color, revert-layer\)\}/);
+        expect(css).toMatch(/\.t[\w-]{2},\.acme-button\{color:var\(--color, revert-layer\)\}/);
         expect(css).toContain('.acme-button{--color: var(--color_blue)}');
       } finally {
         await fixture.remove();

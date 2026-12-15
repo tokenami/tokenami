@@ -3,7 +3,7 @@ import { Frame } from '@/components/frame';
 import * as mockLibrary from '@/mock/library';
 import { Cover } from '@/components/cover';
 import { TokenamiStyle, css } from '@/css';
-import * as cssUtil from '@/css/utils';
+import { VisuallyHidden } from '@/components/visually-hidden';
 import { Heading } from '@/components/heading';
 import { IconButton } from '@/components/icon-button';
 import * as TitleCard from '@/components/title-card';
@@ -114,8 +114,18 @@ export default async function LibraryItemPage({ params }: { params: Promise<{ id
           <ButtonGroup.Button>Modern Rock</ButtonGroup.Button>
         </ButtonGroup.Root>
 
-        <Table>
-          <TableHeader>
+        <table
+          {...css({
+            '--width': 'var(--size_full)',
+            '--table-layout': 'fixed',
+          })}
+        >
+          <thead
+            {...css({
+              '--border-bottom': 'var(--line_px)',
+              '--border-color': 'var(--color_gray4)',
+            })}
+          >
             <TableRow>
               <TableHead style={{ '--text-align': 'right', '--width': 10 }}>#</TableHead>
               <TableHead>Title</TableHead>
@@ -123,11 +133,15 @@ export default async function LibraryItemPage({ params }: { params: Promise<{ id
               <TableHead>Date added</TableHead>
               <TableHead>
                 <Icon name="time-line" role="presentation" />
-                <span {...cssUtil.srOnly()}>Duration</span>
+                <VisuallyHidden>Duration</VisuallyHidden>
               </TableHead>
             </TableRow>
-          </TableHeader>
-          <TableBody>
+          </thead>
+          <tbody
+            {...css({
+              '--py': 2,
+            })}
+          >
             {item.tracks.map((track, index) => (
               <TableRow key={track.id}>
                 <TableCell style={{ '--text-align': 'right' }}>{index + 1}</TableCell>
@@ -146,50 +160,12 @@ export default async function LibraryItemPage({ params }: { params: Promise<{ id
                 <TableCell>{track.duration}</TableCell>
               </TableRow>
             ))}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </div>
     </Frame>
   );
 }
-
-/* -------------------------------------------------------------------------------------------------
- * Table
- * -----------------------------------------------------------------------------------------------*/
-
-const Table = (props: TokenamiStyle<React.ComponentProps<'table'>>) => {
-  return <table {...table(props)} />;
-};
-
-const table = css.compose({
-  '--width': 'var(--size_full)',
-  '--table-layout': 'fixed',
-});
-
-/* -------------------------------------------------------------------------------------------------
- * TableHeader
- * -----------------------------------------------------------------------------------------------*/
-
-const TableHeader = (props: TokenamiStyle<React.ComponentProps<'thead'>>) => {
-  return <thead {...tableHeader(props)} />;
-};
-
-const tableHeader = css.compose({
-  '--border-bottom': 'var(--line_px)',
-  '--border-color': 'var(--color_gray4)',
-});
-
-/* -------------------------------------------------------------------------------------------------
- * TableBody
- * -----------------------------------------------------------------------------------------------*/
-
-const TableBody = (props: TokenamiStyle<React.ComponentProps<'tbody'>>) => {
-  return <tbody {...tableBody(props)} />;
-};
-
-const tableBody = css.compose({
-  '--py': 2,
-});
 
 /* -------------------------------------------------------------------------------------------------
  * TableRow

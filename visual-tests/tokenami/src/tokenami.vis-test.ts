@@ -44,3 +44,21 @@ test('native keywords follow parent state and logical resets preserve physical p
     await expect(page.getByTestId(name)).toHaveCSS('padding-bottom', '20px');
   }
 });
+
+test('responsive variables stay local and children inherit computed font sizes', async ({
+  page,
+}) => {
+  await page.goto('/?cascade');
+  for (const [width, size] of [
+    [500, '10px'],
+    [1000, '15px'],
+  ] as const) {
+    await page.setViewportSize({ width, height: 600 });
+    await expect(page.getByTestId('own-size')).toHaveCSS('font-size', '14px', { timeout: 1000 });
+    await expect(page.getByTestId('relative-size')).toHaveCSS('font-size', size);
+    await expect(page.getByTestId('inherited-size')).toHaveCSS('font-size', size, {
+      timeout: 1000,
+    });
+    await expect(page.getByTestId('component-size')).toHaveCSS('font-size', '15px');
+  }
+});

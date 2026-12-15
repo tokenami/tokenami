@@ -1,4 +1,11 @@
-import { css } from './css';
+import { css } from '@/css';
+
+export function VisuallyHidden({
+  as: Tag = 'span',
+  children,
+}: React.PropsWithChildren<{ as?: 'span' | 'dt' }>) {
+  return <Tag {...srOnly()}>{children}</Tag>;
+}
 
 const srOnly = css.compose({
   '--position': 'absolute',
@@ -10,5 +17,3 @@ const srOnly = css.compose({
   '--border-width': 'var(--line-size_0)',
   '--p': 0,
 });
-
-export { srOnly };

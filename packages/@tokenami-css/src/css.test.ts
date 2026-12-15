@@ -27,9 +27,8 @@ describe('css utility', () => {
       context.output = css({ '--padding-left': 10, '--padding': 20 }).style;
     });
 
-    it<TestContext>('should reset the overridden longhand', (context) => {
+    it<TestContext>('should remove the overridden longhand', (context) => {
       expect(context.output).toEqual({
-        '--padding-left': 'initial',
         '--padding': 'calc(20 * var(--padding__calc, 1))',
       });
     });

@@ -1,6 +1,7 @@
+import { supportedProperties } from './supports';
 import { generate } from './generate';
 import { expect, it } from 'vitest';
-import { generateClassName, hash, type Config } from '@tokenami/config';
+import { generateClassName, propertyClass, type Config } from '@tokenami/config';
 import { TokenStore } from './core';
 import { createSheet } from './sheet';
 
@@ -23,20 +24,19 @@ function compile(source: string) {
   return createSheet({ tokens: store.getTokens(), config });
 }
 
-it('inverts distinct sets into one shared property rule, regardless of key order or values', () => {
+it('generates one class and rule per property, regardless of key order or values', () => {
   const sheet = compile(`
     const first = css({ '--pad': n, '--background-color': 'red' })
     const second = css({ '--background-color': 'blue', '--padding': 4 })
     const third = { '--padding': '2em', '--margin': '1em' }
   `);
-  const first = hash('--background-color --padding');
-  const third = hash('--margin --padding');
   const padding = sheet.match(/[^{}]+\{ padding: var\(--padding, revert-layer\); \}/g);
   expect(padding).toHaveLength(1);
-  expect(padding?.[0]?.match(/\.tk-/g)).toHaveLength(2);
-  expect(padding?.[0]).not.toContain(`.tk-${hash('--padding')}`);
-  expect(padding?.[0]).toContain(`.tk-${first}`);
-  expect(padding?.[0]).toContain(`.tk-${third}`);
+  expect(padding?.[0]?.trim()).toBe(
+    `.${propertyClass('--padding', true)},.${propertyClass(
+      '--padding'
+    )} { padding: var(--padding, revert-layer); }`
+  );
   expect(sheet).not.toMatch(/\[style|--background-color:|--padding:|data-tk/);
 });
 
@@ -50,21 +50,16 @@ it('flattens conditions in config order and keeps pseudo-elements outside :where
     sheet.indexOf(':where(:not(:disabled):hover)')
   );
   expect(sheet).toContain('@media (min-width: 30rem)');
-  expect(sheet).toMatch(/:where\(\.group:hover\)>\.tk-\w+::before/);
+  expect(sheet).toMatch(/:where\(\.group:hover\)>\.t[a-z0-9]{3,7}::before/);
   expect(sheet).not.toContain('--focus:');
 });
 
-it('keeps selectors stable when other sets are added and reports hash collisions', () => {
+it('keeps short CSS identifiers stable when other properties are added', () => {
   const group = "css({ '--background-color': 'red', '--padding': 4 })";
-  const selector = `.tk-${hash('--background-color --padding')}`;
-  expect(compile(group)).toContain(selector);
-  expect(compile("css({ '--display': 'grid', '--top': 0 });" + group)).toContain(selector);
-  // The legacy hash uses the low byte of each character.
-  expect(() =>
-    compile(
-      "css({ '--background-color': 'red', '--ā': 0 }); css({ '--background-color': 'red', '--ȁ': 0 })"
-    )
-  ).toThrow(/Conflicting class hash/);
+  const id = propertyClass('--padding');
+  expect(id).toMatch(/^t[\w-]{2}$/);
+  expect(compile(group)).toContain('.' + id);
+  expect(compile("css({ '--display': 'grid', '--top': 0 });" + group)).toContain('.' + id);
 });
 
 it('emits a hover condition once per declaration and shares matching media queries', () => {
@@ -74,13 +69,13 @@ it('emits a hover condition once per declaration and shares matching media queri
   `);
   expect(sheet.match(/:where\(:not\(:disabled\):hover\)/g)).toHaveLength(1);
   expect(sheet.match(/@media \(min-width: 30rem\)/g)).toHaveLength(1);
-  expect(sheet).toMatch(/:is\(\.tk-[^)]+\):where\(:not\(:disabled\):hover\)/);
+  expect(sheet).toMatch(/\.t[a-z0-9]{3,7}:where\(:not\(:disabled\):hover\)/);
 });
 
-it('only activates a singleton when it occurs as a standalone input', () => {
-  const source = "const base = {'--pad': amount, '--display': 'grid'};";
-  const id = hash('--padding');
-  expect(compile(source)).not.toContain(id);
+it('uses the same class for standalone and grouped properties', () => {
+  const source = "const base = {'--padding': amount, '--display': 'grid'};";
+  const id = propertyClass('--padding');
+  expect(compile(source)).toContain(id);
   expect(compile(source + "css(base, {'--padding': other})")).toContain(id);
 });
 
@@ -91,15 +86,19 @@ it('shares mixed sets after alias expansion and keeps inherited conditions in th
     css({ '--color': fg })
   `;
   const sheet = compile(source);
-  expect(sheet.match(/\.tk-/g)).toHaveLength(1);
-  expect(sheet).toContain(`.tk-${hash('--padding')} { padding:`);
+  expect(sheet.split(propertyClass('--padding'))).toHaveLength(2);
+  expect(sheet).toContain(`.${propertyClass('--padding')} { padding:`);
   expect(sheet).toContain(
-    '[style]:where(:not(:disabled):hover) { color: var(--hover_color, revert-layer)'
+    `.${propertyClass(
+      '--hover_color'
+    )}:where(:not(:disabled):hover) { color: var(--hover_color, revert-layer)`
   );
   expect(sheet).toContain(
-    '@media (min-width: 30rem) { [style] { color: var(--md_color, revert-layer)'
+    `@media (min-width: 30rem) { .${propertyClass(
+      '--md_color'
+    )} { color: var(--md_color, revert-layer)`
   );
-  expect(sheet).not.toContain(`.tk-${hash('--color')}`);
+  expect(sheet).toContain(`.${propertyClass('--color')}`);
 });
 
 it('isolates the font shorthand from longhand fallbacks in distinct named layers', () => {
@@ -135,8 +134,7 @@ it('extracts compose defaults into tkc and activates rules without a style attri
     `.${cls}:where(:not(:disabled):hover) { color: var(--hover_color, revert-layer);`
   );
   expect(sheet).not.toContain('--display: grid');
-  expect(sheet).toContain(`.tk-${hash('--display --padding')},.${cls} { padding:`);
-  expect(sheet).not.toContain(`.tk-${hash('--padding')}`);
+  expect(sheet).toContain(`.${propertyClass('--padding')},.${cls} { padding:`);
 });
 
 it('keeps distinct defaults under distinct classes while sharing one declaration', () => {
@@ -145,14 +143,14 @@ it('keeps distinct defaults under distinct classes while sharing one declaration
   );
   const red = generateClassName({ '--color': 'red' });
   const blue = generateClassName({ '--color': 'blue' });
-  expect(sheet).toContain(`[style],.${red},.${blue} { color:`);
+  expect(sheet).toContain(`.${propertyClass('--color')},.${red},.${blue} { color:`);
   expect(sheet).toContain(`.${red} { --color: red; }`);
   expect(sheet).toContain(`.${blue} { --color: blue; }`);
   expect(sheet.match(/color: var\(--color/g)).toHaveLength(1);
 });
 
 it.each([true, false])(
-  'rebuilds published utility groups, variants and native keywords (minify=%s)',
+  'rebuilds published utility classes, variants and native keywords (minify=%s)',
   (minify) => {
     const source = new TokenStore(config);
     source.updateFile(
@@ -174,11 +172,11 @@ it.each([true, false])(
     const app = new TokenStore(config);
     app.updateFile('library.css', published);
     const sheet = createSheet({ tokens: app.getTokens(), config });
-    const variant = '.tk-' + hash('--hover_background-color --padding');
-    const utility = '.tk-' + hash('--hover_background-color --md_display');
+    const variant = '.' + propertyClass('--padding', true);
+    const utility = '.' + propertyClass('--md_display');
     expect(sheet).toContain(variant + ' { padding:');
     expect(sheet).toContain(utility + ' { display:');
-    expect(sheet).toContain('[style] { font-size:');
+    expect(sheet).toContain(`.${propertyClass('--font-size')} { font-size:`);
     expect(sheet).toContain(':where(:not(:disabled):hover)');
     expect(sheet).toContain('height: inherit; --height: initial;');
     expect(sheet).toContain('--display: block;');
@@ -188,7 +186,7 @@ it.each([true, false])(
 it('recovers utilities from a stylesheet without a component layer', () => {
   const store = new TokenStore(config);
   store.updateFile('lib.css', compile("css({'--padding':'5px'})"));
-  expect(store.getTokens().propertySets).toEqual([['--padding']]);
+  expect(store.getTokens().properties).toContain('--padding');
 });
 
 it('scans raw Vue script blocks and multiline template bindings', () => {
@@ -208,17 +206,15 @@ it('scans raw Vue script blocks and multiline template bindings', () => {
     </template>
   `
   );
-  expect(store.getTokens().propertySets).toEqual([
-    ['--pad'],
-    ['--display', '--color'],
-    ['--margin'],
-  ]);
+  expect(store.getTokens().properties).toEqual(
+    expect.arrayContaining(['--pad', '--display', '--color', '--margin'])
+  );
   expect(Object.keys(store.getTokens().composeBlocks)).toEqual([
     '.' + generateClassName({ '--height': 'auto' }),
   ]);
 });
 
-it('preserves script literals and reads only Vue bindings, even with a malformed end tag', () => {
+it('preserves script literals and reads encoded Vue bindings, even with a malformed end tag', () => {
   const store = new TokenStore(config);
   store.updateFile(
     'App.vue',
@@ -235,17 +231,140 @@ it('preserves script literals and reads only Vue bindings, even with a malformed
   `
   );
   const tokens = store.getTokens();
-  expect(tokens.propertySets).toEqual([['--margin']]);
+  expect(tokens.properties).toContain('--margin');
   expect(Object.keys(tokens.composeBlocks)).toEqual([
     '.' + generateClassName({ '--display': 'flex' }),
   ]);
 });
 
-it('ignores bindings inside an unterminated Vue comment', () => {
+it('ignores component calls inside an unterminated markup comment', () => {
   const store = new TokenStore(config);
   store.updateFile(
     'App.vue',
-    '<template>' + '<!--'.repeat(500) + `<div v-bind="css({ '--gap': 2 })" />`
+    '<template>' + '<!--'.repeat(500) + `<div v-bind="css.compose({ '--gap': 2 })" />`
   );
-  expect(store.getTokens().propertySets).toEqual([]);
+  expect(store.getTokens().composeBlocks).toEqual({});
+});
+
+it.each([
+  [
+    'Card.svelte',
+    '<script lang="ts">const card = css.compose({ "--display": "flex" })</script>{#if show}<div {...css({ "--gap": n, "--color": tone })} />{/if}',
+  ],
+  [
+    'Card.astro',
+    '---\nconst card = css.compose({ "--display": "flex" })\n---\n<div {...css({ "--gap": n, "--color": tone })} />',
+  ],
+  [
+    'Card.html',
+    '<script>const card = css.compose({ "--display": "flex" })</script><div bind="css({ &quot;--gap&quot;: n, &quot;--color&quot;: tone })"></div>',
+  ],
+  [
+    'Card.tsx',
+    'const card = css.compose({ "--display": "flex" }); const el = <div {...css({ "--gap": n, "--color": tone })} />',
+  ],
+])('extracts the same styles from %s', (file, source) => {
+  const store = new TokenStore(config);
+  store.updateFile(file, source);
+  const tokens = store.getTokens();
+  expect(tokens.utilities).toEqual(expect.arrayContaining(['--gap', '--color']));
+  expect(tokens.utilities).not.toContain('--display');
+  expect(Object.keys(tokens.composeBlocks)).toEqual([
+    '.' + generateClassName({ '--display': 'flex' }),
+  ]);
+});
+
+it('extracts only component calls from frontmatter, skipping comments and stylesheet text', () => {
+  const store = new TokenStore(config);
+  store.updateFile(
+    'card.custom',
+    `---
+const example = "css.compose({ '--left': 1 })";
+const id = <T>(x: T) => x;
+const card = css.compose({ '--display': 'grid' });
+---
+<!-- <script>css.compose({ '--top': 2 })</script> -->
+<style>div::before { content: "css.compose({ '--right': 3 })" }</style>
+<div {...css({ '--gap': id(2) })} />`
+  );
+  const tokens = store.getTokens();
+  expect(tokens.properties).toContain('--gap');
+  expect(Object.keys(tokens.composeBlocks)).toEqual([
+    '.' + generateClassName({ '--display': 'grid' }),
+  ]);
+});
+
+it('keeps markup regions separate and recognises encoded quotes in bindings', () => {
+  const store = new TokenStore(config);
+  store.updateFile(
+    'card.custom',
+    `<section>
+    <div {...css({ '--top': 1 })} />
+    <!-- ignored -->
+    <span bind="css({ &#x27;--gap&#x27;: 2 })"></span>
+    <div {...css({ '--left': 3 })} />
+  </section>`
+  );
+  expect(store.getTokens().properties).toEqual(
+    expect.arrayContaining(['--top', '--gap', '--left'])
+  );
+});
+
+it('keeps comparisons in brace expressions and angle brackets in script attributes', () => {
+  const store = new TokenStore(config);
+  store.updateFile(
+    'card.custom',
+    `<script lang="ts" generic="T extends Array<string>">
+      const card = css.compose({ '--display': 'flex' })
+    </script>
+    <div title="card" {...css({ '--color': theme === "dark" ? "white" : "black", '--gap': 2 })} />`
+  );
+  const tokens = store.getTokens();
+  expect(tokens.properties).toEqual(expect.arrayContaining(['--color', '--gap']));
+  expect(Object.keys(tokens.composeBlocks)).toEqual([
+    '.' + generateClassName({ '--display': 'flex' }),
+  ]);
+});
+
+it('reports collisions between distinct arbitrary selectors', () => {
+  // The component-compatible hash reads only the low byte of each character.
+  expect(() => compile("css({ '--{&.ā}_padding': 1, '--{&.ȁ}_padding': 2 })")).toThrow(
+    /Conflicting class hash/
+  );
+});
+
+it('omits utility selectors for repeated extracted keys until an inline style uses one', () => {
+  const components = "css.compose({ '--display': 'grid' }); css.compose({ '--display': 'flex' })";
+  const id = '.' + propertyClass('--display');
+  expect(compile(components)).not.toContain(id);
+  expect(compile(components + "; css({ '--display': display })")).toContain(id);
+});
+
+it('assigns unique t-prefixed three-character IDs to every supported property', () => {
+  const ids = [...supportedProperties].map((name) => propertyClass('--' + name));
+  expect(new Set(ids).size).toBe(supportedProperties.size);
+  expect(ids.every((id) => /^t[\w-]{2}$/.test(id))).toBe(true);
+});
+
+it('never replays a parent font size on unrelated inline styles', () => {
+  const sheet = compile(
+    "css({ '--font-size': '0.5em', '--md_font-size': '30px' }); css({ '--display': 'block' })"
+  );
+  expect(sheet).not.toContain('[style]');
+  expect(sheet).toContain(`.${propertyClass('--md_font-size')} { font-size:`);
+});
+
+it('shares identical composed declarations across classes and preserves published defaults', () => {
+  const first = { '--display': 'flex', '--color': 'inherit' };
+  const second = { '--display': 'flex', '--color': 'red' };
+  const sheet = compile(
+    `css.compose(${JSON.stringify(first)}); css.compose(${JSON.stringify(second)})`
+  );
+  const a = '.' + generateClassName(first);
+  const b = '.' + generateClassName(second);
+  expect(sheet).toContain(`${a},${b} { --display: flex; }`);
+  expect(sheet.match(/--display: flex;/g)).toHaveLength(1);
+  const store = new TokenStore(config);
+  store.updateFile('library.css', sheet);
+  expect(store.getTokens().composeBlocks).toEqual({ [a]: first, [b]: second });
 });

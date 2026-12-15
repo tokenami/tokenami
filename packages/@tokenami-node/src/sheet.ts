@@ -55,19 +55,6 @@ function createSheet(params: CreateSheetParams): string {
     activations.set(property, targets);
   }
 
-  function activate(names: string[]) {
-    const signature = Tokenami.propertySetKey(names);
-    const id = Tokenami.propertySetClass(signature);
-    const previous = signatures.get(id);
-    if (previous === signature) return;
-    if (previous !== undefined) {
-      throw new Error(`Conflicting class hash ${id} for "${previous}" and "${signature}"`);
-    }
-    signatures.set(id, signature);
-    if (composeBlocks[`.${id}`]) throw new Error(`Conflicting component class ${id}`);
-    for (const property of names) addSelector(property, `.${id}`);
-  }
-
   for (const [name, group] of propertyConfigsByCSSProperty) {
     // The existing cascade uses the first occurrence of each distinct
     // responsive variant to break ties between rules of equal rank.
@@ -81,23 +68,32 @@ function createSheet(params: CreateSheetParams): string {
     }
   }
 
-  // Each argument has its own static keys, including standalone overrides.
-  const inherited = new Set<string>();
-  for (const keys of params.tokens.propertySets) {
-    const expanded = new Set<string>();
-    for (const key of keys) {
-      const property = key as Tokenami.TokenProperty;
-      const { alias } = Tokenami.getTokenPropertySplit(property);
-      for (const name of Tokenami.getCSSPropertiesForAlias(alias, config.aliases)) {
-        const key = Tokenami.parseProperty(Tokenami.createLonghandProperty(property, name));
-        if (Tokenami.inheritedProperties.has(name)) inherited.add(key);
-        else expanded.add(key);
-      }
+  function activate(key: string, id: string) {
+    if (activations.get(key)?.includes('.' + id)) return;
+    const previous = signatures.get(id);
+    if (previous && previous !== key)
+      throw new Error(`Conflicting class hash ${id} for "${previous}" and "${key}"`);
+    signatures.set(id, key);
+    addSelector(key, '.' + id);
+  }
+  for (const property of params.tokens.utilities) {
+    if (typeof property !== 'string') {
+      activate(property.key, property.id);
+      continue;
     }
-    if (expanded.size) activate([...expanded]);
+    const { alias } = Tokenami.getTokenPropertySplit(property);
+    for (const name of Tokenami.getCSSPropertiesForAlias(alias, config.aliases)) {
+      const key = Tokenami.parseProperty(Tokenami.createLonghandProperty(property, name));
+      if (!properties.has(key)) continue;
+      // Only activate a declaration when this element supplies its value.
+      // Inherited custom properties would reapply an ancestor's responsive rules.
+      activate(
+        key,
+        Tokenami.propertyClass(key, alias !== name || !!config.customProperties?.[name])
+      );
+    }
   }
 
-  for (const key of inherited) addSelector(key, DEFAULT_SELECTOR);
   // Extracted defaults must work on elements with no inline style attribute.
   for (const [selector, styles] of Object.entries(composeBlocks)) {
     for (const key of Object.keys(styles)) {
@@ -318,14 +314,33 @@ class Sheet {
 
   render(rules: string[], composeBlocks: ComposeBlocks) {
     this.addThemeTokenSelectors([DEFAULT_SELECTOR, ...Object.keys(composeBlocks)]);
-    const components = Object.entries(composeBlocks).map(([selector, styles]) => {
-      const declarations = Object.entries(styles).map(([key, value]) => `${key}: ${value};`);
-      return `${selector} { ${declarations.join(' ')} }`;
-    });
+    const selectors = new Map<string, string[]>();
+    for (const [selector, styles] of Object.entries(composeBlocks)) {
+      for (const [key, value] of Object.entries(styles)) {
+        // Keep native keywords paired with their local reset when importing a sheet.
+        if (key.startsWith('--') && key.slice(2) in styles) continue;
+        const reset = key.startsWith('--') ? '' : ` --${key}: initial;`;
+        const declaration = `${key}: ${value};${reset}`;
+        const targets = selectors.get(declaration);
+        if (targets) targets.push(selector);
+        else selectors.set(declaration, [selector]);
+      }
+    }
+    const components = new Map<string, string[]>();
+    for (const [declaration, targets] of selectors) {
+      const selector = targets.join(',');
+      const declarations = components.get(selector);
+      if (declarations) declarations.push(declaration);
+      else components.set(selector, [declaration]);
+    }
+    const blocks = Array.from(
+      components,
+      ([selector, declarations]) => `${selector} { ${declarations.join(' ')} }`
+    );
     return `
       ${this.#generateGlobalStyles()}
       ${this.#generateTokenamiResets()}
-      ${components.length ? `@layer ${LAYERS.COMPONENTS} { ${components.join(' ')} }` : ''}
+      ${blocks.length ? `@layer ${LAYERS.COMPONENTS} { ${blocks.join(' ')} }` : ''}
       @layer tk { ${rules.join(' ')} }
     `;
   }
@@ -347,7 +362,7 @@ function parseComposeBlocks(composeBlocks: ComposeBlocks, config: Tokenami.Confi
     for (let [key, value, propertyConfig] of aliasProperties) {
       const tokenProperty = key as Tokenami.TokenProperty;
       const parts = Tokenami.getTokenPropertySplit(tokenProperty);
-      const shouldUseBaseProperty = parts.variants.length === 0 && isCSSWideKeyword(value);
+      const shouldUseBaseProperty = parts.variants.length === 0 && Tokenami.isCSSWideKeyword(value);
 
       for (const cssProperty of propertyConfig.cssProperties) {
         const longProperty = Tokenami.createLonghandProperty(tokenProperty, cssProperty);
@@ -373,12 +388,6 @@ function parseComposeBlocks(composeBlocks: ComposeBlocks, config: Tokenami.Confi
   }
 
   return parsedComposeBlocks;
-}
-
-const CSS_WIDE_KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
-
-function isCSSWideKeyword(value: unknown) {
-  return typeof value === 'string' && CSS_WIDE_KEYWORDS.has(value);
 }
 
 function isGridProperty(cssProperty: string, config: Tokenami.Config) {

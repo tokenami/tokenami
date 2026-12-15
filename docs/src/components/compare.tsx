@@ -3,7 +3,7 @@ import * as Code from './code'
 import * as Demo from './demo'
 import { createContext, use, useState } from 'react'
 import { pressedProps } from './pressed-props'
-import { css, type TokenValue } from '@/css'
+import { css, type TokenamiStyle, type TokenValue } from '@/css'
 
 const Context = createContext(false)
 export function Root({ children, guide }: React.PropsWithChildren<{ guide: React.ReactNode }>) {
@@ -22,15 +22,37 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
             Switch to Classes to compare the two approaches.
           </Demo.Description>
         </div>
-        <div {...modes()} role="group" aria-label="Styling approach">
-          <button {...modeButton()} {...pressedProps(!after)} onClick={() => setAfter(false)}>
+        <div
+          {...css({
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--background': 'var(--mix-bg_shade)',
+            '--mix-bg-color': 'var(--color_night)',
+            '--mix-bg-percent': 14,
+            '--border': 'var(--border_panel)',
+            '--border-radius': 'var(--radius_xl)',
+            '--padding-block': 1.5,
+            '--padding-inline': 1.5,
+            '--color': 'var(--color_muted)',
+          })}
+          role="group"
+          aria-label="Styling approach"
+        >
+          <ModeButton {...pressedProps(!after)} onClick={() => setAfter(false)}>
             Classes
-          </button>
-          <span {...classIcon()} aria-hidden="true">
+          </ModeButton>
+          <span
+            {...css({ '--font-size': 'var(--font-size_2xl)', '--margin': '0 0.375rem' })}
+            aria-hidden="true"
+          >
             →
           </span>
-          <button {...modeButton()} {...pressedProps(after)} onClick={() => setAfter(true)}>
-            <svg {...tokenamiIcon()} viewBox="69 36 68 135" aria-hidden="true">
+          <ModeButton {...pressedProps(after)} onClick={() => setAfter(true)}>
+            <svg
+              {...css({ '--width': '0.875rem', '--height': '1.625rem' })}
+              viewBox="69 36 68 135"
+              aria-hidden="true"
+            >
               <path
                 fill={'var(--color_peach)' satisfies TokenValue<'color'>}
                 d="M102.75 70h33.4v33.4h-33.4Z"
@@ -41,10 +63,20 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
               />
             </svg>
             Tokenami
-          </button>
+          </ModeButton>
         </div>
       </header>
-      <div {...files()}>
+      <div
+        {...css({
+          '--display': 'grid',
+          '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
+          '--background': 'var(--color_panel)',
+          '--border': 'var(--border_panel)',
+          '--border-radius': 'var(--radius_panel)',
+          '--overflow': 'hidden',
+          '--tablet_grid-template-columns': '100%',
+        })}
+      >
         <Context.Provider value={after}>{children}</Context.Provider>{' '}
       </div>
     </Demo.Root>
@@ -61,18 +93,9 @@ const comparisonHeader = css.compose({
   '--margin-bottom': '2.625rem',
 })
 
-const modes = css.compose({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--background': 'var(--mix-bg_shade)',
-  '--mix-bg-color': 'var(--color_night)',
-  '--mix-bg-percent': 14,
-  '--border': 'var(--border_panel)',
-  '--border-radius': 'var(--radius_xl)',
-  '--padding-block': 1.5,
-  '--padding-inline': 1.5,
-  '--color': 'var(--color_muted)',
-})
+function ModeButton(props: TokenamiStyle<React.ComponentProps<'button'>>) {
+  return <button {...modeButton(props)} />
+}
 
 const modeButton = css.compose({
   '--border-radius': 'var(--radius_modeButton)',
@@ -95,68 +118,54 @@ const modeButton = css.compose({
   '--phone_font-size': 'var(--font-size_sm)',
 })
 
-const classIcon = css.compose({ '--font-size': 'var(--font-size_2xl)', '--margin': '0 0.375rem' })
-
-const tokenamiIcon = css.compose({ '--width': '0.875rem', '--height': '1.625rem' })
-
-const files = css.compose({
-  '--display': 'grid',
-  '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-  '--background': 'var(--color_panel)',
-  '--border': 'var(--border_panel)',
-  '--border-radius': 'var(--radius_panel)',
-  '--overflow': 'hidden',
-  '--tablet_grid-template-columns': '100%',
-})
-
 export function Intro() {
   const after = use(Context)
 
   return (
     <article>
-      <h3 {...fileHeading()}>
+      <FileHeading>
         Intro.jsx
-        <small {...modeLabel({ classes: !after })}>{after ? 'Tokenami' : 'Classes'}</small>
-      </h3>
-      <Code.Root {...sourceBlock()} hidden={after}>
-        <Code.Line {...codeLine()}>
+        <ModeLabel />
+      </FileHeading>
+      <SourceBlock hidden={after}>
+        <CodeLine>
           <Code.Token kind="keyword">{'import'}</Code.Token>
           {' { '}
           <Code.Token kind="call">{'DocsLink'}</Code.Token>
           {' } '}
           <Code.Token kind="keyword">{'from'}</Code.Token>{' '}
           <Code.Token kind="string">{"'./DocsLink'"}</Code.Token>
-        </Code.Line>
-        <Code.Line {...codeLine()}></Code.Line>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine></CodeLine>
+        <CodeLine>
           <Code.Token kind="keyword">{'function'}</Code.Token>{' '}
           <Code.Token kind="call">{'Intro'}</Code.Token>
           {'({ '}
           <Code.Token kind="property">{'accent'}</Code.Token>
           {' }) {'}
-        </Code.Line>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine>
           {'  '}
           <Code.Token kind="keyword">{'return'}</Code.Token>
           {' ('}
-        </Code.Line>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine>
           {'    <'}
           <Code.Token kind="call">{'DocsLink'}</Code.Token>
-        </Code.Line>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine>
           {'      '}
           <Code.Token kind="property">{'href'}</Code.Token>
           {'='}
           <Code.Token kind="string">{'"/docs"'}</Code.Token>
-        </Code.Line>
-        <Code.Line {...codeLine()} highlighted={after || 'previous'}>
+        </CodeLine>
+        <CodeLine highlighted={after || 'previous'}>
           {'      '}
           <Code.Token kind="property">{'className'}</Code.Token>
           {'='}
           <Code.Token kind="string">{'"hover:text-(color:--accent)"'}</Code.Token>
-        </Code.Line>
-        <Code.Line {...codeLine()} highlighted={after || 'previous'}>
+        </CodeLine>
+        <CodeLine highlighted={after || 'previous'}>
           {'      '}
           <Code.Token kind="property">{'style'}</Code.Token>
           {'={{ '}
@@ -164,44 +173,44 @@ export function Intro() {
           {': '}
           <Code.Token kind="property">{'accent'}</Code.Token>
           {' }}'}
-        </Code.Line>
-        <Code.Line {...codeLine()}>{'    />'}</Code.Line>
-        <Code.Line {...codeLine()}>{'  )'}</Code.Line>
-        <Code.Line {...codeLine()}>{'}'}</Code.Line>
-      </Code.Root>
-      <Code.Root {...sourceBlock()} hidden={!after}>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine>{'    />'}</CodeLine>
+        <CodeLine>{'  )'}</CodeLine>
+        <CodeLine>{'}'}</CodeLine>
+      </SourceBlock>
+      <SourceBlock hidden={!after}>
+        <CodeLine>
           <Code.Token kind="keyword">{'import'}</Code.Token>
           {' { '}
           <Code.Token kind="call">{'DocsLink'}</Code.Token>
           {' } '}
           <Code.Token kind="keyword">{'from'}</Code.Token>{' '}
           <Code.Token kind="string">{"'./DocsLink'"}</Code.Token>
-        </Code.Line>
-        <Code.Line {...codeLine()}></Code.Line>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine></CodeLine>
+        <CodeLine>
           <Code.Token kind="keyword">{'function'}</Code.Token>{' '}
           <Code.Token kind="call">{'Intro'}</Code.Token>
           {'({ '}
           <Code.Token kind="property">{'accent'}</Code.Token>
           {' }) {'}
-        </Code.Line>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine>
           {'  '}
           <Code.Token kind="keyword">{'return'}</Code.Token>
           {' ('}
-        </Code.Line>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine>
           {'    <'}
           <Code.Token kind="call">{'DocsLink'}</Code.Token>
-        </Code.Line>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine>
           {'      '}
           <Code.Token kind="property">{'href'}</Code.Token>
           {'='}
           <Code.Token kind="string">{'"/docs"'}</Code.Token>
-        </Code.Line>
-        <Code.Line {...codeLine()} highlighted={after || 'previous'}>
+        </CodeLine>
+        <CodeLine highlighted={after || 'previous'}>
           {'      '}
           <Code.Token kind="property">{'style'}</Code.Token>
           {'={{ '}
@@ -209,13 +218,17 @@ export function Intro() {
           {': '}
           <Code.Token kind="property">{'accent'}</Code.Token>
           {' }}'}
-        </Code.Line>
-        <Code.Line {...codeLine()}>{'    />'}</Code.Line>
-        <Code.Line {...codeLine()}>{'  )'}</Code.Line>
-        <Code.Line {...codeLine()}>{'}'}</Code.Line>
-      </Code.Root>
+        </CodeLine>
+        <CodeLine>{'    />'}</CodeLine>
+        <CodeLine>{'  )'}</CodeLine>
+        <CodeLine>{'}'}</CodeLine>
+      </SourceBlock>
     </article>
   )
+}
+
+function FileHeading({ children }: { children: React.ReactNode }) {
+  return <h3 {...fileHeading()}>{children}</h3>
 }
 
 const fileHeading = css.compose({
@@ -237,12 +250,21 @@ const fileHeading = css.compose({
   '--phone_padding-inline': 4,
 })
 
+function ModeLabel() {
+  const after = use(Context)
+  return <small {...modeLabel({ classes: !after })}>{after ? 'Tokenami' : 'Classes'}</small>
+}
+
 const modeLabel = css.compose({
   '--margin-left': 'auto',
   '--color': 'var(--color_prop)',
   '--font-size': 'var(--font-size_sm)',
   variants: { classes: { true: { '--color': 'var(--color_peach)' } } },
 })
+
+function SourceBlock(props: React.ComponentProps<typeof Code.Root>) {
+  return <Code.Root {...sourceBlock(props)} />
+}
 
 const sourceBlock = css.compose({
   '--min-height': '13lh',
@@ -252,6 +274,10 @@ const sourceBlock = css.compose({
   '--phone_padding-block': 4,
   '--phone_font-size': 'var(--font-size_demoCompactCode)',
 })
+
+function CodeLine(props: React.ComponentProps<typeof Code.Line>) {
+  return <Code.Line {...codeLine(props)} />
+}
 
 const codeLine = css.compose({
   '--position': 'relative',
@@ -269,22 +295,28 @@ export function DocsLink() {
   const after = use(Context)
 
   return (
-    <article {...secondFile()}>
-      <h3 {...fileHeading()}>
+    <article
+      {...css({
+        '--border-left': 'var(--border_panel)',
+        '--tablet_border-left': 'var(--border_none)',
+        '--tablet_border-top': 'var(--border_demoDivider)',
+      })}
+    >
+      <FileHeading>
         DocsLink.jsx
-        <small {...modeLabel({ classes: !after })}>{after ? 'Tokenami' : 'Classes'}</small>
-      </h3>
-      <Code.Root {...sourceBlock()} hidden={after}>
-        <Code.Line {...codeLine()} highlighted={after || 'previous'}>
+        <ModeLabel />
+      </FileHeading>
+      <SourceBlock hidden={after}>
+        <CodeLine highlighted={after || 'previous'}>
           <Code.Token kind="keyword">{'import'}</Code.Token>
           {' { '}
           <Code.Token kind="call">{'clsx'}</Code.Token>
           {' } '}
           <Code.Token kind="keyword">{'from'}</Code.Token>{' '}
           <Code.Token kind="string">{"'clsx'"}</Code.Token>
-        </Code.Line>
-        <Code.Line {...codeLine()}></Code.Line>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine></CodeLine>
+        <CodeLine>
           <Code.Token kind="keyword">{'export'}</Code.Token>{' '}
           <Code.Token kind="keyword">{'function'}</Code.Token>{' '}
           <Code.Token kind="call">{'DocsLink'}</Code.Token>
@@ -295,21 +327,21 @@ export function DocsLink() {
           {', '}
           <Code.Token kind="property">{'style'}</Code.Token>
           {' }) {'}
-        </Code.Line>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine>
           {'  '}
           <Code.Token kind="keyword">{'return'}</Code.Token>
           {' ('}
-        </Code.Line>
-        <Code.Line {...codeLine()}>{'    <a'}</Code.Line>
-        <Code.Line {...codeLine()}>
+        </CodeLine>
+        <CodeLine>{'    <a'}</CodeLine>
+        <CodeLine>
           {'      '}
           <Code.Token kind="property">{'href'}</Code.Token>
           {'={'}
           <Code.Token kind="property">{'href'}</Code.Token>
           {'}'}
-        </Code.Line>
-        <Code.Line {...codeLine()} highlighted={after || 'previous'}>
+        </CodeLine>
+        <CodeLine highlighted={after || 'previous'}>
           {'      '}
           <Code.Token kind="property">{'className'}</Code.Token>
           {'={'}
@@ -319,27 +351,27 @@ export function DocsLink() {
           {', '}
           <Code.Token kind="property">{'className'}</Code.Token>
           {')}'}
-        </Code.Line>
-        <Code.Line {...codeLine()} highlighted={after || 'previous'}>
+        </CodeLine>
+        <CodeLine highlighted={after || 'previous'}>
           {'      '}
           <Code.Token kind="property">{'style'}</Code.Token>
           {'={'}
           <Code.Token kind="property">{'style'}</Code.Token>
           {'}'}
-        </Code.Line>
-        <Code.Line {...codeLine()}>{'    >'}</Code.Line>
-        <Code.Line {...codeLine()}>{'      Read the docs'}</Code.Line>
-        <Code.Line {...codeLine()}>{'    </a>'}</Code.Line>
-        <Code.Line {...codeLine()}>{'  )'}</Code.Line>
-        <Code.Line {...codeLine()}>{'}'}</Code.Line>
-      </Code.Root>
-      <Code.Root {...sourceBlock()} hidden={!after}>
+        </CodeLine>
+        <CodeLine>{'    >'}</CodeLine>
+        <CodeLine>{'      Read the docs'}</CodeLine>
+        <CodeLine>{'    </a>'}</CodeLine>
+        <CodeLine>{'  )'}</CodeLine>
+        <CodeLine>{'}'}</CodeLine>
+      </SourceBlock>
+      <SourceBlock hidden={!after}>
         {' '}
         <Code.Source
           renderLine={(_, content, index) => (
-            <Code.Line key={index} {...codeLine()} highlighted={index === 0 || index === 6}>
+            <CodeLine key={index} highlighted={index === 0 || index === 6}>
               {content}
-            </Code.Line>
+            </CodeLine>
           )}
         >
           {`import { css, type TokenValue } from '@/css'
@@ -355,13 +387,7 @@ export function DocsLink({ href, style }) {
   )
 }`}
         </Code.Source>
-      </Code.Root>
+      </SourceBlock>
     </article>
   )
 }
-
-const secondFile = css.compose({
-  '--border-left': 'var(--border_panel)',
-  '--tablet_border-left': 'var(--border_none)',
-  '--tablet_border-top': 'var(--border_demoDivider)',
-})

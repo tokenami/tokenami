@@ -82,7 +82,7 @@ const AudioPlayerScrubber = (props: AudioPlayerScrubberProps) => {
 
   return (
     <div {...audioPlayerScrubber(props)}>
-      <time {...audioPlayerTimestamp()}>{formatTime(value)}</time>
+      <Timestamp seconds={value} />
       <Slider.Root
         value={value}
         onValueChange={(newValue) => setValue(newValue as number)}
@@ -97,7 +97,7 @@ const AudioPlayerScrubber = (props: AudioPlayerScrubberProps) => {
           </Slider.Track>
         </Slider.Control>
       </Slider.Root>
-      <time {...audioPlayerTimestamp()}>{formatTime(duration)}</time>
+      <Timestamp seconds={duration} />
     </div>
   );
 };
@@ -158,6 +158,10 @@ const audioPlayerControls = css.compose({
   '--align-items': 'center',
   '--gap': 2,
 });
+
+function Timestamp({ seconds }: { seconds: number }) {
+  return <time {...audioPlayerTimestamp()}>{formatTime(seconds)}</time>;
+}
 
 const audioPlayerTimestamp = css.compose({
   '--font': 'var(--text_xs)',

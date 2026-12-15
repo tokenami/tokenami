@@ -1,4 +1,4 @@
-import { generateClassName, hash, propertySetClass } from '@tokenami/config';
+import { generateClassName, hash, propertyClass } from '@tokenami/config';
 import { afterEach, expect, expectTypeOf, it } from 'vitest';
 import { createCss, type Variants } from './index';
 
@@ -6,16 +6,16 @@ afterEach(() => {
   createCss({ aliases: undefined }, { escapeSpecialChars: true });
 });
 
-it('shares an ID across inline values and property order, caching equal renders', () => {
+it('shares property IDs across inline values and property order, caching equal renders', () => {
   const css = createCss({});
   const first = css({ '--background-color': 'red', '--padding': 2 } as {});
   expect(first).toEqual({
-    className: propertySetClass('--background-color --padding'),
+    className: [propertyClass('--background-color'), propertyClass('--padding')].join(' '),
     style: { '--background-color': 'red', '--padding': 'calc(2 * var(--padding__calc, 1))' },
   });
   expect(css({ '--background-color': 'red', '--padding': 2 } as {})).toBe(first);
   expect(css({ '--padding': 3, '--background-color': 'blue' } as {}).className).toBe(
-    propertySetClass('--background-color --padding')
+    [propertyClass('--padding'), propertyClass('--background-color')].join(' ')
   );
 });
 
@@ -24,21 +24,18 @@ it('spreads props directly and accepts style-only overrides without nesting prop
   const override = css({ '--background-color': 'blue' } as {}).style;
   const props = css({ '--background-color': 'red' } as {}, override);
   expect(props).toEqual({
-    className: propertySetClass('--background-color'),
+    className: propertyClass('--background-color'),
     style: { '--background-color': 'blue' },
   });
 });
 
-it('retains partial sets and masks removed longhands without mutating inputs', () => {
+it('drops overridden longhand classes without mutating inputs', () => {
   const css = createCss({});
   const base = { '--padding-left': '10px', '--background-color': 'red' } as {};
   const override = { '--padding': '5px', '--background-color': 'blue' } as {};
   expect(css(base, override)).toEqual({
-    className: [
-      propertySetClass('--background-color --padding-left'),
-      propertySetClass('--background-color --padding'),
-    ].join(' '),
-    style: { '--padding-left': 'initial', '--background-color': 'blue', '--padding': '5px' },
+    className: [propertyClass('--background-color'), propertyClass('--padding')].join(' '),
+    style: { '--background-color': 'blue', '--padding': '5px' },
   });
   expect(base).toEqual({ '--padding-left': '10px', '--background-color': 'red' });
   expect(override).toEqual({ '--padding': '5px', '--background-color': 'blue' });
@@ -143,8 +140,8 @@ it('extracts included defaults and leaves selected variants and final overrides 
   expect(className?.split(' ').sort()).toEqual(
     [
       generateClassName(defaults),
-      propertySetClass('--focus_background-color'),
-      propertySetClass('--background-color'),
+      propertyClass('--focus_background-color'),
+      propertyClass('--background-color'),
     ].sort()
   );
 });
@@ -161,16 +158,12 @@ it('forwards extracted classes and masks longhands between instances', () => {
   expect(app(button().style)).toEqual(button());
 });
 
-it('distinguishes a set from separately scanned inputs and preserves forwarded groups', () => {
+it('uses the same classes for merged, separate and forwarded styles', () => {
   const css = createCss({});
   const base = { '--background-color': 'red' } as {};
   const override = { '--padding': '5px' } as {};
-  const individual = [propertySetClass('--background-color'), propertySetClass('--padding')].join(
-    ' '
-  );
-  expect(css({ '--background-color': 'red', '--padding': '5px' } as {}).className).toBe(
-    propertySetClass('--background-color --padding')
-  );
+  const individual = [propertyClass('--background-color'), propertyClass('--padding')].join(' ');
+  expect(css({ '--background-color': 'red', '--padding': '5px' } as {}).className).toBe(individual);
   expect(css(base, override).className).toBe(individual);
   const forwarded = css(base, override).style;
   expect(css(forwarded).className).toBe(individual);
@@ -181,14 +174,14 @@ it('distinguishes a set from separately scanned inputs and preserves forwarded g
 it('keeps hashes stable across escaping modes and native inline styles', () => {
   const css = createCss({});
   const input = { '--{&:hover}_background-color': 'red', opacity: 0.5 } as {};
-  const expected = propertySetClass('--{&:hover}_background-color');
+  const expected = propertyClass('--{&:hover}_background-color');
   expect(css(input).className).toBe(expected);
   createCss({}, { escapeSpecialChars: false });
   expect(css(input).className).toBe(expected);
   expect(css({ opacity: 0.5 } as {})).toEqual({ style: { opacity: 0.5 } });
 });
 
-it('uses inline values alone for inherited utilities and classes for other forwarded styles', () => {
+it('activates inherited utilities only for the properties supplied by the element', () => {
   const ds = createCss({});
   const defaults = { '--padding': '5px' };
   const button = ds.compose({
@@ -198,11 +191,19 @@ it('uses inline values alone for inherited utilities and classes for other forwa
   const selected = { active: true };
   const base = generateClassName(defaults);
   const app = createCss({});
-  expect(button(selected).className).toBe(base);
-  expect(app({ '--color': 'blue' } as {})).toEqual({ style: { '--color': 'blue' } });
+  expect(button(selected).className).toBe(base + ' ' + propertyClass('--hover_color'));
+  expect(app({ '--color': 'blue' } as {})).toEqual({
+    className: propertyClass('--color'),
+    style: { '--color': 'blue' },
+  });
   const forwarded = app({ '--margin': '3px' } as {}, { '--display': 'block' } as {}).style;
   expect(button(selected, { style: forwarded }).className).toBe(
-    [base, propertySetClass('--margin'), propertySetClass('--display')].join(' ')
+    [
+      base,
+      propertyClass('--hover_color'),
+      propertyClass('--margin'),
+      propertyClass('--display'),
+    ].join(' ')
   );
 });
 
@@ -210,7 +211,7 @@ it('returns the framework attribute chosen by each instance and infers just that
   const react = createCss({});
   const html = createCss({}, { classProp: 'class' });
   const input = { '--display': 'grid' } as {};
-  const value = propertySetClass('--display');
+  const value = propertyClass('--display');
   expect(react(input)).toEqual({ className: value, style: input });
   expect(html(input)).toEqual({ class: value, style: input });
   expectTypeOf<keyof ReturnType<typeof react>>().toEqualTypeOf<'style' | 'className'>();
@@ -235,7 +236,7 @@ it('forwards all props and merges only the selected class and style', () => {
     className: 'hello world',
     style: { '--padding': '3px' } as {},
   };
-  const id = generateClassName({ '--padding': '1px' }) + ' ' + propertySetClass('--padding');
+  const id = generateClassName({ '--padding': '1px' });
   const base = button({ size: 'sm' });
   expect(base).toEqual({ className: id, style: { '--padding': '2px' } });
   expect(button({ size: 'sm' }, props)).toEqual({
@@ -258,9 +259,7 @@ it('does not duplicate generated classes when the caller passes the output of cs
   const button = css.compose({ '--display': 'block' } as {});
   const props = css({ '--margin': '2px' } as {});
   expect(button(props)).toEqual({
-    className: [generateClassName({ '--display': 'block' }), propertySetClass('--margin')].join(
-      ' '
-    ),
+    className: [generateClassName({ '--display': 'block' }), propertyClass('--margin')].join(' '),
     style: { '--margin': '2px' },
   });
 });
@@ -302,7 +301,9 @@ it('only manages the configured class key and keeps unrelated props when forward
     style: { '--color': 'red' } as {},
   };
   const props = inner(outer(input));
-  expect(props.class).toBe([inner().class, outer().class, 'extra'].join(' '));
+  expect(props.class).toBe(
+    [inner().class, outer().class, propertyClass('--color'), 'extra'].join(' ')
+  );
   expect(props.className).toBe('untouched');
   expect(props.title).toBe('Test');
   expect(props.style).toEqual(input.style);
@@ -322,7 +323,7 @@ it('reuses styles across fresh inline variants and overrides without caching ele
   expect(render('changed', 2).style).not.toBe(first.style);
 });
 
-it('does not activate an overridden group just because another group masks its longhand', () => {
+it('removes redundant longhand classes across multiple overrides', () => {
   const css = createCss({});
   const first = { '--padding-left': '1px', '--display': 'flex' } as {};
   const last = { '--padding': '3px' } as {};
@@ -340,9 +341,27 @@ it('suppresses masked logical shorthands only while the physical override wins',
   const style = { '--padding': '20px' } as {};
   const marker = 'tkx-' + hash('--padding-block');
   expect(button({ style }).className).toContain(marker);
-  expect(css(defaults as {}, style).className).toContain(marker);
+  expect(css(defaults as {}, style).className).not.toContain(marker);
+  expect(css(defaults as {}, style).className).not.toContain(propertyClass('--padding-block'));
   expect(css(defaults as {}, style, { '--padding-block': '5px' } as {}).className).not.toContain(
     marker
   );
   expect(button().className).not.toContain(marker);
+});
+
+it('uses a utility class when overriding native component keywords', () => {
+  const css = createCss({});
+  const button = css.compose({ '--height': 'inherit' } as {});
+  expect(button({ style: { '--height': '3px' } as {} }).className).toBe(
+    button().className + ' ' + propertyClass('--height')
+  );
+});
+
+it('preserves expanded alias IDs while forwarding and resets them for direct overrides', () => {
+  const css = createCss({ aliases: { pad: ['padding'] }, customProperties: { sep: ['number'] } });
+  const alias = css({ '--pad': 2 } as {});
+  expect(alias.className).toBe(propertyClass('--padding', true));
+  expect(css(alias.style).className).toBe(alias.className);
+  expect(css(alias.style, { '--padding': 3 } as {}).className).toBe(propertyClass('--padding'));
+  expect(css({ '--sep': 2 } as {}).className).toBe(propertyClass('--sep', true));
 });

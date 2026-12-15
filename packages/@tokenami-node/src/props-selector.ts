@@ -1,6 +1,6 @@
 import { generate, parse } from 'css-tree';
 
-// Keep only the generated class or [style] outside :where(). Combinators must stay
+// Keep only the generated class outside :where(). Combinators must stay
 // between compounds, and pseudo-elements cannot appear inside :where().
 export function propsSelector(selector: string, selectors: string[]) {
   if (selector.startsWith('@')) return selector;

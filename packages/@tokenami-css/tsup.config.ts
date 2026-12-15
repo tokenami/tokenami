@@ -8,8 +8,7 @@ export default defineConfig({
     // Stable internal keys let separately built copies read each other's cached entries.
     const internal = {
       properties: 'p',
-      shapes: 'h',
-      count: 'n',
+      ids: 'h',
       cache: 'c',
       components: 'm',
       key: 'k',
@@ -20,10 +19,9 @@ export default defineConfig({
       step: 's',
       walk: 'w',
       props: 'o',
-      sets: 't',
+      classes: 't',
       composed: 'a',
       sources: 'u',
-      groupId: 'i',
     };
     options.mangleProps = new RegExp('^(' + Object.keys(internal).join('|') + ')$');
     options.mangleCache = internal;

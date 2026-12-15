@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Icon } from './icon';
 import { css, type TokenamiStyle, type Variants } from '@/css';
-import * as cssUtil from '@/css/utils';
+import { VisuallyHidden } from '@/components/visually-hidden';
 
 /* -------------------------------------------------------------------------------------------------
  * IconButton
@@ -18,7 +18,7 @@ function IconButton({ size, icon, ...props }: IconButtonProps) {
   return (
     <button type="button" {...iconButton({ size }, props)}>
       <Icon name={icon} size={size} />
-      <span {...cssUtil.srOnly()}>{props.children}</span>
+      <VisuallyHidden>{props.children}</VisuallyHidden>
     </button>
   );
 }

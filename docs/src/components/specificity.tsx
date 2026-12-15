@@ -28,12 +28,12 @@ function Menu({
               '--color': hovered
                 ? 'var(--color_demoHover)'
                 : focused
-                  ? 'var(--color_demoFocus)'
-                  : 'var(--color_paper)',
+                ? 'var(--color_demoFocus)'
+                : 'var(--color_paper)',
             },
-            style,
+            style
           ).style,
-        },
+        }
       )}
       data-hover={hovered ? '' : undefined}
       data-focus={focused ? '' : undefined}
@@ -128,7 +128,17 @@ export function Controls() {
   const { hovered, focused, setHovered, setFocused } = useRequiredContext(Context)
 
   return (
-    <div {...controls()} role="group" aria-label="Preview button states">
+    <div
+      {...css({
+        '--display': 'flex',
+        '--align-self': 'center',
+        '--justify-self': 'end',
+        '--font-size': 'var(--font-size_description)',
+        '--gap': 5,
+      })}
+      role="group"
+      aria-label="Preview button states"
+    >
       <Switch.Root style={{ '--min-height': '2rem' }}>
         <Switch.Input checked={hovered} onChange={(e) => setHovered(e.target.checked)} />
         Hover
@@ -141,59 +151,95 @@ export function Controls() {
   )
 }
 
-const controls = css.compose({
-  '--display': 'flex',
-  '--align-self': 'center',
-  '--justify-self': 'end',
-  '--font-size': 'var(--font-size_description)',
-  '--gap': 5,
-})
-
 export function Panels({ children }: React.PropsWithChildren) {
-  return <div {...panels()}>{children}</div>
+  return (
+    <div
+      {...css({
+        '--display': 'grid',
+        '--grid-column': '1 / -1',
+        '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
+        '--tablet_grid-template-columns': '100%',
+        '--gap': 5.5,
+      })}
+    >
+      {children}
+    </div>
+  )
 }
 
-const panels = css.compose({
-  '--display': 'grid',
-  '--grid-column': '1 / -1',
-  '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-  '--tablet_grid-template-columns': '100%',
-  '--gap': 5.5,
-})
-
 export function Plain() {
-  const { hovered, focused } = useRequiredContext(Context)
-  const cssWin = hovered ? 'Hover' : focused ? 'Focus' : 'Base'
+  return (
+    <Comparison>
+      <Code.Highlight>:not(:disabled)</Code.Highlight>
+      {':hover {\n  color: '}
+      <Code.Token kind="string">{'coral'}</Code.Token>
+      {';\n}\n\n:focus {\n  color: '}
+      <Code.Token kind="string">{'plum'}</Code.Token>
+      {';\n}'}
+    </Comparison>
+  )
+}
 
+export function Tokenami() {
+  return (
+    <Comparison tokenami>
+      <ConfigCode>
+        <Code.Token kind="property">selectors</Code.Token>
+        {': {\n    '}
+        <Code.Token kind="property">hover</Code.Token>
+        {': '}
+        <Code.Token kind="string">
+          {"'&"}
+          <Code.Highlight>:not(:disabled)</Code.Highlight>
+          {":hover'"}
+        </Code.Token>
+        {',\n    '}
+        <Code.Token kind="property">focus</Code.Token>
+        {': '}
+        <Code.Token kind="string">{"'&:focus'"}</Code.Token>
+        {',\n  },'}
+      </ConfigCode>
+      {'\n\n'}
+      <Code.Inline>
+        <Code.Source>{`<button {...css({
+  '--hover_color': 'coral',
+  '--focus_color': 'plum',
+})}>
+  Menu
+</button>`}</Code.Source>
+      </Code.Inline>
+    </Comparison>
+  )
+}
+
+function Comparison({
+  tokenami = false,
+  children,
+}: React.PropsWithChildren<{ tokenami?: boolean }>) {
+  const { hovered, focused } = useRequiredContext(Context)
+  const winner = focused && (tokenami || !hovered) ? 'Focus' : hovered ? 'Hover' : 'Base'
   return (
     <Panel>
       <h3 {...demoTitle()}>
-        Plain CSS{' '}
-        <span aria-live="polite" {...status({ winner: cssWin })}>
-          {cssWin} colour
+        {tokenami ? 'Tokenami' : 'Plain CSS'}{' '}
+        <span aria-live="polite" {...status({ winner })}>
+          {winner} colour
         </span>
       </h3>
       <div {...stage()}>
-        <Menu hovered={hovered} focused={focused} tokenami={false} />
+        <Menu hovered={hovered} focused={focused} tokenami={tokenami} />
       </div>
       <div {...details()}>
         <div {...metric()}>
-          Hover colour specificity{' '}
+          {tokenami ? 'Colour rule specificity' : 'Hover colour specificity'}{' '}
           <span {...weights()}>
-            <Bar tone="coral" />
-            <Bar tone="coral" />
+            <Bar tone={tokenami ? 'mint' : 'coral'} />
+            <Bar tone={tokenami ? undefined : 'coral'} />
             <Bar />
-            <b {...score()}>0,2,0</b>
+            <b {...score()}>{tokenami ? '0,1,0' : '0,2,0'}</b>
           </span>
         </div>
-        <Code.Root {...sourceBlock()}>
-          <Code.Highlight>:not(:disabled)</Code.Highlight>
-          {':hover {\n  color: '}
-          <Code.Token kind="string">{'coral'}</Code.Token>
-          {';\n}\n\n:focus {\n  color: '}
-          <Code.Token kind="string">{'plum'}</Code.Token>
-          {';\n}'}
-        </Code.Root>
+        <Code.Root {...sourceBlock()}>{children}</Code.Root>
       </div>
     </Panel>
   )
@@ -304,60 +350,3 @@ const sourceBlock = css.compose({
   '--tablet_padding-inline': 3.5,
   '--tablet_min-height': 'auto',
 })
-
-export function Tokenami() {
-  const { hovered, focused } = useRequiredContext(Context)
-  const tkWin = focused ? 'Focus' : hovered ? 'Hover' : 'Base'
-
-  return (
-    <Panel>
-      <h3 {...demoTitle()}>
-        Tokenami{' '}
-        <span aria-live="polite" {...status({ winner: tkWin })}>
-          {tkWin} colour
-        </span>
-      </h3>
-      <div {...stage()}>
-        <Menu hovered={hovered} focused={focused} tokenami={true} />
-      </div>
-      <div {...details()}>
-        <div {...metric()}>
-          Colour rule specificity{' '}
-          <span {...weights()}>
-            <Bar tone="mint" />
-            <Bar />
-            <Bar />
-            <b {...score()}>0,1,0</b>
-          </span>
-        </div>
-        <Code.Root {...sourceBlock()}>
-          <ConfigCode>
-            <Code.Token kind="property">selectors</Code.Token>
-            {': {\n    '}
-            <Code.Token kind="property">hover</Code.Token>
-            {': '}
-            <Code.Token kind="string">
-              {"'&"}
-              <Code.Highlight>:not(:disabled)</Code.Highlight>
-              {":hover'"}
-            </Code.Token>
-            {',\n    '}
-            <Code.Token kind="property">focus</Code.Token>
-            {': '}
-            <Code.Token kind="string">{"'&:focus'"}</Code.Token>
-            {',\n  },'}
-          </ConfigCode>
-          {'\n\n'}
-          <Code.Inline>
-            <Code.Source>{`<button {...css({
-  '--hover_color': 'coral',
-  '--focus_color': 'plum',
-})}>
-  Menu
-</button>`}</Code.Source>
-          </Code.Inline>
-        </Code.Root>
-      </div>
-    </Panel>
-  )
-}

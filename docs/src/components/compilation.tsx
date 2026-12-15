@@ -16,66 +16,65 @@ export function Compilation() {
         reducing repetition in both your markup and your stylesheet.
       </Demo.Description>
       <Panel>
-        <div aria-hidden="true" {...columns()}>
-          <span {...heading()}>You write</span>
-          <span {...heading()}>Tokenami generates</span>
+        <div
+          aria-hidden="true"
+          {...css({
+            '--display': 'grid',
+            '--grid-template-columns': '1fr 1fr',
+            '--font-size': 'var(--font-size_base)',
+            '--font-weight': 'var(--weight_medium)',
+            '--tablet_display': 'none',
+          })}
+        >
+          <ColumnHeading>You write</ColumnHeading>
+          <ColumnHeading>Tokenami generates</ColumnHeading>
         </div>
-        <dl {...rows()}>
-          <div {...row()}>
-            <dt {...source()}>
-              <Code.Inline {...snippet()}>
-                <Code.Source>{`const button = css.compose({
+        <dl {...css({ '--display': 'grid', '--grid-auto-rows': '1fr', '--margin': '0' })}>
+          <Example
+            code={`const button = css.compose({
   '--display': 'inline-flex',
   '--align-items': 'center',
   '--padding': 4,
   '--hover_background': 'var(--color_coral)',
-})`}</Code.Source>
-              </Code.Inline>
-            </dt>
-            <dd {...result()}>
-              <h3 {...label()}>
-                Component classes that keep your <em {...emphasis()}>markup</em> lean
-              </h3>
-              <p {...description()}>
-                Define your component styles once with <Code.Inline>css.compose()</Code.Inline>.
-                Every instance of that component shares the same CSS class.
-              </p>
-            </dd>
-          </div>
-          <div {...row()}>
-            <dt {...source()}>
-              <Code.Inline {...snippet()}>
-                <Code.Source>{`const tight = css({ '--gap': 2 })
+})`}
+            title={
+              <>
+                Component classes that keep your <Emphasis>markup</Emphasis> lean
+              </>
+            }
+          >
+            Define your component styles once with <Code.Inline>css.compose()</Code.Inline>. Every
+            instance of that component shares the same CSS class.
+          </Example>
+          <Example
+            code={`const tight = css({ '--gap': 2 })
 
 const container = css({
   '--display': 'grid',
   '--gap': 4,
-})`}</Code.Source>
-              </Code.Inline>
-            </dt>
-            <dd {...result()}>
-              <h3 {...label()}>
-                Utility rules that keep your <em {...emphasis()}>stylesheet</em> lean
-              </h3>
-              <p {...description()}>
-                One rule per property, regardless of how many values you use. Both gap values share
-                the same <Code.Inline {...noWrap()}>gap: var(--gap)</Code.Inline> rule.
-              </p>
-            </dd>
-          </div>
+})`}
+            title={
+              <>
+                Utility rules that keep your <Emphasis>stylesheet</Emphasis> lean
+              </>
+            }
+          >
+            One rule per property, regardless of how many values you use. Both gap values share the
+            same{' '}
+            <Code.Inline style={{ '--display': 'inline-block', '--white-space': 'nowrap' }}>
+              gap: var(--gap)
+            </Code.Inline>{' '}
+            rule.
+          </Example>
         </dl>
       </Panel>
     </Demo.Root>
   )
 }
 
-const columns = css.compose({
-  '--display': 'grid',
-  '--grid-template-columns': '1fr 1fr',
-  '--font-size': 'var(--font-size_base)',
-  '--font-weight': 'var(--weight_medium)',
-  '--tablet_display': 'none',
-})
+function ColumnHeading({ children }: { children: React.ReactNode }) {
+  return <span {...heading()}>{children}</span>
+}
 
 const heading = css.compose({
   '--padding-block': 4.5,
@@ -83,7 +82,29 @@ const heading = css.compose({
   '--tablet_padding-inline': 4,
 })
 
-const rows = css.compose({ '--display': 'grid', '--grid-auto-rows': '1fr', '--margin': '0' })
+function Example({
+  code,
+  title,
+  children,
+}: {
+  code: string
+  title: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <div {...row()}>
+      <dt {...source()}>
+        <Code.Inline {...snippet()}>
+          <Code.Source>{code}</Code.Source>
+        </Code.Inline>
+      </dt>
+      <dd {...result()}>
+        <h3 {...label()}>{title}</h3>
+        <p {...description()}>{children}</p>
+      </dd>
+    </div>
+  )
+}
 
 const row = css.compose({
   '--display': 'grid',
@@ -139,8 +160,10 @@ const label = css.compose({
   '--color': 'var(--color_paper)',
 })
 
+function Emphasis({ children }: { children: React.ReactNode }) {
+  return <em {...emphasis()}>{children}</em>
+}
+
 const emphasis = css.compose({ '--color': 'var(--color_peach)', '--font-style': 'normal' })
 
 const description = css.compose({ '--margin': '0' })
-
-const noWrap = css.compose({ '--display': 'inline-block', '--white-space': 'nowrap' })

@@ -12,7 +12,7 @@ import * as TitleCard from '@/components/title-card';
 import * as Button from '@/components/button';
 import * as ButtonGroup from '@/components/button-group';
 import * as AudioPlayer from '@/components/audio-player';
-import * as cssUtil from '@/css/utils';
+import { VisuallyHidden } from '@/components/visually-hidden';
 
 import './tokenami.css';
 
@@ -39,7 +39,14 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <Search />
         </header>
 
-        <div {...content()}>
+        <div
+          {...css({
+            '--flex': 'var(--flex_auto)',
+            '--display': 'flex',
+            '--min-height': 0,
+            '--gap': 1.5,
+          })}
+        >
           <Frame
             asChild
             style={{
@@ -49,14 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             }}
           >
             <aside>
-              <header
-                {...css({
-                  '--p': 2,
-                  '--display': 'flex',
-                  '--flex-direction': 'column',
-                  '--gap': 4,
-                })}
-              >
+              <header {...libraryHeader()}>
                 <div
                   {...css({
                     '--display': 'flex',
@@ -119,7 +119,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </aside>
           </Frame>
 
-          <main {...css({ '--flex': 'var(--flex_1)', '--min-width': 0 })}>{children}</main>
+          <main {...main()}>{children}</main>
         </div>
 
         <AudioPlayer.Root asChild>
@@ -168,9 +168,9 @@ const LibraryCard = ({ title, type, author, color }: LibraryCardProps) => {
       </TitleCard.Title>
       <TitleCard.Description asChild style={{ '--display': 'flex', '--gap': 1 }}>
         <dl>
-          <dt {...cssUtil.srOnly()}>Type</dt>
+          <VisuallyHidden as="dt">Type</VisuallyHidden>
           <dd>{type}</dd>
-          <dt {...cssUtil.srOnly()}>Author</dt>
+          <VisuallyHidden as="dt">Author</VisuallyHidden>
           <dd>{author}</dd>
         </dl>
       </TitleCard.Description>
@@ -197,12 +197,14 @@ const header = css.compose({
   '--place-content': 'center',
 });
 
-const content = css.compose({
-  '--flex': 'var(--flex_auto)',
+const libraryHeader = css.compose({
+  '--p': 2,
   '--display': 'flex',
-  '--min-height': 0,
-  '--gap': 1.5,
+  '--flex-direction': 'column',
+  '--gap': 4,
 });
+
+const main = css.compose({ '--flex': 'var(--flex_1)', '--min-width': 0 });
 
 const footer = css.compose({
   '--display': 'flex',

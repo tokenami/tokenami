@@ -4,7 +4,7 @@ import { type Config } from './config';
 // Keep class names identical between published stylesheets and newer runtimes.
 const multiply = (word: number) => Math.imul(word, 0x5bd1e995);
 
-function hash(input: string) {
+function hashNumber(input: string) {
   let h = 0;
   let i = 0;
   while (i < input.length) {
@@ -23,7 +23,11 @@ function hash(input: string) {
     }
   }
   h = multiply(h ^ (h >>> 13));
-  return ((h ^ (h >>> 15)) >>> 0).toString(36);
+  return (h ^ (h >>> 15)) >>> 0;
+}
+
+function hash(input: string) {
+  return hashNumber(input).toString(36);
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -242,20 +246,19 @@ function getCSSPropertiesForAlias(alias: string, aliases: Config['aliases']): st
   return (aliases as any)?.[alias] || [alias];
 }
 
-const inheritedProperties = /* @__PURE__ */ new Set(
-  'azimuth border-collapse border-spacing caption-side color cursor direction empty-cells font-family font-size font-style font-variant font-weight font-stretch font letter-spacing line-height list-style-image list-style-position list-style-type list-style orphans quotes text-align text-indent text-transform visibility white-space widows word-spacing'.split(
-    ' '
-  )
-);
-
-// Keys are expanded before hashing. Ignore framework-specific escaping and
-// declaration order so a set has the same ID in the CLI, on the server and in the browser.
-function propertySetKey(keys: string[]) {
-  return keys.map(stringifyProperty).sort().join(' ');
+function isCSSWideKeyword(value: unknown) {
+  return typeof value === 'string' && /^(inherit|initial|unset|revert|revert-layer)$/.test(value);
 }
 
-function propertySetClass(signature: string) {
-  return `tk-${hash(signature)}`;
+// Each group of supported names has a fixed displacement so their low 12 bits
+// are unique. Keep these stable across builds and check new properties in tests.
+const shifts = '00001000100001105121304720D51803';
+const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_';
+function propertyClass(key: string, extended = false) {
+  const h = hashNumber(stringifyProperty(key));
+  if (extended || key.includes('_')) return 't' + h.toString(36).padStart(3, '0');
+  const id = h + shifts.charCodeAt((h >>> 12) & 31);
+  return 't' + alphabet[(id >>> 6) & 63] + alphabet[id & 63];
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -264,7 +267,7 @@ function propertySetClass(signature: string) {
 
 function generateClassName(properties: Record<string, any>) {
   const entries = Object.entries(properties).sort(([keyA], [keyB]) => keyA.localeCompare(keyB));
-  return propertySetClass(String(entries));
+  return 'tk-' + hash(String(entries));
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -401,9 +404,8 @@ export {
   getArbitrarySelector,
   getCSSPropertiesForAlias,
   generateClassName,
-  inheritedProperties,
-  propertySetKey,
-  propertySetClass,
+  propertyClass,
+  isCSSWideKeyword,
   iterateAliasProperties,
   hash,
   createLRUCache,
