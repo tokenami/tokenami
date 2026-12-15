@@ -1,7 +1,7 @@
 import type { TokenamiProperties } from 'tokenami';
 import * as Tokenami from '@tokenami/config';
 
-const runtimeKey = Symbol.for('@tokenami/css.runtime');
+const runtimeKey = Symbol.for('@tokenami/css.v2');
 const cacheLimit = 750;
 
 // return type purposfully isn't `TokenamiProperties` bcos frameworks limit the `style`
@@ -54,10 +54,10 @@ function getProperties(key: string): ParsedProperty[] | null {
       .pop()!;
     let prefix = key.slice(0, -alias.length);
     properties = (runtime.aliases?.[alias] || [alias]).map((name) => {
-      let property = Tokenami.parseProperty((prefix + name) as Tokenami.TokenProperty, runtime);
-      let base = prefix === '--' ? property : Tokenami.parseProperty(`--${name}`, runtime);
-      let scope = property.slice(0, -name.length);
-      let overrides = getLonghands(name).map((key) => (scope + key) as Tokenami.TokenProperty);
+      const property = Tokenami.parseProperty((prefix + name) as Tokenami.TokenProperty, runtime);
+      const base = prefix === '--' ? property : Tokenami.parseProperty(`--${name}`, runtime);
+      const scope = property.slice(0, -name.length);
+      const overrides = getLonghands(name).map((key) => (scope + key) as Tokenami.TokenProperty);
       return [property, base, overrides];
     });
   }
@@ -69,16 +69,17 @@ function getProperties(key: string): ParsedProperty[] | null {
 // instances. The shared config map must keep its direct edges for layer ordering.
 const longhands = new Map<string, string[]>();
 function getLonghands(name: string): string[] {
-  let cached = longhands.get(name);
+  const cached = longhands.get(name);
   if (cached) return cached;
-  let nested = Tokenami.mapShorthandToLonghands.get(name as any);
-  if (!nested) return [];
-  let keys = new Set<string>();
-  for (let key of nested) {
+  const parts = Tokenami.shorthandParts.get(name);
+  if (!parts) return [];
+  const keys = new Set<string>();
+  for (const part of parts.split(' ')) {
+    const key = part[0] === '-' ? name + part : part;
     keys.add(key);
-    for (let child of getLonghands(key)) keys.add(child);
+    for (const child of getLonghands(key)) keys.add(child);
   }
-  let result = [...keys];
+  const result = [...keys];
   longhands.set(name, result);
   return result;
 }
@@ -146,7 +147,7 @@ type Input<T> = TokenamiProperties & {
 export type Variants<T> = T extends Composition<infer V, ClassProp> ? Selection<V> : {};
 export type { TokenamiCSS };
 
-type PropertySet = { id: string; keys?: string[] };
+type PropertySet = { groupId: string; keys?: string[] };
 
 // Design system and app copies must agree on how to identify forwarded groups.
 type Entry = {
@@ -193,7 +194,7 @@ function propertySet(input: TokenamiCSSResult): PropertySet | null {
   }
   const keys = [...names];
   return (node.result = keys.length
-    ? { id: Tokenami.propertySetClass(Tokenami.propertySetKey(keys)), keys }
+    ? { groupId: Tokenami.propertySetClass(Tokenami.propertySetKey(keys)), keys }
     : null);
 }
 
@@ -227,7 +228,6 @@ export function createCss<K extends ClassProp = 'className'>(
         previous = undefined;
         size = 0;
       }
-      if (base && !styles.length) return base.props;
       let node = lookup(root, styles, true);
       if (base && node === root) return base.props;
       if (!node.result) {
@@ -248,7 +248,7 @@ export function createCss<K extends ClassProp = 'className'>(
 
   function lookup(node: CacheNode<Props>, styles: TokenamiOverride[], write: boolean) {
     const root = node;
-    for (let style of styles) {
+    for (const style of styles) {
       if (!style) continue;
       // A merged object and two independent sets can have the same flat key/value sequence.
       const forwarded = cache.get(style);
@@ -259,8 +259,13 @@ export function createCss<K extends ClassProp = 'className'>(
     return node;
   }
 
-  function resolve(styles: TokenamiOverride[], seed?: Entry, component?: PropertySet[]): Entry {
-    const sets = seed ? seed.sets.slice() : component ?? [];
+  function resolve(
+    styles: TokenamiOverride[],
+    seed?: Entry,
+    defaults?: TokenamiCSSResult,
+    base?: PropertySet
+  ): Entry {
+    const sets = seed ? seed.sets.slice() : base ? [base] : [];
     const result: TokenamiCSSResult = { ...seed?.props.style };
     let composed = seed?.composed;
 
@@ -289,43 +294,52 @@ export function createCss<K extends ClassProp = 'className'>(
       }
     }
 
-    for (const style of styles) {
+    for (let i = 0; i < styles.length; i++) {
+      const style = styles[i];
       if (!style) continue;
       const forwarded = cache.get(style);
+      const source = style === defaults ? style : forwarded?.composed;
+      if (source) {
+        if (composed === seed?.composed) composed = { ...composed };
+        apply(source, source);
+        if (style === defaults) continue;
+      }
       if (forwarded) sets.push(...forwarded.sets);
       else {
         const set = propertySet(style);
         if (set) sets.push(set);
+        // Snapshot raw inputs for replay in the utility's private rest array.
+        if (!seed && !defaults) styles[i] = { ...style };
       }
-      const defaults = forwarded?.composed;
-      if (defaults) {
-        if (composed === seed?.composed) composed = { ...composed };
-        apply(defaults, defaults);
-      }
-      apply(style, defaults);
+      apply(style, source);
     }
 
     const ids = new Set<string>();
-    // Keep masks separate so they cannot activate later groups sharing a longhand.
+    // Keep masks separate so they cannot activate other groups sharing a longhand.
     let output = result;
-    for (const { id, keys } of sets) {
-      if (keys && !keys.some((key) => result[key] != null && result[key] !== '')) continue;
-      ids.add(id);
+    const active = (key: string) => result[key] != null && result[key] !== '';
+    for (const { groupId, keys } of sets) {
+      if (keys && !keys.some(active)) continue;
+      ids.add(groupId);
       if (!keys) continue;
       for (const key of keys) {
-        // Prevent a removed longhand from inheriting an ancestor's variable.
-        if (result[key] == null || result[key] === '') {
+        if (!active(key)) {
           if (output === result) output = { ...result };
           output[key] = 'initial';
         }
+      }
+    }
+    // Keep WebKit from rolling back two logical declarations in succession.
+    for (const key in output) {
+      if (output[key] === 'initial' && /-(block|inline)$/.test(key)) {
+        ids.add('tkx-' + Tokenami.hash(Tokenami.stringifyProperty(key)));
       }
     }
     const props: Props = { style: output as TokenamiCSS };
     if (ids.size) props[classProp] = [...ids].join(' ');
     const entry: Entry = { props, sets, composed };
     // Utilities used by includes must be replayable after an app config change.
-    if (!seed && !component)
-      entry.sources = styles.map((input) => (input && !cache.has(input) ? { ...input } : input));
+    if (!seed && !defaults) entry.sources = styles;
     cache.set(output, entry);
     return entry;
   }
@@ -339,39 +353,38 @@ export function createCss<K extends ClassProp = 'className'>(
 
   function compose<T>(input: Input<T>): Composition<T, K> {
     const { variants, includes = [], ...defaults } = input;
-    const hasVariants = variants && Object.keys(variants).length;
+    const hasVariants = Object.keys(variants ?? {}).length;
     // Match the CLI once per definition. The resolver uses the defaults to
     // mask overridden longhands without putting the values back inline.
-    const base = {} as TokenamiCSS;
-    const componentSets: PropertySet[] = [];
-    if (Object.keys(defaults).length) {
-      componentSets.push({ id: Tokenami.generateClassName(defaults) });
-      cache.set(base, { props: { style: base }, sets: [], composed: defaults });
-    }
+    const base = Object.keys(defaults).length
+      ? { groupId: Tokenami.generateClassName(defaults) }
+      : undefined;
     let properties = runtime.properties;
-    let selections = new CacheNode<typeof css>();
+    let selections = new CacheNode<Entry & { override?: typeof css }>();
 
     function run(selected?: Selection<T>, override?: TokenamiOverride): Props {
-      // Rebuild includes with the current selection, never a retained caller object.
       if (properties !== runtime.properties) {
         properties = runtime.properties;
         selections = new CacheNode();
       }
-      const node = selections.walk(selected, true);
+      // Never retain a caller’s selection when rebuilding includes.
+      const node = selected ? selections.walk(selected, true) : selections;
       if (!node.result) {
         const inputs: TokenamiOverride[] = includes.map((item) => {
           if (typeof item === 'function') return components.get(item)!(selected).style;
           return refresh(item.style);
         });
-        if (componentSets.length) inputs.push(base);
+        if (base) inputs.push(defaults);
         for (const key in selected) {
           const group = variants?.[key as keyof T];
           const value = group?.[selected[key] as keyof typeof group];
           if (value) inputs.push(value);
         }
-        node.result = memoizeStyles(resolve(inputs, undefined, componentSets.slice()));
+        node.result = resolve(inputs, undefined, defaults, base);
       }
-      return override ? node.result(override) : node.result();
+      const entry = node.result;
+      if (!override) return entry.props;
+      return (entry.override ??= memoizeStyles(entry))(override);
     }
 
     function component<P extends object = {}>(

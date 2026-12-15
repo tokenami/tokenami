@@ -1,3 +1,4 @@
+import { generate } from './generate';
 import { expect, it } from 'vitest';
 import { generateClassName, hash, type Config } from '@tokenami/config';
 import { TokenStore } from './core';
@@ -148,4 +149,71 @@ it('keeps distinct defaults under distinct classes while sharing one declaration
   expect(sheet).toContain(`.${red} { --color: red; }`);
   expect(sheet).toContain(`.${blue} { --color: blue; }`);
   expect(sheet.match(/color: var\(--color/g)).toHaveLength(1);
+});
+
+it.each([true, false])(
+  'rebuilds published utility groups, variants and native keywords (minify=%s)',
+  (minify) => {
+    const source = new TokenStore(config);
+    source.updateFile(
+      'library.tsx',
+      `
+    const button = css.compose({
+      '--display': 'block', '--height': 'inherit',
+      variants: {size: {lg: {'--pad': 18, '--font-size':'24px', '--hover_background-color':'red'}}}
+    });
+    css({'--md_display':'flex','--hover_background-color':'blue'});
+  `
+    );
+    const published = generate({
+      tokens: source.getTokens(),
+      config,
+      output: 'library.css',
+      minify,
+    });
+    const app = new TokenStore(config);
+    app.updateFile('library.css', published);
+    const sheet = createSheet({ tokens: app.getTokens(), config });
+    const variant = '.tk-' + hash('--hover_background-color --padding');
+    const utility = '.tk-' + hash('--hover_background-color --md_display');
+    expect(sheet).toContain(variant + ' { padding:');
+    expect(sheet).toContain(utility + ' { display:');
+    expect(sheet).toContain('[style] { font-size:');
+    expect(sheet).toContain(':where(:not(:disabled):hover)');
+    expect(sheet).toContain('height: inherit; --height: initial;');
+    expect(sheet).toContain('--display: block;');
+  }
+);
+
+it('recovers utilities from a stylesheet without a component layer', () => {
+  const store = new TokenStore(config);
+  store.updateFile('lib.css', compile("css({'--padding':'5px'})"));
+  expect(store.getTokens().propertySets).toEqual([['--padding']]);
+});
+
+it('scans raw Vue script blocks and multiline template bindings', () => {
+  const store = new TokenStore(config);
+  store.updateFile(
+    'App.vue',
+    `
+    <script setup lang="ts">
+      const style = css({ '--pad': 2 });
+      const button = css.compose({ '--height':'auto' });
+    </script>
+    <template>
+      <div v-bind="css({
+        '--display': 'flex', '--color': tone
+      })" />
+      <span :style='css({ "--margin": 2 }).style' />
+    </template>
+  `
+  );
+  expect(store.getTokens().propertySets).toEqual([
+    ['--pad'],
+    ['--display', '--color'],
+    ['--margin'],
+  ]);
+  expect(Object.keys(store.getTokens().composeBlocks)).toEqual([
+    '.' + generateClassName({ '--height': 'auto' }),
+  ]);
 });

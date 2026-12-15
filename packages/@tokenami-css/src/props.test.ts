@@ -1,4 +1,4 @@
-import { generateClassName, propertySetClass } from '@tokenami/config';
+import { generateClassName, hash, propertySetClass } from '@tokenami/config';
 import { afterEach, expect, expectTypeOf, it } from 'vitest';
 import { createCss, type Variants } from './index';
 
@@ -327,4 +327,22 @@ it('does not activate an overridden group just because another group masks its l
   const first = { '--padding-left': '1px', '--display': 'flex' } as {};
   const last = { '--padding': '3px' } as {};
   expect(css(first, { '--padding-left': '2px' } as {}, last)).toEqual(css(first, last));
+});
+
+it('suppresses masked logical shorthands only while the physical override wins', () => {
+  const css = createCss({});
+  const defaults = {
+    '--padding-block': '3px',
+    '--padding-block-start': '2px',
+    '--display': 'flex',
+  };
+  const button = css.compose(defaults as {});
+  const style = { '--padding': '20px' } as {};
+  const marker = 'tkx-' + hash('--padding-block');
+  expect(button({ style }).className).toContain(marker);
+  expect(css(defaults as {}, style).className).toContain(marker);
+  expect(css(defaults as {}, style, { '--padding-block': '5px' } as {}).className).not.toContain(
+    marker
+  );
+  expect(button().className).not.toContain(marker);
 });

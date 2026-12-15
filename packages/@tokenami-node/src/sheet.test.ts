@@ -133,7 +133,7 @@ describe('sheet', () => {
     expect(sheet).not.toContain(':root [style]');
   });
 
-  it('emits composed inherit values as native properties with token variable fallbacks', () => {
+  it('emits composed inherit values as native properties with local variable resets', () => {
     const sheet = createSheet({
       config: testConfig,
       tokens: {
@@ -155,7 +155,7 @@ describe('sheet', () => {
       '.tk-parent:where(:hover) { background-color: var(--hover_background-color, revert-layer)'
     );
     expect(sheet).toMatch(
-      /@layer tkc\s*{[^@]*?\.tk-child\s*{\s*background-color: var\(--background-color, inherit\)/
+      /@layer tkc\s*{[^@]*?\.tk-child\s*{\s*background-color: inherit; --background-color: initial;/
     );
     expect(sheet).not.toMatch(/@layer tkc\s*{[^@]*?\.tk-child\s*{\s*--background-color: inherit/);
   });
@@ -185,7 +185,7 @@ describe('sheet', () => {
     expect(sheet).toContain('--block-size: calc(10 * var(--block-size__calc, 1))');
     expect(sheet).toContain('--hover_block-size: calc(20 * var(--block-size__calc, 1))');
     expect(sheet).toMatch(
-      /@layer tkc\s*{[^@]*?\.tk-child\s*{\s*block-size: var\(--block-size, inherit\)/
+      /@layer tkc\s*{[^@]*?\.tk-child\s*{\s*block-size: inherit; --block-size: initial;/
     );
     expect(sheet).toContain('--block-size__calc: var(--_grid)');
     expect(sheet).not.toContain('__calc: initial');

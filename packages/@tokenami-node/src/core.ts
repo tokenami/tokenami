@@ -42,7 +42,7 @@ class TokenStore {
   }
 
   updateFile(filePath: string, content: string, options?: { mode?: 'hmr' | 'build' }) {
-    const tokens = scanFileContent(content, this.#config.theme);
+    const tokens = scanFileContent(filePath, content, this.#config.theme);
     const fileTokens = this.#tokensByFile.get(filePath);
     const isHmr = options?.mode === 'hmr';
     const prevComposeBlocks = isHmr && fileTokens ? this.#mergePrevComposeBlocks(fileTokens) : [];
@@ -92,17 +92,37 @@ class TokenStore {
   }
 }
 
-function scanFileContent(content: string, theme: Tokenami.Config['theme']): UsedTokens {
+function scanFileContent(
+  file: string,
+  content: string,
+  theme: Tokenami.Config['theme']
+): UsedTokens {
   const propertySets: string[][] = [];
   const tokens = matchTokens(content, theme);
-  let composeBlocks = findComposeBlocks(content, propertySets);
+  const composeBlocks: ComposeBlocks = {};
+  const scan = (source: string, scriptKind?: ts.ScriptKind) =>
+    Object.assign(composeBlocks, findComposeBlocks(source, propertySets, scriptKind));
 
-  if (content.includes(sheet.LAYERS.COMPONENTS)) {
-    const sheetComposeBlocks = findSheetComposeBlocks(content);
-    composeBlocks = { ...composeBlocks, ...sheetComposeBlocks };
+  if (/\.css$/i.test(file)) {
+    Object.assign(composeBlocks, findSheetComposeBlocks(content, propertySets));
+  } else if (/\.vue$/i.test(file) && /<(?:template|script)\b/i.test(content)) {
+    // TSX cannot see JavaScript inside quoted directive values. Parse script
+    // blocks and template expressions separately, including <script setup>.
+    const template = content
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_, attrs, body) => {
+        scan(body, /\b[jt]sx\b/i.test(attrs) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+        return '';
+      });
+    for (const match of template.matchAll(
+      /(?:^|\s)(?:v-[\w:.-]+|[:@][\w.-]+)\s*=\s*(["'])([\s\S]*?)\1/g
+    )) {
+      scan('(' + match[2] + ')', ts.ScriptKind.TS);
+    }
+  } else {
+    scan(content);
   }
-
-  return { properties: tokens.properties, values: tokens.values, composeBlocks, propertySets };
+  return { ...tokens, composeBlocks, propertySets };
 }
 
 async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<UsedTokens> {
@@ -119,8 +139,18 @@ async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<Use
   return store.getTokens();
 }
 
-function findComposeBlocks(content: string, propertySets: string[][]): ComposeBlocks {
-  const sourceFile = ts.createSourceFile('tokenami.tsx', content, ts.ScriptTarget.Latest, true);
+function findComposeBlocks(
+  content: string,
+  propertySets: string[][],
+  scriptKind = ts.ScriptKind.TSX
+): ComposeBlocks {
+  const sourceFile = ts.createSourceFile(
+    'tokenami.tsx',
+    content,
+    ts.ScriptTarget.Latest,
+    true,
+    scriptKind
+  );
   let result: ComposeBlocks = {};
 
   function visit(node: ts.Node) {
@@ -210,13 +240,46 @@ function matchTokens(content: string, theme: Tokenami.Config['theme']) {
   return { properties, values };
 }
 
-function findSheetComposeBlocks(fileContents: string) {
+function findSheetComposeBlocks(fileContents: string, propertySets: string[][]) {
   const ast = csstree.parse(fileContents);
-  let stylesObject: ComposeBlocks | undefined;
+  const stylesObject: ComposeBlocks = {};
+  const utilities = new Map<string, Set<string>>();
+  // Invert the generated property rules, including :is() groups. Avoid
+  // treating classes in selector conditions or theme styles as utilities.
+  function collect(rule: csstree.Rule) {
+    const targets = new Set<string>();
+    csstree.walk(rule.prelude, {
+      enter(node: csstree.CssNode) {
+        if (node.type === 'PseudoClassSelector' && node.name !== 'is') return csstree.walk.skip;
+        if (node.type === 'ClassSelector' && /^tk-[a-z0-9]+$/.test(node.name))
+          targets.add('.' + node.name);
+        if (node.type === 'AttributeSelector' && node.name.name === 'style') targets.add('[style]');
+      },
+    });
+    for (const decl of rule.block.children) {
+      if (decl.type !== 'Declaration') continue;
+      const value = csstree.generate(decl.value);
+      const match = /^var\((--.+),\s*revert-layer\)$/.exec(value);
+      if (!match) continue;
+      const key = Tokenami.stringifyProperty(match[1]!);
+      for (const selector of targets) {
+        const keys = utilities.get(selector) ?? new Set<string>();
+        keys.add(key);
+        utilities.set(selector, keys);
+      }
+    }
+  }
 
   csstree.walk(ast, {
     visit: 'Atrule',
     enter(node) {
+      if (
+        node.name === 'layer' &&
+        node.prelude &&
+        csstree.generate(node.prelude) === sheet.LAYERS.BASE
+      ) {
+        csstree.walk(node, { visit: 'Rule', enter: collect });
+      }
       if (
         node.name === 'layer' &&
         node.prelude &&
@@ -235,18 +298,28 @@ function findSheetComposeBlocks(fileContents: string) {
                 const escapedProperty = declNode.property.trim();
                 const property = Tokenami.stringifyProperty(escapedProperty);
                 const value = csstree.generate(declNode.value).trim();
-                styles[property as any] = value as any;
+                // A native keyword and its local reset describe one composed property.
+                if (!property.startsWith('--')) {
+                  const fallback =
+                    /^var\(--.+,\s*(inherit|initial|unset|revert|revert-layer)\)$/.exec(value);
+                  styles['--' + property] = fallback?.[1] ?? value;
+                } else if (!(property in styles)) styles[property] = value;
               },
             });
 
-            stylesObject ??= {};
-            stylesObject[selector as `.${string}`] = styles;
+            for (const target of selector.split(',')) {
+              const key = target.trim() as `.${string}`;
+              stylesObject[key] = { ...stylesObject[key], ...styles };
+            }
           },
         });
       }
     },
   });
 
+  for (const [selector, keys] of utilities) {
+    if (!(selector in stylesObject)) propertySets.push([...keys]);
+  }
   return stylesObject;
 }
 

@@ -100,7 +100,9 @@ function createSheet(params: CreateSheetParams): string {
   for (const key of inherited) addSelector(key, DEFAULT_SELECTOR);
   // Extracted defaults must work on elements with no inline style attribute.
   for (const [selector, styles] of Object.entries(composeBlocks)) {
-    for (const key of Object.keys(styles)) addSelector(key, selector);
+    for (const key of Object.keys(styles)) {
+      if (key.startsWith('--') && !(key.slice(2) in styles)) addSelector(key, selector);
+    }
   }
 
   const entries = [...properties.values()].sort(
@@ -113,8 +115,17 @@ function createSheet(params: CreateSheetParams): string {
   const layers = new Map<string, Map<string, string[]>>();
   for (const { name, prop, priority } of entries) {
     const key = prop.tokenProperty;
-    const targets = activations.get(key);
-    if (!targets) continue;
+    const active = activations.get(key);
+    if (!active) continue;
+    // WebKit drops the physical value when it rolls back both a logical
+    // shorthand and its longhand through var(). Skip the masked shorthand.
+    const targets =
+      /-(block|inline)$/.test(name) && Tokenami.mapShorthandToLonghands.has(name as any)
+        ? active.map(
+            (target) =>
+              `${target}:where(:not(.tkx-${Tokenami.hash(Tokenami.stringifyProperty(key))}))`
+          )
+        : active;
     const scope = [prop.order, prop.layer, priority].join('/');
     const layer = layers.get(scope) ?? new Map<string, string[]>();
     layers.set(scope, layer);
@@ -314,8 +325,8 @@ class Sheet {
     return `
       ${this.#generateGlobalStyles()}
       ${this.#generateTokenamiResets()}
-      @layer tk { ${rules.join(' ')} }
       ${components.length ? `@layer ${LAYERS.COMPONENTS} { ${components.join(' ')} }` : ''}
+      @layer tk { ${rules.join(' ')} }
     `;
   }
 }
@@ -343,7 +354,11 @@ function parseComposeBlocks(composeBlocks: ComposeBlocks, config: Tokenami.Confi
         const parsedProperty = Tokenami.parseProperty(longProperty);
 
         if (shouldUseBaseProperty) {
-          styles[cssProperty] = createBasePropertyValue(parsedProperty, value);
+          // WebKit fails to update inherited values on hover when the keyword
+          // is hidden inside a var() fallback. The utility layer overrides this default.
+          styles[cssProperty] = String(value);
+          // A parent's inline variable must not shadow the native keyword.
+          styles[parsedProperty] = 'initial';
         } else {
           const baseProperty = Tokenami.parsedTokenProperty(cssProperty);
           styles[parsedProperty as keyof TokenamiProperties] = Tokenami.parseValue(
@@ -370,14 +385,6 @@ function isGridProperty(cssProperty: string, config: Tokenami.Config) {
   const customConfig = config.customProperties?.[cssProperty];
   const propertyConfig = config.properties?.[cssProperty];
   return customConfig?.includes('grid') ?? propertyConfig?.includes('grid') ?? false;
-}
-
-/* -------------------------------------------------------------------------------------------------
- * createBasePropertyValue
- * -----------------------------------------------------------------------------------------------*/
-
-function createBasePropertyValue(property: string, fallback?: string) {
-  return `var(${property}${fallback ? ', ' + fallback : ''})`;
 }
 
 /* -------------------------------------------------------------------------------------------------

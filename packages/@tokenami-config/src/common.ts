@@ -242,38 +242,11 @@ function getCSSPropertiesForAlias(alias: string, aliases: Config['aliases']): st
   return (aliases as any)?.[alias] || [alias];
 }
 
-const inheritedProperties = /* @__PURE__ */ new Set([
-  'azimuth',
-  'border-collapse',
-  'border-spacing',
-  'caption-side',
-  'color',
-  'cursor',
-  'direction',
-  'empty-cells',
-  'font-family',
-  'font-size',
-  'font-style',
-  'font-variant',
-  'font-weight',
-  'font-stretch',
-  'font',
-  'letter-spacing',
-  'line-height',
-  'list-style-image',
-  'list-style-position',
-  'list-style-type',
-  'list-style',
-  'orphans',
-  'quotes',
-  'text-align',
-  'text-indent',
-  'text-transform',
-  'visibility',
-  'white-space',
-  'widows',
-  'word-spacing',
-]);
+const inheritedProperties = /* @__PURE__ */ new Set(
+  'azimuth border-collapse border-spacing caption-side color cursor direction empty-cells font-family font-size font-style font-variant font-weight font-stretch font letter-spacing line-height list-style-image list-style-position list-style-type list-style orphans quotes text-align text-indent text-transform visibility white-space widows word-spacing'.split(
+    ' '
+  )
+);
 
 // Keys are expanded before hashing. Ignore framework-specific escaping and
 // declaration order so a set has the same ID in the CLI, on the server and in the browser.
@@ -291,7 +264,7 @@ function propertySetClass(signature: string) {
 
 function generateClassName(properties: Record<string, any>) {
   const entries = Object.entries(properties).sort(([keyA], [keyB]) => keyA.localeCompare(keyB));
-  return `tk-${hash(String(entries))}`;
+  return propertySetClass(String(entries));
 }
 
 /* -------------------------------------------------------------------------------------------------
