@@ -4,6 +4,8 @@ const parent = css.compose({ '--height': '10px', '--hover_height': '20px' } as {
 const child = css.compose({ '--height': 'inherit' });
 const padded = css.compose({ '--padding': '20px' } as {});
 const reset = css.compose({ '--padding': 'initial' });
+const initialLeft = css.compose({ '--padding': '20px', '--padding-left': 'initial' } as {});
+const inheritLeft = css.compose({ '--padding': '20px', '--padding-left': 'inherit' } as {});
 const logical = css.compose({ '--padding-block': '3px', '--padding-block-start': '2px' } as {});
 
 const responsive = css.compose({
@@ -32,6 +34,15 @@ export function Cascade() {
       </div>
       <div {...parent()}>
         <div data-testid="inherit" {...child()} />
+      </div>
+      <div style={{ padding: 40 }}>
+        <div data-testid="initial-left" {...initialLeft()} />
+        <div data-testid="inherit-left" {...inheritLeft()} />
+        <div
+          data-testid="override-left"
+          {...inheritLeft({ style: { '--padding-left': '5px' } as {} })}
+        />
+        <div data-testid="override-all" {...inheritLeft({ style: { '--padding': '8px' } as {} })} />
       </div>
       <div {...padded()}>
         <div data-testid="reset" {...reset()} />

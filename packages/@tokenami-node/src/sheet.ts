@@ -82,7 +82,7 @@ function createSheet(params: CreateSheetParams): string {
   }
   for (const property of params.tokens.utilities) {
     if (typeof property !== 'string') {
-      activate(property.key, property.id);
+      activate(Tokenami.parseProperty(property.key), property.id);
       continue;
     }
     const { alias } = Tokenami.getTokenPropertySplit(property);
@@ -96,12 +96,21 @@ function createSheet(params: CreateSheetParams): string {
   }
 
   const componentKeys = new Set<string>();
+  const nativeDefaults = new Map<string, string[]>();
   // Extracted defaults must work on elements with no inline style attribute.
   for (const [selector, styles] of Object.entries(composeBlocks)) {
     for (const key of Object.keys(styles)) {
       if (key.startsWith('--') && !(key.slice(2) in styles)) {
         componentKeys.add(key);
         addSelector(key, selector);
+      } else if (!key.startsWith('--')) {
+        // Native keywords must also beat any less specific shorthand.
+        // Keep the original pair in tkc for consumers of published sheets.
+        const property = '--' + key;
+        const rules = nativeDefaults.get(property) ?? [];
+        rules.push(`${selector} { ${key}: ${styles[key]}; }`);
+        nativeDefaults.set(property, rules);
+        activate(property, Tokenami.propertyClass(property));
       }
     }
   }
@@ -141,11 +150,15 @@ function createSheet(params: CreateSheetParams): string {
       // across a cascade boundary.
       const query = media || (group[0]?.startsWith('@') && group.shift()) || '';
       const declarations = layer.get(query) ?? [];
+      const defaults = nativeDefaults.get(key);
+      if (defaults) declarations.push(...defaults);
       group.reverse();
       const emit = (targets: string[], value: string) => {
         let rule = `${property}: ${value};`;
         for (const selector of group) {
-          rule = `${propsSelector(selector, targets)} { ${rule} }`;
+          // Theme values resolve on the originating element before inheritance.
+          const target = propsSelector(selector, targets);
+          rule = `${prop.isCustom ? removePseudoElementSelector(target) : target} { ${rule} }`;
         }
         declarations.push(rule);
       };

@@ -12,9 +12,19 @@ test.describe('Tokenami Visual Regression Tests', () => {
   test('hover', async ({ page }) => {
     await page.goto('/');
     await page.addStyleTag({
-      content: '* { transition: none !important; animation: none !important; --hover:; }',
+      content: '* { transition: none !important; animation: none !important; }',
+    });
+    const button = page.getByTestId('hover-button');
+    const before = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
+    await button.hover();
+    await expect(button).not.toHaveCSS('background-color', before);
+    // Percy renders a new document without the local browser's pointer.
+    const colors = await button.evaluate((el) => {
+      const { color, backgroundColor } = getComputedStyle(el);
+      return `color: ${color}; background-color: ${backgroundColor};`;
     });
     await percySnapshot(page, 'hover', {
+      percyCSS: `[data-testid="hover-button"] { ${colors} }`,
       widths: [1920, 375],
       scope: '[data-testid="hover-button"]',
     });
@@ -71,4 +81,20 @@ test('rolls back logical defaults in the same responsive condition', async ({ pa
   await expect(el).toHaveCSS('padding-right', '15px');
   await page.setViewportSize({ width: 500, height: 800 });
   await expect(el).toHaveCSS('padding-left', '0px');
+});
+
+test('pseudo-elements resolve gradients from their originating element', async ({ page }) => {
+  await page.goto('/');
+  const image = await page
+    .getByTestId('gradient')
+    .evaluate((el) => getComputedStyle(el, '::before').backgroundImage);
+  expect(image).toMatch(/^linear-gradient\(/);
+});
+
+test('native longhands beat shorthand defaults and yield to overrides', async ({ page }) => {
+  await page.goto('/?cascade');
+  await expect(page.getByTestId('initial-left')).toHaveCSS('padding-left', '0px');
+  await expect(page.getByTestId('inherit-left')).toHaveCSS('padding-left', '40px');
+  await expect(page.getByTestId('override-left')).toHaveCSS('padding-left', '5px');
+  await expect(page.getByTestId('override-all')).toHaveCSS('padding-left', '8px');
 });

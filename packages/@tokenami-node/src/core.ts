@@ -106,7 +106,16 @@ function scanFileContent(
   // Only extracted component defaults require a JavaScript syntax tree.
   if (/\.css$/i.test(file)) {
     const utilities: Utility[] = [];
-    return { ...tokens, utilities, composeBlocks: findSheetComposeBlocks(content, utilities) };
+    const composeBlocks = findSheetComposeBlocks(content, utilities);
+    // Escaped arbitrary selectors aren't visible to the plain source scanner.
+    const properties = new Set(tokens.properties);
+    for (const utility of utilities) {
+      properties.add(typeof utility === 'string' ? utility : utility.key);
+    }
+    for (const styles of Object.values(composeBlocks)) {
+      for (const key of Object.keys(styles)) properties.add(key as Tokenami.TokenProperty);
+    }
+    return { ...tokens, properties: [...properties], utilities, composeBlocks };
   } else if (content.includes('compose')) {
     const scan = (source: string, kind?: ts.ScriptKind) =>
       Object.assign(composeBlocks, findComposeBlocks(source, counts, kind));

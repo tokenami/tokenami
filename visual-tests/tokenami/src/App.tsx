@@ -42,6 +42,7 @@ export default function Index() {
       </DS.Button>
 
       <div
+        data-testid="gradient"
         {...css({
           '--position': 'relative',
           '--z-index': 0,

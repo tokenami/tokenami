@@ -9,7 +9,15 @@ import { css, type TokenamiStyle } from '@/css';
 interface SliderProps extends TokenamiStyle<React.ComponentProps<typeof SliderPrimitive.Root>> {}
 
 const Slider = (props: SliderProps) => {
-  return <SliderPrimitive.Root {...props} {...css(props.style)} />;
+  const { className, style, ...rest } = props;
+  const styles = css(style);
+  const generated = styles.className;
+  const merged = !generated
+    ? className
+    : typeof className === 'function'
+    ? (state: Parameters<typeof className>[0]) => [generated, className(state)].join(' ')
+    : [generated, className].join(' ');
+  return <SliderPrimitive.Root {...rest} className={merged} style={styles.style} />;
 };
 
 /* -------------------------------------------------------------------------------------------------

@@ -48,7 +48,7 @@ it('flattens conditions in config order and keeps pseudo-elements outside :where
     sheet.indexOf(':where(:not(:disabled):hover)')
   );
   expect(sheet).toContain('@media (min-width: 30rem)');
-  expect(sheet).toMatch(/:where\(\.group:hover\)>\.t[\w-]{3}::before/);
+  expect(sheet).toMatch(/:where\(\.group:hover\)>\.t[a-z0-9]{4,7}::before/);
   expect(sheet).not.toContain('--focus:');
 });
 
@@ -67,7 +67,7 @@ it('emits a hover condition once per declaration and shares matching media queri
   `);
   expect(sheet.match(/:where\(:not\(:disabled\):hover\)/g)).toHaveLength(1);
   expect(sheet.match(/@media \(min-width: 30rem\)/g)).toHaveLength(1);
-  expect(sheet).toMatch(/\.t[\w-]{3}:where\(:not\(:disabled\):hover\)/);
+  expect(sheet).toMatch(/\.t[a-z0-9]{4,7}:where\(:not\(:disabled\):hover\)/);
 });
 
 it('uses the same class for standalone and grouped properties', () => {
@@ -377,4 +377,29 @@ it('uses a separate rollback rule only for composed logical shorthands', () => {
   expect(sheet).toContain(
     `.tx${propertyClass('--md_padding-block')} { padding-block: revert-layer; }`
   );
+});
+
+it('keeps condition hashes separate from base IDs and other conditions', () => {
+  const ids = [
+    '--padding-block',
+    '--sm_rtl_padding-block',
+    '--line-height',
+    '--md_dark_font',
+    '--focus_font-family',
+    '--xl_object-fit',
+    '--color',
+    '--xl_checked_line-height',
+  ].map((key) => propertyClass(key));
+  expect(new Set(ids).size).toBe(ids.length);
+  expect(ids[0]).toHaveLength(4);
+  expect(ids[1]!.length).toBeGreaterThan(4);
+});
+
+it.each([true, false])('reimports escaped arbitrary conditions (minify=%s)', (minify) => {
+  const source = new TokenStore(config);
+  source.updateFile('lib.tsx', "css({'--{&:hover}_background-color':'red'})");
+  const sheet = generate({ tokens: source.getTokens(), config, output: 'lib.css', minify });
+  const app = new TokenStore(config);
+  app.updateFile('lib.css', sheet);
+  expect(createSheet({ tokens: app.getTokens(), config })).toContain(':where(:hover)');
 });

@@ -661,10 +661,8 @@ function PreviewButton(props) {
 
 #### Selector specificity
 
-Tokenami selectors are [CSS variable toggles](https://css-tricks.com/the-css-custom-property-toggle-trick/),
-so properties like `--hover_color` have a `--hover` toggle that activates when your selector
-matches. Because of that, **selector complexity does not increase specificity**. You can make named
-selectors as elaborate as you need without fighting the cascade.
+Tokenami wraps selector conditions in `:where()` so **selector complexity does not increase specificity**.
+When multiple selectors set the same property, the one defined later in your config wins.
 
 For example, the [official design system](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-ds/src/index.ts) uses a `hover` selector that only applies with fine pointers and skips disabled elements:
 

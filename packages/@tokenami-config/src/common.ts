@@ -254,6 +254,9 @@ function isCSSWideKeyword(value: unknown) {
 const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_';
 function propertyClass(key: string) {
   const h = hashNumber(stringifyProperty(key));
+  // Conditions multiply the possible keys. Keep all 32 bits and reserve
+  // four or more suffix characters so they never overlap base classes.
+  if (key.includes('_')) return 't' + h.toString(36).padStart(4, '0');
   return 't' + alphabet[(h >>> 12) & 63] + alphabet[(h >>> 6) & 63] + alphabet[h & 63];
 }
 
