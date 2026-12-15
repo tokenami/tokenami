@@ -370,17 +370,11 @@ export default createConfig({
 
 ## Styling
 
-Keep component defaults, interaction states, and variants together in `css.compose`, so base styles can be extracted into the stylesheet. Use `css` for one-off styles on native elements and reusable style utilities.
+Use `css.compose` for reusable components and `css` for one-off styles and utilities.
 
 ### Components
 
-`css.compose` extracts static base styles and their values into a shared component class. The returned function merges the generated classes and styles with the caller’s `className` and `style`. It forwards other props, including event handlers, refs and children.
-
-- Without variants, call `button(props)`.
-- With variants, call `button({ size }, props)`. Use `button({}, props)` to forward props without selecting a variant.
-- When there are no props to forward, call `button()` or `button({ size })`.
-
-Here's a basic example:
+Define your styles with `css.compose`, then pass your component’s props to the returned function and spread the result onto the element.
 
 ```tsx
 const button = css.compose({
@@ -392,12 +386,6 @@ const button = css.compose({
 function Button(props) {
   return <button {...button(props)} />;
 }
-```
-
-With no overrides, the output uses the extracted class, for example:
-
-```html
-<button class="tk-button">click me</button>
 ```
 
 #### Variants
@@ -430,7 +418,7 @@ const card = css.compose({
 });
 ```
 
-Use multiple variants together:
+Pass your variants first, then the remaining props.
 
 ```tsx
 function Card({ color = 'blue', size = 'small', emphasised = false, ...props }) {
