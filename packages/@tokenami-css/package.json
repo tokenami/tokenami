@@ -21,6 +21,16 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
+    },
+    "./props": {
+      "import": {
+        "types": "./dist/props.d.ts",
+        "default": "./dist/props.js"
+      },
+      "require": {
+        "types": "./dist/props.d.cts",
+        "default": "./dist/props.cjs"
+      }
     }
   },
   "files": [

@@ -23,18 +23,20 @@ export function Root({ children }: { children: ReactNode }) {
   const [tone, setTone] = useState<Tone>('coral')
   return (
     <Demo.Root id="compose" aria-labelledby="component-variants">
-      <header style={css({ '--margin-bottom': '2.25rem' })}>
+      <header {...css({ '--margin-bottom': '2.25rem' })}>
         <div>
           <Demo.Title id="component-variants">Build variants into your components</Demo.Title>
           <Demo.Description>
-            Give one button multiple sizes and colours. Tokenami’s{' '}
-            <Code.Mention>css.compose</Code.Mention> lets you define variants alongside your base
-            styles using your theme tokens.
+            Define sizes and colours with <Code.Mention>css.compose</Code.Mention>. Pass the
+            variants first and the remaining props second. Tokenami merges the class and style and
+            forwards everything else.
           </Demo.Description>
         </div>
       </header>
       <Panel>
-        <Context.Provider value={{ size, setSize, tone, setTone }}>{children}</Context.Provider>{' '}
+        <Context.Provider value={{ size, setSize, tone, setTone }}>
+          {children}
+        </Context.Provider>{' '}
       </Panel>
     </Demo.Root>
   )
@@ -42,22 +44,56 @@ export function Root({ children }: { children: ReactNode }) {
 
 export function Preview() {
   const { size, setSize, tone, setTone } = useRequiredContext(Context)
-  const [previewHeaderCn] = previewHeader()
-  const [previewLabelCn] = previewLabel()
-  const [controlsCn] = controls()
-  const [choiceGroupCn] = choiceGroup()
-  const [choiceCn] = choice()
-  const [previewStageCn] = previewStage()
-
   return (
     <div>
-      <div className={previewHeaderCn()}>
-        <span className={previewLabelCn()}>Live preview</span>
-        <div className={controlsCn()}>
-          <div className={choiceGroupCn()} role="group" aria-label="Size">
+      <div
+        {...css({
+          '--justify-content': 'space-between',
+          '--min-height': '3.75rem',
+          '--padding-block': 3.5,
+          '--padding-inline': 6.5,
+          '--border-bottom': 'var(--border_panel)',
+          '--font-weight': 'var(--weight_medium)',
+          '--display': 'flex',
+          '--align-items': 'center',
+          '--gap': 2.5,
+          '--tablet_padding-inline': 4,
+          '--tablet_flex-direction': 'column',
+          '--tablet_align-items': 'stretch',
+          '--tablet_gap': 4,
+        })}
+      >
+        <span
+          {...css({
+            '--before_content': "''",
+            '--before_width': '0.5rem',
+            '--before_height': '0.5rem',
+            '--before_border-radius': 'var(--radius_round)',
+            '--before_background': 'var(--color_mint)',
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--gap': 2.5,
+          })}
+        >
+          Live preview
+        </span>
+        <div
+          {...css({
+            '--gap': 2.5,
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--tablet_justify-content': 'space-between',
+            '--tablet_gap': 3,
+            '--tablet_flex-wrap': 'wrap',
+            '--phone_display': 'grid',
+            '--phone_grid-template-columns': '100%',
+            '--phone_gap': 2.5,
+          })}
+        >
+          <div {...choiceGroupStyle} role="group" aria-label="Size">
             Size
             <button
-              className={choiceCn()}
+              {...choiceStyle}
               value="sm"
               {...pressedProps(size === 'sm')}
               onClick={() => setSize('sm')}
@@ -65,7 +101,7 @@ export function Preview() {
               Small
             </button>
             <button
-              className={choiceCn()}
+              {...choiceStyle}
               value="lg"
               {...pressedProps(size === 'lg')}
               onClick={() => setSize('lg')}
@@ -73,10 +109,10 @@ export function Preview() {
               Large
             </button>
           </div>
-          <div className={choiceGroupCn()} role="group" aria-label="Tone">
+          <div {...choiceGroupStyle} role="group" aria-label="Tone">
             Tone
             <button
-              className={choiceCn()}
+              {...choiceStyle}
               value="coral"
               {...pressedProps(tone === 'coral')}
               onClick={() => setTone('coral')}
@@ -84,7 +120,7 @@ export function Preview() {
               Coral
             </button>
             <button
-              className={choiceCn()}
+              {...choiceStyle}
               value="mint"
               {...pressedProps(tone === 'mint')}
               onClick={() => setTone('mint')}
@@ -94,7 +130,17 @@ export function Preview() {
           </div>
         </div>
       </div>
-      <div className={previewStageCn()}>
+      <div
+        {...css({
+          '--display': 'grid',
+          '--align-content': 'center',
+          '--justify-items': 'center',
+          '--gap': 5,
+          '--min-height': '13.875rem',
+          '--background': 'var(--gradient_demoButtonDots)',
+          '--tablet_min-height': '11.5rem',
+        })}
+      >
         <Button size={size} tone={tone}>
           New release
         </Button>
@@ -102,114 +148,24 @@ export function Preview() {
     </div>
   )
 }
-
-const previewHeader = css.compose({
-  '--justify-content': 'space-between',
-  '--min-height': '3.75rem',
-  '--padding-block': 3.5,
-  '--padding-inline': 6.5,
-  '--border-bottom': 'var(--border_panel)',
-  '--font-weight': 'var(--weight_medium)',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--gap': 2.5,
-  '--tablet_padding-inline': 4,
-  '--tablet_flex-direction': 'column',
-  '--tablet_align-items': 'stretch',
-  '--tablet_gap': 4,
-})
-
-const previewLabel = css.compose({
-  '--before_content': "''",
-  '--before_width': '0.5rem',
-  '--before_height': '0.5rem',
-  '--before_border-radius': 'var(--radius_round)',
-  '--before_background': 'var(--color_mint)',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--gap': 2.5,
-})
-
-const controls = css.compose({
-  '--gap': 2.5,
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--tablet_justify-content': 'space-between',
-  '--tablet_gap': 3,
-  '--tablet_flex-wrap': 'wrap',
-  '--phone_display': 'grid',
-  '--phone_grid-template-columns': '100%',
-  '--phone_gap': 2.5,
-})
-
-const choiceGroup = css.compose({
-  '--color': 'var(--color_dim)',
-  '--font-size': 'var(--font-size_sm)',
-  '--font-weight': 'var(--weight_normal)',
-  '--gap': 2.5,
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--phone_display': 'grid',
-  '--phone_grid-template-columns': '1fr 1.5fr 1.5fr',
-})
-
-const choice = css.compose({
-  '--color': 'var(--color_dim)',
-  '--background': 'var(--color_tile)',
-  '--border': 'var(--border_panel)',
-  '--font-weight': 'var(--weight_medium)',
-  '--font-size': 'var(--font-size_sm)',
-  '--position': 'static',
-  '--display': 'inline-flex',
-  '--align-items': 'center',
-  '--justify-content': 'center',
-  '--text-decoration': 'none',
-  '--gap': 2.25,
-  '--padding-block': 1.5,
-  '--padding-inline': 3,
-  '--border-radius': 'var(--radius_xs)',
-  '--min-width': '4.75rem',
-  '--firstChoice_margin-left': '0.5rem',
-  '--phone_firstChoice_margin-left': '0',
-  '--pressed_background': 'var(--color_soft)',
-  '--pressed_border-color': 'var(--color_edgeCoral)',
-  '--pressed_color': 'var(--color_peach)',
-  '--hover_background': 'var(--color_hover)',
-  '--phone_min-width': '0',
-  '--phone_padding-block': 1.5,
-  '--phone_padding-inline': 1.5,
-})
-
-const previewStage = css.compose({
-  '--display': 'grid',
-  '--align-content': 'center',
-  '--justify-items': 'center',
-  '--gap': 5,
-  '--min-height': '13.875rem',
-  '--background': 'var(--gradient_demoButtonDots)',
-  '--tablet_min-height': '11.5rem',
-})
-
 export function VariantLine({ variant, children }: { variant?: string; children: ReactNode }) {
   const { size, tone } = useRequiredContext(Context)
-  const [variantLineCn] = variantLine()
-
   return (
-    <Code.Line highlighted={variant === size || variant === tone} className={variantLineCn()}>
+    <Code.Line
+      highlighted={variant === size || variant === tone}
+      style={{
+        '--width': 'max-content',
+        '--min-width': '100%',
+        '--padding-block': 0,
+        '--padding-inline': 3,
+        '--margin': '0 -0.75rem',
+        '--border-radius': 'var(--radius_2xs)',
+      }}
+    >
       {children}
     </Code.Line>
   )
 }
-
-const variantLine = css.compose({
-  '--width': 'max-content',
-  '--min-width': '100%',
-  '--padding-block': 0,
-  '--padding-inline': 3,
-  '--margin': '0 -0.75rem',
-  '--border-radius': 'var(--radius_2xs)',
-})
-
 export function ButtonCode({ children }: { children: ReactNode }) {
   const [expanded, setExpanded] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
@@ -217,21 +173,29 @@ export function ButtonCode({ children }: { children: ReactNode }) {
     if (!expanded && toggle.current === document.activeElement)
       toggle.current?.scrollIntoView({ block: 'nearest' })
   }, [expanded])
-  const [fileHeaderCn] = fileHeader()
-  const [fileLabelCn] = fileLabel()
-  const [fileIconCn] = fileIcon()
-  const [codePanelCn] = codePanel()
-  const [buttonSourceCn, buttonSourceSx] = buttonSource({ collapsed: !expanded })
-  const [disclosureCn, disclosureSx] = disclosure({ collapsed: !expanded })
-  const [toggleButtonCn] = toggleButton()
-  const [chevronCn, chevronSx] = chevron({ expanded: expanded })
-
   return (
-    <div style={css({ '--border-top': 'var(--border_panel)' })}>
-      <div className={fileHeaderCn()}>
-        <span className={fileLabelCn()}>
+    <div {...css({ '--border-top': 'var(--border_panel)' })}>
+      <div
+        {...css({
+          '--justify-content': 'space-between',
+          '--min-height': '3.75rem',
+          '--padding-block': 0,
+          '--padding-inline': 6.5,
+          '--border-bottom': 'var(--border_panel)',
+          '--font-weight': 'var(--weight_medium)',
+          '--display': 'flex',
+          '--align-items': 'center',
+          '--gap': 2.5,
+          '--tablet_padding-inline': 4,
+        })}
+      >
+        <span {...css({ '--display': 'flex', '--align-items': 'center', '--gap': 2.5 })}>
           <svg
-            className={fileIconCn()}
+            {...css({
+              '--width': '1.5rem',
+              '--height': '1.125rem',
+              '--color': 'var(--color_peach)',
+            })}
             aria-hidden="true"
             width="24"
             height="18"
@@ -245,18 +209,71 @@ export function ButtonCode({ children }: { children: ReactNode }) {
           button.tsx
         </span>
       </div>
-      <div className={codePanelCn()}>
+      <div {...css({ '--position': 'relative', '--background': 'var(--color_code)' })}>
         <Code.Root
-          className={buttonSourceCn()}
-          style={buttonSourceSx()}
+          style={css.style(
+            {
+              '--padding-block': 5,
+              '--padding-inline': 6.5,
+              '--background': 'var(--color_clear)',
+              '--border': 'var(--border_none)',
+              '--border-radius': 'var(--radius_square)',
+              '--font-size': 'var(--font-size_demoCode)',
+              '--min-height': '0',
+              '--text-wrap': 'nowrap',
+              '--line-height': 'var(--leading_normal)',
+              '--overflow-x': 'auto',
+              '--tablet_min-height': 'auto',
+              '--tablet_padding-block': 4,
+              '--tablet_padding-inline': 4,
+              '--tablet_font-size': 'var(--font-size_xs)',
+              '--smallPhone_line-height': 'var(--leading_snug)',
+            },
+            !expanded && {
+              '--height': '10.375rem',
+              '--overflow': 'hidden',
+              '--mask-image': 'linear-gradient(black 30%,transparent 85%)',
+              '--tablet_height': '8.75rem',
+            },
+          )}
           id="button-code"
           inert={!expanded}
         >
           {children}
         </Code.Root>
-        <div className={disclosureCn()} style={disclosureSx()}>
+        <div
+          {...css(
+            {
+              '--display': 'flex',
+              '--justify-content': 'center',
+              '--padding': 'var(--space_demoDisclosureInset)',
+            },
+            !expanded && { '--position': 'absolute', '--inset': 'auto 0 0' },
+          )}
+        >
           <button
-            className={toggleButtonCn()}
+            {...css({
+              '--background': 'var(--color_tile)',
+              '--border': 'var(--border_panel)',
+              '--font-weight': 'var(--weight_medium)',
+              '--font-size': 'var(--font-size_sm)',
+              '--position': 'static',
+              '--display': 'inline-flex',
+              '--align-items': 'center',
+              '--justify-content': 'center',
+              '--color': 'inherit',
+              '--text-decoration': 'none',
+              '--gap': 2,
+              '--padding-block': 1.75,
+              '--padding-inline': 4,
+              '--border-radius': 'var(--radius_pill)',
+              '--white-space': 'nowrap',
+              '--box-shadow': '0 0.1875rem 0.75rem #05081355',
+              '--pressed_background': 'var(--color_soft)',
+              '--pressed_border-color': 'var(--color_edgeCoral)',
+              '--pressed_color': 'var(--color_peach)',
+              '--hover_background': 'var(--color_hover)',
+            })}
             type="button"
             aria-controls="button-code"
             aria-expanded={expanded}
@@ -265,8 +282,10 @@ export function ButtonCode({ children }: { children: ReactNode }) {
           >
             <span>{expanded ? 'Hide code' : 'Show code'}</span>
             <svg
-              className={chevronCn()}
-              style={chevronSx()}
+              {...css(
+                { '--color': 'var(--color_peach)', '--width': '0.875rem', '--height': '0.875rem' },
+                expanded && { '--transform': 'rotate(180deg)' },
+              )}
               aria-hidden="true"
               width="14"
               height="14"
@@ -286,61 +305,18 @@ export function ButtonCode({ children }: { children: ReactNode }) {
   )
 }
 
-const fileHeader = css.compose({
-  '--justify-content': 'space-between',
-  '--min-height': '3.75rem',
-  '--padding-block': 0,
-  '--padding-inline': 6.5,
-  '--border-bottom': 'var(--border_panel)',
-  '--font-weight': 'var(--weight_medium)',
+const choiceGroupStyle = css({
+  '--color': 'var(--color_dim)',
+  '--font-size': 'var(--font-size_sm)',
+  '--font-weight': 'var(--weight_normal)',
+  '--gap': 2.5,
   '--display': 'flex',
   '--align-items': 'center',
-  '--gap': 2.5,
-  '--tablet_padding-inline': 4,
+  '--phone_display': 'grid',
+  '--phone_grid-template-columns': '1fr 1.5fr 1.5fr',
 })
 
-const fileLabel = css.compose({ '--display': 'flex', '--align-items': 'center', '--gap': 2.5 })
-
-const fileIcon = css.compose({
-  '--width': '1.5rem',
-  '--height': '1.125rem',
-  '--color': 'var(--color_peach)',
-})
-
-const codePanel = css.compose({ '--position': 'relative', '--background': 'var(--color_code)' })
-
-const buttonSource = css.compose({
-  '--padding-block': 5,
-  '--padding-inline': 6.5,
-  '--background': 'var(--color_clear)',
-  '--border': 'var(--border_none)',
-  '--border-radius': 'var(--radius_square)',
-  '--min-height': '0',
-  '--text-wrap': 'nowrap',
-  '--overflow-x': 'auto',
-  '--tablet_min-height': 'auto',
-  '--tablet_padding-block': 4,
-  '--tablet_padding-inline': 4,
-  variants: {
-    collapsed: {
-      true: {
-        '--height': '10.375rem',
-        '--overflow': 'hidden',
-        '--mask-image': 'linear-gradient(black 30%,transparent 85%)',
-        '--tablet_height': '8.75rem',
-      },
-    },
-  },
-})
-
-const disclosure = css.compose({
-  '--display': 'flex',
-  '--justify-content': 'center',
-  '--padding': 'var(--space_demoDisclosureInset)',
-  variants: { collapsed: { true: { '--position': 'absolute', '--inset': 'auto 0 0' } } },
-})
-
-const toggleButton = css.compose({
+const choiceStyle = css({
   '--background': 'var(--color_tile)',
   '--border': 'var(--border_panel)',
   '--font-weight': 'var(--weight_medium)',
@@ -351,21 +327,18 @@ const toggleButton = css.compose({
   '--justify-content': 'center',
   '--color': 'inherit',
   '--text-decoration': 'none',
-  '--gap': 2,
-  '--padding-block': 1.75,
-  '--padding-inline': 4,
-  '--border-radius': 'var(--radius_pill)',
-  '--white-space': 'nowrap',
-  '--box-shadow': '0 0.1875rem 0.75rem #05081355',
+  '--gap': 2.25,
+  '--padding-block': 1.5,
+  '--padding-inline': 3,
+  '--border-radius': 'var(--radius_xs)',
+  '--min-width': '4.75rem',
+  '--firstChoice_margin-left': '0.5rem',
+  '--phone_firstChoice_margin-left': '0',
   '--pressed_background': 'var(--color_soft)',
   '--pressed_border-color': 'var(--color_edgeCoral)',
   '--pressed_color': 'var(--color_peach)',
   '--hover_background': 'var(--color_hover)',
-})
-
-const chevron = css.compose({
-  '--color': 'var(--color_peach)',
-  '--width': '0.875rem',
-  '--height': '0.875rem',
-  variants: { expanded: { true: { '--transform': 'rotate(180deg)' } } },
+  '--phone_min-width': '0',
+  '--phone_padding-block': 1.5,
+  '--phone_padding-inline': 1.5,
 })

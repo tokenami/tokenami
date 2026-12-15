@@ -1,10 +1,9 @@
-import type { Variants } from '@tokenami/css'
+import type { Variants } from '@/css'
 import type { ComponentProps, ReactNode } from 'react'
 import { css, type TokenamiStyle } from '@/css'
 
-export function Root({ className, style, ...props }: TokenamiStyle<ComponentProps<'pre'>>) {
-  const [cn, sx] = root()
-  return <pre {...props} className={cn(className)} style={sx(style)} />
+export function Root(props: TokenamiStyle<ComponentProps<'pre'>>) {
+  return <pre {...root(props)} />
 }
 
 const root = css.compose({
@@ -15,16 +14,14 @@ const root = css.compose({
   '--margin': '0',
 })
 
-export function Inline({ className, style, ...props }: TokenamiStyle<ComponentProps<'code'>>) {
-  const [cn, sx] = inline()
-  return <code {...props} className={cn(className)} style={sx(style)} />
+export function Inline(props: TokenamiStyle<ComponentProps<'code'>>) {
+  return <code {...inline(props)} />
 }
 
 const inline = css.compose({ '--font-family': 'var(--font_mono)' })
 
-export function Mention({ className, style, ...props }: TokenamiStyle<ComponentProps<'code'>>) {
-  const [cn, sx] = code()
-  return <code {...props} className={cn(className)} style={sx(style)} />
+export function Mention(props: TokenamiStyle<ComponentProps<'code'>>) {
+  return <code {...code(props)} />
 }
 
 const code = css.compose({
@@ -33,9 +30,8 @@ const code = css.compose({
   '--white-space': 'nowrap',
 })
 
-export function Highlight({ className, style, ...props }: TokenamiStyle<ComponentProps<'mark'>>) {
-  const [cn, sx] = highlight()
-  return <mark {...props} className={cn(className)} style={sx(style)} />
+export function Highlight(props: TokenamiStyle<ComponentProps<'mark'>>) {
+  return <mark {...highlight(props)} />
 }
 
 const highlight = css.compose({
@@ -48,12 +44,13 @@ type SpanProps = TokenamiStyle<ComponentProps<'span'>>
 
 export function Line({
   highlighted,
-  className,
-  style,
   ...props
 }: SpanProps & { highlighted?: boolean | 'previous' }) {
-  const [cn, sx] = line({ highlight: highlighted === true ? 'current' : highlighted || undefined })
-  return <span {...props} className={cn(className)} style={sx(style)} />
+  return (
+    <span
+      {...line({ highlight: highlighted === true ? 'current' : highlighted || undefined }, props)}
+    />
+  )
 }
 
 const line = css.compose({
@@ -75,9 +72,8 @@ const line = css.compose({
 
 type TokenKind = NonNullable<Variants<typeof syntaxToken>['kind']>
 
-export function Token({ kind, className, style, ...props }: SpanProps & { kind: TokenKind }) {
-  const [cn, sx] = syntaxToken({ kind })
-  return <span {...props} className={cn(className)} style={sx(style)} />
+export function Token({ kind, ...props }: SpanProps & { kind: TokenKind }) {
+  return <span {...syntaxToken({ kind }, props)} />
 }
 
 const syntaxToken = css.compose({
@@ -106,7 +102,7 @@ const kinds = [
   'number',
 ] as const satisfies readonly TokenKind[]
 const tokens =
-  /(?<key>'[^']*'(?=:))|(?<string>'[^']*'|"[^"]*")|(?<keyword>\b(?:import|from|const|return|export|function|typeof|type(?![=]))\b)|(?<tag>(?<=<|<\/)\w+)|(?<property>[\w-]+(?=[:=]))|(?<call>\b(?:[A-Z]\w*|\w+(?=\()))|(?<variable>\b(?:size|tone|children|cn|sx|css|button)\b)|(?<number>\b\d+\b)/g
+  /(?<key>'[^']*'(?=:))|(?<string>'[^']*'|"[^"]*")|(?<keyword>\b(?:import|from|const|return|export|function|typeof|type(?![=]))\b)|(?<tag>(?<=<|<\/)\w+)|(?<property>[\w-]+(?=[:=]))|(?<call>\b(?:[A-Z]\w*|\w+(?=\()))|(?<variable>\b(?:size|tone|children|props|css|button|link)\b)|(?<number>\b\d+\b)/g
 
 // Lightweight highlighting for the TSX snippets used in the demos.
 export function Source({

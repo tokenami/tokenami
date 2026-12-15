@@ -1,15 +1,10 @@
 import type { ComponentProps } from 'react'
-import { css, type TokenamiStyle, type Variants } from '@tokenami/css'
+import { css, type TokenamiStyle, type Variants } from '@/css'
 
 type ButtonProps = TokenamiStyle<ComponentProps<'button'>> & Variants<typeof button>
 
-export function Button({ size, tone, children, style, className, ...props }: ButtonProps) {
-  const [cn, sx] = button({ size, tone })
-  return (
-    <button type="button" {...props} className={cn(className)} style={sx(style)}>
-      {children}
-    </button>
-  )
+export function Button({ size, tone, ...props }: ButtonProps) {
+  return <button type="button" {...button({ size, tone }, props)} />
 }
 
 const button = css.compose({

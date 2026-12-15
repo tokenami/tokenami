@@ -19,6 +19,7 @@ type ParsedProperty = [
   overrides: Tokenami.TokenProperty[]
 ];
 
+type StyleInput = TokenamiOverride | (() => TokenamiCSS);
 type ClassName = string | undefined | null | false;
 
 type TokenamiComposeInput<T> = TokenamiProperties & {
@@ -62,15 +63,14 @@ let revision = 0;
 
 // The app supplies the final alias map. Importing another copy of the package
 // calls createCss({}) and must preserve both settings.
-function createCss(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCssOptions) {
+function createResolver(
+  config: Pick<Tokenami.Config, 'aliases'>,
+  options?: CreateCssOptions,
+  getGroups?: (style: object) => unknown,
+  composedStyles = new WeakMap<object, TokenamiCSSResult>()
+) {
   if ('aliases' in config) runtime.aliases = config.aliases;
   runtime.escapeSpecialChars = options?.escapeSpecialChars ?? runtime.escapeSpecialChars;
-
-  let composedStyles = new WeakMap<object, TokenamiCSSResult>();
-  let css = memoizeStyles() as {
-    (...styles: TokenamiOverride[]): TokenamiCSS;
-    compose<T>(input: TokenamiComposeInput<T>): TokenamiComposeOutput<T>;
-  };
 
   // Keep two generations like createLRUCache. A previous-generation hit is promoted
   // by reference. Reads must never grow the old tree.
@@ -115,8 +115,14 @@ function createCss(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCss
   }
 
   function lookup(node: CacheNode<TokenamiCSS>, styles: TokenamiOverride[], write: boolean) {
+    const root = node;
     for (let style of styles) {
       if (!style) continue;
+      // A merged object and two independent sets can have the same flat key/value sequence.
+      if (getGroups) {
+        const groups = getGroups(style);
+        if (groups || node !== root) node = node.step(_TOKENAMI_CSS, groups, write);
+      }
       let composed = composedStyles.get(style);
       // Only private, copy-on-write metadata has stable identity. Always read the
       // public styles, even when callers pass the same object again.
@@ -125,8 +131,6 @@ function createCss(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCss
     }
     return node;
   }
-
-  type StyleInput = TokenamiOverride | (() => TokenamiCSS);
 
   function flatten(styles: StyleInput[], seed?: TokenamiCSS): TokenamiCSS {
     let result: TokenamiCSSResult = { ...seed };
@@ -178,6 +182,16 @@ function createCss(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCss
     if (composed) composedStyles.set(result, composed);
     return result as TokenamiCSS;
   }
+
+  return { memoizeStyles, composedStyles };
+}
+
+function createCss(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCssOptions) {
+  let { memoizeStyles, composedStyles } = createResolver(config, options);
+  let css = memoizeStyles() as {
+    (...styles: TokenamiOverride[]): TokenamiCSS;
+    compose<T>(input: TokenamiComposeInput<T>): TokenamiComposeOutput<T>;
+  };
 
   /* -------------------------------------------------------------------------------------------------
    * compose
@@ -317,7 +331,8 @@ const empty = new CacheNode<never>();
 
 /* ---------------------------------------------------------------------------------------------- */
 
-export let css = createCss({});
+export let css = /* @__PURE__ */ createCss({});
 
 export type { TokenamiCSS, TokenamiComposeOutput, Variants };
-export { createCss };
+export type { CreateCssOptions, TokenamiOverride, VariantsConfig };
+export { createCss, createResolver, getProperties, CacheNode };

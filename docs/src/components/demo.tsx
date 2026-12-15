@@ -1,16 +1,14 @@
 import type { ComponentProps } from 'react'
 import { css, type TokenamiStyle } from '@/css'
 
-export function Root({ className, style, ...props }: TokenamiStyle<ComponentProps<'section'>>) {
-  const [cn, sx] = section()
-  return <section {...props} className={cn(className)} style={sx(style)} />
+export function Root(props: TokenamiStyle<ComponentProps<'section'>>) {
+  return <section {...section(props)} />
 }
 
 const section = css.compose({ '--padding': 'var(--space_section)' })
 
-export function Title({ className, style, ...props }: TokenamiStyle<ComponentProps<'h2'>>) {
-  const [cn, sx] = title()
-  return <h2 {...props} className={cn(className)} style={sx(style)} />
+export function Title(props: TokenamiStyle<ComponentProps<'h2'>>) {
+  return <h2 {...title(props)} />
 }
 
 const title = css.compose({
@@ -22,9 +20,8 @@ const title = css.compose({
   '--letter-spacing': 'var(--tracking_title)',
 })
 
-export function Description({ className, style, ...props }: TokenamiStyle<ComponentProps<'p'>>) {
-  const [cn, sx] = description()
-  return <p {...props} className={cn(className)} style={sx(style)} />
+export function Description(props: TokenamiStyle<ComponentProps<'p'>>) {
+  return <p {...description(props)} />
 }
 
 const description = css.compose({

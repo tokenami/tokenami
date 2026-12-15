@@ -1,8 +1,9 @@
 import * as Tokenami from '@tokenami/config';
 import { stringify } from '@stitches/stringify';
 import { type TokenamiProperties } from './declarations';
-import { type ComposeBlocks } from './core';
+import { type ComposeBlocks, type UsedTokens } from './core';
 import * as utils from './utils';
+import { propsSelector } from './props-selector';
 import * as Supports from './supports';
 
 const DEFAULT_SELECTOR = '[style]';
@@ -25,27 +26,36 @@ type PropertyConfig = ReturnType<typeof Tokenami.getTokenPropertyParts> & {
 
 type CreateSheetParams = {
   config: Tokenami.Config;
-  tokens: {
-    properties: Tokenami.TokenProperty[];
-    values: Tokenami.TokenValue[];
-    composeBlocks: ComposeBlocks;
-  };
+  tokens: UsedTokens;
+  hybrid?: boolean;
 };
 
 function createSheet(params: CreateSheetParams): string {
   if (!params.tokens.properties.length) return '';
 
   const sheet = new Sheet(params.tokens.values, params.config);
-  const composeBlocks = parseComposeBlocks(params.tokens.composeBlocks, params.config);
   const propertyConfigsByCSSProperty = getPropertyConfigs(params.tokens.properties, params.config);
 
-  for (const [cssProperty, propertyConfigs] of propertyConfigsByCSSProperty) {
+  for (const cssProperty of propertyConfigsByCSSProperty.keys()) {
     if (isGridProperty(cssProperty, params.config)) {
       const baseProperty = Tokenami.parsedTokenProperty(cssProperty);
       sheet.gridProperties.add(Tokenami.calcProperty(baseProperty));
     }
+  }
 
-    const isInheritable = Supports.inheritedProperties.has(cssProperty);
+  const composeBlocks = parseComposeBlocks(params.tokens.composeBlocks, params.config);
+  if (params.tokens.propertySets) {
+    return createPropsSheet(
+      sheet,
+      propertyConfigsByCSSProperty,
+      params.tokens.propertySets,
+      composeBlocks,
+      params.hybrid
+    );
+  }
+
+  for (const [cssProperty, propertyConfigs] of propertyConfigsByCSSProperty) {
+    const isInheritable = Tokenami.inheritedProperties.has(cssProperty);
     const elementConfigs = propertyConfigs.filter((c) => {
       const selectorConfig = getSelectorFromConfig(c.selector, params.config);
       return !selectorConfig.some(isPseudoElementSelector);
@@ -104,6 +114,116 @@ function createSheet(params: CreateSheetParams): string {
   }
 
   return sheet.toString();
+}
+
+function createPropsSheet(
+  sheet: Sheet,
+  configs: Map<string, PropertyConfig[]>,
+  propertySets: string[][],
+  composeBlocks: ComposeBlocks,
+  hybrid = false
+) {
+  const config = sheet.config;
+  const rules: string[] = [];
+  const properties = new Map<string, { name: string; prop: PropertyConfig; priority: number }>();
+  const signatures = new Map<string, string>();
+  const activations = new Map<string, string[]>();
+
+  function addSelector(property: string, selector: string) {
+    const targets = activations.get(property) ?? [];
+    targets.push(selector);
+    activations.set(property, targets);
+  }
+
+  function activate(names: string[]) {
+    const signature = Tokenami.propertySetKey(names);
+    const id = Tokenami.propertySetClass(signature);
+    const previous = signatures.get(id);
+    if (previous === signature) return;
+    if (previous !== undefined) {
+      throw new Error(`Conflicting class hash ${id} for "${previous}" and "${signature}"`);
+    }
+    signatures.set(id, signature);
+    if (composeBlocks[`.${id}`]) throw new Error(`Conflicting component class ${id}`);
+    for (const property of names) addSelector(property, `.${id}`);
+  }
+
+  for (const [name, group] of configs) {
+    // The existing cascade uses the first occurrence of each distinct
+    // responsive variant to break ties between rules of equal rank.
+    let priority = 0;
+    let order: number | undefined;
+    for (const prop of group) {
+      if (properties.has(prop.tokenProperty)) continue;
+      if (order !== prop.order) priority = 0;
+      order = prop.order;
+      properties.set(prop.tokenProperty, { name, prop, priority: priority++ });
+    }
+  }
+
+  // Each argument has its own static keys, including standalone overrides.
+  const inherited = new Set<string>();
+  for (const keys of propertySets) {
+    const expanded = new Set<string>();
+    for (const key of keys) {
+      const property = key as Tokenami.TokenProperty;
+      const { alias } = Tokenami.getTokenPropertySplit(property);
+      for (const name of Tokenami.getCSSPropertiesForAlias(alias, config.aliases)) {
+        const key = Tokenami.parseProperty(Tokenami.createLonghandProperty(property, name));
+        if (hybrid && Tokenami.inheritedProperties.has(name)) inherited.add(key);
+        else expanded.add(key);
+      }
+    }
+    if (expanded.size) activate([...expanded]);
+  }
+
+  for (const key of inherited) addSelector(key, DEFAULT_SELECTOR);
+  // Extracted defaults must work on elements with no inline style attribute.
+  for (const [selector, styles] of Object.entries(composeBlocks)) {
+    for (const key of Object.keys(styles)) addSelector(key, selector);
+  }
+
+  const entries = [...properties.values()].sort(
+    (a, b) =>
+      a.prop.order - b.prop.order ||
+      a.prop.layer.localeCompare(b.prop.layer, 'en', { numeric: true }) ||
+      a.priority - b.priority
+  );
+  // A missing variable rolls back just this condition and shorthand depth.
+  const layers = new Map<string, Map<string, string[]>>();
+  for (const { name, prop, priority } of entries) {
+    const key = prop.tokenProperty;
+    const targets = activations.get(key);
+    if (!targets) continue;
+    const scope = [prop.order, prop.layer, priority].join('/');
+    const layer = layers.get(scope) ?? new Map<string, string[]>();
+    layers.set(scope, layer);
+    const property = prop.isCustom ? CUSTOM_PROP_PREFIX + name : name;
+    const media = getResponsiveSelectorFromConfig(prop.responsive, config);
+    const selectors = getSelectorFromConfig(prop.selector, config);
+    for (const group of expandSelectorConfigs(selectors)) {
+      // Share the outer query within this layer without moving any rule
+      // across a cascade boundary.
+      const query = media || (group[0]?.startsWith('@') && group.shift()) || '';
+      const declarations = layer.get(query) ?? [];
+      let rule = `${property}: var(${key}, revert-layer);`;
+      for (const selector of group.reverse()) {
+        rule = `${propsSelector(selector, targets)} { ${rule} }`;
+      }
+      declarations.push(rule);
+      layer.set(query, declarations);
+    }
+  }
+  for (const layer of layers.values()) {
+    const blocks = Array.from(layer, ([query, declarations]) => {
+      const body = declarations.join(' ');
+      return query ? `${query} { ${body} }` : body;
+    });
+    // Minifiers can merge adjacent anonymous layers. A unique name keeps
+    // revert-layer on a missing longhand from skipping its shorthand.
+    rules.push(`@layer l${rules.length} { ${blocks.join(' ')} }`);
+  }
+  return sheet.propsSheet(rules, composeBlocks);
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -171,7 +291,7 @@ class Sheet {
       @layer tkb {
         ${this.#generateKeyframeRules()}
         ${this.#generateThemeTokens(themeTokenSelectors)}
-        * { ${Array.from(this.reset).join(' ')} }
+        ${this.reset.size ? `* { ${Array.from(this.reset).join(' ')} }` : ''}
         ${Object.values(this.toggles)
           .flatMap((set) => Array.from(set))
           .join(' ')}
@@ -360,6 +480,20 @@ class Sheet {
       return `${selector}, ${selector} :where(${styleSelectors}) { ${stringify(themeValues)} }`;
     });
     return themeStyles.join(' ');
+  }
+
+  propsSheet(rules: string[], composeBlocks: ComposeBlocks) {
+    this.addThemeTokenSelectors([DEFAULT_SELECTOR, ...Object.keys(composeBlocks)]);
+    const components = Object.entries(composeBlocks).map(([selector, styles]) => {
+      const declarations = Object.entries(styles).map(([key, value]) => `${key}: ${value};`);
+      return `${selector} { ${declarations.join(' ')} }`;
+    });
+    return `
+      ${this.#generateGlobalStyles()}
+      ${this.#generateTokenamiResets()}
+      @layer tk { ${rules.join(' ')} }
+      ${components.length ? `@layer ${LAYERS.COMPONENTS} { ${components.join(' ')} }` : ''}
+    `;
   }
 
   toString() {

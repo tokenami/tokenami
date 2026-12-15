@@ -2,19 +2,26 @@
 import { useState } from 'react'
 import { InkContext } from '@/components/hero'
 import { useRequiredContext } from '@/components/use-required-context'
-import { css } from '@tokenami/css'
+import { css } from '@/css'
 
 export function Butterfly() {
   const { ink: hoverInk } = useRequiredContext(InkContext)
   const [hovered, setHovered] = useState(false)
   const ink = hovered ? hoverInk : 'coral'
-  const [artworkCn] = artwork()
-  const [wingsCn] = wings()
-  const [sharedCn] = shared()
-
   return (
     <svg
-      className={artworkCn()}
+      {...css({
+        '--motionStops_transition': 'stop-color .3s',
+        '--tablet_margin': '1.625rem auto 0',
+        '--tablet_transform': 'translateX(.5%)',
+        '--grid-area': 'art',
+        '--width': '100%',
+        '--tablet_width': 'min(100%,31.25rem)',
+        '--height': 'auto',
+        '--overflow': 'visible',
+        '--pointer-events': 'none',
+        '--position': 'relative',
+      })}
       viewBox="720 149 624 624"
       width="624"
       height="624"
@@ -456,7 +463,7 @@ export function Butterfly() {
           onPointerEnter={() => setHovered(true)}
           onPointerLeave={() => setHovered(false)}
           onPointerCancel={() => setHovered(false)}
-          className={wingsCn()}
+          {...css({ '--pointer-events': 'auto' })}
         >
           <g transform="scale(-1.02 .98) skewX(-3)">
             <path d="M0 -14L181 22L218 142L132 216L47 176Z" fill="url(#g6)" />
@@ -547,7 +554,7 @@ export function Butterfly() {
             />
             <g clipPath="url(#paper24)">
               <rect
-                className={sharedCn()}
+                {...sharedStyle}
                 x="-1"
                 y="-215"
                 width="294"
@@ -646,7 +653,7 @@ export function Butterfly() {
             />
             <g clipPath="url(#paper43)">
               <rect
-                className={sharedCn()}
+                {...sharedStyle}
                 x="-1"
                 y="-215"
                 width="294"
@@ -677,24 +684,6 @@ export function Butterfly() {
     </svg>
   )
 }
-
-const artwork = css.compose({
-  '--motionStops_transition': 'stop-color .3s',
-  '--tablet_margin': '1.625rem auto 0',
-  '--tablet_transform': 'translateX(.5%)',
-  '--grid-area': 'art',
-  '--width': '100%',
-  '--tablet_width': 'min(100%,31.25rem)',
-  '--height': 'auto',
-  '--overflow': 'visible',
-  '--pointer-events': 'none',
-  '--user-select': 'none',
-  '--position': 'relative',
-})
-
-const wings = css.compose({ '--pointer-events': 'auto' })
-
-const shared = css.compose({ '--mix-blend-mode': 'overlay' })
 
 const pigments = {
   ff8653: { coral: '#ff8653', amber: '#ffc753', mint: '#7cd6cf', iris: '#6763ef' },
@@ -764,3 +753,4 @@ const pigments = {
   ffac5f: { coral: '#ffac5f', amber: '#ffda5f', mint: '#85d7d9', iris: '#7e6ef0' },
   f24625: { coral: '#f24625', amber: '#f2a025', mint: '#56c1b1', iris: '#3840df' },
 }
+const sharedStyle = css({ '--mix-blend-mode': 'overlay' })

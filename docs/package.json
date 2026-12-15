@@ -23,9 +23,9 @@
   "scripts": {
     "dev": "pnpm run build:css && pnpm run \"/dev:/\"",
     "dev:app": "next dev",
-    "dev:css": "tokenami -o src/app/tokenami.css --watch",
+    "dev:css": "tokenami -o src/app/tokenami.css --hybrid --watch",
     "build": "pnpm run build:css && next build",
-    "build:css": "tokenami -o src/app/tokenami.css",
+    "build:css": "tokenami -o src/app/tokenami.css --hybrid",
     "start": "next start",
     "typecheck": "tsc --noEmit && tokenami check"
   }

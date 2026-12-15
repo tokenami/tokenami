@@ -15,6 +15,7 @@ interface UsedTokens {
   properties: Tokenami.TokenProperty[];
   values: Tokenami.TokenValue[];
   composeBlocks: ComposeBlocks;
+  propertySets?: string[][];
 }
 
 interface FileTokens {
@@ -40,8 +41,12 @@ class TokenStore {
     return this.#config;
   }
 
-  updateFile(filePath: string, content: string, options?: { mode?: 'hmr' | 'build' }) {
-    const tokens = scanFileContent(content, this.#config.theme);
+  updateFile(
+    filePath: string,
+    content: string,
+    options?: { mode?: 'hmr' | 'build'; props?: boolean }
+  ) {
+    const tokens = scanFileContent(content, this.#config.theme, options?.props);
     const fileTokens = this.#tokensByFile.get(filePath);
     const isHmr = options?.mode === 'hmr';
     const prevComposeBlocks = isHmr && fileTokens ? this.#mergePrevComposeBlocks(fileTokens) : [];
@@ -68,8 +73,11 @@ class TokenStore {
     let properties: Tokenami.TokenProperty[] = [];
     let values: Tokenami.TokenValue[] = [];
     let composeBlocks: ComposeBlocks = {};
+    let propertySets: string[][] | undefined;
 
     for (const fileTokens of this.#tokensByFile.values()) {
+      if (fileTokens.current.propertySets)
+        (propertySets ??= []).push(...fileTokens.current.propertySets);
       properties = [...properties, ...fileTokens.current.properties];
       values = [...values, ...fileTokens.current.values];
       composeBlocks = Object.assign(
@@ -80,7 +88,7 @@ class TokenStore {
       );
     }
 
-    return { properties, values, composeBlocks };
+    return { properties, values, composeBlocks, propertySets };
   }
 
   #mergePrevComposeBlocks(fileTokens: FileTokens) {
@@ -89,19 +97,28 @@ class TokenStore {
   }
 }
 
-function scanFileContent(content: string, theme: Tokenami.Config['theme']): UsedTokens {
+function scanFileContent(
+  content: string,
+  theme: Tokenami.Config['theme'],
+  props?: boolean
+): UsedTokens {
+  const propertySets: string[][] | undefined = props ? [] : undefined;
   const tokens = matchTokens(content, theme);
-  let composeBlocks = findComposeBlocks(content);
+  let composeBlocks = findComposeBlocks(content, propertySets);
 
   if (content.includes(sheet.LAYERS.COMPONENTS)) {
     const sheetComposeBlocks = findSheetComposeBlocks(content);
     composeBlocks = { ...composeBlocks, ...sheetComposeBlocks };
   }
 
-  return { properties: tokens.properties, values: tokens.values, composeBlocks };
+  return { properties: tokens.properties, values: tokens.values, composeBlocks, propertySets };
 }
 
-async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<UsedTokens> {
+async function findUsedTokens(
+  cwd: string,
+  config: Tokenami.Config,
+  options?: { props?: boolean }
+): Promise<UsedTokens> {
   const include = config.include as Writeable<typeof config.include>;
   const exclude = config.exclude as Writeable<typeof config.exclude>;
   const entries = await glob(include, { cwd, onlyFiles: true, stats: false, ignore: exclude });
@@ -109,27 +126,30 @@ async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<Use
 
   entries.forEach((entry) => {
     const fileContent = fs.readFileSync(pathe.join(cwd, entry), 'utf8');
-    store.updateFile(entry, fileContent);
+    store.updateFile(entry, fileContent, options);
   });
 
   return store.getTokens();
 }
 
-function findComposeBlocks(content: string): ComposeBlocks {
+function findComposeBlocks(content: string, propertySets?: string[][]): ComposeBlocks {
   const sourceFile = ts.createSourceFile('tokenami.tsx', content, ts.ScriptTarget.Latest, true);
   let result: ComposeBlocks = {};
 
   function visit(node: ts.Node) {
-    if (
-      isComposeCall(node) &&
-      node.arguments[0] &&
-      ts.isObjectLiteralExpression(node.arguments[0])
-    ) {
-      const styles = getComposeBlockStyles(node.arguments[0]);
-
-      if (styles) {
-        const className = Tokenami.generateClassName(styles);
-        result[`.${className}`] = styles;
+    if (ts.isObjectLiteralExpression(node)) {
+      if (isComposeCall(node.parent) && node.parent.arguments[0] === node) {
+        // Only the base is extracted. Continue visiting variant objects below.
+        const styles = getComposeBlockStyles(node);
+        if (styles) result[`.${Tokenami.generateClassName(styles)}`] = styles;
+      } else if (propertySets) {
+        // Include objects passed through variables, variants and component props.
+        const keys: string[] = [];
+        for (const member of node.properties) {
+          if (!ts.isPropertyAssignment(member) || !ts.isStringLiteral(member.name)) continue;
+          if (/^--[^-]/.test(member.name.text)) keys.push(member.name.text);
+        }
+        if (keys.length) propertySets.push(keys);
       }
     }
 

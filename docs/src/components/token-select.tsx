@@ -6,9 +6,8 @@ type PartProps<P> = TokenamiStyle<Omit<P, 'style' | 'className'> & { className?:
 
 export const Root = Select.Root
 
-export function Trigger({ className, style, ...props }: PartProps<Select.Trigger.Props>) {
-  const [cn, sx] = trigger()
-  return <Select.Trigger {...props} className={cn(className)} style={sx(style)} />
+export function Trigger(props: PartProps<Select.Trigger.Props>) {
+  return <Select.Trigger {...trigger(props)} />
 }
 
 const trigger = css.compose({
@@ -45,16 +44,13 @@ const trigger = css.compose({
   '--position': 'relative',
 })
 
-export function Positioner({ className, style, ...props }: PartProps<Select.Positioner.Props>) {
-  const [cn, sx] = positioner()
+export function Positioner(props: PartProps<Select.Positioner.Props>) {
   return (
     <Select.Portal>
       <Select.Positioner
         alignItemWithTrigger={false}
         sideOffset={6}
-        {...props}
-        className={cn(className)}
-        style={sx(style)}
+        {...positioner(props)}
       />
     </Select.Portal>
   )
@@ -62,11 +58,10 @@ export function Positioner({ className, style, ...props }: PartProps<Select.Posi
 
 const positioner = css.compose({ '--isolation': 'isolate' })
 
-export function Popup({ children, className, style, ...props }: PartProps<Select.Popup.Props>) {
-  const [cn, sx] = popup()
+export function Popup({ children, ...props }: PartProps<Select.Popup.Props>) {
   return (
     <Positioner style={{ '--z-index': 20 }}>
-      <Select.Popup {...props} className={cn(className)} style={sx(style)}>
+      <Select.Popup {...popup(props)}>
         <Select.List>{children}</Select.List>
       </Select.Popup>
     </Positioner>
@@ -88,10 +83,9 @@ const popup = css.compose({
   '--overflow': 'auto',
 })
 
-export function Item({ children, className, style, ...props }: PartProps<Select.Item.Props>) {
-  const [cn, sx] = item()
+export function Item({ children, ...props }: PartProps<Select.Item.Props>) {
   return (
-    <Select.Item {...props} className={cn(className)} style={sx(style)}>
+    <Select.Item {...item(props)}>
       <Select.ItemText>{children}</Select.ItemText>
       <Select.ItemIndicator>✓</Select.ItemIndicator>
     </Select.Item>

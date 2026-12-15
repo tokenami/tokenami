@@ -1,0 +1,152 @@
+import { expect, it } from 'vitest';
+import { generateClassName, hash, type Config } from '@tokenami/config';
+import { TokenStore } from './core';
+import { createSheet } from './sheet';
+
+const config: Config = {
+  include: [],
+  theme: {},
+  themeSelector: () => ':root',
+  aliases: { pad: ['padding'] },
+  selectors: {
+    hover: '&:not(:disabled):hover',
+    focus: '&:focus',
+    child: '.group:hover > &::before',
+  },
+  responsive: { md: '@media (min-width: 30rem)' },
+};
+
+function compile(source: string, hybrid = false) {
+  const store = new TokenStore(config);
+  store.updateFile('component.tsx', source, { props: true });
+  return createSheet({ tokens: store.getTokens(), config, hybrid });
+}
+
+it('inverts distinct sets into one shared property rule, regardless of key order or values', () => {
+  const sheet = compile(`
+    const first = css({ '--pad': n, '--color': 'red' })
+    const second = css({ '--color': 'blue', '--padding': 4 })
+    const third = { '--padding': '2em', '--margin': '1em' }
+  `);
+  const first = hash('--color --padding');
+  const third = hash('--margin --padding');
+  const padding = sheet.match(/[^{}]+\{ padding: var\(--padding, revert-layer\); \}/g);
+  expect(padding).toHaveLength(1);
+  expect(padding?.[0]?.match(/\.tk-/g)).toHaveLength(2);
+  expect(padding?.[0]).not.toContain(`.tk-${hash('--padding')}`);
+  expect(padding?.[0]).toContain(`.tk-${first}`);
+  expect(padding?.[0]).toContain(`.tk-${third}`);
+  expect(sheet).not.toMatch(/\[style|--color:|--padding:|data-tk/);
+});
+
+it('flattens conditions in config order and keeps pseudo-elements outside :where()', () => {
+  const sheet = compile(`css({
+    '--focus_color': 'plum', '--hover_color': 'coral', '--md_child_color': 'red'
+  })`);
+  expect(sheet).toContain(':where(:not(:disabled):hover)');
+  expect(sheet).toContain(':where(:focus)');
+  expect(sheet.indexOf(':where(:focus)')).toBeGreaterThan(
+    sheet.indexOf(':where(:not(:disabled):hover)')
+  );
+  expect(sheet).toContain('@media (min-width: 30rem)');
+  expect(sheet).toMatch(/:where\(\.group:hover\)>\.tk-\w+::before/);
+  expect(sheet).not.toContain('--focus:');
+});
+
+it('keeps selectors stable when other sets are added and reports hash collisions', () => {
+  const group = "css({ '--color': 'red', '--padding': 4 })";
+  const selector = `.tk-${hash('--color --padding')}`;
+  expect(compile(group)).toContain(selector);
+  expect(compile("css({ '--display': 'grid', '--top': 0 });" + group)).toContain(selector);
+  // The legacy hash uses the low byte of each character.
+  expect(() =>
+    compile("css({ '--color': 'red', '--ā': 0 }); css({ '--color': 'red', '--ȁ': 0 })")
+  ).toThrow(/Conflicting class hash/);
+});
+
+it('emits a hover condition once per declaration and shares matching media queries', () => {
+  const sheet = compile(`
+    css({ '--hover_color': 'coral', '--md_color': 'plum' })
+    css({ '--hover_color': 'red', '--md_display': 'grid' })
+  `);
+  expect(sheet.match(/:where\(:not\(:disabled\):hover\)/g)).toHaveLength(1);
+  expect(sheet.match(/@media \(min-width: 30rem\)/g)).toHaveLength(1);
+  expect(sheet).toMatch(/:is\(\.tk-[^)]+\):where\(:not\(:disabled\):hover\)/);
+});
+
+it('only activates a singleton when it occurs as a standalone input', () => {
+  const source = "const base = {'--pad': amount, '--display': 'grid'};";
+  const id = hash('--padding');
+  expect(compile(source)).not.toContain(id);
+  expect(compile(source + "css(base, {'--padding': other})")).toContain(id);
+});
+
+it('shares mixed sets after alias expansion and keeps inherited conditions in their layers', () => {
+  const source = `
+    css({ '--pad': amount, '--hover_color': tint })
+    css({ '--padding': 3, '--md_color': theme })
+    css({ '--color': fg })
+  `;
+  const sheet = compile(source, true);
+  expect(sheet.match(/\.tk-/g)).toHaveLength(1);
+  expect(sheet).toContain(`.tk-${hash('--padding')} { padding:`);
+  expect(sheet).toContain(
+    '[style]:where(:not(:disabled):hover) { color: var(--hover_color, revert-layer)'
+  );
+  expect(sheet).toContain(
+    '@media (min-width: 30rem) { [style] { color: var(--md_color, revert-layer)'
+  );
+  expect(sheet.match(/@layer/g)).toHaveLength(compile(source).match(/@layer/g)?.length ?? 0);
+});
+
+it('isolates the font shorthand from longhand fallbacks in distinct named layers', () => {
+  const sheet = compile(
+    `
+    css({ '--font': '14px/20px system-ui' })
+    css({ '--font-size': '2rem', '--line-height': '1' })
+  `,
+    true
+  );
+  const layers = sheet.split(/@layer (l\d+) \{/);
+  expect(layers[1]).toBe('l0');
+  expect(layers[2]).toContain('font: var(--font, revert-layer)');
+  expect(layers[3]).toBe('l1');
+  expect(layers[4]).toContain('font-size: var(--font-size, revert-layer)');
+  expect(layers[4]).toContain('line-height: var(--line-height, revert-layer)');
+});
+
+it('extracts compose defaults into tkc and activates rules without a style attribute', () => {
+  const sheet = compile(
+    `
+    const button = css.compose({
+      '--pad': 4, '--hover_color': 'red',
+      variants: { size: { small: { '--padding': 2, '--display': 'grid' } } }
+    })
+    css({ '--color': dynamic })
+  `,
+    true
+  );
+  const cls = generateClassName({ '--pad': 4, '--hover_color': 'red' });
+  expect(sheet).toContain(`@layer tkc { .${cls} {`);
+  expect(sheet).toContain('--padding: calc(4 * var(--padding__calc, 1))');
+  expect(sheet).toContain('--hover_color: red;');
+  expect(sheet).toContain(
+    `.${cls}:where(:not(:disabled):hover) { color: var(--hover_color, revert-layer);`
+  );
+  expect(sheet).not.toContain('--display: grid');
+  expect(sheet).toContain(`.tk-${hash('--display --padding')},.${cls} { padding:`);
+  expect(sheet).not.toContain(`.tk-${hash('--padding')}`);
+});
+
+it('keeps distinct defaults under distinct classes while sharing one declaration', () => {
+  const sheet = compile(
+    "css.compose({ '--color': 'red' }); css.compose({ '--color': 'blue' }); css({ '--color': fg })",
+    true
+  );
+  const red = generateClassName({ '--color': 'red' });
+  const blue = generateClassName({ '--color': 'blue' });
+  expect(sheet).toContain(`[style],.${red},.${blue} { color:`);
+  expect(sheet).toContain(`.${red} { --color: red; }`);
+  expect(sheet).toContain(`.${blue} { --color: blue; }`);
+  expect(sheet.match(/color: var\(--color/g)).toHaveLength(1);
+});

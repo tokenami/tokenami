@@ -1,9 +1,8 @@
 import type { ComponentProps } from 'react'
 import { css, type TokenamiStyle } from '@/css'
 
-export function Root({ className, style, ...props }: TokenamiStyle<ComponentProps<'label'>>) {
-  const [cn, sx] = label()
-  return <label {...props} className={cn(className)} style={sx(style)} />
+export function Root(props: TokenamiStyle<ComponentProps<'label'>>) {
+  return <label {...label(props)} />
 }
 
 const label = css.compose({
@@ -15,13 +14,8 @@ const label = css.compose({
   '--justify-content': 'space-between',
 })
 
-export function Input({
-  className,
-  style,
-  ...props
-}: TokenamiStyle<Omit<ComponentProps<'input'>, 'type'>>) {
-  const [cn, sx] = input()
-  return <input {...props} type="checkbox" className={cn(className)} style={sx(style)} />
+export function Input(props: TokenamiStyle<Omit<ComponentProps<'input'>, 'type'>>) {
+  return <input type="checkbox" {...input(props)} />
 }
 
 const input = css.compose({

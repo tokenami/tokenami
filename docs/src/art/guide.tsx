@@ -1,13 +1,10 @@
 import type { ComponentProps } from 'react'
 import { css, type TokenamiStyle } from '@/css'
 
-export function Guide({ className, style, ...props }: TokenamiStyle<ComponentProps<'svg'>>) {
-  const [cn, sx] = guide()
+export function Guide(props: TokenamiStyle<ComponentProps<'svg'>>) {
   return (
     <svg
-      {...props}
-      className={cn(className)}
-      style={sx(style)}
+      {...guide(props)}
       viewBox="-720 -720 1440 1440"
       aria-hidden="true"
       fill="none"

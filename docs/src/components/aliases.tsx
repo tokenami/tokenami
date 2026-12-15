@@ -6,11 +6,10 @@ import { ConfigCode } from './config-code'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
-import { css, createCss } from '@tokenami/css'
+import { css } from '@/css'
 import { Panel } from './panel'
 import { pressedProps } from './pressed-props'
-import { aliases } from '../aliases'
-const logicalCss = createCss({ aliases })
+
 const Context = createContext<{
   rtl: boolean
   setRtl: (rtl: boolean) => void
@@ -27,7 +26,7 @@ export function Aliases({ children }: { children: React.ReactNode }) {
       aria-labelledby="property-aliases"
       style={{ '--padding': 'var(--space_demoPanelInset)' }}
     >
-      <header style={css({ '--gap': 5.5, '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)' })}>
+      <header {...css({ '--gap': 5.5, '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)' })}>
         <Demo.Title id="property-aliases">Define your own property aliases</Demo.Title>
         <Demo.Description style={{ '--max-width': '59.375rem' }}>
           Give one or more CSS properties a shorthand, or remap a name your components already use.
@@ -43,7 +42,9 @@ export function Aliases({ children }: { children: React.ReactNode }) {
           '--tablet_grid-template-columns': '100%',
         }}
       >
-        <Context.Provider value={{ rtl, setRtl, logical, setLogical }}>{children}</Context.Provider>{' '}
+        <Context.Provider value={{ rtl, setRtl, logical, setLogical }}>
+          {children}
+        </Context.Provider>{' '}
       </Panel>
     </Demo.Root>
   )
@@ -51,20 +52,35 @@ export function Aliases({ children }: { children: React.ReactNode }) {
 
 function AliasEditor() {
   const { logical, setLogical } = useRequiredContext(Context)
-  const [editorPaneCn] = editorPane()
-  const [sourcePanelCn] = sourcePanel()
-  const [editorHeaderCn] = editorHeader()
-  const [fileIconCn] = fileIcon()
-  const [configSourceCn] = configSource()
-  const [lessonHeaderCn] = lessonHeader()
-  const [lessonIconCn] = lessonIcon()
-  const [lessonSourceCn] = lessonSource()
-
   return (
-    <div className={editorPaneCn()}>
-      <div className={sourcePanelCn()}>
-        <div className={editorHeaderCn()}>
-          <span className={fileIconCn()} aria-hidden="true">
+    <div
+      {...css({
+        '--border-right': 'var(--border_panel)',
+        '--background': 'var(--color_panel)',
+        '--min-width': '0',
+        '--tablet_border': 'var(--border_none)',
+      })}
+    >
+      <div {...sourcePanelStyle}>
+        <div
+          {...css({
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--gap': 3,
+            '--compact_gap': 1.5,
+            '--tablet_gap': 1.75,
+          })}
+        >
+          <span
+            {...css({
+              '--font-family': 'var(--font_mono)',
+              '--font-size': 'var(--font-size_lg)',
+              '--font-weight': 'var(--weight_semibold)',
+              '--color': 'var(--color_demoAngle)',
+              '--smallPhone_display': 'none',
+            })}
+            aria-hidden="true"
+          >
             {'{}'}
           </span>
           tokenami.config.ts
@@ -84,7 +100,21 @@ function AliasEditor() {
           Logical alias
         </Switch.Root>
       </div>
-      <Code.Root className={configSourceCn()} aria-label="Tokenami alias configuration">
+      <Code.Root
+        style={{
+          '--padding': 'var(--space_demoAliasCodeInset)',
+          '--background': 'var(--gradient_none)',
+          '--border': 'var(--border_none)',
+          '--border-radius': 'var(--radius_square)',
+          '--min-height': 'auto',
+          '--line-height': 'var(--leading_relaxed)',
+          '--font-size': 'var(--font-size_demoStudio)',
+          '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
+          '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
+          '--tinyCard_min-height': 'calc(4lh + 2.3125rem)',
+        }}
+        aria-label="Tokenami alias configuration"
+      >
         <ConfigCode>
           <Code.Token kind="property">{'aliases'}</Code.Token>
           {': {\n'}
@@ -111,26 +141,57 @@ function AliasEditor() {
               {'],'}
             </Code.Line>
           ) : (
-            <small style={css({ '--color': 'var(--color_muted)', '--font-size': 'inherit' })}>
+            <small {...css({ '--color': 'var(--color_muted)', '--font-size': 'inherit' })}>
               {'    // No aliases'}
             </small>
           )}
           {'\n  },'}
         </ConfigCode>
       </Code.Root>
-      <div className={lessonHeaderCn()}>
-        <span className={lessonIconCn()} aria-hidden="true">
+      <div
+        {...css({
+          '--border-top': 'var(--border_panel)',
+          '--padding': 'var(--space_demoFileInset)',
+          '--font-size': 'var(--font-size_base)',
+          '--font-weight': 'var(--weight_medium)',
+          '--display': 'flex',
+          '--align-items': 'center',
+          '--gap': 3,
+          '--tablet_padding': 'var(--space_demoFileInsetStack)',
+        })}
+      >
+        <span
+          {...css({
+            '--font-family': 'var(--font_mono)',
+            '--font-size': 'var(--font-size_lg)',
+            '--font-weight': 'var(--weight_semibold)',
+            '--color': 'var(--color_demoAngle)',
+          })}
+          aria-hidden="true"
+        >
           &lt;/&gt;
         </span>{' '}
         Lesson.tsx
       </div>
-      <Code.Root className={lessonSourceCn()} aria-label="Lesson component">
+      <Code.Root
+        style={{
+          '--padding': 'var(--space_demoAliasCodeInset)',
+          '--background': 'var(--gradient_none)',
+          '--border': 'var(--border_none)',
+          '--border-radius': 'var(--radius_square)',
+          '--min-height': 'auto',
+          '--line-height': 'var(--leading_relaxed)',
+          '--font-size': 'var(--font-size_demoStudio)',
+          '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
+          '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
+        }}
+        aria-label="Lesson component"
+      >
         {'<'}
         <Code.Token kind="tag">div</Code.Token>{' '}
         <Code.Token kind="property" style={{ '--tinyCard_before_content': "'\\A  '" }}>
-          {'style'}
+          {'{...'}
         </Code.Token>
-        {'={'}
         <Code.Token kind="call">{'css'}</Code.Token>
         {'({ '}
         <Code.Token kind="key">{"'--padding-left'"}</Code.Token>
@@ -153,15 +214,265 @@ function AliasEditor() {
     </div>
   )
 }
+function AliasPreview() {
+  const { rtl, setRtl, logical } = useRequiredContext(Context)
+  const flip = rtl && logical
+  const padding = logical
+    ? css.style({ '--padding-left': 6 })
+    : css.style({ '--padding': 'var(--space_demoPhysical)' })
+  return (
+    <div
+      {...css({
+        '--display': 'flex',
+        '--flex-direction': 'column',
+        '--min-width': '0',
+        '--tablet_border-top': 'var(--border_panel)',
+      })}
+    >
+      <div {...sourcePanelStyle}>
+        <div
+          {...css({
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--gap': 3,
+            '--compact_gap': 1.5,
+            '--tablet_gap': 1.75,
+          })}
+        >
+          <i
+            {...css({
+              '--width': '0.5rem',
+              '--height': '0.5rem',
+              '--border-radius': 'var(--radius_round)',
+              '--background': 'var(--color_mint)',
+            })}
+          ></i>
+          Live preview
+        </div>
+        <div
+          {...css({
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--gap': 0.25,
+            '--padding-block': 0.75,
+            '--padding-inline': 0.75,
+            '--border': 'var(--border_panel)',
+            '--border-radius': 'var(--radius_languageGroup)',
+            '--background': 'var(--color_night)',
+            '--compact_gap': 1.5,
+            '--tablet_gap': 1.75,
+          })}
+          role="group"
+          aria-label="Lesson language"
+        >
+          <button
+            {...css({
+              '--background': 'var(--color_clear)',
+              '--border': 'var(--border_none)',
+              '--font-weight': 'var(--weight_medium)',
+              '--font-size': 'var(--font-size_sm)',
+              '--position': 'static',
+              '--display': 'inline-flex',
+              '--align-items': 'center',
+              '--justify-content': 'center',
+              '--color': 'var(--color_dim)',
+              '--text-decoration': 'none',
+              '--gap': 2.25,
+              '--padding-block': 1.5,
+              '--padding-inline': 3.5,
+              '--border-radius': 'var(--radius_xs)',
+              '--min-width': '4.875rem',
+              '--line-height': 'var(--leading_snug)',
+              '--pressed_background': 'var(--color_soft)',
+              '--pressed_border-color': 'var(--color_edgeCoral)',
+              '--pressed_color': 'var(--color_peach)',
+              '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_edgeCoral)',
+              '--hover_background': 'var(--color_hover)',
+              '--smallPhone_min-width': '3.75rem',
+              '--compact_min-width': '3.75rem',
+              '--compact_padding-block': 1.25,
+              '--compact_padding-inline': 2.25,
+              '--smallPhone_font-size': 'var(--font-size_xs)',
+              '--tinyCard_padding-inline': 1.75,
+            })}
+            type="button"
+            {...pressedProps(rtl)}
+            onClick={() => setRtl(true)}
+            lang="ar"
+            dir="rtl"
+            aria-label="Arabic"
+          >
+            العربية
+          </button>
+          <button
+            {...css({
+              '--background': 'var(--color_clear)',
+              '--border': 'var(--border_none)',
+              '--font-weight': 'var(--weight_medium)',
+              '--font-size': 'var(--font-size_sm)',
+              '--position': 'static',
+              '--display': 'inline-flex',
+              '--align-items': 'center',
+              '--justify-content': 'center',
+              '--color': 'var(--color_dim)',
+              '--text-decoration': 'none',
+              '--gap': 2.25,
+              '--padding-block': 1.5,
+              '--padding-inline': 3.5,
+              '--border-radius': 'var(--radius_xs)',
+              '--min-width': '4.875rem',
+              '--line-height': 'var(--leading_snug)',
+              '--pressed_background': 'var(--color_soft)',
+              '--pressed_border-color': 'var(--color_edgeCoral)',
+              '--pressed_color': 'var(--color_peach)',
+              '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_edgeCoral)',
+              '--hover_background': 'var(--color_hover)',
+              '--smallPhone_min-width': '3.75rem',
+              '--compact_min-width': '3.75rem',
+              '--compact_padding-block': 1.25,
+              '--compact_padding-inline': 2.25,
+              '--smallPhone_font-size': 'var(--font-size_xs)',
+              '--tinyCard_padding-inline': 1.75,
+            })}
+            type="button"
+            {...pressedProps(!rtl)}
+            onClick={() => setRtl(false)}
+          >
+            English
+          </button>
+        </div>
+      </div>
+      <div
+        {...css({
+          '--padding-block': 11.5,
+          '--smallPhone_padding-block': 7.5,
+          '--display': 'flex',
+          '--flex-direction': 'column',
+          '--align-items': 'center',
+          '--justify-content': 'center',
+          '--flex': 1,
+          '--gap': 6.5,
+          '--padding': 'var(--space_demoCanvas)',
+          '--tablet_padding': 'var(--space_demoCanvasSmall)',
+          '--background': 'var(--gradient_demoDots)',
+        })}
+      >
+        <div {...css({ '--width': 'min(100%,24.5rem)', '--container-type': 'inline-size' })}>
+          <div
+            dir={rtl ? 'rtl' : 'ltr'}
+            lang={rtl ? 'ar' : 'en-GB'}
+            {...css({
+              '--display': 'flex',
+              '--align-items': 'center',
+              '--justify-content': 'center',
+              '--padding': 'var(--space_demoLesson)',
+              '--border-radius': 'var(--radius_xl)',
+              '--background': 'var(--color_tile)',
+              '--color': 'var(--color_paper)',
+              '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
+              '--position': 'relative',
+            })}
+          >
+            <img
+              alt=""
+              src="/variant-cat.svg"
+              {...css({
+                '--width': '26%',
+                '--border-radius': 'var(--radius_round)',
+                '--box-shadow': '0 0.1875rem 0.4375rem #672d411f',
+              })}
+            />
+            <div
+              {...css(
+                {
+                  '--position': 'relative',
+                  '--display': 'grid',
+                  '--gap': 0.75,
+                  '--white-space': 'nowrap',
+                  '--line-height': 'var(--leading_snug)',
+                },
+                padding,
+              )}
+            >
+              <h3
+                {...css({
+                  '--padding-block': 4.5,
+                  '--padding-inline': 6.5,
+                  '--align-items': 'center',
+                  '--flex-wrap': 'wrap',
+                  '--justify-content': 'space-between',
+                  '--gap': 3,
+                  '--tablet_padding-block': 4.5,
+                  '--tablet_padding-inline': 4.5,
+                  '--display': 'block',
+                  '--padding': 0,
+                  '--margin': '0',
+                  '--font-size': 'var(--font-size_demoLesson)',
+                  '--font-weight': 'var(--weight_semibold)',
+                  '--letter-spacing': rtl ? 'var(--tracking_normal)' : 'var(--tracking_demoLesson)',
+                })}
+              >
+                {rtl ? 'قط ورقي' : 'Paper cat'}
+              </h3>
+              <p
+                {...css({
+                  '--max-width': '52.8125rem',
+                  '--text-wrap': 'pretty',
+                  '--margin': '0',
+                  '--font-size': 'var(--font-size_demoLessonMeta)',
+                  '--letter-spacing': 'var(--tracking_normal)',
+                  '--color': 'var(--color_dim)',
+                })}
+              >
+                {rtl ? 'سهل · ١٢ طيّة' : 'Easy · 12 folds'}
+              </p>
+              <div
+                aria-hidden="true"
+                {...css({
+                  '--position': 'absolute',
+                  '--inset': flip ? '-0.375rem 0 -0.375rem auto' : '-0.375rem auto -0.375rem 0',
+                  '--background': 'var(--gradient_demoSpacing)',
+                  '--border-inline': 'var(--border_demoSpacing)',
+                  '--width': '1.5rem',
+                  '--pointer-events': 'none',
+                })}
+              />
+            </div>
+          </div>
+        </div>
+        <div
+          {...css({
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--justify-content': 'center',
+            '--gap': 3,
+            '--font-size': 'var(--font-size_base)',
+            '--color': 'var(--color_dim)',
+            '--flex-wrap': 'wrap',
+            '--smallPhone_font-size': 'var(--font-size_sm)',
+            '--smallPhone_gap': 2.25,
+          })}
+          aria-live="polite"
+        >
+          <Code.Inline
+            style={{
+              '--font-size': 'var(--font-size_sm)',
+              '--color': 'var(--color_peach)',
+              '--white-space': 'nowrap',
+            }}
+          >
+            dir="{rtl ? 'rtl' : 'ltr'}"
+          </Code.Inline>
+          <span aria-hidden="true">→</span>
+          <span>1.5rem on the {flip ? 'right' : 'left'}</span>
+        </div>
+      </div>
+    </div>
+  )
+}
+export { Aliases as Root, AliasEditor as Editor, AliasPreview as Preview }
 
-const editorPane = css.compose({
-  '--border-right': 'var(--border_panel)',
-  '--background': 'var(--color_panel)',
-  '--min-width': '0',
-  '--tablet_border': 'var(--border_none)',
-})
-
-const sourcePanel = css.compose({
+const sourcePanelStyle = css({
   '--height': '4.25rem',
   '--padding-inline': 'var(--space_demoFluidInset)',
   '--background': 'var(--color_panel)',
@@ -184,296 +495,3 @@ const sourcePanel = css.compose({
   '--smallPhone_flex-wrap': 'wrap',
   '--tinyCard_font-size': 'var(--font-size_xs)',
 })
-
-const editorHeader = css.compose({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--gap': 3,
-  '--compact_gap': 1.5,
-  '--tablet_gap': 1.75,
-})
-
-const fileIcon = css.compose({
-  '--letter-spacing': 'var(--tracking_nav)',
-  '--compact_font-size': 'var(--font-size_sm)',
-  '--smallPhone_font-size': 'var(--font-size_sm)',
-  '--tinyCard_font-size': 'var(--font-size_xs)',
-  '--font-family': 'var(--font_mono)',
-  '--font-size': 'var(--font-size_lg)',
-  '--font-weight': 'var(--weight_semibold)',
-  '--color': 'var(--color_demoAngle)',
-  '--smallPhone_display': 'none',
-})
-
-const configSource = css.compose({
-  '--padding': 'var(--space_demoAliasCodeInset)',
-  '--background': 'var(--gradient_none)',
-  '--border': 'var(--border_none)',
-  '--border-radius': 'var(--radius_square)',
-  '--min-height': 'auto',
-  '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
-  '--tinyCard_min-height': 'calc(4lh + 2.3125rem)',
-})
-
-const lessonHeader = css.compose({
-  '--border-top': 'var(--border_panel)',
-  '--padding': 'var(--space_demoFileInset)',
-  '--font-size': 'var(--font-size_base)',
-  '--font-weight': 'var(--weight_medium)',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--gap': 3,
-  '--tablet_padding': 'var(--space_demoFileInsetStack)',
-})
-
-const lessonIcon = css.compose({
-  '--font-family': 'var(--font_mono)',
-  '--font-size': 'var(--font-size_lg)',
-  '--font-weight': 'var(--weight_semibold)',
-  '--color': 'var(--color_demoAngle)',
-})
-
-const lessonSource = css.compose({
-  '--padding': 'var(--space_demoAliasCodeInset)',
-  '--background': 'var(--gradient_none)',
-  '--border': 'var(--border_none)',
-  '--border-radius': 'var(--radius_square)',
-  '--min-height': 'auto',
-  '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
-})
-
-function AliasPreview() {
-  const { rtl, setRtl, logical } = useRequiredContext(Context)
-  const flip = rtl && logical
-  const padding = logical
-    ? logicalCss({ '--padding-left': 6 })
-    : css({ '--padding': 'var(--space_demoPhysical)' })
-  const [previewPaneCn] = previewPane()
-  const [sourcePanelCn] = sourcePanel()
-  const [previewHeaderCn] = previewHeader()
-  const [liveDotCn] = liveDot()
-  const [languagesCn] = languages()
-  const [languageButtonCn] = languageButton()
-  const [canvasCn] = canvas()
-  const [cardContainerCn] = cardContainer()
-  const [cardCn] = card()
-  const [catCn] = cat()
-  const [lessonCn] = lesson()
-  const [lessonTitleCn, lessonTitleSx] = lessonTitle({ rtl })
-  const [lessonDetailsCn] = lessonDetails()
-  const [paddingMarkerCn, paddingMarkerSx] = paddingMarker({ flip })
-  const [captionCn] = caption()
-  const [directionCn] = direction()
-
-  return (
-    <div className={previewPaneCn()}>
-      <div className={sourcePanelCn()}>
-        <div className={previewHeaderCn()}>
-          <i className={liveDotCn()}></i>
-          Live preview
-        </div>
-        <div className={languagesCn()} role="group" aria-label="Lesson language">
-          <button
-            className={languageButtonCn()}
-            type="button"
-            {...pressedProps(rtl)}
-            onClick={() => setRtl(true)}
-            lang="ar"
-            dir="rtl"
-            aria-label="Arabic"
-          >
-            العربية
-          </button>
-          <button
-            className={languageButtonCn()}
-            type="button"
-            {...pressedProps(!rtl)}
-            onClick={() => setRtl(false)}
-          >
-            English
-          </button>
-        </div>
-      </div>
-      <div className={canvasCn()}>
-        <div className={cardContainerCn()}>
-          <div dir={rtl ? 'rtl' : 'ltr'} lang={rtl ? 'ar' : 'en-GB'} className={cardCn()}>
-            <img alt="" src="/variant-cat.svg" className={catCn()} />
-            <div className={lessonCn()} style={padding}>
-              <h3 className={lessonTitleCn()} style={lessonTitleSx()}>
-                {rtl ? 'قط ورقي' : 'Paper cat'}
-              </h3>
-              <p className={lessonDetailsCn()}>{rtl ? 'سهل · ١٢ طيّة' : 'Easy · 12 folds'}</p>
-              <div aria-hidden="true" className={paddingMarkerCn()} style={paddingMarkerSx()} />
-            </div>
-          </div>
-        </div>
-        <div className={captionCn()} aria-live="polite">
-          <Code.Inline className={directionCn()}>dir="{rtl ? 'rtl' : 'ltr'}"</Code.Inline>
-          <span aria-hidden="true">→</span>
-          <span>1.5rem on the {flip ? 'right' : 'left'}</span>
-        </div>
-      </div>
-    </div>
-  )
-}
-
-const previewPane = css.compose({
-  '--display': 'flex',
-  '--flex-direction': 'column',
-  '--min-width': '0',
-  '--tablet_border-top': 'var(--border_demoDivider)',
-})
-
-const previewHeader = css.compose({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--gap': 3,
-  '--compact_gap': 1.5,
-  '--tablet_gap': 1.75,
-})
-
-const liveDot = css.compose({
-  '--width': '0.5rem',
-  '--height': '0.5rem',
-  '--border-radius': 'var(--radius_round)',
-  '--background': 'var(--color_mint)',
-})
-
-const languages = css.compose({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--gap': 0.25,
-  '--padding-block': 0.75,
-  '--padding-inline': 0.75,
-  '--border': 'var(--border_panel)',
-  '--border-radius': 'var(--radius_languageGroup)',
-  '--background': 'var(--color_night)',
-  '--compact_gap': 1.5,
-  '--tablet_gap': 1.75,
-})
-
-const languageButton = css.compose({
-  '--letter-spacing': 'var(--tracking_nav)',
-  '--background': 'var(--color_clear)',
-  '--border': 'var(--border_none)',
-  '--font-weight': 'var(--weight_medium)',
-  '--font-size': 'var(--font-size_sm)',
-  '--position': 'static',
-  '--display': 'inline-flex',
-  '--align-items': 'center',
-  '--justify-content': 'center',
-  '--color': 'var(--color_dim)',
-  '--text-decoration': 'none',
-  '--gap': 2.25,
-  '--padding-block': 1.5,
-  '--padding-inline': 3.5,
-  '--border-radius': 'var(--radius_xs)',
-  '--min-width': '4.875rem',
-  '--line-height': 'var(--leading_snug)',
-  '--pressed_background': 'var(--color_soft)',
-  '--pressed_border-color': 'var(--color_edgeCoral)',
-  '--pressed_color': 'var(--color_peach)',
-  '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_edgeCoral)',
-  '--hover_background': 'var(--color_hover)',
-  '--smallPhone_min-width': '3.75rem',
-  '--compact_min-width': '3.75rem',
-  '--compact_padding-block': 1.25,
-  '--compact_padding-inline': 2.25,
-  '--smallPhone_font-size': 'var(--font-size_xs)',
-  '--tinyCard_padding-inline': 1.75,
-})
-
-const canvas = css.compose({
-  '--padding-block': 11.5,
-  '--smallPhone_padding-block': 7.5,
-  '--display': 'flex',
-  '--flex-direction': 'column',
-  '--align-items': 'center',
-  '--justify-content': 'center',
-  '--flex': 1,
-  '--gap': 6.5,
-  '--padding': 'var(--space_demoCanvas)',
-  '--tablet_padding': 'var(--space_demoCanvasSmall)',
-  '--background': 'var(--gradient_demoDots)',
-})
-
-const cardContainer = css.compose({
-  '--width': 'min(100%,24.5rem)',
-  '--container-type': 'inline-size',
-})
-
-const card = css.compose({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--justify-content': 'center',
-  '--padding': 'var(--space_demoLesson)',
-  '--border-radius': 'var(--radius_xl)',
-  '--background': 'var(--color_tile)',
-  '--color': 'var(--color_paper)',
-  '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
-  '--position': 'relative',
-})
-
-const cat = css.compose({
-  '--width': '26%',
-  '--border-radius': 'var(--radius_round)',
-  '--box-shadow': '0 0.1875rem 0.4375rem #672d411f',
-})
-const lesson = css.compose({
-  '--position': 'relative',
-  '--display': 'grid',
-  '--gap': 0.75,
-  '--white-space': 'nowrap',
-  '--line-height': 'var(--leading_snug)',
-})
-
-const lessonTitle = css.compose({
-  '--letter-spacing': 'var(--tracking_demoLesson)',
-  variants: { rtl: { true: { '--letter-spacing': 'var(--tracking_normal)' } } },
-  '--tablet_padding-block': 4.5,
-  '--tablet_padding-inline': 4.5,
-  '--display': 'block',
-  '--padding': 0,
-  '--margin': '0',
-  '--font-size': 'var(--font-size_demoLesson)',
-  '--font-weight': 'var(--weight_semibold)',
-})
-
-const lessonDetails = css.compose({
-  '--max-width': '52.8125rem',
-  '--text-wrap': 'pretty',
-  '--margin': '0',
-  '--font-size': 'var(--font-size_demoLessonMeta)',
-  '--letter-spacing': 'var(--tracking_normal)',
-  '--color': 'var(--color_dim)',
-})
-
-const paddingMarker = css.compose({
-  '--inset': '-0.375rem auto -0.375rem 0',
-  variants: { flip: { true: { '--inset': '-0.375rem 0 -0.375rem auto' } } },
-  '--position': 'absolute',
-  '--background': 'var(--gradient_demoSpacing)',
-  '--border-inline': 'var(--border_demoSpacing)',
-  '--width': '1.5rem',
-  '--pointer-events': 'none',
-})
-
-const caption = css.compose({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--justify-content': 'center',
-  '--gap': 3,
-  '--font-size': 'var(--font-size_base)',
-  '--color': 'var(--color_dim)',
-  '--flex-wrap': 'wrap',
-  '--smallPhone_font-size': 'var(--font-size_sm)',
-  '--smallPhone_gap': 2.25,
-})
-
-const direction = css.compose({
-  '--font-size': 'var(--font-size_sm)',
-  '--color': 'var(--color_peach)',
-  '--white-space': 'nowrap',
-})
-
-export { Aliases as Root, AliasEditor as Editor, AliasPreview as Preview }

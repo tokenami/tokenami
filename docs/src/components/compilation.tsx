@@ -4,17 +4,6 @@ import { css } from '@/css'
 import { Panel } from './panel'
 
 export function Compilation() {
-  const [columnsCn] = columns()
-  const [headingCn] = heading()
-  const [rowsCn] = rows()
-  const [rowCn] = row()
-  const [sourceCn] = source()
-  const [resultCn] = result()
-  const [labelCn] = label()
-  const [emphasisCn] = emphasis()
-  const [descriptionCn] = description()
-  const [noWrapCn] = noWrap()
-
   return (
     <Demo.Root
       id="compilation"
@@ -27,95 +16,60 @@ export function Compilation() {
         reducing repetition in both your markup and your stylesheet.
       </Demo.Description>
       <Panel>
-        <div aria-hidden="true" className={columnsCn()}>
-          <span className={headingCn()}>You write</span>
-          <span className={headingCn()}>Tokenami generates</span>
+        <div
+          aria-hidden="true"
+          {...css({
+            '--display': 'grid',
+            '--grid-template-columns': '1fr 1fr',
+            '--font-size': 'var(--font-size_base)',
+            '--font-weight': 'var(--weight_medium)',
+            '--tablet_display': 'none',
+          })}
+        >
+          <span {...heading}>You write</span>
+          <span {...heading}>Tokenami generates</span>
         </div>
-        <dl className={rowsCn()}>
-          <div className={rowCn()}>
-            <dt className={sourceCn()}>
-              <Code.Root>
-                <Code.Token kind="keyword">const</Code.Token>{' '}
-                <Code.Token kind="variable">button</Code.Token>
-                {' = '}
-                <Code.Token kind="call">css.compose</Code.Token>
-                {'({\n  '}
-                <Code.Token kind="key">'--display'</Code.Token>
-                {': '}
-                <Code.Token kind="string" style={value}>
-                  'inline-flex'
-                </Code.Token>
-                {',\n  '}
-                <Code.Token kind="key">'--align-items'</Code.Token>
-                {': '}
-                <Code.Token kind="string" style={value}>
-                  'center'
-                </Code.Token>
-                {',\n  '}
-                <Code.Token kind="key">'--padding'</Code.Token>
-                {': '}
-                <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
-                  4
-                </Code.Token>
-                {',\n  '}
-                <Code.Token kind="key">'--hover_background'</Code.Token>
-                {': '}
-                <Code.Token kind="string" style={value}>
-                  'var(--color_coral)'
-                </Code.Token>
-                {',\n})'}
-              </Code.Root>
+        <dl {...css({ '--display': 'grid', '--margin': '0' })}>
+          <div {...row}>
+            <dt {...source}>
+              <Code.Inline style={snippet}>
+                <Code.Source>{`const button = css.compose({
+  '--display': 'inline-flex',
+  '--align-items': 'center',
+  '--padding': 4,
+  '--hover_background': 'var(--color_coral)',
+})`}</Code.Source>
+              </Code.Inline>
             </dt>
-            <dd className={resultCn()}>
-              <h3 className={labelCn()}>
-                Component classes that keep your <em className={emphasisCn()}>markup</em> lean
+            <dd {...result}>
+              <h3 {...label}>
+                Component classes that keep your <em {...emphasis}>markup</em> lean
               </h3>
-              <p className={descriptionCn()}>
-                Define your component styles once with <Code.Inline>css.compose()</Code.Inline>.
-                Every instance of that component shares the same CSS class.
+              <p {...description}>
+                <Code.Inline>css.compose()</Code.Inline> moves the base styles and their values into
+                the stylesheet. Every button shares the same base class.
               </p>
             </dd>
           </div>
-          <div className={rowCn()}>
-            <dt className={sourceCn()}>
-              <Code.Root>
-                <Code.Token kind="keyword">const</Code.Token>{' '}
-                <Code.Token kind="variable">tight</Code.Token>
-                {' = '}
-                <Code.Token kind="call">css</Code.Token>
-                {'({ '}
-                <Code.Token kind="key">'--gap'</Code.Token>
-                {': '}
-                <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
-                  2
-                </Code.Token>
-                {' })\n\n'}
-                <Code.Token kind="keyword">const</Code.Token>{' '}
-                <Code.Token kind="variable">container</Code.Token>
-                {' = '}
-                <Code.Token kind="call">css</Code.Token>
-                {'({\n  '}
-                <Code.Token kind="key">'--display'</Code.Token>
-                {': '}
-                <Code.Token kind="string" style={value}>
-                  'grid'
-                </Code.Token>
-                {',\n  '}
-                <Code.Token kind="key">'--gap'</Code.Token>
-                {': '}
-                <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
-                  4
-                </Code.Token>
-                {',\n})'}
-              </Code.Root>
+          <div {...row}>
+            <dt {...source}>
+              <Code.Inline style={snippet}>
+                <Code.Source>{`const tight = css({ '--gap': 2 })
+
+const container = css({
+  '--display': 'grid',
+  '--gap': 4,
+})`}</Code.Source>
+              </Code.Inline>
             </dt>
-            <dd className={resultCn()}>
-              <h3 className={labelCn()}>
-                Utility rules that keep your <em className={emphasisCn()}>stylesheet</em> lean
+            <dd {...result}>
+              <h3 {...label}>
+                Utility rules that keep your <em {...emphasis}>stylesheet</em> lean
               </h3>
-              <p className={descriptionCn()}>
-                One rule per property, regardless of how many values you use. Both gap values share
-                the same <Code.Inline className={noWrapCn()}>gap: var(--gap)</Code.Inline> rule.
+              <p {...description}>
+                Spread the result of <Code.Inline>css()</Code.Inline> onto an element. Both gap
+                values are set inline and share the same{' '}
+                <Code.Inline style={noWrap}>gap: var(--gap)</Code.Inline> rule.
               </p>
             </dd>
           </div>
@@ -125,30 +79,14 @@ export function Compilation() {
   )
 }
 
-const columns = css.compose({
-  '--display': 'grid',
-  '--grid-template-columns': '1fr 1fr',
-  '--font-size': 'var(--font-size_base)',
-  '--font-weight': 'var(--weight_medium)',
-  '--tablet_display': 'none',
-})
-
-const heading = css.compose({
-  '--padding-block': 4.5,
-  '--padding-inline': 7,
-  '--tablet_padding-inline': 4,
-})
-
-const rows = css.compose({ '--display': 'grid', '--grid-auto-rows': '1fr', '--margin': '0' })
-
-const row = css.compose({
+const heading = css({ '--padding-block': 4.5, '--padding-inline': 7, '--tablet_padding-inline': 4 })
+const row = css({
   '--display': 'grid',
   '--grid-template-columns': 'repeat(2, minmax(0, 1fr))',
   '--border-top': 'var(--border_panel)',
   '--tablet_grid-template-columns': 'minmax(0, 1fr)',
 })
-
-const source = css.compose({
+const source = css({
   '--display': 'flex',
   '--align-items': 'center',
   '--padding-block': 6,
@@ -158,8 +96,16 @@ const source = css.compose({
   '--smallPhone_padding-inline': 3,
   '--tablet_padding-block': 4,
 })
-
-const result = css.compose({
+const snippet = css.style({
+  '--font-size': 'var(--font-size_base)',
+  '--line-height': 'var(--leading_relaxed)',
+  '--white-space': 'pre-wrap',
+  '--overflow-wrap': 'anywhere',
+  '--compact_font-size': 'var(--font-size_sm)',
+  '--phone_font-size': 'var(--font-size_xs)',
+})
+const noWrap = css.style({ '--display': 'inline-block', '--white-space': 'nowrap' })
+const result = css({
   '--display': 'flex',
   '--flex-direction': 'column',
   '--justify-content': 'center',
@@ -175,23 +121,12 @@ const result = css.compose({
   '--tablet_font-size': 'var(--font-size_base)',
   '--tablet_padding-block': 4,
 })
-
-const label = css.compose({
-  '--letter-spacing': 'var(--tracking_copy)',
-  '--tablet_font-size': 'var(--font-size_base)',
+const description = css({ '--margin': '0' })
+const emphasis = css({ '--color': 'var(--color_peach)', '--font-style': 'normal' })
+const label = css({
   '--margin': '0',
   '--text-wrap': 'balance',
   '--font-weight': 'var(--weight_semibold)',
   '--font-size': 'var(--font-size_lg)',
   '--color': 'var(--color_paper)',
-})
-
-const emphasis = css.compose({ '--color': 'var(--color_peach)', '--font-style': 'normal' })
-
-const description = css.compose({ '--margin': '0' })
-
-const noWrap = css.compose({ '--display': 'inline-block', '--white-space': 'nowrap' })
-
-const value = css({
-  '--display': 'inline-block',
 })
