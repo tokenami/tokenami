@@ -45,23 +45,21 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
 
 export function Editor() {
   const [group, setGroup] = useRequiredContext(Context)
+  const [editorCn] = editor()
+  const [fileHeadingCn] = fileHeading()
+  const [fileLabelCn] = fileLabel()
+  const [fileIconCn] = fileIcon()
+  const [sourcePaneCn] = sourcePane()
+  const [selectorSourceCn] = selectorSource()
+  const [separatorCn] = separator()
+  const [linkSourceCn, linkSourceSx] = selectorSource({ example: true })
+
   return (
-    <div
-      style={css({
-        '--border-right': 'var(--border_panel)',
-        '--background': 'var(--color_panel)',
-        '--tablet_border': 'var(--border_none)',
-        '--tablet_border-bottom': 'var(--border_panel)',
-      })}
-    >
-      <div style={fileHeadingStyle}>
-        <div style={fileLabelStyle}>
+    <div className={editorCn()}>
+      <div className={fileHeadingCn()}>
+        <div className={fileLabelCn()}>
           <svg
-            style={css({
-              '--width': '1.375rem',
-              '--height': '1.25rem',
-              '--smallPhone_display': 'none',
-            })}
+            className={fileIconCn()}
             width="22"
             height="20"
             viewBox="0 0 22 20"
@@ -85,34 +83,8 @@ export function Editor() {
           Include focus
         </Switch.Root>
       </div>
-      <div
-        style={css({
-          '--padding': 'var(--space_demoKeyboardBodyInset)',
-          '--background': 'var(--color_panel)',
-          '--compact_padding-block': 6.25,
-          '--compact_padding-inline': 4,
-          '--tablet_padding-block': 5.5,
-          '--tablet_padding-inline': 5.5,
-          '--smallPhone_padding-block': 4.5,
-          '--smallPhone_padding-inline': 3.25,
-        })}
-      >
-        <Code.Root
-          style={css({
-            '--padding-block': 0,
-            '--padding-inline': 0,
-            '--background': 'var(--gradient_none)',
-            '--border': 'var(--border_none)',
-            '--border-radius': 'var(--radius_lg)',
-            '--min-height': '0',
-            '--line-height': 'var(--leading_relaxed)',
-            '--font-size': 'var(--font-size_code)',
-            '--tablet_padding-block': 3.5,
-            '--tablet_padding-inline': 3.5,
-            '--tablet_min-height': 'auto',
-            '--smallPhone_font-size': 'var(--font-size_xs)',
-          })}
-        >
+      <div className={sourcePaneCn()}>
+        <Code.Root className={selectorSourceCn()}>
           <ConfigCode>
             <Code.Token kind="property" style={focusTextStyle}>
               {'selectors'}
@@ -126,33 +98,8 @@ export function Editor() {
             {',\n  }'}
           </ConfigCode>
         </Code.Root>
-        <div
-          style={css({
-            '--font-size': 'var(--font-size_sm)',
-            '--color': 'var(--color_subtle)',
-            '--border-top': 'var(--border_panel)',
-            '--padding': 'var(--space_demoUsageLabelInset)',
-            '--margin-top': 7,
-          })}
-        >
-          DownloadLink.tsx
-        </div>
-        <Code.Root
-          style={css({
-            '--padding-block': 0,
-            '--padding-inline': 0,
-            '--background': 'var(--gradient_none)',
-            '--border': 'var(--border_none)',
-            '--border-radius': 'var(--radius_lg)',
-            '--min-height': '6.8em',
-            '--line-height': 'var(--leading_relaxed)',
-            '--font-size': 'var(--font-size_code)',
-            '--tablet_padding-block': 3.5,
-            '--tablet_padding-inline': 3.5,
-            '--tablet_min-height': 'auto',
-            '--smallPhone_font-size': 'var(--font-size_xs)',
-          })}
-        >
+        <div className={separatorCn()}>DownloadLink.tsx</div>
+        <Code.Root className={linkSourceCn()} style={linkSourceSx()}>
           <Code.Token kind="property" style={focusTextStyle}>
             {'css'}
           </Code.Token>
@@ -166,175 +113,15 @@ export function Editor() {
     </div>
   )
 }
-export function Preview() {
-  const [group] = useRequiredContext(Context)
-  const [focused, setFocused] = useState<string | null>(null)
-  const links = useRef<HTMLElement>(null)
-  const nextIndex = useRef(0)
 
-  function focusNextLink() {
-    const link = links.current?.querySelectorAll('a')[nextIndex.current]
-    if (!link) return
-    link.focus({ preventScroll: true })
-    // Touch-initiated focus doesn't always match :focus-visible.
-    setFocused(folds[nextIndex.current].name)
-    nextIndex.current = (nextIndex.current + 1) % folds.length
-  }
+const editor = css.compose({
+  '--border-right': 'var(--border_panel)',
+  '--background': 'var(--color_panel)',
+  '--tablet_border': 'var(--border_none)',
+  '--tablet_border-bottom': 'var(--border_demoDivider)',
+})
 
-  return (
-    <div style={css({ '--display': 'flex', '--flex-direction': 'column' })}>
-      <div style={fileHeadingStyle}>
-        <div style={fileLabelStyle}>
-          <i
-            style={css({
-              '--height': '0.5rem',
-              '--width': '0.5rem',
-              '--border-radius': 'var(--radius_round)',
-              '--background': 'var(--color_mint)',
-            })}
-          ></i>
-          Live preview
-        </div>
-        <button
-          type="button"
-          aria-label="Next link (Tab)"
-          aria-controls="origami-links"
-          onClick={focusNextLink}
-          style={css({
-            '--display': 'none',
-            '--tablet_display': 'inline-flex',
-            '--touch_display': 'inline-flex',
-            '--align-items': 'center',
-            '--gap': 2,
-            '--padding-inline': 3,
-            '--min-height': '2.5rem',
-            '--smallPhone_padding-inline': 2,
-            '--background': 'var(--color_tile)',
-            '--hover_background': 'var(--color_hover)',
-            '--border': 'var(--border_panel)',
-            '--color': 'var(--color_paper)',
-          })}
-        >
-          Next
-          <kbd
-            style={css({
-              '--font-size': 'var(--font-size_xs)',
-              '--border': 'var(--border_demoControl)',
-              '--border-radius': 'var(--radius_2xs)',
-              '--padding-inline': 1.5,
-              '--padding-block': 0.75,
-            })}
-          >
-            Tab ⇥
-          </kbd>
-        </button>
-      </div>
-      <div
-        style={css({
-          '--display': 'flex',
-          '--flex-direction': 'column',
-          '--justify-content': 'center',
-          '--align-items': 'center',
-          '--padding': 'var(--space_demoKeyboardSurfaceInset)',
-          '--flex': '1',
-          '--background': 'var(--gradient_demoDots)',
-          '--compact_padding-block': 8,
-          '--compact_padding-inline': 5,
-          '--smallPhone_padding-inline': 3.5,
-        })}
-      >
-        <nav
-          ref={links}
-          id="origami-links"
-          aria-label="Origami demo links"
-          style={css({
-            '--width': 'min(100%,32.5rem)',
-            '--display': 'grid',
-            '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
-            '--gap': 'var(--space_demoDownloads)',
-          })}
-        >
-          {folds.map(({ name, accent }) => (
-            <a
-              key={name}
-              href="#"
-              onClick={(event) => event.preventDefault()}
-              data-focus={focused === name ? '' : undefined}
-              onFocus={(e) => setFocused(e.currentTarget.matches(':focus-visible') ? name : null)}
-              onBlur={() => setFocused(null)}
-              style={css(
-                {
-                  '--display': 'flex',
-                  '--align-items': 'center',
-                  '--flex-direction': 'column',
-                  '--justify-content': 'center',
-                  '--gap': 3,
-                  '--phone_gap': 1.5,
-                  '--background': 'var(--color_tile)',
-                  '--color': 'var(--color_paper)',
-                  '--border-radius': 'var(--radius_xl)',
-                  '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
-                  '--padding': 'var(--space_demoDownload)',
-                  '--font-size': 'var(--font-size_demoDownload)',
-                  '--font-weight': 'var(--weight_semibold)',
-                  '--keyboard_outline': 'var(--border_focusLight)',
-                  '--keyboard_outline-offset': '0.25rem',
-                },
-                group
-                  ? {
-                      '--interactive_background': accent,
-                      '--keyboard_background': accent,
-                      '--keyboard_color': 'var(--color_night)',
-                      '--interactive_color': 'var(--color_night)',
-                    }
-                  : { '--hover_background': accent, '--hover_color': 'var(--color_night)' },
-              )}
-            >
-              <img
-                alt=""
-                src={'/' + name.toLowerCase() + '.svg'}
-                style={css({
-                  '--width': '68%',
-                  '--max-width': '7rem',
-                  '--filter': 'drop-shadow(0 0.375rem 0.25rem #110d2538)',
-                })}
-              />
-              <span
-                style={css({
-                  '--color': 'var(--color_current)',
-                  '--display': 'flex',
-                  '--align-items': 'center',
-                  '--gap': 1.75,
-                  '--phone_gap': 1,
-                  '--phone_font-size': 'var(--font-size_xs)',
-                })}
-              >
-                {name}
-                <svg
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  aria-hidden="true"
-                  style={css({
-                    '--color': 'var(--color_current)',
-                    '--width': '1rem',
-                    '--height': '1rem',
-                    '--phone_width': '0.75rem',
-                  })}
-                >
-                  <path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3" />
-                </svg>
-              </span>
-            </a>
-          ))}
-        </nav>
-      </div>
-    </div>
-  )
-}
-
-const fileHeadingStyle = css({
+const fileHeading = css.compose({
   '--padding-block': 3.25,
   '--padding-inline': 6.5,
   '--min-height': '4.5rem',
@@ -357,11 +144,241 @@ const fileHeadingStyle = css({
   '--smallPhone_padding-inline': 3,
 })
 
-const fileLabelStyle = css({
+const fileLabel = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
   '--gap': 3,
   '--smallPhone_gap': 1.5,
+})
+
+const fileIcon = css.compose({
+  '--width': '1.375rem',
+  '--height': '1.25rem',
+  '--smallPhone_display': 'none',
+})
+
+const sourcePane = css.compose({
+  '--padding': 'var(--space_demoKeyboardBodyInset)',
+  '--background': 'var(--color_panel)',
+  '--compact_padding-block': 6.25,
+  '--compact_padding-inline': 4,
+  '--tablet_padding-block': 5.5,
+  '--tablet_padding-inline': 5.5,
+  '--smallPhone_padding-block': 4.5,
+  '--smallPhone_padding-inline': 3.25,
+})
+
+const selectorSource = css.compose({
+  variants: { example: { true: { '--min-height': '6.8em' } } },
+  '--padding-block': 0,
+  '--padding-inline': 0,
+  '--background': 'var(--gradient_none)',
+  '--border': 'var(--border_none)',
+  '--border-radius': 'var(--radius_lg)',
+  '--min-height': '0',
+  '--line-height': 'var(--leading_relaxed)',
+  '--font-size': 'var(--font-size_code)',
+  '--tablet_padding-block': 3.5,
+  '--tablet_padding-inline': 3.5,
+  '--tablet_min-height': 'auto',
+  '--smallPhone_font-size': 'var(--font-size_xs)',
+})
+
+const separator = css.compose({
+  '--font-size': 'var(--font-size_sm)',
+  '--color': 'var(--color_subtle)',
+  '--border-top': 'var(--border_panel)',
+  '--padding': 'var(--space_demoUsageLabelInset)',
+  '--margin-top': 7,
+})
+
+export function Preview() {
+  const [group] = useRequiredContext(Context)
+  const [focused, setFocused] = useState<string | null>(null)
+  const links = useRef<HTMLElement>(null)
+  const nextIndex = useRef(0)
+
+  function focusNextLink() {
+    const link = links.current?.querySelectorAll('a')[nextIndex.current]
+    if (!link) return
+    link.focus({ preventScroll: true })
+    // Touch-initiated focus doesn't always match :focus-visible.
+    setFocused(folds[nextIndex.current].name)
+    nextIndex.current = (nextIndex.current + 1) % folds.length
+  }
+
+  const [previewPaneCn] = previewPane()
+  const [fileHeadingCn] = fileHeading()
+  const [fileLabelCn] = fileLabel()
+  const [liveDotCn] = liveDot()
+  const [focusButtonCn] = focusButton()
+  const [keyCapCn] = keyCap()
+  const [canvasCn] = canvas()
+  const [linkListCn] = linkList()
+  const [linkCn] = link()
+  const [origamiCn] = origami()
+  const [linkLabelCn] = linkLabel()
+  const [downloadIconCn] = downloadIcon()
+
+  return (
+    <div className={previewPaneCn()}>
+      <div className={fileHeadingCn()}>
+        <div className={fileLabelCn()}>
+          <i className={liveDotCn()}></i>
+          Live preview
+        </div>
+        <button
+          type="button"
+          aria-label="Next link (Tab)"
+          aria-controls="origami-links"
+          onClick={focusNextLink}
+          className={focusButtonCn()}
+        >
+          Next
+          <kbd className={keyCapCn()}>Tab ⇥</kbd>
+        </button>
+      </div>
+      <div className={canvasCn()}>
+        <nav
+          ref={links}
+          id="origami-links"
+          aria-label="Origami demo links"
+          className={linkListCn()}
+        >
+          {folds.map(({ name, accent }) => (
+            <a
+              key={name}
+              href="#"
+              onClick={(event) => event.preventDefault()}
+              data-focus={focused === name ? '' : undefined}
+              onFocus={(e) => setFocused(e.currentTarget.matches(':focus-visible') ? name : null)}
+              onBlur={() => setFocused(null)}
+              className={linkCn()}
+              style={css(
+                group
+                  ? {
+                      '--interactive_background': accent,
+                      '--keyboard_background': accent,
+                      '--keyboard_color': 'var(--color_night)',
+                      '--interactive_color': 'var(--color_night)',
+                    }
+                  : { '--hover_background': accent, '--hover_color': 'var(--color_night)' },
+              )}
+            >
+              <img alt="" src={'/' + name.toLowerCase() + '.svg'} className={origamiCn()} />
+              <span className={linkLabelCn()}>
+                {name}
+                <svg
+                  viewBox="0 0 16 16"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  aria-hidden="true"
+                  className={downloadIconCn()}
+                >
+                  <path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3" />
+                </svg>
+              </span>
+            </a>
+          ))}
+        </nav>
+      </div>
+    </div>
+  )
+}
+
+const previewPane = css.compose({ '--display': 'flex', '--flex-direction': 'column' })
+
+const liveDot = css.compose({
+  '--height': '0.5rem',
+  '--width': '0.5rem',
+  '--border-radius': 'var(--radius_round)',
+  '--background': 'var(--color_mint)',
+})
+
+const focusButton = css.compose({
+  '--display': 'none',
+  '--tablet_display': 'inline-flex',
+  '--touch_display': 'inline-flex',
+  '--align-items': 'center',
+  '--gap': 2,
+  '--padding-inline': 3,
+  '--min-height': '2.5rem',
+  '--smallPhone_padding-inline': 2,
+  '--background': 'var(--color_tile)',
+  '--hover_background': 'var(--color_hover)',
+  '--border': 'var(--border_panel)',
+  '--color': 'var(--color_paper)',
+})
+
+const keyCap = css.compose({
+  '--compact_font-size': 'var(--font-size_sm)',
+  '--smallPhone_font-size': 'var(--font-size_sm)',
+  '--font-size': 'var(--font-size_xs)',
+  '--border': 'var(--border_demoControl)',
+  '--border-radius': 'var(--radius_2xs)',
+  '--padding-inline': 1.5,
+  '--padding-block': 0.75,
+})
+
+const canvas = css.compose({
+  '--display': 'flex',
+  '--flex-direction': 'column',
+  '--justify-content': 'center',
+  '--align-items': 'center',
+  '--padding': 'var(--space_demoKeyboardSurfaceInset)',
+  '--flex': '1',
+  '--background': 'var(--gradient_demoDots)',
+  '--compact_padding-block': 8,
+  '--compact_padding-inline': 5,
+  '--smallPhone_padding-inline': 3.5,
+})
+
+const linkList = css.compose({
+  '--width': 'min(100%,32.5rem)',
+  '--display': 'grid',
+  '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
+  '--gap': 'var(--space_demoDownloads)',
+})
+
+const link = css.compose({
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--flex-direction': 'column',
+  '--justify-content': 'center',
+  '--gap': 3,
+  '--phone_gap': 1.5,
+  '--background': 'var(--color_tile)',
+  '--color': 'var(--color_paper)',
+  '--border-radius': 'var(--radius_xl)',
+  '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
+  '--padding': 'var(--space_demoDownload)',
+  '--font-size': 'var(--font-size_demoDownload)',
+  '--font-weight': 'var(--weight_semibold)',
+  '--keyboard_outline': 'var(--border_focusLight)',
+  '--keyboard_outline-offset': '0.25rem',
+})
+
+const origami = css.compose({
+  '--width': '68%',
+  '--max-width': '7rem',
+  '--filter': 'drop-shadow(0 0.375rem 0.25rem #110d2538)',
+})
+
+const linkLabel = css.compose({
+  '--color': 'var(--color_current)',
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--gap': 1.75,
+  '--phone_gap': 1,
+  '--phone_font-size': 'var(--font-size_xs)',
+})
+
+const downloadIcon = css.compose({
+  '--color': 'var(--color_current)',
+  '--width': '1rem',
+  '--height': '1rem',
+  '--phone_width': '0.75rem',
 })
 
 const focusTextStyle = css({ '--color': 'var(--color_demoCrane)' })
