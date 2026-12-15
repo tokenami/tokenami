@@ -46,8 +46,8 @@ export function Compilation() {
                 Component classes that keep your <em {...emphasis}>markup</em> lean
               </h3>
               <p {...description}>
-                Define your button styles once with <Code.Inline>css.compose()</Code.Inline>. Every
-                button shares the same class.
+                Define your component styles once with <Code.Inline>css.compose()</Code.Inline>.
+                Every instance of that component shares the same CSS class.
               </p>
             </dd>
           </div>
@@ -67,8 +67,8 @@ const container = css({
                 Utility rules that keep your <em {...emphasis}>stylesheet</em> lean
               </h3>
               <p {...description}>
-                Use <Code.Inline>css()</Code.Inline> for one-off styles. Both gap values share the
-                same <Code.Inline style={noWrap}>gap: var(--gap)</Code.Inline> rule.
+                One rule per property, regardless of how many values you use. Both gap values share
+                the same <Code.Inline style={noWrap}>gap: var(--gap)</Code.Inline> rule.
               </p>
             </dd>
           </div>
