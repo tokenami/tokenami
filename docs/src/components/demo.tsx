@@ -14,6 +14,7 @@ export function Title({ className, style, ...props }: TokenamiStyle<ComponentPro
 }
 
 const title = css.compose({
+  '--text-wrap': 'pretty',
   '--margin': '0',
   '--font-size': 'var(--font-size_title)',
   '--line-height': 'var(--leading_tight)',

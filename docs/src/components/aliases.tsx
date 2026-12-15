@@ -28,9 +28,7 @@ export function Aliases({ children }: { children: React.ReactNode }) {
       style={{ '--padding': 'var(--space_demoPanelInset)' }}
     >
       <header style={css({ '--gap': 5.5, '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)' })}>
-        <Demo.Title id="property-aliases" style={{ '--text-wrap': 'balance' }}>
-          Define your own property aliases
-        </Demo.Title>
+        <Demo.Title id="property-aliases">Define your own property aliases</Demo.Title>
         <Demo.Description style={{ '--max-width': '59.375rem' }}>
           Give one or more CSS properties a shorthand, or remap a name your components already use.
           Here, <Code.Mention>--padding-left</Code.Mention> maps to{' '}

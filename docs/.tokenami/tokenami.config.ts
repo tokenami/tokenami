@@ -24,6 +24,7 @@ export default createConfig({
   theme: {
     color: {
       current: 'currentColor',
+      demoSwitchOff: 'oklch(48.29% 0.0356 260.61)',
       clear: palette.transparent,
       subtle: 'oklch(80% 0.0199 262.99)',
       muted: 'oklch(72.86% 0.0157 286.0)',
@@ -237,8 +238,7 @@ export default createConfig({
       demoNight: `linear-gradient(164deg,oklch(23.76% 0.0144 346.66),oklch(20.67% 0.0217 288.51) 58%,${palette.midnight})`,
       demoGlow: paperGlow,
       demoSpacing: `repeating-linear-gradient(-45deg,var(--color_soft) 0 0.1875rem,${palette.transparent} 0.1875rem 0.375rem)`,
-      demoSwitchOff: `radial-gradient(circle at 0.5625rem 0.5625rem,${palette.white()} 0.375rem,${palette.transparent} 0.4375rem),oklch(48.29% 0.0356 260.61)`,
-      demoSwitchOn: `radial-gradient(circle at 1.4375rem 0.5625rem,${palette.white()} 0.375rem,${palette.transparent} 0.4375rem),var(--color_coral)`,
+      demoSwitchThumb: `radial-gradient(circle,${palette.white()} 0.375rem,${palette.transparent} 0.4375rem)`,
     },
 
     // Dedicated demo scales keep the names used in the custom property examples.

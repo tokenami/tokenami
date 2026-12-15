@@ -773,9 +773,7 @@ export function Properties({ children }: { children: ReactNode }) {
           '--tablet_text-align': 'left',
         })}
       >
-        <Demo.Title id="theme-properties" style={{ '--text-wrap': 'balance' }}>
-          Connect custom properties to your theme
-        </Demo.Title>
+        <Demo.Title id="theme-properties">Connect custom properties to your theme</Demo.Title>
         <Demo.Description
           style={{
             '--margin': '0.9375rem auto 0',
@@ -1001,8 +999,6 @@ const demoTitleStyle = css({
   '--flex-wrap': 'wrap',
   '--justify-content': 'space-between',
   '--gap': 3,
-  '--tablet_padding-block': 4.5,
-  '--tablet_padding-inline': 4.5,
 })
 
 const descriptionStyle = css({
