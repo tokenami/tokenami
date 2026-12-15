@@ -11,34 +11,10 @@ import * as Properties from '@/components/properties'
 import * as Specificity from '@/components/specificity'
 import * as Selectors from '@/components/selectors'
 
-const heroContent = css({
-  '--color': 'var(--color_paper)',
-  '--width': 'min(86.6667%,78rem)',
-  '--margin-inline': 'auto',
-  '--phone_width': '90%',
-})
-
 function Logo() {
   return (
-    <div
-      {...css({
-        '--gap': 2,
-        '--min-height': '2.75rem',
-        '--letter-spacing': 'var(--tracking_compact)',
-        '--line-height': 'var(--leading_tight)',
-        '--font-weight': 'var(--weight_semibold)',
-        '--display': 'flex',
-        '--align-items': 'center',
-        '--phone_gap': 1.75,
-        '--font-size': 'var(--font-size_2xl)',
-        '--tablet_font-size': 'var(--font-size_lg)',
-      })}
-    >
-      <svg
-        {...css({ '--width': '.66em', '--height': 'auto' })}
-        aria-hidden="true"
-        viewBox="69 36 68 135"
-      >
+    <div {...logo()}>
+      <svg {...logoMark()} aria-hidden="true" viewBox="69 36 68 135">
         <rect
           x="102.75"
           y="70"
@@ -54,87 +30,72 @@ function Logo() {
         />
       </svg>
       Tokenami
-      <span
-        {...css({
-          '--margin-inline-start': '0.25rem',
-          '--padding-block': 0.75,
-          '--padding-inline': 1.5,
-          '--border-radius': 'var(--radius_2xs)',
-          '--background-color': 'var(--mix-bg_shade)',
-          '--mix-bg-color': 'var(--color_peach)',
-          '--mix-bg-percent': 66,
-          '--color': 'var(--color_peach)',
-          '--font-size': 'var(--font-size_xs)',
-          '--tablet_font-size': 'var(--font-size_xs)',
-          '--font-weight': 'var(--weight_medium)',
-          '--letter-spacing': 'var(--tracking_normal)',
-        })}
-      >
-        beta
-      </span>
+      <span {...betaBadge()}>beta</span>
     </div>
   )
 }
 
+const logo = css.compose({
+  '--gap': 2,
+  '--min-height': '2.75rem',
+  '--letter-spacing': 'var(--tracking_compact)',
+  '--line-height': 'var(--leading_tight)',
+  '--font-weight': 'var(--weight_semibold)',
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--phone_gap': 1.75,
+  '--font-size': 'var(--font-size_2xl)',
+  '--tablet_font-size': 'var(--font-size_lg)',
+})
+
+const logoMark = css.compose({ '--width': '.66em', '--height': 'auto' })
+
+const betaBadge = css.compose({
+  '--margin-inline-start': '0.25rem',
+  '--padding-block': 0.75,
+  '--padding-inline': 1.5,
+  '--border-radius': 'var(--radius_2xs)',
+  '--background-color': 'var(--mix-bg_shade)',
+  '--mix-bg-color': 'var(--color_peach)',
+  '--mix-bg-percent': 66,
+  '--color': 'var(--color_peach)',
+  '--font-size': 'var(--font-size_xs)',
+  '--tablet_font-size': 'var(--font-size_xs)',
+  '--font-weight': 'var(--weight_medium)',
+  '--letter-spacing': 'var(--tracking_normal)',
+})
+
 function ExternalArrow() {
   return (
-    <svg
-      {...css({ '--width': '0.8125rem', '--height': 'auto' })}
-      viewBox="0 0 14 14"
-      aria-hidden="true"
-    >
+    <svg {...externalArrow()} viewBox="0 0 14 14" aria-hidden="true">
       <path d="M2 12 12 2M3 2h9v9" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   )
 }
 
+const externalArrow = css.compose({ '--width': '0.8125rem', '--height': 'auto' })
+
 function Navigation() {
   return (
-    <nav
-      {...css({
-        '--gap': 'var(--space_navigation)',
-        '--display': 'flex',
-        '--align-items': 'center',
-        '--phone_font-size': 'var(--font-size_sm)',
-        '--phone_gap': 3.5,
-      })}
-      aria-label="Main"
-    >
-      <a {...navLinkStyle} href="#compilation">
+    <nav {...navigation()} aria-label="Main">
+      <a {...navLink()} href="#compilation">
         Examples
       </a>
-      <span
-        {...css({
-          '--height': '1.4375rem',
-          '--border-left': 'var(--border_divider)',
-        })}
-        aria-hidden="true"
-      ></span>
+      <span {...navDivider()} aria-hidden="true"></span>
       <a
-        {...navLinkStyle}
+        {...navLink()}
         aria-label="GitHub"
         href="https://github.com/tokenami/tokenami"
         target="_blank"
         rel="noopener"
       >
-        <svg
-          {...css({ '--width': '1.5rem', '--height': 'auto' })}
-          viewBox="0 0 24 24"
-          aria-hidden="true"
-        >
+        <svg {...githubMark()} viewBox="0 0 24 24" aria-hidden="true">
           <path
             fill="#fff5e8"
             d="M12 0A12 12 0 0 0 8.2 23.4Q9 23.6 9 22.8V20C5.6 20.7 5 18.4 5 18.4Q4.4 17 3.4 16.6Q3 16 4 16Q5.3 16 6.2 17.5Q7.2 19 9 18.2Q9 17.2 9.9 16.6C5.8 16 4 14.3 4 10.7Q4 8.6 5.6 7Q5 5.6 5.8 3.8Q7 3.5 9.3 5.1Q12 4.4 14.7 5.1Q17 3.5 18.2 3.8Q19 5.6 18.4 7Q20 8.6 20 10.7C20 14.3 18.2 16 14.1 16.6Q15 17.4 15 19V22.8Q15 23.6 15.8 23.4A12 12 0 0 0 12 0"
           />
         </svg>
-        <span
-          {...css({
-            '--display': 'inline-flex',
-            '--align-items': 'center',
-            '--gap': 2.5,
-            '--phone_display': 'none',
-          })}
-        >
+        <span {...githubLabel()}>
           GitHub <ExternalArrow />
         </span>
       </a>
@@ -142,59 +103,54 @@ function Navigation() {
   )
 }
 
+const navigation = css.compose({
+  '--gap': 'var(--space_navigation)',
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--phone_font-size': 'var(--font-size_sm)',
+  '--phone_gap': 3.5,
+})
+
+const navLink = css.compose({
+  '--gap': 2.5,
+  '--min-height': '2.75rem',
+  '--letter-spacing': 'var(--tracking_nav)',
+  '--color': 'inherit',
+  '--text-decoration': 'none',
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--hover_background': 'var(--gradient_none)',
+  '--hover_color': 'var(--color_peach)',
+})
+
+const navDivider = css.compose({
+  '--height': '1.4375rem',
+  '--border-left': 'var(--border_divider)',
+})
+
+const githubMark = css.compose({ '--width': '1.5rem', '--height': 'auto' })
+
+const githubLabel = css.compose({
+  '--display': 'inline-flex',
+  '--align-items': 'center',
+  '--gap': 2.5,
+  '--phone_display': 'none',
+})
+
 export default function Home() {
   return (
     <>
-      <header
-        {...css(
-          {
-            '--position': 'absolute',
-            '--inset-inline': '0',
-            '--top': '0',
-            '--z-index': 1,
-            '--min-height': 'var(--space_header)',
-            '--phone_min-height': 'var(--space_phoneHeader)',
-            '--justify-content': 'space-between',
-            '--border-bottom': 'var(--border_header)',
-            '--display': 'flex',
-            '--align-items': 'center',
-          },
-          heroContent.style,
-        )}
-      >
+      <header {...siteHeader(heroContent())}>
         <Logo />
         <Navigation />
       </header>
-      <main {...css({ '--isolation': 'isolate', '--overflow-x': 'clip' })}>
-        <div
-          {...css({
-            '--background-image': 'var(--gradient_hero)',
-            '--padding-block-start': 'var(--space_header)',
-            '--phone_padding-block-start': 'var(--space_phoneHeader)',
-            '--isolation': 'isolate',
-            '--overflow': 'clip',
-          })}
-        >
-          <div {...heroContent}>
+      <main {...main()}>
+        <div {...heroBackground()}>
+          <div {...heroContent()}>
             <Hero.Root>
               <Hero.Intro />
               <Butterfly />
-              <div
-                {...css({
-                  '--display': 'flex',
-                  '--align-items': 'center',
-                  '--grid-area': 'frameworks',
-                  '--color': 'var(--color_muted)',
-                  '--gap': 'var(--space_logos)',
-                  '--white-space': 'nowrap',
-                  '--tablet_justify-content': 'center',
-                  '--tablet_width': '100%',
-                  '--tablet_margin-top': 9,
-                  '--phone_font-size': 'var(--font-size_sm)',
-                  '--phone_gap': 4,
-                  '--phone_margin-top': 6.5,
-                })}
-              >
+              <div {...partners()}>
                 Works with
                 <Hero.Frameworks>
                   <Hero.Framework name="React" viewBox="195 780 39 39">
@@ -270,7 +226,7 @@ export default function Home() {
             </Hero.Root>
           </div>
         </div>
-        <div {...contentStyle}>
+        <div {...content()}>
           <Compilation />
           <Compare.Root
             guide={<Guide style={{ '--left': '-1rem', '--width': 'max(26rem,62cqi)' }} />}
@@ -304,24 +260,12 @@ export default function Home() {
           </Specificity.Root>
         </div>
       </main>
-      <footer {...contentStyle}>
-        <div
-          {...css({
-            '--display': 'flex',
-            '--align-items': 'center',
-            '--flex-wrap': 'wrap',
-            '--justify-content': 'space-between',
-            '--gap': 3.0,
-            '--border-top': 'var(--border_panel)',
-            '--padding-top': 5,
-            '--padding-bottom': 10,
-            '--color': 'var(--color_dim)',
-          })}
-        >
-          <a {...footerLinkStyle} href="#top">
+      <footer {...content()}>
+        <div {...footer()}>
+          <a {...footerLink()} href="#top">
             ↑ &nbsp; Back to top
           </a>
-          <a {...footerLinkStyle} href="https://github.com/tokenami/tokenami#installation">
+          <a {...footerLink()} href="https://github.com/tokenami/tokenami#installation">
             Get started with Tokenami <ExternalArrow />
           </a>
         </div>
@@ -330,26 +274,71 @@ export default function Home() {
   )
 }
 
-const contentStyle = css({
+const siteHeader = css.compose({
+  '--position': 'absolute',
+  '--inset-inline': '0',
+  '--top': '0',
+  '--z-index': 1,
+  '--min-height': 'var(--space_header)',
+  '--phone_min-height': 'var(--space_phoneHeader)',
+  '--justify-content': 'space-between',
+  '--border-bottom': 'var(--border_header)',
+  '--display': 'flex',
+  '--align-items': 'center',
+})
+
+const main = css.compose({ '--isolation': 'isolate', '--overflow-x': 'clip' })
+
+const heroBackground = css.compose({
+  '--background-image': 'var(--gradient_hero)',
+  '--padding-block-start': 'var(--space_header)',
+  '--phone_padding-block-start': 'var(--space_phoneHeader)',
+  '--isolation': 'isolate',
+  '--overflow': 'clip',
+})
+
+const heroContent = css.compose({
+  '--color': 'var(--color_paper)',
+  '--width': 'min(86.6667%,78rem)',
+  '--margin-inline': 'auto',
+  '--phone_width': '90%',
+})
+
+const partners = css.compose({
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--grid-area': 'frameworks',
+  '--color': 'var(--color_muted)',
+  '--gap': 'var(--space_logos)',
+  '--white-space': 'nowrap',
+  '--tablet_justify-content': 'center',
+  '--tablet_width': '100%',
+  '--tablet_margin-top': 9,
+  '--phone_font-size': 'var(--font-size_sm)',
+  '--phone_gap': 4,
+  '--phone_margin-top': 6.5,
+})
+
+const content = css.compose({
   '--color': 'var(--color_paper)',
   '--max-width': '90rem',
   '--margin': 'auto',
   '--padding': 'var(--space_content)',
 })
 
-const navLinkStyle = css({
-  '--gap': 2.5,
-  '--min-height': '2.75rem',
-  '--letter-spacing': 'var(--tracking_nav)',
-  '--color': 'inherit',
-  '--text-decoration': 'none',
+const footer = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
-  '--hover_background': 'var(--gradient_none)',
-  '--hover_color': 'var(--color_peach)',
+  '--flex-wrap': 'wrap',
+  '--justify-content': 'space-between',
+  '--gap': 3.0,
+  '--border-top': 'var(--border_panel)',
+  '--padding-top': 5,
+  '--padding-bottom': 10,
+  '--color': 'var(--color_dim)',
 })
 
-const footerLinkStyle = css({
+const footerLink = css.compose({
   '--position': 'static',
   '--display': 'inline-flex',
   '--align-items': 'center',

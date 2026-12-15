@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html {...css({ '--motion_scroll-behavior': 'smooth' })} lang="en-GB">
+    <html {...documentRoot()} lang="en-GB">
       <head>
         <link
           rel="preload"
@@ -27,3 +27,5 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     </html>
   )
 }
+
+const documentRoot = css.compose({ '--motion_scroll-behavior': 'smooth' })
