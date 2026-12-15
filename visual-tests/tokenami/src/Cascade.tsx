@@ -1,0 +1,33 @@
+import { css } from './css';
+
+const parent = css.compose({ '--height': '10px', '--hover_height': '20px' } as {});
+const child = css.compose({ '--height': 'inherit' });
+const padded = css.compose({ '--padding': '20px' } as {});
+const reset = css.compose({ '--padding': 'initial' });
+const logical = css.compose({ '--padding-block': '3px', '--padding-block-start': '2px' } as {});
+
+export function Cascade() {
+  const override = { '--padding': '20px' } as {};
+  return (
+    <>
+      <div {...parent()}>
+        <div data-testid="inherit" {...child()} />
+      </div>
+      <div {...padded()}>
+        <div data-testid="reset" {...reset()} />
+      </div>
+      <div data-testid="logical" {...logical({ style: override })} />
+      <div
+        data-testid="partial"
+        {...css(
+          {
+            '--padding-block': '3px',
+            '--padding-block-start': '2px',
+            '--display': 'flex',
+          } as {},
+          override
+        )}
+      />
+    </>
+  );
+}

@@ -1,3 +1,4 @@
+import { Cascade } from './Cascade';
 import * as React from 'react';
 import * as DS from '@tokenami/example-design-system';
 import { TokenamiStyle, css } from './css';
@@ -9,6 +10,8 @@ export default function Index() {
   useTextSelectionParam('percy-select', selectionRef, () => {
     window.dispatchEvent(new CustomEvent('percy-selection-ready'));
   });
+
+  if (new URLSearchParams(location.search).has('cascade')) return <Cascade />;
 
   return (
     <div

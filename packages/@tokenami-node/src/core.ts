@@ -155,7 +155,15 @@ function findComposeBlocks(
 
   function visit(node: ts.Node) {
     if (ts.isObjectLiteralExpression(node)) {
-      if (isComposeCall(node.parent) && node.parent.arguments[0] === node) {
+      // Ignore TypeScript wrappers around a static component definition.
+      let arg: ts.Node = node;
+      while (
+        ts.isAsExpression(arg.parent) ||
+        ts.isParenthesizedExpression(arg.parent) ||
+        ts.isSatisfiesExpression(arg.parent)
+      )
+        arg = arg.parent;
+      if (isComposeCall(arg.parent) && arg.parent.arguments[0] === arg) {
         // Only the base is extracted. Continue visiting variant objects below.
         const styles = getComposeBlockStyles(node);
         if (styles) result[`.${Tokenami.generateClassName(styles)}`] = styles;

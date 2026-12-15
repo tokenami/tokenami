@@ -231,7 +231,7 @@
     --weight_medium: 500;
   }
 
-  :root, :root :where([style], .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn) {
+  :root, :root :where([style], .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn, .tk-qh8o6z, .tk-1ik23pe, .tk-hl1ope, .tk-1fyl5iw, .tk-i982rj) {
     --gradient_to-b: linear-gradient(to bottom in var(--_color-space, srgb), var(--_gradient-from) var(--_gradient-from-stop, ), var(---via, var(--_gradient-to) var(--_gradient-to-stop, )));
     ---via: var(--_gradient-via) var(--_gradient-via-stop, ), var(--_gradient-to);
     --text_base: var(--font-stretch) var(--font-style) var(--font-variant) var(--font-weight) 1rem / 1.5rem var(--font-family);
@@ -337,6 +337,59 @@
   }
 }
 
+@layer tkc {
+  .tk-1c5dgkz {
+    --background-color: var(--color_violet9);
+    --color: var(--color_white);
+    --border-block-end: var(--line_px);
+    --border-block-color: var(--color_violet11);
+    --border-inline-color: var(--color_violet11);
+    --border-radius: var(--radii_lg);
+    --inline-size: calc(45 * var(--inline-size__calc, 1));
+    --block-size: calc(15 * var(--block-size__calc, 1));
+    --transition: var(--morph_all);
+    --hover_background-color: var(--color_violet10);
+    --hover_animation: var(--anim_wiggle);
+    --\{\&\;focus\;hover\}_background-color: red;
+  }
+
+  .tk-erz9s7 {
+    --border: var(--line_8);
+    --border-block-color: var(--color_red10);
+    --border-inline-color: var(--color_red10);
+  }
+
+  .tk-rychtn {
+    --object-fit: cover;
+    --border-block-color: var(--color_iris10);
+    --border-inline-color: var(--color_iris10);
+  }
+
+  .tk-qh8o6z {
+    --block-size: 10px;
+    --hover_block-size: 20px;
+  }
+
+  .tk-1ik23pe {
+    block-size: inherit;
+    --block-size: initial;
+  }
+
+  .tk-hl1ope {
+    --padding: 20px;
+  }
+
+  .tk-1fyl5iw {
+    padding: initial;
+    --padding: initial;
+  }
+
+  .tk-i982rj {
+    --padding-block: 3px;
+    --padding-block-start: 2px;
+  }
+}
+
 @layer tk {
   @layer l0 {
     [style], .tk-1c5dgkz {
@@ -351,11 +404,15 @@
       transition: var(--transition, revert-layer);
     }
 
+    [style] {
+      font: var(--font, revert-layer);
+    }
+
     .tk-24lm5h {
       min-height: var(--min-height, revert-layer);
     }
 
-    .tk-24lm5h, .tk-8mlswb {
+    .tk-24lm5h, .tk-8mlswb, .tk-1uzi3sh {
       display: var(--display, revert-layer);
     }
 
@@ -364,7 +421,7 @@
       z-index: var(--z-index, revert-layer);
     }
 
-    .tk-1o93bte, .tk-1qltlqr, .tk-ra48l {
+    .tk-1o93bte, .tk-1qltlqr, .tk-ra48l, .tk-ikk8mm, .tk-hl1ope {
       padding: var(--padding, revert-layer);
     }
 
@@ -438,22 +495,25 @@
       inline-size: var(--inline-size, revert-layer);
     }
 
-    .tk-199wmyy, .tk-eyw4ft, .tk-1c5dgkz {
+    .tk-199wmyy, .tk-eyw4ft, .tk-1c5dgkz, .tk-qh8o6z {
       block-size: var(--block-size, revert-layer);
     }
   }
 
   @layer l4 {
-    .tk-8mlswb {
+    .tk-8mlswb:where(:not(.tkx-q9a6rf)) {
       padding-inline: var(--padding-inline, revert-layer);
+    }
+
+    .tk-8mlswb:where(:not(.tkx-1xcbvle)), .tk-1uzi3sh:where(:not(.tkx-1xcbvle)), .tk-i982rj:where(:not(.tkx-1xcbvle)) {
       padding-block: var(--padding-block, revert-layer);
     }
 
-    .tk-okvn62 {
+    .tk-okvn62:where(:not(.tkx-1ipeiz9)) {
       margin-inline: var(--margin-inline, revert-layer);
     }
 
-    .tk-kir6lc {
+    .tk-kir6lc:where(:not(.tkx-1svwls4)) {
       margin-block: var(--margin-block, revert-layer);
     }
   }
@@ -463,7 +523,7 @@
       border-block-end: var(--border-block-end, revert-layer);
     }
 
-    .tk-t8rh8e {
+    .tk-t8rh8e, .tk-1uzi3sh, .tk-i982rj {
       padding-block-start: var(--padding-block-start, revert-layer);
     }
 
@@ -556,12 +616,20 @@
   }
 
   @layer l13 {
+    @media (hover: hover) and (pointer: fine) {
+      .tk-qh8o6z:where(:not(:disabled):hover) {
+        block-size: var(--hover_block-size, revert-layer);
+      }
+    }
+  }
+
+  @layer l14 {
     .tk-8mlswb:after {
       content: var(--after_content, revert-layer);
     }
   }
 
-  @layer l14 {
+  @layer l15 {
     .tk-1o93bte:before {
       position: var(--before_position, revert-layer);
       z-index: var(--before_z-index, revert-layer);
@@ -573,82 +641,53 @@
     }
   }
 
-  @layer l15 {
+  @layer l16 {
     [style]::selection {
       color: var(--selection_color, revert-layer);
     }
   }
 
-  @layer l16 {
+  @layer l17 {
     .tk-ptvrd0::selection {
       background-color: var(--selection_background-color, revert-layer);
     }
   }
 
-  @layer l17 {
+  @layer l18 {
     .tk-24lm5h > :where(p) {
       border-radius: var(--child-p_border-radius, revert-layer);
     }
   }
 
-  @layer l18 {
+  @layer l19 {
     .tk-24lm5h > :where(p) {
       background-color: var(--child-p_background-color, revert-layer);
     }
   }
 
-  @layer l19 {
-    .tk-24lm5h > :where(p) {
+  @layer l20 {
+    .tk-24lm5h:where(:not(.tkx-1ycvgpi)) > :where(p) {
       padding-inline: var(--child-p_padding-inline, revert-layer);
     }
   }
 
-  @layer l20 {
+  @layer l21 {
     .tk-kir6lc :where(p) {
       background-color: var(--prose-p_background-color, revert-layer);
     }
   }
 
-  @layer l21 {
+  @layer l22 {
     .tk-kir6lc :where(.card) {
       background-color: var(--prose-card_background-color, revert-layer);
     }
   }
 
-  @layer l22 {
+  @layer l23 {
     @media (width >= 48rem) {
       .tk-8mlswb:after {
         content: var(--md_after_content, revert-layer);
       }
     }
-  }
-}
-
-@layer tkc {
-  .tk-1c5dgkz {
-    --background-color: var(--color_violet9);
-    --color: var(--color_white);
-    --border-block-end: var(--line_px);
-    --border-block-color: var(--color_violet11);
-    --border-inline-color: var(--color_violet11);
-    --border-radius: var(--radii_lg);
-    --inline-size: calc(45 * var(--inline-size__calc, 1));
-    --block-size: calc(15 * var(--block-size__calc, 1));
-    --transition: var(--morph_all);
-    --hover_background-color: var(--color_violet10);
-    --hover_animation: var(--anim_wiggle);
-    --\{\&\;focus\;hover\}_background-color: red;
-  }
-
-  .tk-erz9s7 {
-    --border: var(--line_8);
-    --border-block-color: var(--color_red10);
-    --border-inline-color: var(--color_red10);
-  }
-
-  .tk-rychtn {
-    --object-fit: cover;
-    --border-block-color: var(--color_iris10);
-    --border-inline-color: var(--color_iris10);
   }
 }

@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import percySnapshot from '@percy/playwright';
 
 test.describe('Tokenami Visual Regression Tests', () => {
@@ -28,4 +28,19 @@ test.describe('Tokenami Visual Regression Tests', () => {
       enableJavaScript: true,
     });
   });
+});
+
+test('native keywords follow parent state and logical resets preserve physical padding', async ({
+  page,
+}) => {
+  await page.goto('/?cascade');
+  const child = page.getByTestId('inherit');
+  await expect(child).toHaveCSS('height', '10px');
+  await child.hover();
+  await expect(child).toHaveCSS('height', '20px');
+  await expect(page.getByTestId('reset')).toHaveCSS('padding-left', '0px');
+  for (const name of ['logical', 'partial']) {
+    await expect(page.getByTestId(name)).toHaveCSS('padding-top', '20px');
+    await expect(page.getByTestId(name)).toHaveCSS('padding-bottom', '20px');
+  }
 });
