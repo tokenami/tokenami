@@ -1,3 +1,32 @@
+# v0.0.103 (Tue Dec 15 2026)
+
+### Release Notes
+
+#### Share CSS runtime settings and invalidate cached styles when app config changes ([#530](https://github.com/tokenami/tokenami/pull/530))
+
+all `createCss` instances in the same runtime now share `aliases`. the last alias map you pass replaces the previous one. if you use separate maps, combine them in your app’s `tokenami.config` and call `createCss` with that config after your design system initialises.
+
+---
+
+#### 🏠 Housekeeping
+
+- Pin the Playwright test job to Ubuntu 24.04 [#531](https://github.com/tokenami/tokenami/pull/531) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🏎 Performance
+
+- Share CSS runtime settings and invalidate cached styles when app config changes [#530](https://github.com/tokenami/tokenami/pull/530) ([@jjenzz](https://github.com/jjenzz))
+
+#### 📝 Documentation
+
+- Add a Next.js docs site with interactive Tokenami examples [#529](https://github.com/tokenami/tokenami/pull/529) ([@jjenzz](https://github.com/jjenzz))
+- Clarify component styling workflow and update Next.js examples [#528](https://github.com/tokenami/tokenami/pull/528) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.102 (Sun Sep 06 2026)
 
 ### Release Notes
