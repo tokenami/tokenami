@@ -361,15 +361,16 @@ const fileHeadingStyle = css({
   '--phone_padding-inline': 4,
 })
 
-const sourceBlockStyle = css.style({
+const sourceBlockStyle = css({
   '--min-height': '13lh',
   '--padding': 'var(--space_demoComparisonCodeInset)',
   '--counter-reset': 'ln',
   '--motion_animation': 'revealCode .24s ease-out',
   '--phone_padding-block': 4,
-})
+  '--phone_font-size': 'var(--font-size_demoCompactCode)',
+}).style
 
-const codeLineStyle = css.style({
+const codeLineStyle = css({
   '--position': 'relative',
   '--padding-left': 'var(--space_demoIndent)',
   '--counter-increment': 'ln',
@@ -380,4 +381,4 @@ const codeLineStyle = css.style({
   '--before_color': 'var(--color_demoLineNumber)',
   '--before_font-size': 'var(--font-size_demoLineNumber)',
   '--before_top': '0.14em',
-})
+}).style

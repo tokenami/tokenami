@@ -66,7 +66,7 @@ const link = css.compose({
 });
 
 const buttonIncludes = css.compose({
-  includes: [link, css.style({ '--color': 'red' } as {})],
+  includes: [link, css({ '--color': 'red' } as {})],
   ...baseStyles,
   variants: {
     disabled: { true: disabledStyles, false: enabledStyles },
@@ -178,8 +178,8 @@ describe('css compose', () => {
       const buttonStyle = button.style.bind(null, undefined);
       const linkStyle = link.style.bind(null, undefined);
       context.output = buttonStyle(
-        css.style({ '--color': 'red' } as any),
-        linkStyle(css.style({ '--border-color': 'green' } as any))
+        css({ '--color': 'red' } as any).style,
+        linkStyle(css({ '--border-color': 'green' } as any).style)
       );
       context.className = button({}, link()).className;
     });
@@ -235,9 +235,9 @@ describe('css compose', () => {
       const style1 = icon.style.bind(null, { size: 'sm' });
       const style2 = icon.style.bind(null, { size: 'lg' });
       // cache icon styles
-      const output1 = css.style({}, style1());
+      const output1 = css({}, style1()).style;
       // should not reuse icon cache
-      const output2 = css.style({}, style2());
+      const output2 = css({}, style2()).style;
 
       expect(output1).toEqual({ '--size': 'calc(3 * var(--size__calc, 1))' });
       expect(output2).toEqual({ '--size': 'calc(5 * var(--size__calc, 1))' });
@@ -274,7 +274,7 @@ describe('css compose', () => {
 
     const inherited = style();
     expect(inherited).toEqual({ '--padding': 'inherit' });
-    localCss.style({ '--padding': 4 });
+    localCss({ '--padding': 4 });
     expect(style()).toBe(inherited);
   });
 

@@ -372,4 +372,4 @@ const fileLabelStyle = css({
   '--smallPhone_gap': 1.5,
 })
 
-const focusTextStyle = css.style({ '--color': 'var(--color_demoCrane)' })
+const focusTextStyle = css({ '--color': 'var(--color_demoCrane)' }).style

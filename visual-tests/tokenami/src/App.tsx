@@ -189,7 +189,7 @@ const test = css.compose({
   '--border-color': 'var(--color_red10)',
 });
 
-const util = css.style({ '--border-width': 'var(--line-size_4)' });
+const util = css({ '--border-width': 'var(--line-size_4)' });
 
 const quoteImage = css.compose({
   includes: [test, util],

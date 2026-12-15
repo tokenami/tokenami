@@ -96,15 +96,15 @@ const source = css({
   '--smallPhone_padding-inline': 3,
   '--tablet_padding-block': 4,
 })
-const snippet = css.style({
+const snippet = css({
   '--font-size': 'var(--font-size_base)',
   '--line-height': 'var(--leading_relaxed)',
   '--white-space': 'pre-wrap',
   '--overflow-wrap': 'anywhere',
   '--compact_font-size': 'var(--font-size_sm)',
   '--phone_font-size': 'var(--font-size_xs)',
-})
-const noWrap = css.style({ '--display': 'inline-block', '--white-space': 'nowrap' })
+}).style
+const noWrap = css({ '--display': 'inline-block', '--white-space': 'nowrap' }).style
 const result = css({
   '--display': 'flex',
   '--flex-direction': 'column',

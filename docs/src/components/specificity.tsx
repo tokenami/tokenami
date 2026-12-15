@@ -9,14 +9,14 @@ import { useState } from 'react'
 import { css, type TokenamiStyle } from '@/css'
 import { Panel } from './panel'
 
-const stage = css.style({
+const stage = css({
   '--display': 'grid',
   '--place-items': 'center',
   '--height': '7.5rem',
   '--tablet_height': '6.875rem',
   '--border-block': 'var(--border_panel)',
   '--background': 'var(--gradient_demoMenuDots)',
-})
+}).style
 function Menu({
   hovered,
   focused,
@@ -31,7 +31,7 @@ function Menu({
         { tokenami },
         {
           className,
-          style: css.style(
+          style: css(
             !tokenami && {
               '--color': hovered
                 ? 'var(--color_demoHover)'
@@ -40,7 +40,7 @@ function Menu({
                   : 'var(--color_paper)',
             },
             style,
-          ),
+          ).style,
         },
       )}
       data-hover={hovered ? '' : undefined}
@@ -98,14 +98,14 @@ const menu = css.compose({
 })
 
 const status = (winner: string) =>
-  css.style({
+  css({
     '--color':
       winner === 'Hover'
         ? 'var(--color_demoHover)'
         : winner === 'Focus'
           ? 'var(--color_demoFocus)'
           : 'var(--color_paper)',
-  })
+  }).style
 
 const Context = createContext<{
   hovered: boolean
@@ -376,7 +376,7 @@ const scoreStyle = css({
   '--font-weight': 'var(--weight_normal)',
 })
 
-const sourceBlockStyle = css.style({
+const sourceBlockStyle = css({
   '--padding-block': 4.5,
   '--padding-inline': 5,
   '--margin': '1.125rem 0',
@@ -389,4 +389,4 @@ const sourceBlockStyle = css.style({
   '--tablet_padding-block': 3.5,
   '--tablet_padding-inline': 3.5,
   '--tablet_min-height': 'auto',
-})
+}).style

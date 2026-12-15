@@ -1007,7 +1007,7 @@ const descriptionStyle = css({
   '--smallCard_letter-spacing': 'var(--tracking_button)',
 })
 
-const fluidSourceStyle = css.style({
+const fluidSourceStyle = css({
   '--padding': 'var(--space_demoCodeInset)',
   '--background': 'var(--gradient_none)',
   '--border': 'var(--border_none)',
@@ -1020,9 +1020,9 @@ const fluidSourceStyle = css.style({
   '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
   '--smallPhone_padding-inline': 'var(--space_demoCompactInset)',
   '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
-})
+}).style
 
-const boatSourceStyle = css.style({
+const boatSourceStyle = css({
   '--padding': 'var(--space_demoCodeInset)',
   '--background': 'var(--gradient_none)',
   '--border': 'var(--border_none)',
@@ -1037,4 +1037,4 @@ const boatSourceStyle = css.style({
   '--smallPhone_padding-inline': 'var(--space_demoCompactInset)',
   '--smallPhone_font-size': 'var(--font-size_demoNarrowGradient)',
   '--smallPhone_line-height': 'var(--leading_normal)',
-})
+}).style

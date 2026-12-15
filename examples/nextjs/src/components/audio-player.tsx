@@ -124,7 +124,7 @@ const AudioPlayerVolume = (props: AudioPlayerVolumeProps) => {
         onValueChange={(newValue) => setVolume(newValue as number)}
         min={0}
         max={100}
-        style={css.style({ '--width': 25 })}
+        style={css({ '--width': 25 }).style}
       >
         <Slider.Control>
           <Slider.Track>

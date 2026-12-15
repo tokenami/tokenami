@@ -20,7 +20,7 @@ interface TestContext {
 describe('css returned from createCss', () => {
   it('uses each expanded property multiplier for mixed aliases and variants', () => {
     const css = createCss({ aliases: { mixed: ['padding', 'z-index'] } });
-    expect(css.style({ '--hover_mixed': 4 } as any)).toEqual({
+    expect(css({ '--hover_mixed': 4 } as any).style).toEqual({
       '--hover_padding': 'calc(4 * var(--padding__calc, 1))',
       '--hover_z-index': 'calc(4 * var(--z-index__calc, 1))',
     });
@@ -40,14 +40,14 @@ describe('css returned from createCss', () => {
         },
       });
 
-      context.output = css.style(
+      context.output = css(
         {
           '--color': 'red',
           '--padding': '10px',
           '--padding-left': '30px',
         },
         ...overrides
-      );
+      ).style;
     });
 
     it<TestContext>('should remove base padding styles', (context) => {
@@ -90,14 +90,14 @@ describe('css returned from createCss', () => {
           },
         });
 
-        context.outputReorderedAliases = css.style(
+        context.outputReorderedAliases = css(
           {
             '--color': 'red',
             '--padding': '10px',
             '--padding-left': '30px',
           },
           ...overrides
-        );
+        ).style;
       });
 
       it<TestContext>('should not change output', (context) => {
@@ -121,7 +121,7 @@ describe('css returned from createCss', () => {
       });
 
       // @ts-expect-error tests don't have `tokenami.d.ts` so aliases will error here.
-      context.output = css.style({ '--pr': '10px', '--pl': '30px' }, { '--px': 20 });
+      context.output = css({ '--pr': '10px', '--pl': '30px' }, { '--px': 20 }).style;
     });
 
     it<TestContext>('should override correctly', (context) => {

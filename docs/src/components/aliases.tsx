@@ -218,8 +218,8 @@ function AliasPreview() {
   const { rtl, setRtl, logical } = useRequiredContext(Context)
   const flip = rtl && logical
   const padding = logical
-    ? css.style({ '--padding-left': 6 })
-    : css.style({ '--padding': 'var(--space_demoPhysical)' })
+    ? css({ '--padding-left': 6 }).style
+    : css({ '--padding': 'var(--space_demoPhysical)' }).style
   return (
     <div
       {...css({

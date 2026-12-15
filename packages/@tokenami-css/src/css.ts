@@ -269,7 +269,7 @@ type Composition<T, K extends ClassProp> = {
   style(variants?: Selection<T>, ...overrides: TokenamiOverride[]): TokenamiCSS;
 };
 type Input<T> = TokenamiProperties & {
-  includes?: (Composition<any, ClassProp> | Composition<unknown, ClassProp> | TokenamiCSS)[];
+  includes?: (Composition<any, ClassProp> | Composition<unknown, ClassProp> | Props)[];
   variants?: VariantsConfig<T>;
 };
 
@@ -311,7 +311,7 @@ export function createCss<K extends ClassProp = 'className'>(
     for (let input of overrides?.length ? inputs.concat(overrides) : inputs) {
       if (!input) continue;
       if (typeof input === 'function') input = input();
-      // Preserve the original groups when a component forwards css.style(...).
+      // Preserve the original groups when a component forwards a resolved style object.
       const forwarded = cache.get(input);
       if (forwarded) {
         sets.push(...forwarded.sets);
@@ -358,12 +358,6 @@ export function createCss<K extends ClassProp = 'className'>(
     return project(resolve(...styles), styles);
   }
 
-  function style(...styles: TokenamiOverride[]) {
-    const result = resolve(...styles);
-    project(result, styles);
-    return result;
-  }
-
   function compose<T>(input: Input<T>): Composition<T, K> {
     const { variants, includes = [], ...defaults } = input;
     const hasVariants = variants && Object.keys(variants).length;
@@ -380,7 +374,7 @@ export function createCss<K extends ClassProp = 'className'>(
       const node = cache.walk(selected, true);
       if (node.result) return node.result;
       const inputs: StyleInput[] = includes.map((item) =>
-        typeof item === 'function' ? () => item.style(selected) : item
+        typeof item === 'function' ? () => item.style(selected) : item.style
       );
       if (componentClass) inputs.push(base);
       for (const key in selected) {
@@ -437,7 +431,7 @@ export function createCss<K extends ClassProp = 'className'>(
     return component;
   }
 
-  return Object.assign(css, { style, compose });
+  return Object.assign(css, { compose });
 }
 
 export const css = /* @__PURE__ */ createCss({});

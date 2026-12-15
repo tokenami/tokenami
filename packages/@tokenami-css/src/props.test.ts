@@ -21,7 +21,7 @@ it('shares an ID across inline values and property order, caching equal renders'
 
 it('spreads props directly and accepts style-only overrides without nesting props', () => {
   const css = createCss({});
-  const override = css.style({ '--background-color': 'blue' } as {});
+  const override = css({ '--background-color': 'blue' } as {}).style;
   const props = css({ '--background-color': 'red' } as {}, override);
   expect(props).toEqual({
     className: propertySetClass('--background-color'),
@@ -29,7 +29,7 @@ it('spreads props directly and accepts style-only overrides without nesting prop
   });
 });
 
-it('retains partial sets and masks removed longhands without changing the resolved object', () => {
+it('retains partial sets and masks removed longhands without mutating inputs', () => {
   const css = createCss({});
   const base = { '--padding-left': '10px', '--background-color': 'red' } as {};
   const override = { '--padding': '5px', '--background-color': 'blue' } as {};
@@ -40,7 +40,26 @@ it('retains partial sets and masks removed longhands without changing the resolv
     ].join(' '),
     style: { '--padding-left': 'initial', '--background-color': 'blue', '--padding': '5px' },
   });
-  expect(css.style(base, override)).toEqual({ '--padding': '5px', '--background-color': 'blue' });
+  expect(base).toEqual({ '--padding-left': '10px', '--background-color': 'red' });
+  expect(override).toEqual({ '--padding': '5px', '--background-color': 'blue' });
+});
+
+it('includes utility props across class keys and applies caller overrides last', () => {
+  const css = createCss({});
+  const app = createCss({}, { classProp: 'class' });
+  const focusable = css({ '--focus_outline': 'solid' } as {}, { '--outline-offset': '2px' } as {});
+  const base = css.compose({ '--display': 'flex' } as {});
+  const button = app.compose({ includes: [base, focusable] });
+  expect(css).not.toHaveProperty('style');
+  expect(button({ id: 'submit', class: 'extra' })).toEqual({
+    id: 'submit',
+    class: [base().className, focusable.className, 'extra'].join(' '),
+    style: focusable.style,
+  });
+  expect(button({ style: { '--outline-offset': '5px' } as {} }).style).toEqual({
+    ...focusable.style,
+    '--outline-offset': '5px',
+  });
 });
 
 it('emits just the extracted component class for static defaults', () => {
@@ -152,7 +171,7 @@ it('distinguishes a set from separately scanned inputs and preserves forwarded g
     propertySetClass('--background-color --padding')
   );
   expect(css(base, override).className).toBe(individual);
-  const forwarded = css.style(base, override);
+  const forwarded = css(base, override).style;
   expect(css(forwarded).className).toBe(individual);
   const component = css.compose({});
   expect(component({}, { style: forwarded }).className).toBe(individual);
@@ -180,7 +199,7 @@ it('uses inline values alone for inherited utilities and classes for other forwa
   const app = createCss({});
   expect(button(selected).className).toBe(base);
   expect(app({ '--color': 'blue' } as {})).toEqual({ style: { '--color': 'blue' } });
-  const forwarded = app.style({ '--margin': '3px' } as {}, { '--display': 'block' } as {});
+  const forwarded = app({ '--margin': '3px' } as {}, { '--display': 'block' } as {}).style;
   expect(button(selected, { style: forwarded }).className).toBe(
     [base, propertySetClass('--margin'), propertySetClass('--display')].join(' ')
   );

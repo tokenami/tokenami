@@ -175,8 +175,6 @@ Add the generated CSS file to the `<head>` of your document:
 
 ## Get started
 
-Import `css` from `@tokenami/css`. Spread its return value onto native elements. When upgrading, replace calls that assign the result to `style` and replace the two helpers returned by the old composition API with one props spread. Rebuild your stylesheet with the matching Tokenami CLI or plugin.
-
 ```tsx
 import { css, type Variants, type TokenamiStyle } from '@tokenami/css';
 
@@ -452,11 +450,11 @@ The composed function applies `props.style` after the base styles and selected v
 
 #### Extending styles
 
-Use `includes` to combine component style definitions and reusable `css` utilities:
+Pass composed functions and the results of `css()` directly to `includes`. Tokenami preserves their classes and merges their styles in order before applying the component’s own defaults.
 
 ```tsx
 // Reusable focus utility
-const focusable = css.style({
+const focusable = css({
   '--focus_outline': 'var(--line_ring)',
   '--outline-offset': 'var(--offset_ring)',
 });
@@ -517,7 +515,7 @@ const layout = { '--display': 'grid', '--gap': 2 } as const;
 <div {...css(layout, { '--gap': 4 })} />
 ```
 
-Use `css.style(...styles)` when you need a reusable style object for `includes` or a Tokenami component’s `style` prop. Spread the full result of `css()` on native elements so they receive the generated classes too.
+Spread the full result of `css()` on native elements so they receive the generated classes too. If you need just the style object for a Tokenami component’s `style` prop, use `css(...styles).style`.
 
 ### createCss
 

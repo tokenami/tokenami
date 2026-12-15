@@ -211,31 +211,33 @@ export function ButtonCode({ children }: { children: ReactNode }) {
       </div>
       <div {...css({ '--position': 'relative', '--background': 'var(--color_code)' })}>
         <Code.Root
-          style={css.style(
-            {
-              '--padding-block': 5,
-              '--padding-inline': 6.5,
-              '--background': 'var(--color_clear)',
-              '--border': 'var(--border_none)',
-              '--border-radius': 'var(--radius_square)',
-              '--font-size': 'var(--font-size_demoCode)',
-              '--min-height': '0',
-              '--text-wrap': 'nowrap',
-              '--line-height': 'var(--leading_normal)',
-              '--overflow-x': 'auto',
-              '--tablet_min-height': 'auto',
-              '--tablet_padding-block': 4,
-              '--tablet_padding-inline': 4,
-              '--tablet_font-size': 'var(--font-size_xs)',
-              '--smallPhone_line-height': 'var(--leading_snug)',
-            },
-            !expanded && {
-              '--height': '10.375rem',
-              '--overflow': 'hidden',
-              '--mask-image': 'linear-gradient(black 30%,transparent 85%)',
-              '--tablet_height': '8.75rem',
-            },
-          )}
+          style={
+            css(
+              {
+                '--padding-block': 5,
+                '--padding-inline': 6.5,
+                '--background': 'var(--color_clear)',
+                '--border': 'var(--border_none)',
+                '--border-radius': 'var(--radius_square)',
+                '--font-size': 'var(--font-size_demoCode)',
+                '--min-height': '0',
+                '--text-wrap': 'nowrap',
+                '--line-height': 'var(--leading_normal)',
+                '--overflow-x': 'auto',
+                '--tablet_min-height': 'auto',
+                '--tablet_padding-block': 4,
+                '--tablet_padding-inline': 4,
+                '--tablet_font-size': 'var(--font-size_xs)',
+                '--smallPhone_line-height': 'var(--leading_snug)',
+              },
+              !expanded && {
+                '--height': '10.375rem',
+                '--overflow': 'hidden',
+                '--mask-image': 'linear-gradient(black 30%,transparent 85%)',
+                '--tablet_height': '8.75rem',
+              },
+            ).style
+          }
           id="button-code"
           inert={!expanded}
         >
