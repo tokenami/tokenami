@@ -192,7 +192,6 @@ export default createConfig({
       demoFluidInset: 'clamp(1rem,2vw,1.875rem)',
       demoHeaderInset: '1.25rem clamp(0.875rem,4vw,1.5rem)',
       demoHeaderInsetDesktop: '1.125rem 4.4%',
-      demoIndent: '3%',
       demoKeyboardBodyInset: '2.0625rem 1.8125rem 2rem',
       demoKeyboardSurfaceInset: '2.5rem 1.625rem',
       demoLesson: 'clamp(1.125rem,7cqw,2rem) 0',
@@ -217,6 +216,7 @@ export default createConfig({
       focusPeach: '0.125rem solid var(--color_peach)',
 
       // Demos
+      demoDivider: '0.0625rem solid var(--color_paper)',
       demoSpacing: '0.0625rem dashed var(--color_edgeCoral)',
       demoMenuRing: '0.125rem solid #a6a9ff',
       demoChevron: '0.125rem solid oklch(87.02% 0.0312 245.15)',
