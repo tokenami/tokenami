@@ -15,7 +15,7 @@ interface UsedTokens {
   properties: Tokenami.TokenProperty[];
   values: Tokenami.TokenValue[];
   composeBlocks: ComposeBlocks;
-  propertySets?: string[][];
+  propertySets: string[][];
 }
 
 interface FileTokens {
@@ -41,12 +41,8 @@ class TokenStore {
     return this.#config;
   }
 
-  updateFile(
-    filePath: string,
-    content: string,
-    options?: { mode?: 'hmr' | 'build'; props?: boolean }
-  ) {
-    const tokens = scanFileContent(content, this.#config.theme, options?.props);
+  updateFile(filePath: string, content: string, options?: { mode?: 'hmr' | 'build' }) {
+    const tokens = scanFileContent(content, this.#config.theme);
     const fileTokens = this.#tokensByFile.get(filePath);
     const isHmr = options?.mode === 'hmr';
     const prevComposeBlocks = isHmr && fileTokens ? this.#mergePrevComposeBlocks(fileTokens) : [];
@@ -73,11 +69,10 @@ class TokenStore {
     let properties: Tokenami.TokenProperty[] = [];
     let values: Tokenami.TokenValue[] = [];
     let composeBlocks: ComposeBlocks = {};
-    let propertySets: string[][] | undefined;
+    const propertySets: string[][] = [];
 
     for (const fileTokens of this.#tokensByFile.values()) {
-      if (fileTokens.current.propertySets)
-        (propertySets ??= []).push(...fileTokens.current.propertySets);
+      propertySets.push(...fileTokens.current.propertySets);
       properties = [...properties, ...fileTokens.current.properties];
       values = [...values, ...fileTokens.current.values];
       composeBlocks = Object.assign(
@@ -97,12 +92,8 @@ class TokenStore {
   }
 }
 
-function scanFileContent(
-  content: string,
-  theme: Tokenami.Config['theme'],
-  props?: boolean
-): UsedTokens {
-  const propertySets: string[][] | undefined = props ? [] : undefined;
+function scanFileContent(content: string, theme: Tokenami.Config['theme']): UsedTokens {
+  const propertySets: string[][] = [];
   const tokens = matchTokens(content, theme);
   let composeBlocks = findComposeBlocks(content, propertySets);
 
@@ -114,11 +105,7 @@ function scanFileContent(
   return { properties: tokens.properties, values: tokens.values, composeBlocks, propertySets };
 }
 
-async function findUsedTokens(
-  cwd: string,
-  config: Tokenami.Config,
-  options?: { props?: boolean }
-): Promise<UsedTokens> {
+async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<UsedTokens> {
   const include = config.include as Writeable<typeof config.include>;
   const exclude = config.exclude as Writeable<typeof config.exclude>;
   const entries = await glob(include, { cwd, onlyFiles: true, stats: false, ignore: exclude });
@@ -126,13 +113,13 @@ async function findUsedTokens(
 
   entries.forEach((entry) => {
     const fileContent = fs.readFileSync(pathe.join(cwd, entry), 'utf8');
-    store.updateFile(entry, fileContent, options);
+    store.updateFile(entry, fileContent);
   });
 
   return store.getTokens();
 }
 
-function findComposeBlocks(content: string, propertySets?: string[][]): ComposeBlocks {
+function findComposeBlocks(content: string, propertySets: string[][]): ComposeBlocks {
   const sourceFile = ts.createSourceFile('tokenami.tsx', content, ts.ScriptTarget.Latest, true);
   let result: ComposeBlocks = {};
 
@@ -142,7 +129,7 @@ function findComposeBlocks(content: string, propertySets?: string[][]): ComposeB
         // Only the base is extracted. Continue visiting variant objects below.
         const styles = getComposeBlockStyles(node);
         if (styles) result[`.${Tokenami.generateClassName(styles)}`] = styles;
-      } else if (propertySets) {
+      } else {
         // Include objects passed through variables, variants and component props.
         const keys: string[] = [];
         for (const member of node.properties) {

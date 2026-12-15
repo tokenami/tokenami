@@ -9,8 +9,7 @@ import { Slot } from '@radix-ui/react-slot';
 interface SelectableListProps extends TokenamiStyle<React.ComponentProps<'ol'>> {}
 
 const SelectableList = (props: SelectableListProps) => {
-  const [cn, sx] = selectableList();
-  return <ol {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <ol {...selectableList(props)} />;
 };
 
 SelectableList.displayName = 'SelectableList';
@@ -24,12 +23,12 @@ interface SelectableListItemProps extends TokenamiStyle<React.ComponentProps<'li
 }
 
 const SelectableListItem = ({ isSelected, ...props }: SelectableListItemProps) => {
-  const [cn, sx] = selectableListItem();
   return (
     <li
-      {...props}
-      className={cn('group', props.className)}
-      style={sx(props.style)}
+      {...selectableListItem({
+        ...props,
+        className: ['group', props.className].filter(Boolean).join(' '),
+      })}
       data-selected={isSelected ? '' : undefined}
     />
   );
@@ -46,9 +45,9 @@ interface SelectableListTriggerProps extends TokenamiStyle<React.ComponentProps<
 }
 
 const SelectableListTrigger = ({ asChild = false, ...props }: SelectableListTriggerProps) => {
-  const [cn, sx] = selectableListTrigger();
   const Comp = asChild ? Slot : 'button';
-  return <Comp {...props} className={cn(props.className)} style={sx(props.style)} />;
+
+  return <Comp {...selectableListTrigger(props)} />;
 };
 
 SelectableListTrigger.displayName = 'SelectableListTrigger';

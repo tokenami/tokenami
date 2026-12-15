@@ -32,19 +32,14 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const [bodyCn] = body();
-  const [headerCn] = header();
-  const [contentCn] = content();
-  const [footerCn] = footer();
-
   return (
     <html lang="en" data-theme="dark">
-      <body className={bodyCn(`${geistSans.variable} ${geistMono.variable}`)}>
-        <header className={headerCn()}>
+      <body {...body({ className: `${geistSans.variable} ${geistMono.variable}` })}>
+        <header {...header()}>
           <Search />
         </header>
 
-        <div className={contentCn()}>
+        <div {...content()}>
           <Frame
             asChild
             style={{
@@ -55,7 +50,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           >
             <aside>
               <header
-                style={css({
+                {...css({
                   '--p': 2,
                   '--display': 'flex',
                   '--flex-direction': 'column',
@@ -63,7 +58,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 })}
               >
                 <div
-                  style={css({
+                  {...css({
                     '--display': 'flex',
                     '--align-content': 'center',
                     '--justify-content': 'space-between',
@@ -93,7 +88,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </ButtonGroup.Root>
 
                 <div
-                  style={css({
+                  {...css({
                     '--display': 'flex',
                     '--gap': 1,
                     '--overflow-x': 'auto',
@@ -124,11 +119,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </aside>
           </Frame>
 
-          <main style={css({ '--flex': 'var(--flex_1)', '--min-width': 0 })}>{children}</main>
+          <main {...css({ '--flex': 'var(--flex_1)', '--min-width': 0 })}>{children}</main>
         </div>
 
         <AudioPlayer.Root asChild>
-          <footer className={footerCn()}>
+          <footer {...footer()}>
             <TitleCard.Root>
               <TitleCard.Graphic color="crimson" />
               <TitleCard.Title variant={6}>Flip</TitleCard.Title>
@@ -173,9 +168,9 @@ const LibraryCard = ({ title, type, author, color }: LibraryCardProps) => {
       </TitleCard.Title>
       <TitleCard.Description asChild style={{ '--display': 'flex', '--gap': 1 }}>
         <dl>
-          <dt className={cssUtil.srOnly()}>Type</dt>
+          <dt {...cssUtil.srOnly()}>Type</dt>
           <dd>{type}</dd>
-          <dt className={cssUtil.srOnly()}>Author</dt>
+          <dt {...cssUtil.srOnly()}>Author</dt>
           <dd>{author}</dd>
         </dl>
       </TitleCard.Description>

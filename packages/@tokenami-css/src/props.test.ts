@@ -1,57 +1,57 @@
 import { generateClassName, propertySetClass } from '@tokenami/config';
 import { afterEach, expect, expectTypeOf, it } from 'vitest';
-import { createCss, type Variants } from './props';
+import { createCss, type Variants } from './index';
 
 afterEach(() => {
-  createCss({ aliases: undefined }, { escapeSpecialChars: true, hybrid: false });
+  createCss({ aliases: undefined }, { escapeSpecialChars: true });
 });
 
 it('shares an ID across inline values and property order, caching equal renders', () => {
   const css = createCss({});
-  const first = css({ '--color': 'red', '--padding': 2 } as {});
+  const first = css({ '--background-color': 'red', '--padding': 2 } as {});
   expect(first).toEqual({
-    className: propertySetClass('--color --padding'),
-    style: { '--color': 'red', '--padding': 'calc(2 * var(--padding__calc, 1))' },
+    className: propertySetClass('--background-color --padding'),
+    style: { '--background-color': 'red', '--padding': 'calc(2 * var(--padding__calc, 1))' },
   });
-  expect(css({ '--color': 'red', '--padding': 2 } as {})).toBe(first);
-  expect(css({ '--padding': 3, '--color': 'blue' } as {}).className).toBe(
-    propertySetClass('--color --padding')
+  expect(css({ '--background-color': 'red', '--padding': 2 } as {})).toBe(first);
+  expect(css({ '--padding': 3, '--background-color': 'blue' } as {}).className).toBe(
+    propertySetClass('--background-color --padding')
   );
 });
 
 it('spreads props directly and accepts style-only overrides without nesting props', () => {
   const css = createCss({});
-  const override = css.style({ '--color': 'blue' } as {});
-  const props = css({ '--color': 'red' } as {}, override);
+  const override = css.style({ '--background-color': 'blue' } as {});
+  const props = css({ '--background-color': 'red' } as {}, override);
   expect(props).toEqual({
-    className: propertySetClass('--color'),
-    style: { '--color': 'blue' },
+    className: propertySetClass('--background-color'),
+    style: { '--background-color': 'blue' },
   });
 });
 
 it('retains partial sets and masks removed longhands without changing the resolved object', () => {
   const css = createCss({});
-  const base = { '--padding-left': '10px', '--color': 'red' } as {};
-  const override = { '--padding': '5px', '--color': 'blue' } as {};
+  const base = { '--padding-left': '10px', '--background-color': 'red' } as {};
+  const override = { '--padding': '5px', '--background-color': 'blue' } as {};
   expect(css(base, override)).toEqual({
     className: [
-      propertySetClass('--color --padding-left'),
-      propertySetClass('--color --padding'),
+      propertySetClass('--background-color --padding-left'),
+      propertySetClass('--background-color --padding'),
     ].join(' '),
-    style: { '--padding-left': 'initial', '--color': 'blue', '--padding': '5px' },
+    style: { '--padding-left': 'initial', '--background-color': 'blue', '--padding': '5px' },
   });
-  expect(css.style(base, override)).toEqual({ '--padding': '5px', '--color': 'blue' });
+  expect(css.style(base, override)).toEqual({ '--padding': '5px', '--background-color': 'blue' });
 });
 
 it('emits just the extracted component class for static defaults', () => {
   const css = createCss({});
-  const input = { '--padding': 4, '--hover_color': 'red' };
+  const input = { '--padding': 4, '--hover_background-color': 'red' };
   const button = css.compose(input as {});
   expect(button()).toEqual({ className: generateClassName(input), style: {} });
   expect(button()).toBe(button());
-  expect(css.compose({ '--hover_color': 'red', '--padding': 5 } as {})().className).not.toBe(
-    button().className
-  );
+  expect(
+    css.compose({ '--hover_background-color': 'red', '--padding': 5 } as {})().className
+  ).not.toBe(button().className);
 });
 
 it('accepts props directly when no variants are declared', () => {
@@ -78,13 +78,18 @@ it('keeps variant selection separate from forwarded native props', () => {
 
 it('passes selected variants to includes and forwards only the caller props', () => {
   const css = createCss({});
-  const base = css.compose({ variants: { active: { true: { '--color': 'red' } as {} } } });
+  const base = css.compose({
+    variants: { active: { true: { '--background-color': 'red' } as {} } },
+  });
   const button = css.compose({
     includes: [base],
     variants: { active: { true: { '--opacity': '1' } as {} } },
   });
   const props = button({ active: true }, { id: 'demo' });
-  expect(props).toMatchObject({ id: 'demo', style: { '--color': 'red', '--opacity': '1' } });
+  expect(props).toMatchObject({
+    id: 'demo',
+    style: { '--background-color': 'red', '--opacity': '1' },
+  });
   expect(props).not.toHaveProperty('active');
 });
 
@@ -108,15 +113,18 @@ it('extracts included defaults and leaves selected variants and final overrides 
   const base = css.compose(defaults as {});
   const button = css.compose({
     includes: [base],
-    variants: { active: { true: { '--focus_color': 'red' } as {} } },
+    variants: { active: { true: { '--focus_background-color': 'red' } as {} } },
   });
-  const { className, style } = button({ active: true }, { style: { '--color': 'blue' } as {} });
-  expect(style).toEqual({ '--focus_color': 'red', '--color': 'blue' });
+  const { className, style } = button(
+    { active: true },
+    { style: { '--background-color': 'blue' } as {} }
+  );
+  expect(style).toEqual({ '--focus_background-color': 'red', '--background-color': 'blue' });
   expect(className?.split(' ').sort()).toEqual(
     [
       generateClassName(defaults),
-      propertySetClass('--focus_color'),
-      propertySetClass('--color'),
+      propertySetClass('--focus_background-color'),
+      propertySetClass('--background-color'),
     ].sort()
   );
 });
@@ -135,11 +143,13 @@ it('forwards extracted classes and masks longhands between instances', () => {
 
 it('distinguishes a set from separately scanned inputs and preserves forwarded groups', () => {
   const css = createCss({});
-  const base = { '--color': 'red' } as {};
+  const base = { '--background-color': 'red' } as {};
   const override = { '--padding': '5px' } as {};
-  const individual = [propertySetClass('--color'), propertySetClass('--padding')].join(' ');
-  expect(css({ '--color': 'red', '--padding': '5px' } as {}).className).toBe(
-    propertySetClass('--color --padding')
+  const individual = [propertySetClass('--background-color'), propertySetClass('--padding')].join(
+    ' '
+  );
+  expect(css({ '--background-color': 'red', '--padding': '5px' } as {}).className).toBe(
+    propertySetClass('--background-color --padding')
   );
   expect(css(base, override).className).toBe(individual);
   const forwarded = css.style(base, override);
@@ -150,15 +160,15 @@ it('distinguishes a set from separately scanned inputs and preserves forwarded g
 
 it('keeps hashes stable across escaping modes and native inline styles', () => {
   const css = createCss({});
-  const input = { '--{&:hover}_color': 'red', opacity: 0.5 } as {};
-  const expected = propertySetClass('--{&:hover}_color');
+  const input = { '--{&:hover}_background-color': 'red', opacity: 0.5 } as {};
+  const expected = propertySetClass('--{&:hover}_background-color');
   expect(css(input).className).toBe(expected);
   createCss({}, { escapeSpecialChars: false });
   expect(css(input).className).toBe(expected);
   expect(css({ opacity: 0.5 } as {})).toEqual({ style: { opacity: 0.5 } });
 });
 
-it('shares the app hybrid setting for variants and forwarded styles', () => {
+it('uses inline values alone for inherited utilities and classes for other forwarded styles', () => {
   const ds = createCss({});
   const defaults = { '--padding': '5px' };
   const button = ds.compose({
@@ -167,17 +177,13 @@ it('shares the app hybrid setting for variants and forwarded styles', () => {
   });
   const selected = { active: true };
   const base = generateClassName(defaults);
-  const full = [base, propertySetClass('--hover_color')].join(' ');
-  expect(button(selected).className).toBe(full);
-  const app = createCss({}, { hybrid: true });
+  const app = createCss({});
   expect(button(selected).className).toBe(base);
   expect(app({ '--color': 'blue' } as {})).toEqual({ style: { '--color': 'blue' } });
   const forwarded = app.style({ '--margin': '3px' } as {}, { '--display': 'block' } as {});
   expect(button(selected, { style: forwarded }).className).toBe(
     [base, propertySetClass('--margin'), propertySetClass('--display')].join(' ')
   );
-  createCss({}, { hybrid: false });
-  expect(button(selected).className).toBe(full);
 });
 
 it('returns the framework attribute chosen by each instance and infers just that key', () => {
@@ -276,11 +282,22 @@ it('only manages the configured class key and keeps unrelated props when forward
     style: { '--color': 'red' } as {},
   };
   const props = inner(outer(input));
-  expect(props.class).toBe(
-    [inner().class, outer().class, propertySetClass('--color'), 'extra'].join(' ')
-  );
+  expect(props.class).toBe([inner().class, outer().class, 'extra'].join(' '));
   expect(props.className).toBe('untouched');
   expect(props.title).toBe('Test');
   expect(props.style).toEqual(input.style);
   expect(input.class).toBe('extra');
+});
+
+it('reuses styles across fresh inline variants and overrides without caching element props', () => {
+  const button = createCss({}).compose({
+    variants: { size: { sm: { '--padding': 2 } } },
+  });
+  const render = (id: string, margin: number) =>
+    button({ size: 'sm' }, { id, style: { '--margin': margin } });
+  const first = render('first', 1);
+  const next = render('next', 1);
+  expect(next.style).toBe(first.style);
+  expect(next.id).toBe('next');
+  expect(render('changed', 2).style).not.toBe(first.style);
 });

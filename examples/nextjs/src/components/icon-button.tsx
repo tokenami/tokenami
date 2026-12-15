@@ -15,11 +15,10 @@ interface IconButtonProps
 }
 
 function IconButton({ size, icon, ...props }: IconButtonProps) {
-  const [cn, sx] = iconButton({ size });
   return (
-    <button type="button" {...props} className={cn(props.className)} style={sx(props.style)}>
+    <button type="button" {...iconButton({ size }, props)}>
       <Icon name={icon} size={size} />
-      <span className={cssUtil.srOnly()}>{props.children}</span>
+      <span {...cssUtil.srOnly()}>{props.children}</span>
     </button>
   );
 }

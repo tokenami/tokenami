@@ -10,8 +10,7 @@ export interface CoverProps
     Variants<typeof cover> {}
 
 function Cover({ color, size = 'md', ...props }: CoverProps) {
-  const [cn, sx] = cover({ size, color });
-  return <div {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <div {...cover({ size, color }, props)} />;
 }
 
 /* ---------------------------------------------------------------------------------------------- */

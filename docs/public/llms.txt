@@ -13,7 +13,7 @@
 
 ## React example
 
-This site enables grid spacing and uses `@/css`, its configured helper from `@tokenami/css/props`. It pairs `createCss({ aliases }, { hybrid: true })` with the CLI flag `--hybrid`. React uses the default `className` key. Set `classProp: 'class'` in the second argument to `createCss` for frameworks that use `class`.
+This site enables grid spacing and uses `@/css`, its configured helper from `@tokenami/css`. React uses the default `className` key. Set `classProp: 'class'` in the second argument to `createCss` for frameworks that use `class`.
 
 ```tsx
 import type { ComponentProps } from 'react'

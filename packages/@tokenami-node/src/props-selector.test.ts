@@ -16,19 +16,19 @@ const config: Config = {
   responsive: { md: '@media (min-width: 30rem)' },
 };
 
-function compile(source: string, hybrid = false) {
+function compile(source: string) {
   const store = new TokenStore(config);
-  store.updateFile('component.tsx', source, { props: true });
-  return createSheet({ tokens: store.getTokens(), config, hybrid });
+  store.updateFile('component.tsx', source);
+  return createSheet({ tokens: store.getTokens(), config });
 }
 
 it('inverts distinct sets into one shared property rule, regardless of key order or values', () => {
   const sheet = compile(`
-    const first = css({ '--pad': n, '--color': 'red' })
-    const second = css({ '--color': 'blue', '--padding': 4 })
+    const first = css({ '--pad': n, '--background-color': 'red' })
+    const second = css({ '--background-color': 'blue', '--padding': 4 })
     const third = { '--padding': '2em', '--margin': '1em' }
   `);
-  const first = hash('--color --padding');
+  const first = hash('--background-color --padding');
   const third = hash('--margin --padding');
   const padding = sheet.match(/[^{}]+\{ padding: var\(--padding, revert-layer\); \}/g);
   expect(padding).toHaveLength(1);
@@ -36,12 +36,12 @@ it('inverts distinct sets into one shared property rule, regardless of key order
   expect(padding?.[0]).not.toContain(`.tk-${hash('--padding')}`);
   expect(padding?.[0]).toContain(`.tk-${first}`);
   expect(padding?.[0]).toContain(`.tk-${third}`);
-  expect(sheet).not.toMatch(/\[style|--color:|--padding:|data-tk/);
+  expect(sheet).not.toMatch(/\[style|--background-color:|--padding:|data-tk/);
 });
 
 it('flattens conditions in config order and keeps pseudo-elements outside :where()', () => {
   const sheet = compile(`css({
-    '--focus_color': 'plum', '--hover_color': 'coral', '--md_child_color': 'red'
+    '--focus_background-color': 'plum', '--hover_background-color': 'coral', '--md_child_background-color': 'red'
   })`);
   expect(sheet).toContain(':where(:not(:disabled):hover)');
   expect(sheet).toContain(':where(:focus)');
@@ -54,20 +54,22 @@ it('flattens conditions in config order and keeps pseudo-elements outside :where
 });
 
 it('keeps selectors stable when other sets are added and reports hash collisions', () => {
-  const group = "css({ '--color': 'red', '--padding': 4 })";
-  const selector = `.tk-${hash('--color --padding')}`;
+  const group = "css({ '--background-color': 'red', '--padding': 4 })";
+  const selector = `.tk-${hash('--background-color --padding')}`;
   expect(compile(group)).toContain(selector);
   expect(compile("css({ '--display': 'grid', '--top': 0 });" + group)).toContain(selector);
   // The legacy hash uses the low byte of each character.
   expect(() =>
-    compile("css({ '--color': 'red', '--ā': 0 }); css({ '--color': 'red', '--ȁ': 0 })")
+    compile(
+      "css({ '--background-color': 'red', '--ā': 0 }); css({ '--background-color': 'red', '--ȁ': 0 })"
+    )
   ).toThrow(/Conflicting class hash/);
 });
 
 it('emits a hover condition once per declaration and shares matching media queries', () => {
   const sheet = compile(`
-    css({ '--hover_color': 'coral', '--md_color': 'plum' })
-    css({ '--hover_color': 'red', '--md_display': 'grid' })
+    css({ '--hover_background-color': 'coral', '--md_color': 'plum' })
+    css({ '--hover_background-color': 'red', '--md_display': 'grid' })
   `);
   expect(sheet.match(/:where\(:not\(:disabled\):hover\)/g)).toHaveLength(1);
   expect(sheet.match(/@media \(min-width: 30rem\)/g)).toHaveLength(1);
@@ -87,7 +89,7 @@ it('shares mixed sets after alias expansion and keeps inherited conditions in th
     css({ '--padding': 3, '--md_color': theme })
     css({ '--color': fg })
   `;
-  const sheet = compile(source, true);
+  const sheet = compile(source);
   expect(sheet.match(/\.tk-/g)).toHaveLength(1);
   expect(sheet).toContain(`.tk-${hash('--padding')} { padding:`);
   expect(sheet).toContain(
@@ -96,7 +98,7 @@ it('shares mixed sets after alias expansion and keeps inherited conditions in th
   expect(sheet).toContain(
     '@media (min-width: 30rem) { [style] { color: var(--md_color, revert-layer)'
   );
-  expect(sheet.match(/@layer/g)).toHaveLength(compile(source).match(/@layer/g)?.length ?? 0);
+  expect(sheet).not.toContain(`.tk-${hash('--color')}`);
 });
 
 it('isolates the font shorthand from longhand fallbacks in distinct named layers', () => {
@@ -104,8 +106,7 @@ it('isolates the font shorthand from longhand fallbacks in distinct named layers
     `
     css({ '--font': '14px/20px system-ui' })
     css({ '--font-size': '2rem', '--line-height': '1' })
-  `,
-    true
+  `
   );
   const layers = sheet.split(/@layer (l\d+) \{/);
   expect(layers[1]).toBe('l0');
@@ -123,8 +124,7 @@ it('extracts compose defaults into tkc and activates rules without a style attri
       variants: { size: { small: { '--padding': 2, '--display': 'grid' } } }
     })
     css({ '--color': dynamic })
-  `,
-    true
+  `
   );
   const cls = generateClassName({ '--pad': 4, '--hover_color': 'red' });
   expect(sheet).toContain(`@layer tkc { .${cls} {`);
@@ -140,8 +140,7 @@ it('extracts compose defaults into tkc and activates rules without a style attri
 
 it('keeps distinct defaults under distinct classes while sharing one declaration', () => {
   const sheet = compile(
-    "css.compose({ '--color': 'red' }); css.compose({ '--color': 'blue' }); css({ '--color': fg })",
-    true
+    "css.compose({ '--color': 'red' }); css.compose({ '--color': 'blue' }); css({ '--color': fg })"
   );
   const red = generateClassName({ '--color': 'red' });
   const blue = generateClassName({ '--color': 'blue' });

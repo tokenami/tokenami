@@ -1,6 +1,6 @@
 import { css } from './css';
 
-const [srOnly] = css.compose({
+const srOnly = css.compose({
   '--position': 'absolute',
   '--size': 'var(--size_px)',
   '--margin': '-1px',
@@ -9,6 +9,6 @@ const [srOnly] = css.compose({
   '--white-space': 'nowrap',
   '--border-width': 'var(--line-size_0)',
   '--p': 0,
-})();
+});
 
 export { srOnly };

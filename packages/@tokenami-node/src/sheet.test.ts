@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import * as Tokenami from '@tokenami/config';
-import type { Config } from '@tokenami/config';
+import { parseProperty, type Config } from '@tokenami/config';
 import { createSheet } from './sheet';
 
 const testConfig: Config = {
@@ -39,6 +38,7 @@ describe('sheet', () => {
           '--size',
           '--count',
         ],
+        propertySets: [],
         values: [],
         composeBlocks: {},
       },
@@ -63,6 +63,7 @@ describe('sheet', () => {
       },
       tokens: {
         properties: ['--height', '--hover_height', '--z-index'],
+        propertySets: [],
         values: [],
         composeBlocks: {
           '.numeric': { '--height': 4, '--hover_height': '2', '--z-index': 3 } as any,
@@ -85,6 +86,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--color'],
+        propertySets: [['--color']],
         values: ['var(--color_accent)'],
         composeBlocks: {},
       },
@@ -118,6 +120,7 @@ describe('sheet', () => {
       },
       tokens: {
         properties: ['--background-image'],
+        propertySets: [],
         values: ['var(--gradient_to-b)'],
         composeBlocks: {},
       },
@@ -135,6 +138,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--hover_background-color', '--background-color'],
+        propertySets: [],
         values: ['var(--color_accent)'],
         composeBlocks: {
           '.tk-parent': {
@@ -147,13 +151,13 @@ describe('sheet', () => {
       },
     });
 
-    expect(sheet).toMatch(
-      /@layer tks\d+\s*{\s*\.tk-parent\s*,\s*\[style\]\s*{\s*background-color: var\(--_[^;}]+/
+    expect(sheet).toContain(
+      '.tk-parent:where(:hover) { background-color: var(--hover_background-color, revert-layer)'
     );
     expect(sheet).toMatch(
-      /@layer tkc\s*{\s*\.tk-child\s*{\s*background-color: var\(--background-color, inherit\)/
+      /@layer tkc\s*{[^@]*?\.tk-child\s*{\s*background-color: var\(--background-color, inherit\)/
     );
-    expect(sheet).not.toMatch(/@layer tkc\s*{\s*\.tk-child\s*{\s*--background-color: inherit/);
+    expect(sheet).not.toMatch(/@layer tkc\s*{[^@]*?\.tk-child\s*{\s*--background-color: inherit/);
   });
 
   it('preserves selector overrides when a child inherits a grid-backed property', () => {
@@ -161,6 +165,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--height', '--hover_height'],
+        propertySets: [],
         values: [],
         composeBlocks: {
           '.tk-parent': {
@@ -174,17 +179,17 @@ describe('sheet', () => {
       },
     });
 
-    expect(sheet).toMatch(
-      /@layer tksl\d+\s*{\s*\.tk-parent\s*,\s*\[style\]\s*{\s*block-size: var\(--_[^;}]+/
+    expect(sheet).toContain(
+      '.tk-parent:where(:hover) { block-size: var(--hover_block-size, revert-layer)'
     );
     expect(sheet).toContain('--block-size: calc(10 * var(--block-size__calc, 1))');
     expect(sheet).toContain('--hover_block-size: calc(20 * var(--block-size__calc, 1))');
     expect(sheet).toMatch(
-      /@layer tkc\s*{\s*\.tk-child\s*{\s*block-size: var\(--block-size, inherit\)/
+      /@layer tkc\s*{[^@]*?\.tk-child\s*{\s*block-size: var\(--block-size, inherit\)/
     );
     expect(sheet).toContain('--block-size__calc: var(--_grid)');
     expect(sheet).not.toContain('__calc: initial');
-    expect(sheet).not.toMatch(/@layer tkc\s*{\s*\.tk-child\s*{\s*--block-size: inherit/);
+    expect(sheet).not.toMatch(/@layer tkc\s*{[^@]*?\.tk-child\s*{\s*--block-size: inherit/);
   });
 
   it('orders named selector overrides by config order', () => {
@@ -192,6 +197,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--focus_color', '--hover_color'],
+        propertySets: [['--focus_color', '--hover_color']],
         values: [],
         composeBlocks: {},
       },
@@ -200,17 +206,17 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--hover_color', '--focus_color'],
+        propertySets: [['--hover_color', '--focus_color']],
         values: [],
         composeBlocks: {},
       },
     });
 
-    const hoverProperty = variantProperty('hover', 'color');
-    const focusProperty = variantProperty('focus', 'color');
-    const result = `color: var(${focusProperty}, var(${hoverProperty}, revert-layer))`;
-
-    expect(sheet1).toContain(result);
-    expect(sheet2).toContain(result);
+    for (const sheet of [sheet1, sheet2]) {
+      const first = sheet.indexOf('color: var(--hover_color,');
+      expect(first).toBeGreaterThan(-1);
+      expect(sheet.indexOf('color: var(--focus_color,')).toBeGreaterThan(first);
+    }
   });
 
   it('orders named selector overrides after arbitrary selector overrides', () => {
@@ -218,6 +224,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--hover_color', '--{&:hover}_color'],
+        propertySets: [['--hover_color', '--{&:hover}_color']],
         values: [],
         composeBlocks: {},
       },
@@ -226,17 +233,17 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--{&:hover}_color', '--hover_color'],
+        propertySets: [['--{&:hover}_color', '--hover_color']],
         values: [],
         composeBlocks: {},
       },
     });
 
-    const arbitraryProperty = variantProperty('{&:hover}', 'color');
-    const hoverProperty = variantProperty('hover', 'color');
-    const result = `color: var(${hoverProperty}, var(${arbitraryProperty}, revert-layer))`;
-
-    expect(sheet1).toContain(result);
-    expect(sheet2).toContain(result);
+    for (const sheet of [sheet1, sheet2]) {
+      const first = sheet.indexOf(`color: var(${parseProperty('--{&:hover}_color')},`);
+      expect(first).toBeGreaterThan(-1);
+      expect(sheet.indexOf('color: var(--hover_color,')).toBeGreaterThan(first);
+    }
   });
 
   it('orders arbitrary selector overrides deterministically', () => {
@@ -244,6 +251,7 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--{&:focus}_color', '--{&:hover}_color'],
+        propertySets: [['--{&:focus}_color', '--{&:hover}_color']],
         values: [],
         composeBlocks: {},
       },
@@ -252,19 +260,13 @@ describe('sheet', () => {
       config: testConfig,
       tokens: {
         properties: ['--{&:hover}_color', '--{&:focus}_color'],
+        propertySets: [['--{&:hover}_color', '--{&:focus}_color']],
         values: [],
         composeBlocks: {},
       },
     });
 
-    expect(getColorDeclaration(firstSheet)).toEqual(getColorDeclaration(secondSheet));
+    expect(firstSheet.match(/color: var\(/g)).toHaveLength(2);
+    expect(firstSheet).toEqual(secondSheet);
   });
 });
-
-function variantProperty(variant: string, property: string) {
-  return `--_${Tokenami.hash(variant + property)}`;
-}
-
-function getColorDeclaration(sheet: string) {
-  return sheet.match(/color: var\(--_[^;}]+/)?.[0];
-}

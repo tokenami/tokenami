@@ -20,7 +20,7 @@ interface TestContext {
 describe('css returned from createCss', () => {
   it('uses each expanded property multiplier for mixed aliases and variants', () => {
     const css = createCss({ aliases: { mixed: ['padding', 'z-index'] } });
-    expect(css({ '--hover_mixed': 4 } as any)).toEqual({
+    expect(css.style({ '--hover_mixed': 4 } as any)).toEqual({
       '--hover_padding': 'calc(4 * var(--padding__calc, 1))',
       '--hover_z-index': 'calc(4 * var(--z-index__calc, 1))',
     });
@@ -40,7 +40,7 @@ describe('css returned from createCss', () => {
         },
       });
 
-      context.output = css(
+      context.output = css.style(
         {
           '--color': 'red',
           '--padding': '10px',
@@ -90,7 +90,7 @@ describe('css returned from createCss', () => {
           },
         });
 
-        context.outputReorderedAliases = css(
+        context.outputReorderedAliases = css.style(
           {
             '--color': 'red',
             '--padding': '10px',
@@ -121,7 +121,7 @@ describe('css returned from createCss', () => {
       });
 
       // @ts-expect-error tests don't have `tokenami.d.ts` so aliases will error here.
-      context.output = css({ '--pr': '10px', '--pl': '30px' }, { '--px': 20 });
+      context.output = css.style({ '--pr': '10px', '--pl': '30px' }, { '--px': 20 });
     });
 
     it<TestContext>('should override correctly', (context) => {

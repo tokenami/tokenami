@@ -210,6 +210,7 @@ function mergeTokens(a: UsedTokens, b: UsedTokens): UsedTokens {
   return {
     properties: Array.from(new Set([...a.properties, ...b.properties])),
     values: Array.from(new Set([...a.values, ...b.values])),
+    propertySets: [...a.propertySets, ...b.propertySets],
     composeBlocks: { ...a.composeBlocks, ...b.composeBlocks },
   };
 }

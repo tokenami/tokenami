@@ -27,7 +27,7 @@ export default async function LibraryItemPage({ params }: { params: Promise<{ id
         '--gap': 1,
       }}
     >
-      <div style={css({ '--display': 'flex', '--px': 5, '--pt': 10, '--pb': 7, '--gap': 6 })}>
+      <div {...css({ '--display': 'flex', '--px': 5, '--pt': 10, '--pb': 7, '--gap': 6 })}>
         <Cover
           color={color}
           size="3xl"
@@ -35,7 +35,7 @@ export default async function LibraryItemPage({ params }: { params: Promise<{ id
         />
 
         <div
-          style={css({
+          {...css({
             '--display': 'grid',
             '--grid-template-columns': '1fr',
             '--grid-template-rows': 'min-content min-content',
@@ -60,7 +60,7 @@ export default async function LibraryItemPage({ params }: { params: Promise<{ id
           </Heading>
 
           <p
-            style={css({
+            {...css({
               '--grid-area': 'type',
               '--font-weight': 'var(--weight_normal)',
             })}
@@ -70,7 +70,7 @@ export default async function LibraryItemPage({ params }: { params: Promise<{ id
         </div>
       </div>
       <div
-        style={css({
+        {...css({
           '--background-color': 'var(--mix-bg_opacity)',
           '--mix-bg-color': 'var(--color_gray2)',
           '--mix-bg-percent': 10,
@@ -123,7 +123,7 @@ export default async function LibraryItemPage({ params }: { params: Promise<{ id
               <TableHead>Date added</TableHead>
               <TableHead>
                 <Icon name="time-line" role="presentation" />
-                <span className={cssUtil.srOnly()}>Duration</span>
+                <span {...cssUtil.srOnly()}>Duration</span>
               </TableHead>
             </TableRow>
           </TableHeader>
@@ -158,8 +158,7 @@ export default async function LibraryItemPage({ params }: { params: Promise<{ id
  * -----------------------------------------------------------------------------------------------*/
 
 const Table = (props: TokenamiStyle<React.ComponentProps<'table'>>) => {
-  const [cn, sx] = table();
-  return <table {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <table {...table(props)} />;
 };
 
 const table = css.compose({
@@ -172,8 +171,7 @@ const table = css.compose({
  * -----------------------------------------------------------------------------------------------*/
 
 const TableHeader = (props: TokenamiStyle<React.ComponentProps<'thead'>>) => {
-  const [cn, sx] = tableHeader();
-  return <thead {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <thead {...tableHeader(props)} />;
 };
 
 const tableHeader = css.compose({
@@ -186,8 +184,7 @@ const tableHeader = css.compose({
  * -----------------------------------------------------------------------------------------------*/
 
 const TableBody = (props: TokenamiStyle<React.ComponentProps<'tbody'>>) => {
-  const [cn, sx] = tableBody();
-  return <tbody {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <tbody {...tableBody(props)} />;
 };
 
 const tableBody = css.compose({
@@ -199,8 +196,7 @@ const tableBody = css.compose({
  * -----------------------------------------------------------------------------------------------*/
 
 const TableRow = (props: TokenamiStyle<React.ComponentProps<'tr'>>) => {
-  const [cn, sx] = tableRow();
-  return <tr {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <tr {...tableRow(props)} />;
 };
 
 const tableRow = css.compose({
@@ -213,8 +209,7 @@ const tableRow = css.compose({
  * -----------------------------------------------------------------------------------------------*/
 
 const TableHead = (props: TokenamiStyle<React.ComponentProps<'th'>>) => {
-  const [cn, sx] = tableHead();
-  return <th {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <th {...tableHead(props)} />;
 };
 
 const tableHead = css.compose({
@@ -230,8 +225,7 @@ const tableHead = css.compose({
  * -----------------------------------------------------------------------------------------------*/
 
 const TableCell = (props: TokenamiStyle<React.ComponentProps<'td'>>) => {
-  const [cn, sx] = tableCell();
-  return <td {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <td {...tableCell(props)} />;
 };
 
 const tableCell = css.compose({

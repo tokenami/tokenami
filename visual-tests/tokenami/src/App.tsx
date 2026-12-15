@@ -13,7 +13,7 @@ export default function Index() {
   return (
     <div
       data-theme={theme}
-      style={css({
+      {...css({
         '--min-height': 'var(--size_screen-h)',
         '---radial-gradient': 'radial-gradient(circle, #000000 1px, rgba(0, 0, 0, 0) 1px)',
         '---grid-bg-size': 'calc(var(--_grid) * 5)',
@@ -39,7 +39,7 @@ export default function Index() {
       </DS.Button>
 
       <div
-        style={css({
+        {...css({
           '--position': 'relative',
           '--z-index': 0,
           '--padding': 5,
@@ -58,7 +58,7 @@ export default function Index() {
       </div>
 
       <figure
-        style={css({
+        {...css({
           '--bg': 'var(--color_white)',
           '--border-radius': 'var(--radii_lg)',
           '--text-align': 'center',
@@ -78,12 +78,12 @@ export default function Index() {
         })}
       >
         <QuoteImage />
-        <div style={css({ '--pt': 4, '--md_p': 8 })}>
-          <blockquote style={css({ '--m': 0 })}>
+        <div {...css({ '--pt': 4, '--md_p': 8 })}>
+          <blockquote {...css({ '--m': 0 })}>
             <p
               ref={selectionRef}
               data-testid="selection"
-              style={css({
+              {...css({
                 '--font-size': 'var(--text-size_lg)',
                 '--line-height': 'var(--leading_7)',
                 '--font-weight': 'var(--weight_medium)',
@@ -95,10 +95,10 @@ export default function Index() {
             >
               "Like Tailwind, but atomic tokens."
             </p>
-            <div style={css({ '--bg': 'var(--color_gray7)', '--color': 'var(--color_white)' })}>
-              <div style={css({ '--m': 5, '--bg': 'var(--color_gray8)' })}>
-                <div style={css({ '--mx': 3, '--bg': 'var(--color_gray10)' })}>
-                  <div style={css({ '--ml': 12, '--bg': 'var(--color_gray11)' })}>
+            <div {...css({ '--bg': 'var(--color_gray7)', '--color': 'var(--color_white)' })}>
+              <div {...css({ '--m': 5, '--bg': 'var(--color_gray8)' })}>
+                <div {...css({ '--mx': 3, '--bg': 'var(--color_gray10)' })}>
+                  <div {...css({ '--ml': 12, '--bg': 'var(--color_gray11)' })}>
                     Testing alias margins
                   </div>
                 </div>
@@ -106,16 +106,16 @@ export default function Index() {
             </div>
           </blockquote>
 
-          <figcaption style={css({ '--font-weight': 'var(--weight_medium)' })}>
-            <div style={css({ '--color': 'var(--color_indigo10)' })}>Jenna Smith</div>
-            <div style={css({ '--color': 'var(--color_amber12)' })}>@jjenzz</div>
+          <figcaption {...css({ '--font-weight': 'var(--weight_medium)' })}>
+            <div {...css({ '--color': 'var(--color_indigo10)' })}>Jenna Smith</div>
+            <div {...css({ '--color': 'var(--color_amber12)' })}>@jjenzz</div>
           </figcaption>
         </div>
       </figure>
 
-      <div style={css({ '--mb': 5, '--p': 5, '--border': 'var(--line_px)' })}>
+      <div {...css({ '--mb': 5, '--p': 5, '--border': 'var(--line_px)' })}>
         <div
-          style={css({
+          {...css({
             '--p': 'inherit',
             '--background-color': 'var(--color_amber12)',
             '--color': 'var(--color_amber9)',
@@ -126,7 +126,7 @@ export default function Index() {
       </div>
 
       <div
-        style={css({
+        {...css({
           '--prose-p_background-color': 'var(--color_red8)',
           '--prose-card_background-color': 'var(--color_amber8)',
           '--my': 10,
@@ -141,7 +141,7 @@ export default function Index() {
 
       <button
         data-testid="hover-button"
-        style={css({
+        {...css({
           '--border-block-end': ' 1px solid var(--color_amber12)',
           '--width': '180px',
           '--height': 15,
@@ -163,8 +163,8 @@ export default function Index() {
       </button>
       <DS.Button style={{ '--border-color': 'red' }}>Button</DS.Button>
 
-      <div style={css({ '--width': 100, '--background': 'var(--color_indigo10)', '--mt': 5 })}>
-        <div style={css({ '--width': 'var(--size_half)', '--background': 'var(--color_indigo8)' })}>
+      <div {...css({ '--width': 100, '--background': 'var(--color_indigo10)', '--mt': 5 })}>
+        <div {...css({ '--width': 'var(--size_half)', '--background': 'var(--color_indigo8)' })}>
           should be 50% width
         </div>
       </div>
@@ -173,11 +173,9 @@ export default function Index() {
 }
 
 const QuoteImage = (props: TokenamiStyle<React.ComponentProps<'img'>>) => {
-  const [cn, css] = quoteImage({ variant: 'circle', md_variant: 'fill' });
   return (
     <img
-      className={cn(props.className)}
-      style={css(props.style)}
+      {...quoteImage({ variant: 'circle', md_variant: 'fill' }, props)}
       src="/me.jpg"
       alt=""
       width="400"
@@ -191,7 +189,7 @@ const test = css.compose({
   '--border-color': 'var(--color_red10)',
 });
 
-const util = css({ '--border-width': 'var(--line-size_4)' });
+const util = css.style({ '--border-width': 'var(--line-size_4)' });
 
 const quoteImage = css.compose({
   includes: [test, util],

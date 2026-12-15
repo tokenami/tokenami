@@ -9,7 +9,7 @@ import { css, type TokenamiStyle } from '@/css';
 interface SliderProps extends TokenamiStyle<React.ComponentProps<typeof SliderPrimitive.Root>> {}
 
 const Slider = (props: SliderProps) => {
-  return <SliderPrimitive.Root {...props} style={css(props.style)} />;
+  return <SliderPrimitive.Root {...props} {...css(props.style)} />;
 };
 
 /* -------------------------------------------------------------------------------------------------
@@ -22,9 +22,7 @@ interface SliderControlProps
 }
 
 const SliderControl = (props: SliderControlProps) => {
-  const [cn, sx] = sliderControl();
-  const { className, style, ...rest } = props;
-  return <SliderPrimitive.Control {...rest} className={cn(className)} style={sx(style)} />;
+  return <SliderPrimitive.Control {...sliderControl(props)} />;
 };
 
 /* -------------------------------------------------------------------------------------------------
@@ -37,9 +35,7 @@ interface SliderTrackProps
 }
 
 const SliderTrack = (props: SliderTrackProps) => {
-  const [cn, sx] = sliderTrack();
-  const { className, style, ...rest } = props;
-  return <SliderPrimitive.Track {...rest} className={cn(className)} style={sx(style)} />;
+  return <SliderPrimitive.Track {...sliderTrack(props)} />;
 };
 
 /* -------------------------------------------------------------------------------------------------
@@ -52,9 +48,7 @@ interface SliderIndicatorProps
 }
 
 const SliderIndicator = (props: SliderIndicatorProps) => {
-  const [cn, sx] = sliderIndicator();
-  const { className, style, ...rest } = props;
-  return <SliderPrimitive.Indicator {...rest} className={cn(className)} style={sx(style)} />;
+  return <SliderPrimitive.Indicator {...sliderIndicator(props)} />;
 };
 
 /* -------------------------------------------------------------------------------------------------
@@ -67,9 +61,7 @@ interface SliderThumbProps
 }
 
 const SliderThumb = (props: SliderThumbProps) => {
-  const [cn, sx] = sliderThumb();
-  const { className, style, ...rest } = props;
-  return <SliderPrimitive.Thumb {...rest} className={cn(className)} style={sx(style)} />;
+  return <SliderPrimitive.Thumb {...sliderThumb(props)} />;
 };
 
 /* ---------------------------------------------------------------------------------------------- */

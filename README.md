@@ -175,6 +175,8 @@ Add the generated CSS file to the `<head>` of your document:
 
 ## Get started
 
+Import `css` from `@tokenami/css`. Spread its return value onto native elements. When upgrading, replace calls that assign the result to `style` and replace the two helpers returned by the old composition API with one props spread. Rebuild your stylesheet with the matching Tokenami CLI or plugin.
+
 ```tsx
 import { css, type Variants, type TokenamiStyle } from '@tokenami/css';
 
@@ -183,8 +185,7 @@ type ButtonElementProps = TokenamiStyle<React.ComponentProps<'button'>>;
 interface ButtonProps extends ButtonElementProps, ButtonVariants {}
 
 function Button({ size = 'default', ...props }: ButtonProps) {
-  const [cn, sx] = button({ size });
-  return <button {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <button {...button({ size }, props)} />;
 }
 
 const button = css.compose({
@@ -357,7 +358,7 @@ your config.
 You can use one-off inline CSS values anywhere you need to step outside your theme.
 
 ```tsx
-<div style={css({ '--padding': '20px' })} />
+<div {...css({ '--padding': '20px' })} />
 ```
 
 If you want TypeScript to prevent arbitrary values for properties configured in your design system, enable strict mode:
@@ -375,7 +376,11 @@ Keep component defaults, interaction states, and variants together in `css.compo
 
 ### Components
 
-`css.compose` returns a function that provides a class name helper for the extracted styles and a style helper for resolving selected variants and prop overrides.
+`css.compose` extracts static base styles and their values into a shared component class. The returned function merges the generated classes and styles with the caller’s `className` and `style`. It forwards other props, including event handlers, refs and children.
+
+- Without variants, call `button(props)`.
+- With variants, call `button({ size }, props)`. Use `button({}, props)` to forward props without selecting a variant.
+- When there are no props to forward, call `button()` or `button({ size })`.
 
 Here's a basic example:
 
@@ -387,8 +392,7 @@ const button = css.compose({
 });
 
 function Button(props) {
-  const [cn, sx] = button();
-  return <button {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <button {...button(props)} />;
 }
 ```
 
@@ -432,8 +436,7 @@ Use multiple variants together:
 
 ```tsx
 function Card({ color = 'blue', size = 'small', emphasised = false, ...props }) {
-  const [cn, sx] = card({ color, size, emphasised });
-  return <div {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <div {...card({ color, size, emphasised }, props)} />;
 }
 ```
 
@@ -445,7 +448,7 @@ For components whose props use [TokenamiStyle](#user-content-tokenamistyle), pas
 <Button style={{ '--margin-left': 'auto', '--padding-inline': 6 }}>Save playlist</Button>
 ```
 
-The component passes `props.style` to the style function returned by `compose`, which processes the Tokenami properties and resolves them against the component styles. The caller does not need to wrap them in `css`. Use variants for recurring choices such as size or appearance, and the `style` prop for callsite-specific adjustments.
+The composed function applies `props.style` after the base styles and selected variants. Pass the override object directly. Use variants for recurring choices such as size or appearance, and the `style` prop for callsite-specific adjustments.
 
 #### Extending styles
 
@@ -453,7 +456,7 @@ Use `includes` to combine component style definitions and reusable `css` utiliti
 
 ```tsx
 // Reusable focus utility
-const focusable = css({
+const focusable = css.style({
   '--focus_outline': 'var(--line_ring)',
   '--outline-offset': 'var(--offset_ring)',
 });
@@ -471,8 +474,7 @@ const tomatoButton = css.compose({
 });
 
 function TomatoButton(props) {
-  const [cn, sx] = tomatoButton();
-  return <button {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <button {...tomatoButton(props)} />;
 }
 ```
 
@@ -480,7 +482,7 @@ Included component definitions contribute their extracted classes. The non-confl
 
 ```html
 <button
-  class="tk-button tk-tomato-button"
+  class="tk-tomato-button tk-button tk-focusable"
   style="--focus_outline: var(--line_ring); --outline-offset: var(--offset_ring); --background: tomato;"
 >
   click me
@@ -489,11 +491,11 @@ Included component definitions contribute their extracted classes. The non-confl
 
 ### One-off styles
 
-Use `css` for one-off styles on native elements, such as layout, spacing, or appearance specific to a callsite.
+`css()` returns `{ className, style }` in React. The class activates rules for the property set, and the inline custom properties supply the values. Changing a value reuses the same class. The class key is omitted when no class is needed.
 
 ```tsx
 <div
-  style={css({
+  {...css({
     '--display': 'flex',
     '--align-items': 'center',
     '--justify-content': 'flex-end',
@@ -508,6 +510,15 @@ Use `css` for one-off styles on native elements, such as layout, spacing, or app
 
 For components whose props use [TokenamiStyle](#user-content-tokenamistyle), pass overrides directly through `style`. See [component overrides](#user-content-overrides).
 
+Pass styles as separate arguments. Later arguments override earlier ones. Keep property names literal so the scanner can find them. Avoid computed keys and object spreads inside style objects.
+
+```tsx
+const layout = { '--display': 'grid', '--gap': 2 } as const;
+<div {...css(layout, { '--gap': 4 })} />
+```
+
+Use `css.style(...styles)` when you need a reusable style object for `includes` or a Tokenami component’s `style` prop. Spread the full result of `css()` on native elements so they receive the generated classes too.
+
 ### createCss
 
 Configure `css` and `css.compose` using `createCss` when your Tokenami config changes how properties are parsed, e.g. [property aliases](#user-content-property-aliases).
@@ -520,7 +531,13 @@ import config from '../.tokenami/tokenami.config';
 export const css = createCss(config);
 ```
 
-This ensures runtime styles are transformed the same way as your generated stylesheet.
+For frameworks that use `class`, set `classProp` on the helper. Both `css()` and composed functions then return `{ class, style }`.
+
+```ts
+export const css = createCss(config, { classProp: 'class' });
+```
+
+Utility rules for inherited properties such as `color` and `font-size` use `[style]`. Other utilities use generated classes. A call that only sets inherited properties can therefore return just `style`.
 
 `escapeSpecialChars` defaults to `true`. With Vite, disable it to avoid double-escaping property names, which prevents inline styles from matching the generated stylesheet:
 
@@ -598,7 +615,7 @@ Use them by adding the breakpoint name before any property:
 
 ```tsx
 <div
-  style={css({
+  {...css({
     '--padding': 2, // Base padding
     '--md_padding': 4, // Padding at medium breakpoint
     '--lg_padding': 6, // Padding at large breakpoint
@@ -664,8 +681,7 @@ const previewButton = css.compose({
 });
 
 function PreviewButton(props) {
-  const [cn, sx] = previewButton();
-  return <button {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <button {...previewButton(props)} />;
 }
 
 <div className="parent">
@@ -730,7 +746,7 @@ Aliases change how Tokenami properties map to CSS properties, so use [createCss]
 Use aliases the same way as any other Tokenami property:
 
 ```tsx
-<div style={css({ '--p': 4, '--px': 2, '--size': '100%' })} />
+<div {...css({ '--p': 4, '--px': 2, '--size': '100%' })} />
 ```
 
 ### Theming properties
@@ -763,7 +779,7 @@ With this configuration, passing `--padding: 4` would use the `grid` mapping to 
 
 ```tsx
 <div
-  style={css({
+  {...css({
     '--width': 'var(--container_half)', // Works ✅
     '--content': 'var(--pet_cat)', // Works ✅
     '--content': 'var(--container_half)', // Error ❌
@@ -807,8 +823,7 @@ const banner = css.compose({
 });
 
 function Banner(props) {
-  const [cn, sx] = banner();
-  return <div {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <div {...banner(props)} />;
 }
 ```
 
@@ -845,8 +860,7 @@ interface ButtonProps extends TokenamiStyle<React.ComponentProps<'button'>> {}
 const button = css.compose({ '--padding': 4 });
 
 function Button(props: ButtonProps) {
-  const [cn, sx] = button();
-  return <button {...props} className={cn(props.className)} style={sx(props.style)} />;
+  return <button {...button(props)} />;
 }
 ```
 

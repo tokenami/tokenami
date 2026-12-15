@@ -120,8 +120,6 @@ function run() {
     .option('-c, --config [path]', 'Path to a custom config file')
     .option('-o, --output [path]', 'Output file', { default: 'public/tokenami.css' })
     .option('-w, --watch', 'Watch for changes and rebuild as needed')
-    .option('--props', 'Emit hashed classes for @tokenami/css/props')
-    .option('--hybrid', 'Use classes for non-inherited properties and [style] for inherited ones')
     .option('--minify', 'Minify CSS output')
     .action(async (_, flags) => {
       const startTime = startTimer();
@@ -137,12 +135,9 @@ function run() {
 
       async function regenerateStylesheet(file?: string) {
         const generateTime = startTimer();
-        const tokens = await findUsedTokens(cwd, config, {
-          props: Boolean(flags.props || flags.hybrid),
-        });
+        const tokens = await findUsedTokens(cwd, config);
         generateStyles({
           tokens,
-          hybrid: flags.hybrid,
           cwd,
           out: flags.output,
           config,

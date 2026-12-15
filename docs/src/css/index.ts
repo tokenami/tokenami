@@ -1,5 +1,5 @@
-import { createCss } from '@tokenami/css/props'
+import { createCss } from '@tokenami/css'
 import { aliases } from '../aliases'
 
-export const css = createCss({ aliases }, { hybrid: true })
-export type { TokenamiStyle, Variants, TokenValue } from '@tokenami/css/props'
+export const css = createCss({ aliases })
+export type { TokenamiStyle, Variants, TokenValue } from '@tokenami/css'

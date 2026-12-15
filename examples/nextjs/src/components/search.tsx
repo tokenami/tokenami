@@ -7,10 +7,8 @@ import { Icon } from '@/components/icon';
  * -----------------------------------------------------------------------------------------------*/
 
 const Search = (props: TokenamiStyle<React.ComponentProps<'input'>>) => {
-  const [formCn, formSx] = searchForm();
-  const [inputCn, inputSx] = searchInput();
   return (
-    <form className={formCn('group')} style={formSx()}>
+    <form {...searchForm({ className: 'group' })}>
       <Icon
         name="search-line"
         size="lg"
@@ -21,12 +19,7 @@ const Search = (props: TokenamiStyle<React.ComponentProps<'input'>>) => {
           '--group-hover_color': 'var(--color_current)',
         }}
       />
-      <input
-        placeholder="What do you want to play?"
-        {...props}
-        className={inputCn(props.className)}
-        style={inputSx(props.style)}
-      />
+      <input placeholder="What do you want to play?" {...searchInput(props)} />
     </form>
   );
 };

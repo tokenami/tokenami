@@ -231,7 +231,7 @@
     --weight_medium: 500;
   }
 
-  :root, :root :where([style], .tk-1c5dgkz, [style*="selection_"], [style] > p, [style] p, [style] .card, .tk-erz9s7, .tk-rychtn) {
+  :root, :root :where([style], .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn) {
     --gradient_to-b: linear-gradient(to bottom in var(--_color-space, srgb), var(--_gradient-from) var(--_gradient-from-stop, ), var(---via, var(--_gradient-to) var(--_gradient-to-stop, )));
     ---via: var(--_gradient-via) var(--_gradient-via-stop, ), var(--_gradient-to);
     --text_base: var(--font-stretch) var(--font-style) var(--font-variant) var(--font-weight) 1rem / 1.5rem var(--font-family);
@@ -335,357 +335,292 @@
       --color_white: color(display-p3 1 1 1);
     }
   }
+}
 
-  * {
-    --background-color: initial;
-    --\{\&\;focus\;hover\}_background-color: initial;
-    --\{\&\;focus\;hover\}: initial;
-    --_aoiy32: initial;
-    --hover_background-color: initial;
-    --hover: initial;
-    --_1gqxh9p: initial;
-    --selection_background-color: initial;
-    --selection: initial;
-    --_9t0pqg: initial;
-    --child-p: initial;
-    --_163r6xx: initial;
-    --prose-p: initial;
-    --_nf2ooy: initial;
-    --prose-card: initial;
-    --_134znwc: initial;
-    --border-block-end: initial;
-    --border-block-color: initial;
-    --border-inline-color: initial;
-    --border-radius: initial;
-    --md_border-radius: initial;
-    --md: initial;
-    --_1u7yt41: initial;
-    --_d4svsr: initial;
-    --inline-size: initial;
-    --md_inline-size: initial;
-    --_1imu60m: initial;
-    --block-size: initial;
-    --md_block-size: initial;
-    --_qqcymk: initial;
-    --transition: initial;
-    --hover_animation: initial;
-    --_xgpg9b: initial;
-    --_ez0gpl: initial;
-    --_xksefa: initial;
-    --min-height: initial;
-    --background-size: initial;
-    --background-image: initial;
-    --background-position-x: initial;
-    --background-position-y: initial;
-    --display: initial;
-    --md_display: initial;
-    --_1loixh8: initial;
-    --flex-direction: initial;
-    --align-items: initial;
-    --justify-content: initial;
-    --padding-inline: initial;
-    --_1wrhsdd: initial;
-    --position: initial;
-    --before_position: initial;
-    --before: initial;
-    --_nej54n: initial;
-    --z-index: initial;
-    --before_z-index: initial;
-    --_1f713oa: initial;
-    --padding: initial;
-    --md_padding: initial;
-    --_1432d1p: initial;
-    --margin: initial;
-    --after_content: initial;
-    --after: initial;
-    --_d9agn9: initial;
-    --before_content: initial;
-    --_16uwti7: initial;
-    --md_after_content: initial;
-    --md_after: initial;
-    --_1swegf4: initial;
-    --before_inset: initial;
-    --_1vokwbf: initial;
-    --background: initial;
-    --before_background: initial;
-    --_rt68g4: initial;
-    --before_gradient-from: initial;
-    --_blthfh: initial;
-    --before_gradient-to: initial;
-    --_jkmljo: initial;
-    --_18hd4n5: initial;
-    --overflow: initial;
-    --padding-block: initial;
-    --justify-items: initial;
-    --padding-block-start: initial;
-    --xxl: initial;
-    --_axuivf: initial;
-    --margin-block-end: initial;
-    --margin-inline: initial;
-    --margin-inline-start: initial;
-    --border: initial;
-    --margin-block: initial;
-    --border-start-start-radius: initial;
-    --border-start-end-radius: initial;
-    --margin-block-start: initial;
-    --border-block-width: initial;
-    --border-inline-width: initial;
-    --object-fit: initial;
-  }
-
-  [style]:focus:hover, .tk-1c5dgkz:focus:hover {
-    --\{\&\;focus\;hover\}: ;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    [style]:not(:disabled):hover, .tk-1c5dgkz:not(:disabled):hover {
-      --hover: ;
+@layer tk {
+  @layer l0 {
+    [style], .tk-1c5dgkz {
+      color: var(--color, revert-layer);
     }
-  }
 
-  [style*="selection_"] {
-    --selection: ;
-  }
+    .tk-8mlswb, .tk-199wmyy, .tk-eyw4ft, .tk-1c5dgkz {
+      border-radius: var(--border-radius, revert-layer);
+    }
 
-  [style] > p {
-    --child-p: ;
-  }
+    .tk-199wmyy, .tk-1c5dgkz {
+      transition: var(--transition, revert-layer);
+    }
 
-  [style] p {
-    --prose-p: ;
-  }
+    .tk-24lm5h {
+      min-height: var(--min-height, revert-layer);
+    }
 
-  [style] .card {
-    --prose-card: ;
-  }
+    .tk-24lm5h, .tk-8mlswb {
+      display: var(--display, revert-layer);
+    }
 
-  @media (width >= 48rem) {
+    .tk-1o93bte {
+      position: var(--position, revert-layer);
+      z-index: var(--z-index, revert-layer);
+    }
+
+    .tk-1o93bte, .tk-1qltlqr, .tk-ra48l {
+      padding: var(--padding, revert-layer);
+    }
+
+    .tk-1o93bte, .tk-8mlswb, .tk-15xc18v, .tk-ptvrd0, .tk-yxp217 {
+      margin: var(--margin, revert-layer);
+    }
+
+    .tk-j8yic3, .tk-1hcc140 {
+      background: var(--background, revert-layer);
+    }
+
     [style] {
-      --md: ;
-      --md_after: ;
+      text-align: var(--text-align, revert-layer);
+    }
+
+    .tk-8mlswb {
+      overflow: var(--overflow, revert-layer);
+    }
+
+    .tk-1qltlqr, .tk-199wmyy, .tk-erz9s7 {
+      border: var(--border, revert-layer);
+    }
+
+    .tk-rychtn {
+      object-fit: var(--object-fit, revert-layer);
     }
   }
 
-  [style] {
-    --before: ;
-    --after: ;
-  }
-
-  @media (width >= 96rem) {
+  @layer l1 {
     [style] {
-      --xxl: ;
+      font-family: var(--font-family, revert-layer);
+      font-weight: var(--font-weight, revert-layer);
+    }
+
+    .tk-24lm5h, .tk-8mlswb, .tk-w5d9w9, .tk-yxp217, .tk-okvn62, .tk-x1327b, .tk-ra48l, .tk-199wmyy, .tk-1c5dgkz {
+      background-color: var(--background-color, revert-layer);
+    }
+
+    .tk-24lm5h {
+      background-size: var(--background-size, revert-layer);
+      background-image: var(--background-image, revert-layer);
+      flex-direction: var(--flex-direction, revert-layer);
+      align-items: var(--align-items, revert-layer);
+      justify-content: var(--justify-content, revert-layer);
+    }
+
+    .tk-8mlswb {
+      justify-items: var(--justify-items, revert-layer);
+    }
+
+    [style] {
+      line-height: var(--line-height, revert-layer);
+      font-size: var(--font-size, revert-layer);
+    }
+
+    .tk-199wmyy {
+      border-start-start-radius: var(--border-start-start-radius, revert-layer);
+      border-start-end-radius: var(--border-start-end-radius, revert-layer);
     }
   }
-}
 
-@layer tk1 {
-  [style] {
-    font: var(--font, revert-layer);
-    min-height: var(--min-height, revert-layer);
-    display: var(--display, revert-layer);
-    position: var(--position, revert-layer);
-    z-index: var(--z-index, revert-layer);
-    padding: var(--padding, revert-layer);
-    margin: var(--margin, revert-layer);
-    background: var(--background, revert-layer);
-    text-align: var(--text-align, revert-layer);
-    overflow: var(--overflow, revert-layer);
+  @layer l2 {
+    .tk-24lm5h {
+      background-position-x: var(--background-position-x, revert-layer);
+      background-position-y: var(--background-position-y, revert-layer);
+    }
   }
 
-  .tk-1c5dgkz, [style] {
-    border-radius: var(--border-radius, revert-layer);
-    transition: var(--transition, revert-layer);
-    color: var(--color, revert-layer);
+  @layer l3 {
+    .tk-199wmyy, .tk-j8yic3, .tk-1hcc140, .tk-eyw4ft, .tk-1c5dgkz {
+      inline-size: var(--inline-size, revert-layer);
+    }
+
+    .tk-199wmyy, .tk-eyw4ft, .tk-1c5dgkz {
+      block-size: var(--block-size, revert-layer);
+    }
   }
 
-  .tk-erz9s7, [style] {
-    border: var(--border, revert-layer);
+  @layer l4 {
+    .tk-8mlswb {
+      padding-inline: var(--padding-inline, revert-layer);
+      padding-block: var(--padding-block, revert-layer);
+    }
+
+    .tk-okvn62 {
+      margin-inline: var(--margin-inline, revert-layer);
+    }
+
+    .tk-kir6lc {
+      margin-block: var(--margin-block, revert-layer);
+    }
   }
 
-  .tk-rychtn, [style] {
-    object-fit: var(--object-fit, revert-layer);
-  }
-}
+  @layer l5 {
+    .tk-199wmyy, .tk-1c5dgkz {
+      border-block-end: var(--border-block-end, revert-layer);
+    }
 
-@layer tk2 {
-  [style] {
-    font-family: var(--font-family, revert-layer);
-    font-stretch: var(--font-stretch, revert-layer);
-    font-style: var(--font-style, revert-layer);
-    font-variant: var(--font-variant, revert-layer);
-    font-weight: var(--font-weight, revert-layer);
-    background-size: var(--background-size, revert-layer);
-    background-image: var(--background-image, revert-layer);
-    flex-direction: var(--flex-direction, revert-layer);
-    align-items: var(--align-items, revert-layer);
-    justify-content: var(--justify-content, revert-layer);
-    justify-items: var(--justify-items, revert-layer);
-    line-height: var(--line-height, revert-layer);
-    font-size: var(--font-size, revert-layer);
-    border-start-start-radius: var(--border-start-start-radius, revert-layer);
-    border-start-end-radius: var(--border-start-end-radius, revert-layer);
+    .tk-t8rh8e {
+      padding-block-start: var(--padding-block-start, revert-layer);
+    }
+
+    .tk-ptvrd0, .tk-1qltlqr {
+      margin-block-end: var(--margin-block-end, revert-layer);
+    }
+
+    .tk-x1327b {
+      margin-inline-start: var(--margin-inline-start, revert-layer);
+    }
+
+    .tk-j8yic3 {
+      margin-block-start: var(--margin-block-start, revert-layer);
+    }
   }
 
-  .tk-1c5dgkz, [style] {
-    background-color: var(--background-color, revert-layer);
-  }
-}
+  @layer l6 {
+    .tk-1exwlf, .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn {
+      border-block-color: var(--border-block-color, revert-layer);
+      border-inline-color: var(--border-inline-color, revert-layer);
+    }
 
-@layer tk3 {
-  [style] {
-    background-position-x: var(--background-position-x, revert-layer);
-    background-position-y: var(--background-position-y, revert-layer);
-  }
-}
-
-@layer tkl1 {
-  .tk-1c5dgkz, [style] {
-    inline-size: var(--inline-size, revert-layer);
-    block-size: var(--block-size, revert-layer);
-  }
-}
-
-@layer tkl2 {
-  [style] {
-    padding-inline: var(--padding-inline, revert-layer);
-    padding-block: var(--padding-block, revert-layer);
-    margin-inline: var(--margin-inline, revert-layer);
-    margin-block: var(--margin-block, revert-layer);
-  }
-}
-
-@layer tkl3 {
-  [style] {
-    margin-block-start: var(--margin-block-start, revert-layer);
-    margin-block-end: var(--margin-block-end, revert-layer);
-    margin-inline-start: var(--margin-inline-start, revert-layer);
-    padding-block-start: var(--padding-block-start, revert-layer);
+    .tk-znyicm {
+      border-block-width: var(--border-block-width, revert-layer);
+      border-inline-width: var(--border-inline-width, revert-layer);
+    }
   }
 
-  .tk-1c5dgkz, [style] {
-    border-block-end: var(--border-block-end, revert-layer);
-  }
-}
+  @layer l7 {
+    @media (width >= 48rem) {
+      .tk-rnutca {
+        border-radius: var(--md_border-radius, revert-layer);
+      }
 
-@layer tkl5 {
-  [style] {
-    border-block-width: var(--border-block-width, revert-layer);
-    border-inline-width: var(--border-inline-width, revert-layer);
-  }
+      .tk-8mlswb {
+        display: var(--md_display, revert-layer);
+      }
 
-  .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn, [style] {
-    border-block-color: var(--border-block-color, revert-layer);
-    border-inline-color: var(--border-inline-color, revert-layer);
-  }
-}
+      .tk-8mlswb, .tk-t8rh8e {
+        padding: var(--md_padding, revert-layer);
+      }
 
-@layer tks1 {
-  [style] {
-    --_1u7yt41: var(--md) var(--md_border-radius);
-    color: var(--_ez0gpl, revert-layer);
-    --_ez0gpl: var(--hover) var(--hover_color);
-    display: var(--_1loixh8, revert-layer);
-    --_1loixh8: var(--md) var(--md_display);
-    --_nej54n: var(--before) var(--before_position);
-    --_1f713oa: var(--before) var(--before_z-index);
-    padding: var(--_1432d1p, revert-layer);
-    --_1432d1p: var(--md) var(--md_padding);
-    --_d9agn9: var(--after) var(--after_content);
-    --_16uwti7: var(--before) var(--before_content);
-    --_1swegf4: var(--md_after) var(--md_after_content);
-    --_1vokwbf: var(--before) var(--before_inset);
-    --_rt68g4: var(--before) var(--before_background);
-    --_gradient-from: var(--_blthfh, var(--gradient-from));
-    --_blthfh: var(--before) var(--before_gradient-from);
-    --_gradient-to: var(--_jkmljo, var(--gradient-to));
-    --_jkmljo: var(--before) var(--before_gradient-to);
-    text-align: var(--_18hd4n5, revert-layer);
-    --_18hd4n5: var(--md) var(--md_text-align);
+      [style] {
+        text-align: var(--md_text-align, revert-layer);
+      }
+    }
   }
 
-  .tk-1c5dgkz, [style] {
-    animation: var(--_xgpg9b, revert-layer);
-    --_xgpg9b: var(--hover) var(--hover_animation);
+  @layer l8 {
+    @media (width >= 96rem) {
+      [style] {
+        font-size: var(--xxl_font-size, revert-layer);
+      }
+    }
   }
 
-  [style*="selection_"]::selection {
-    color: var(--_xksefa, revert-layer);
+  @layer l9 {
+    @media (width >= 48rem) {
+      .tk-rnutca {
+        inline-size: var(--md_inline-size, revert-layer);
+        block-size: var(--md_block-size, revert-layer);
+      }
+    }
   }
 
-  [style*="selection_"] {
-    --_xksefa: var(--selection) var(--selection_color);
+  @layer l10 {
+    :is(.tk-199wmyy, .tk-1c5dgkz):where(:focus:hover) {
+      background-color: var(--\{\&\;focus\;hover\}_background-color, revert-layer);
+    }
   }
 
-  [style] > p {
-    --_d4svsr: var(--child-p) var(--child-p_border-radius);
+  @layer l11 {
+    @media (hover: hover) and (pointer: fine) {
+      [style]:where(:not(:disabled):hover) {
+        color: var(--hover_color, revert-layer);
+      }
+
+      :is(.tk-199wmyy, .tk-1c5dgkz):where(:not(:disabled):hover) {
+        animation: var(--hover_animation, revert-layer);
+      }
+    }
   }
 
-  [style], [style] > p {
-    border-radius: var(--_d4svsr, var(--_1u7yt41, revert-layer));
+  @layer l12 {
+    @media (hover: hover) and (pointer: fine) {
+      :is(.tk-199wmyy, .tk-1c5dgkz):where(:not(:disabled):hover) {
+        background-color: var(--hover_background-color, revert-layer);
+      }
+    }
   }
 
-  [style]:before {
-    position: var(--_nej54n, revert-layer);
-    z-index: var(--_1f713oa, revert-layer);
-    content: var(--_16uwti7, revert-layer);
-    inset: var(--_1vokwbf, revert-layer);
-    background: var(--_rt68g4, revert-layer);
+  @layer l13 {
+    .tk-8mlswb:after {
+      content: var(--after_content, revert-layer);
+    }
   }
 
-  [style]:after {
-    content: var(--_1swegf4, var(--_d9agn9, revert-layer));
-  }
-}
-
-@layer tks2 {
-  [style] {
-    font-size: var(--_axuivf, revert-layer);
-    --_axuivf: var(--xxl) var(--xxl_font-size);
-  }
-
-  .tk-1c5dgkz, [style] {
-    --_aoiy32: var(--\{\&\;focus\;hover\}) var(--\{\&\;focus\;hover\}_background-color);
-    --_1gqxh9p: var(--hover) var(--hover_background-color);
+  @layer l14 {
+    .tk-1o93bte:before {
+      position: var(--before_position, revert-layer);
+      z-index: var(--before_z-index, revert-layer);
+      content: var(--before_content, revert-layer);
+      inset: var(--before_inset, revert-layer);
+      background: var(--before_background, revert-layer);
+      --_gradient-from: var(--before_gradient-from, revert-layer);
+      --_gradient-to: var(--before_gradient-to, revert-layer);
+    }
   }
 
-  .tk-1c5dgkz, [style], [style] .card, [style] > p, [style] p {
-    background-color: var(--_134znwc, var(--_nf2ooy, var(--_163r6xx, var(--_1gqxh9p, var(--_aoiy32, revert-layer)))));
+  @layer l15 {
+    [style]::selection {
+      color: var(--selection_color, revert-layer);
+    }
   }
 
-  [style*="selection_"]::selection {
-    background-color: var(--_9t0pqg, revert-layer);
+  @layer l16 {
+    .tk-ptvrd0::selection {
+      background-color: var(--selection_background-color, revert-layer);
+    }
   }
 
-  [style*="selection_"] {
-    --_9t0pqg: var(--selection) var(--selection_background-color);
+  @layer l17 {
+    .tk-24lm5h > :where(p) {
+      border-radius: var(--child-p_border-radius, revert-layer);
+    }
   }
 
-  [style] > p {
-    --_163r6xx: var(--child-p) var(--child-p_background-color);
+  @layer l18 {
+    .tk-24lm5h > :where(p) {
+      background-color: var(--child-p_background-color, revert-layer);
+    }
   }
 
-  [style] p {
-    --_nf2ooy: var(--prose-p) var(--prose-p_background-color);
+  @layer l19 {
+    .tk-24lm5h > :where(p) {
+      padding-inline: var(--child-p_padding-inline, revert-layer);
+    }
   }
 
-  [style] .card {
-    --_134znwc: var(--prose-card) var(--prose-card_background-color);
+  @layer l20 {
+    .tk-kir6lc :where(p) {
+      background-color: var(--prose-p_background-color, revert-layer);
+    }
   }
-}
 
-@layer tksl1 {
-  [style] {
-    inline-size: var(--_1imu60m, revert-layer);
-    --_1imu60m: var(--md) var(--md_inline-size);
-    block-size: var(--_qqcymk, revert-layer);
-    --_qqcymk: var(--md) var(--md_block-size);
+  @layer l21 {
+    .tk-kir6lc :where(.card) {
+      background-color: var(--prose-card_background-color, revert-layer);
+    }
   }
-}
 
-@layer tksl2 {
-  [style] > p {
-    padding-inline: var(--_1wrhsdd, revert-layer);
-    --_1wrhsdd: var(--child-p) var(--child-p_padding-inline);
+  @layer l22 {
+    @media (width >= 48rem) {
+      .tk-8mlswb:after {
+        content: var(--md_after_content, revert-layer);
+      }
+    }
   }
 }
 

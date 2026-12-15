@@ -90,7 +90,7 @@ A powerful feature of this palette is dark mode by default when applying the app
 Use the `--color-space` property to change the colour space for the colours in your application. It defaults to `srgb`.
 
 ```tsx
-<body style={css({ '--color-space': 'oklch' })}></body>
+<body {...css({ '--color-space': 'oklch' })}></body>
 ```
 
 ### Gradients
