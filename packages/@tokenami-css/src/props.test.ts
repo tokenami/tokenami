@@ -78,7 +78,8 @@ it('accepts props directly when no variants are declared', () => {
   const props = { id: 'demo', size: 42, className: 'custom' };
   const button = css.compose({ variants: {} });
   expect(button(props)).toEqual({ ...props, style: {} });
-  expect(button(undefined, props)).toEqual(button(props));
+  expect(button).not.toHaveProperty('style');
+  expectTypeOf<Parameters<typeof button>['length']>().toEqualTypeOf<0 | 1>();
   expectTypeOf(button(props).size).toEqualTypeOf<number>();
   expectTypeOf<Variants<typeof button>>().toEqualTypeOf<{}>();
 });
@@ -157,7 +158,7 @@ it('forwards extracted classes and masks longhands between instances', () => {
   const props = composed({ style: { '--padding': '5px' } as {} });
   expect(props.style).toEqual({ '--padding': '5px', '--padding-left': 'initial' });
   expect(props.className).toContain(generateClassName(defaults));
-  expect(app(button.style())).toEqual(button());
+  expect(app(button().style)).toEqual(button());
 });
 
 it('distinguishes a set from separately scanned inputs and preserves forwarded groups', () => {
@@ -174,7 +175,7 @@ it('distinguishes a set from separately scanned inputs and preserves forwarded g
   const forwarded = css(base, override).style;
   expect(css(forwarded).className).toBe(individual);
   const component = css.compose({});
-  expect(component({}, { style: forwarded }).className).toBe(individual);
+  expect(component({ style: forwarded }).className).toBe(individual);
 });
 
 it('keeps hashes stable across escaping modes and native inline styles', () => {
@@ -319,4 +320,11 @@ it('reuses styles across fresh inline variants and overrides without caching ele
   expect(next.style).toBe(first.style);
   expect(next.id).toBe('next');
   expect(render('changed', 2).style).not.toBe(first.style);
+});
+
+it('does not activate an overridden group just because another group masks its longhand', () => {
+  const css = createCss({});
+  const first = { '--padding-left': '1px', '--display': 'flex' } as {};
+  const last = { '--padding': '3px' } as {};
+  expect(css(first, { '--padding-left': '2px' } as {}, last)).toEqual(css(first, last));
 });

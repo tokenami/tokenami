@@ -54,8 +54,8 @@ it('promotes hits across both generations and retires unused entries', () => {
 
 it('distinguishes private composition data even for empty public outputs', () => {
   const css = createCss({});
-  const a = css.compose({ '--padding-left': 1 }).style();
-  const b = css.compose({ '--margin-left': 1 }).style();
+  const a = css.compose({ '--padding-left': 1 })().style;
+  const b = css.compose({ '--margin-left': 1 })().style;
   const padding = css(a, { '--padding': 2 }).style;
   expect(padding).toHaveProperty('--padding-left', 'initial');
   expect(css(b, { '--padding': 2 }).style).not.toHaveProperty('--padding-left');
@@ -68,10 +68,11 @@ it('supports empty overrides and mutated selections and overrides', () => {
     variants: { active: { true: { '--width': 1 }, false: { '--width': 2 } } },
   });
   const selected = { active: true };
-  const sx = component.style.bind(null, { ...selected });
-  expect(sx(false, undefined, {})).toBe(sx());
+  const sx = (style?: { '--width'?: number } | false) =>
+    component({ active: true }, { style }).style;
+  expect(sx(false)).toBe(sx());
   selected.active = false;
-  expect(component.style(selected)).toEqual(css({ '--width': 2 }).style);
+  expect(component(selected).style).toEqual(css({ '--width': 2 }).style);
   const values = { '--width': 3 };
   const before = sx(values);
   values['--width'] = 4;

@@ -1,7 +1,8 @@
 import type { TokenamiProperties } from 'tokenami';
 import * as Tokenami from '@tokenami/config';
 
-let _TOKENAMI_CSS = Symbol.for('@tokenami/css');
+const runtimeKey = Symbol.for('@tokenami/css.runtime');
+const cacheLimit = 750;
 
 // return type purposfully isn't `TokenamiProperties` bcos frameworks limit the `style`
 // types to `CSS.PropertiesHyphen` or `CSS.Properties` which doesn't include `--custom-properties`
@@ -19,7 +20,6 @@ type ParsedProperty = [
   overrides: Tokenami.TokenProperty[]
 ];
 
-type StyleInput = TokenamiOverride | (() => TokenamiCSS);
 /* -------------------------------------------------------------------------------------------------
  * createCss
  * -----------------------------------------------------------------------------------------------*/
@@ -37,141 +37,12 @@ type CreateCssOptions = {
 };
 
 type RuntimeConfig = Pick<Tokenami.Config, 'aliases'> & CreateCssOptions;
-const runtime: RuntimeConfig = ((globalThis as any)[_TOKENAMI_CSS] ??= {
-  escapeSpecialChars: true,
-});
-
-// Share parsed keys across instances, keeping the internal format local to this package version.
-let aliases: RuntimeConfig['aliases'];
-let escapeSpecialChars: boolean | undefined;
-const propertyCache = new Map<string, ParsedProperty[] | null>();
-let revision = 0;
-
-// The app supplies the final alias map. Importing another copy of the package
-// calls createCss({}) and must preserve both settings.
-function createResolver(config: Pick<Tokenami.Config, 'aliases'>, options?: CreateCssOptions) {
-  const { composedStyles, cache } = groupsRuntime;
-  if ('aliases' in config) runtime.aliases = config.aliases;
-  runtime.escapeSpecialChars = options?.escapeSpecialChars ?? runtime.escapeSpecialChars;
-
-  // Keep two generations like createLRUCache. A previous-generation hit is promoted
-  // by reference. Reads must never grow the old tree.
-  function memoizeStyles(base?: StyleInput[]) {
-    let cachedRevision: number;
-    let root: CacheNode<TokenamiCSS> | undefined;
-    let previous: CacheNode<TokenamiCSS> | undefined;
-    let size: number;
-    let seed: TokenamiCSS | undefined;
-
-    return (...styles: TokenamiOverride[]) => {
-      // Older copies can change escaping directly, without updating a shared revision.
-      if (aliases !== runtime.aliases || escapeSpecialChars !== runtime.escapeSpecialChars) {
-        aliases = runtime.aliases;
-        escapeSpecialChars = runtime.escapeSpecialChars;
-        propertyCache.clear();
-        revision++;
-      }
-      if (cachedRevision !== revision) {
-        cachedRevision = revision;
-        root = previous = undefined;
-        size = 0;
-        if (base) seed = flatten(base);
-      }
-      if (seed && !styles.length) return seed;
-      root ??= new CacheNode();
-      let node = lookup(root, styles, true);
-      if (seed && node === root) return seed;
-      if (!node.result) {
-        let result = (previous && lookup(previous, styles, false).result) || flatten(styles, seed);
-        if (size === 750) {
-          previous = root;
-          root = new CacheNode();
-          node = lookup(root, styles, true);
-          size = 0;
-        }
-        size++;
-        node.result = result;
-      }
-      return node.result;
-    };
-  }
-
-  function lookup(node: CacheNode<TokenamiCSS>, styles: TokenamiOverride[], write: boolean) {
-    const root = node;
-    for (let style of styles) {
-      if (!style) continue;
-      // A merged object and two independent sets can have the same flat key/value sequence.
-      const groups = cache.get(style)?.sets;
-      if (groups || node !== root) node = node.step(_TOKENAMI_CSS, groups, write);
-      let composed = composedStyles.get(style);
-      // Only private, copy-on-write metadata has stable identity. Always read the
-      // public styles, even when callers pass the same object again.
-      if (composed) node = node.step(_TOKENAMI_CSS, composed, write);
-      node = node.walk(style, write);
-    }
-    return node;
-  }
-
-  function flatten(styles: StyleInput[], seed?: TokenamiCSS): TokenamiCSS {
-    let result: TokenamiCSSResult = { ...seed };
-    let seedComposed = seed && composedStyles.get(seed);
-    let composed = seedComposed;
-    // A shorthand cannot override anything before the first token is written.
-    let first = !seed;
-
-    function apply(style: TokenamiCSSResult, source?: TokenamiCSSResult) {
-      for (let key in style) {
-        let value = style[key];
-        let properties = getProperties(key);
-        if (!properties) {
-          result[key] = value;
-          continue;
-        }
-        for (let [property, baseProperty, overrides] of properties) {
-          if (!first) {
-            for (let longhand of overrides) {
-              if (composed?.[longhand] !== undefined) result[longhand] = 'initial';
-              else if (longhand in result) delete result[longhand];
-            }
-          }
-          first = false;
-          if (
-            (source === style || source?.[key] !== undefined) &&
-            composed?.[property] === undefined
-          ) {
-            composed![property] = value;
-          } else {
-            result[property] = Tokenami.parseValue(value, baseProperty);
-          }
-        }
-      }
-    }
-
-    for (let style of styles) {
-      if (!style) continue;
-      if (typeof style === 'function') style = style();
-      let composeStyle = composedStyles.get(style);
-
-      if (composeStyle) {
-        if (composed === seedComposed) composed = { ...composed };
-        apply(composeStyle, composeStyle);
-      }
-      apply(style, composeStyle);
-    }
-
-    if (composed) composedStyles.set(result, composed);
-    return result as TokenamiCSS;
-  }
-
-  return memoizeStyles;
-}
-
 /* -------------------------------------------------------------------------------------------------
  * getProperties
  * -----------------------------------------------------------------------------------------------*/
 
 function getProperties(key: string): ParsedProperty[] | null {
-  let cached = propertyCache.get(key);
+  let cached = runtime.properties.get(key);
   if (cached !== undefined) return cached;
 
   let properties: ParsedProperty[] | null = null;
@@ -190,7 +61,7 @@ function getProperties(key: string): ParsedProperty[] | null {
       return [property, base, overrides];
     });
   }
-  propertyCache.set(key, properties);
+  runtime.properties.set(key, properties);
   return properties;
 }
 
@@ -262,11 +133,10 @@ type ComposedProps<P, K extends ClassProp> = P extends unknown
   ? Omit<P, K | 'style'> & Pick<Props, K | 'style'>
   : never;
 type ComponentArgs<T, P> = keyof T extends never
-  ? [props?: P] | [variants: Record<string, never> | undefined, props: P]
+  ? [props?: P]
   : [variants?: Selection<T>, props?: P];
 type Composition<T, K extends ClassProp> = {
   <P extends object = {}>(...args: ComponentArgs<T, P & ForwardedProps<K>>): ComposedProps<P, K>;
-  style(variants?: Selection<T>, ...overrides: TokenamiOverride[]): TokenamiCSS;
 };
 type Input<T> = TokenamiProperties & {
   includes?: (Composition<any, ClassProp> | Composition<unknown, ClassProp> | Props)[];
@@ -279,83 +149,192 @@ export type { TokenamiCSS };
 type PropertySet = { id: string; keys?: string[] };
 
 // Design system and app copies must agree on how to identify forwarded groups.
-type Entry = { props: Props; sets: PropertySet[] };
-type PropsRuntime = {
-  cache: WeakMap<object, Entry>;
-  composedStyles: WeakMap<object, Record<string, unknown>>;
+type Entry = {
+  props: Props;
+  sets: PropertySet[];
+  composed?: TokenamiCSSResult;
+  sources?: TokenamiOverride[];
 };
-const groupsRuntime: PropsRuntime = ((globalThis as any)[Symbol.for('@tokenami/css.groups')] ??= {
+type Runtime = RuntimeConfig & {
+  properties: Map<string, ParsedProperty[] | null>;
+  shapes: CacheNode<PropertySet | null>;
+  count: number;
+  cache: WeakMap<object, Entry>;
+  components: WeakMap<object, (selected?: {}) => Props>;
+};
+
+// One config and forwarding protocol across copies in the app and design system.
+const runtime: Runtime = ((globalThis as any)[runtimeKey] ??= {
+  escapeSpecialChars: true,
+  properties: new Map(),
+  shapes: new CacheNode(),
+  count: 0,
   cache: new WeakMap(),
-  composedStyles: new WeakMap(),
+  components: new WeakMap(),
 });
+const { cache, components } = runtime;
+
+function resetShapes() {
+  runtime.shapes = new CacheNode();
+  runtime.count = 0;
+}
+
+// Values can change on every render while the property names stay the same.
+function propertySet(input: TokenamiCSSResult): PropertySet | null {
+  let node = runtime.shapes;
+  for (const key in input) node = node.step(key, undefined, true);
+  if (node.result !== undefined) return node.result;
+  if (++runtime.count === cacheLimit) resetShapes();
+  const names = new Set<string>();
+  for (const key in input) {
+    for (const [property, base] of getProperties(key) ?? []) {
+      if (!Tokenami.inheritedProperties.has(base.slice(2))) names.add(property);
+    }
+  }
+  const keys = [...names];
+  return (node.result = keys.length
+    ? { id: Tokenami.propertySetClass(Tokenami.propertySetKey(keys)), keys }
+    : null);
+}
 
 export function createCss<K extends ClassProp = 'className'>(
   config: Pick<Tokenami.Config, 'aliases'>,
   options?: Options<K>
 ) {
-  const memoizeStyles = createResolver(config, options);
-  const resolve = memoizeStyles();
   const classProp = options?.classProp ?? 'className';
+  const aliases = 'aliases' in config ? config.aliases : runtime.aliases;
+  const escape = options?.escapeSpecialChars ?? runtime.escapeSpecialChars;
+  if (aliases !== runtime.aliases || escape !== runtime.escapeSpecialChars) {
+    runtime.aliases = aliases;
+    runtime.escapeSpecialChars = escape;
+    // Replacing the map invalidates cached styles and selections in every copy.
+    runtime.properties = new Map();
+    resetShapes();
+  }
 
-  function project(
-    result: TokenamiCSS,
-    inputs: StyleInput[],
-    overrides?: TokenamiOverride[],
-    component?: PropertySet
-  ): Props {
-    const { cache } = groupsRuntime;
-    const cached = cache.get(result);
-    if (cached) return cached.props;
+  // Keep two generations like createLRUCache. A previous-generation hit is promoted
+  // by reference. Reads must never grow the old tree.
+  function memoizeStyles(base?: Entry) {
+    let properties = runtime.properties;
+    let root = new CacheNode<Props>();
+    let previous: CacheNode<Props> | undefined;
+    let size = 0;
 
-    const sets: PropertySet[] = component ? [component] : [];
-    for (let input of overrides?.length ? inputs.concat(overrides) : inputs) {
-      if (!input) continue;
-      if (typeof input === 'function') input = input();
-      // Preserve the original groups when a component forwards a resolved style object.
-      const forwarded = cache.get(input);
-      if (forwarded) {
-        sets.push(...forwarded.sets);
-        continue;
+    return (...styles: TokenamiOverride[]): Pick<Props, K | 'style'> => {
+      if (properties !== runtime.properties) {
+        properties = runtime.properties;
+        root = new CacheNode();
+        previous = undefined;
+        size = 0;
       }
-      const names = new Set<string>();
-      for (const key in input) {
-        const properties = getProperties(key);
-        if (!properties) continue;
-        for (const [property, base] of properties) {
-          if (Tokenami.inheritedProperties.has(base.slice(2))) continue;
-          names.add(property);
+      if (base && !styles.length) return base.props;
+      let node = lookup(root, styles, true);
+      if (base && node === root) return base.props;
+      if (!node.result) {
+        const result =
+          (previous && lookup(previous, styles, false).result) || resolve(styles, base).props;
+        if (size === cacheLimit) {
+          previous = root;
+          root = new CacheNode();
+          node = lookup(root, styles, true);
+          size = 0;
+        }
+        size++;
+        node.result = result;
+      }
+      return node.result;
+    };
+  }
+
+  function lookup(node: CacheNode<Props>, styles: TokenamiOverride[], write: boolean) {
+    const root = node;
+    for (let style of styles) {
+      if (!style) continue;
+      // A merged object and two independent sets can have the same flat key/value sequence.
+      const forwarded = cache.get(style);
+      if (forwarded || node !== root) node = node.step(runtimeKey, forwarded, write);
+      // Still read public keys and values on every call, including fresh inline objects.
+      node = node.walk(style, write);
+    }
+    return node;
+  }
+
+  function resolve(styles: TokenamiOverride[], seed?: Entry, component?: PropertySet[]): Entry {
+    const sets = seed ? seed.sets.slice() : component ?? [];
+    const result: TokenamiCSSResult = { ...seed?.props.style };
+    let composed = seed?.composed;
+
+    function apply(style: TokenamiCSSResult, source?: TokenamiCSSResult) {
+      for (let key in style) {
+        let value = style[key];
+        let properties = getProperties(key);
+        if (!properties) {
+          result[key] = value;
+          continue;
+        }
+        for (let [property, baseProperty, overrides] of properties) {
+          for (let longhand of overrides) {
+            if (composed?.[longhand] !== undefined) result[longhand] = 'initial';
+            else if (longhand in result) delete result[longhand];
+          }
+          if (
+            (source === style || source?.[key] !== undefined) &&
+            composed?.[property] === undefined
+          ) {
+            composed![property] = value;
+          } else {
+            result[property] = Tokenami.parseValue(value, baseProperty);
+          }
         }
       }
-      if (!names.size) continue;
-      const keys = [...names];
-      sets.push({ id: Tokenami.propertySetClass(Tokenami.propertySetKey(keys)), keys });
+    }
+
+    for (const style of styles) {
+      if (!style) continue;
+      const forwarded = cache.get(style);
+      if (forwarded) sets.push(...forwarded.sets);
+      else {
+        const set = propertySet(style);
+        if (set) sets.push(set);
+      }
+      const defaults = forwarded?.composed;
+      if (defaults) {
+        if (composed === seed?.composed) composed = { ...composed };
+        apply(defaults, defaults);
+      }
+      apply(style, defaults);
     }
 
     const ids = new Set<string>();
-    const values: Record<string, unknown> = result;
-    let style = values;
+    // Keep masks separate so they cannot activate later groups sharing a longhand.
+    let output = result;
     for (const { id, keys } of sets) {
-      if (keys && !keys.some((key) => values[key] != null && values[key] !== '')) continue;
+      if (keys && !keys.some((key) => result[key] != null && result[key] !== '')) continue;
       ids.add(id);
       if (!keys) continue;
       for (const key of keys) {
         // Prevent a removed longhand from inheriting an ancestor's variable.
-        if (values[key] == null || values[key] === '') {
-          if (style === values) style = { ...values };
-          style[key] = 'initial';
+        if (result[key] == null || result[key] === '') {
+          if (output === result) output = { ...result };
+          output[key] = 'initial';
         }
       }
     }
-    const props: Props = { style: style as TokenamiCSS };
+    const props: Props = { style: output as TokenamiCSS };
     if (ids.size) props[classProp] = [...ids].join(' ');
-    const entry = { props, sets };
-    cache.set(result, entry);
-    if (style !== values) cache.set(style, entry);
-    return props;
+    const entry: Entry = { props, sets, composed };
+    // Utilities used by includes must be replayable after an app config change.
+    if (!seed && !component)
+      entry.sources = styles.map((input) => (input && !cache.has(input) ? { ...input } : input));
+    cache.set(output, entry);
+    return entry;
   }
 
-  function css(...styles: TokenamiOverride[]): Pick<Props, K | 'style'> {
-    return project(resolve(...styles), styles);
+  const css = memoizeStyles();
+
+  function refresh(style: TokenamiOverride): TokenamiOverride {
+    const sources = style && cache.get(style)?.sources;
+    return sources ? css(...sources.map(refresh)).style : style;
   }
 
   function compose<T>(input: Input<T>): Composition<T, K> {
@@ -364,31 +343,35 @@ export function createCss<K extends ClassProp = 'className'>(
     // Match the CLI once per definition. The resolver uses the defaults to
     // mask overridden longhands without putting the values back inline.
     const base = {} as TokenamiCSS;
-    const componentClass = Object.keys(defaults).length
-      ? { id: Tokenami.generateClassName(defaults) }
-      : undefined;
-    if (componentClass) groupsRuntime.composedStyles.set(base, defaults);
-    const cache = new CacheNode<{ style: typeof resolve; inputs: StyleInput[] }>();
-
-    function select(selected?: Selection<T>) {
-      const node = cache.walk(selected, true);
-      if (node.result) return node.result;
-      const inputs: StyleInput[] = includes.map((item) =>
-        typeof item === 'function' ? () => item.style(selected) : item.style
-      );
-      if (componentClass) inputs.push(base);
-      for (const key in selected) {
-        const group = variants?.[key as keyof T];
-        const value = group?.[selected[key] as keyof typeof group];
-        if (value) inputs.push(value);
-      }
-      const style = memoizeStyles(inputs);
-      return (node.result = { style, inputs });
+    const componentSets: PropertySet[] = [];
+    if (Object.keys(defaults).length) {
+      componentSets.push({ id: Tokenami.generateClassName(defaults) });
+      cache.set(base, { props: { style: base }, sets: [], composed: defaults });
     }
+    let properties = runtime.properties;
+    let selections = new CacheNode<typeof css>();
 
-    function run(selected: Selection<T> | undefined, ...overrides: TokenamiOverride[]) {
-      const { style, inputs } = select(selected);
-      return project(style(...overrides), inputs, overrides, componentClass);
+    function run(selected?: Selection<T>, override?: TokenamiOverride): Props {
+      // Rebuild includes with the current selection, never a retained caller object.
+      if (properties !== runtime.properties) {
+        properties = runtime.properties;
+        selections = new CacheNode();
+      }
+      const node = selections.walk(selected, true);
+      if (!node.result) {
+        const inputs: TokenamiOverride[] = includes.map((item) => {
+          if (typeof item === 'function') return components.get(item)!(selected).style;
+          return refresh(item.style);
+        });
+        if (componentSets.length) inputs.push(base);
+        for (const key in selected) {
+          const group = variants?.[key as keyof T];
+          const value = group?.[selected[key] as keyof typeof group];
+          if (value) inputs.push(value);
+        }
+        node.result = memoizeStyles(resolve(inputs, undefined, componentSets.slice()));
+      }
+      return override ? node.result(override) : node.result();
     }
 
     function component<P extends object = {}>(
@@ -397,7 +380,7 @@ export function createCss<K extends ClassProp = 'className'>(
     function component(selected?: Selection<T>, props?: ForwardedProps<ClassProp>) {
       // Never pass arbitrary element props through the variant cache.
       if (!hasVariants) {
-        props ??= selected as ForwardedProps<ClassProp>;
+        props = selected as ForwardedProps<ClassProp>;
         selected = undefined;
       }
       if (!props) return run(selected);
@@ -405,29 +388,25 @@ export function createCss<K extends ClassProp = 'className'>(
       // Only style resolution is cached. Never retain the caller's other props.
       const forwarded = { ...props };
       const override = forwarded.style;
-      const resolved = override ? run(selected, override) : run(selected);
+      const resolved = run(selected, override);
       let external = forwarded[classProp];
       // A forwarded result already carries the classes for its style groups.
       if (override && external) {
-        const previous = groupsRuntime.cache.get(override)?.props[classProp];
+        const previous = cache.get(override)?.props[classProp];
         if (previous === external) external = undefined;
         else if (previous && external.startsWith(previous + ' ')) {
           external = external.slice(previous.length + 1);
         }
       }
       const generated = resolved[classProp];
-      if (external || generated || classProp in forwarded) {
-        forwarded[classProp] = external
-          ? generated
-            ? generated + ' ' + external
-            : external
-          : generated;
+      if (generated || classProp in forwarded) {
+        forwarded[classProp] =
+          generated && external ? generated + ' ' + external : generated || external || undefined;
       }
       forwarded.style = resolved.style;
       return forwarded;
     }
-    component.style = (selected?: Selection<T>, ...overrides: TokenamiOverride[]) =>
-      run(selected, ...overrides).style;
+    components.set(component, run);
     return component;
   }
 
