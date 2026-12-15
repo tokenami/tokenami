@@ -1,0 +1,1045 @@
+'use client'
+import * as Code from './code'
+import * as Demo from './demo'
+import { ConfigCode } from './config-code'
+import type { TokenValue, TokenamiStyle } from '@tokenami/css'
+import { createContext } from 'react'
+import { useRequiredContext } from './use-required-context'
+import * as TokenSelect from './token-select'
+import {
+  useRef,
+  useState,
+  useEffect,
+  Fragment,
+  type ComponentProps,
+  type ReactNode,
+  type PointerEvent,
+  type KeyboardEvent,
+} from 'react'
+import { css } from '@/css'
+import { Panel } from './panel'
+import { gradientColors, paperGlow } from '../gradient-colors'
+
+const sizes = {
+  xl: 'var(--fluid-text-size_xl)',
+  '2xl': 'var(--fluid-text-size_2xl)',
+  '3xl': 'var(--fluid-text-size_3xl)',
+  '4xl': 'var(--fluid-text-size_4xl)',
+  '5xl': 'var(--fluid-text-size_5xl)',
+  '6xl': 'var(--fluid-text-size_6xl)',
+} as const satisfies Record<string, TokenValue<'fluid-text-size'>>
+type Size = keyof typeof sizes
+const gradientNames = [
+  'flame',
+  'peach',
+  'orange',
+  'ink',
+  'iris',
+  'lagoon',
+  'mint',
+  'coral',
+  'honey',
+  'rose',
+] as const
+const colors = {
+  flame: 'var(--gradient-color_flame)',
+  peach: 'var(--gradient-color_peach)',
+  orange: 'var(--gradient-color_orange)',
+  ink: 'var(--gradient-color_ink)',
+  iris: 'var(--gradient-color_iris)',
+  lagoon: 'var(--gradient-color_lagoon)',
+  mint: 'var(--gradient-color_mint)',
+  coral: 'var(--gradient-color_coral)',
+  honey: 'var(--gradient-color_honey)',
+  rose: 'var(--gradient-color_rose)',
+} as const satisfies Record<keyof typeof gradientColors, TokenValue<'gradient-color'>>
+type Color = keyof typeof colors
+const stops = ['from', 'via', 'to'] as const
+type Stop = (typeof stops)[number]
+const defaults: Record<Stop, Color> = { from: 'flame', via: 'peach', to: 'orange' }
+
+function PaperGlow({ palette = defaults }: { palette?: Record<Stop, Color> }) {
+  return (
+    <div
+      aria-hidden="true"
+      style={css({
+        '--position': 'absolute',
+        '--inset': '0',
+        '--background-image': 'var(--gradient_demoGlow)',
+        '--gradient-from': colors[palette.from],
+        '--gradient-via': colors[palette.via],
+        '--gradient-to': colors[palette.to],
+      })}
+    >
+      <img
+        alt=""
+        src="/paper-grain.svg"
+        style={css({
+          '--display': 'block',
+          '--width': '100%',
+          '--height': '100%',
+          '--opacity': 0.059,
+          '--mix-blend-mode': 'overlay',
+        })}
+      />
+    </div>
+  )
+}
+
+function Editor({
+  file,
+  name,
+  children,
+  config,
+  style,
+  className,
+}: TokenamiStyle<{
+  className?: string
+  file: 'type' | 'boat'
+  name: string
+  children: ReactNode
+  config: ReactNode
+}>) {
+  const [cn, sx] = editor()
+  const [index, setIndex] = useState(0)
+  const tabs = [name, 'tokenami.config.ts']
+  const tabId = (i: number) => file + (i ? '-config-file' : '-file')
+  const panelId = (i: number) => file + (i ? '-config' : '-component')
+  function navigate(e: KeyboardEvent) {
+    const next: Record<string, number> = {
+      ArrowRight: 1 - index,
+      ArrowLeft: 1 - index,
+      Home: 0,
+      End: 1,
+    }
+    if (!(e.key in next)) return
+    e.preventDefault()
+    setIndex(next[e.key])
+    document.getElementById(tabId(next[e.key]))?.focus()
+  }
+  return (
+    <div className={cn(className)} style={sx(style)}>
+      <div
+        style={css({
+          '--display': 'flex',
+          '--background': 'var(--color_panel)',
+          '--border-bottom': 'var(--border_panel)',
+        })}
+        role="tablist"
+        aria-label={name + ' files'}
+        onKeyDown={navigate}
+      >
+        {tabs.map((title, i) => (
+          <button
+            style={css({
+              '--background': 'var(--color_clear)',
+              '--border': 'var(--border_none)',
+              '--font-weight': 'var(--weight_medium)',
+              '--font-size': 'var(--font-size_demoEditorTab)',
+              '--position': 'static',
+              '--display': 'inline-flex',
+              '--align-items': 'center',
+              '--justify-content': 'center',
+              '--color': 'var(--color_subtle)',
+              '--text-decoration': 'none',
+              '--gap': 2.5,
+              '--padding': 'var(--space_demoEditorTabInset)',
+              '--border-radius': 'var(--radius_square)',
+              '--border-right': 'var(--border_panel)',
+              '--white-space': 'nowrap',
+              '--hover_color': 'var(--color_paper)',
+              '--hover_background': 'var(--color_tile)',
+              '--selected_color': 'var(--color_paper)',
+              '--selected_background': 'var(--color_code)',
+              '--selected_box-shadow':
+                'inset 0 0.125rem var(--color_coral),0 0.0625rem var(--color_code)',
+              '--focus_outline': 'var(--border_focus)',
+              '--focus_outline-offset': '-0.1875rem',
+              '--desktop_padding': 'var(--space_demoEditorTabInsetDesktop)',
+              '--desktop_height': '3.125rem',
+              '--desktop_gap': 'var(--space_demoTabGap)',
+              '--desktop_font-size': 'var(--font-size_demoTab)',
+              '--smallPhone_padding-block': 3.25,
+              '--smallPhone_padding-inline': 2.75,
+              '--smallPhone_gap': 1.5,
+              '--smallPhone_font-size': 'var(--font-size_xs)',
+            })}
+            key={title}
+            role="tab"
+            id={tabId(i)}
+            aria-selected={index === i}
+            data-selected={index === i ? '' : undefined}
+            aria-controls={panelId(i)}
+            tabIndex={index === i ? 0 : -1}
+            onClick={() => setIndex(i)}
+          >
+            <span
+              style={css(
+                {
+                  '--font-weight': 'var(--weight_semibold)',
+                  '--font-size': 'var(--font-size_sm)',
+                  '--font-family': 'var(--font_mono)',
+                  '--color': 'var(--color_muted)',
+                  '--smallCard_display': 'none',
+                },
+                index === i && { '--color': 'var(--color_peach)' },
+              )}
+              aria-hidden="true"
+            >
+              {i ? '{ }' : '</>'}
+            </span>
+            {title}
+          </button>
+        ))}
+      </div>
+      {[children, config].map((content, i) => (
+        <div
+          style={css({
+            '--font-size': 'var(--font-size_demoMobileSnippet)',
+            '--line-height': 'var(--leading_relaxed)',
+            '--height': 'calc(8lh + max(3.5rem, 4em) + 3.25rem)',
+            '--overflow': 'auto',
+            '--scrollbar-width': 'thin',
+            '--scrollbar-color': '#3b4558 transparent',
+            '--color-scheme': 'dark',
+            '--focus_outline': 'var(--border_focus)',
+            '--focus_outline-offset': '-0.1875rem',
+            '--desktop_height': '21.125rem',
+            '--tinyCard_height': 'calc(9lh + 6.75rem)',
+          })}
+          key={i}
+          role="tabpanel"
+          id={panelId(i)}
+          aria-labelledby={tabId(i)}
+          hidden={index !== i}
+          tabIndex={i ? 0 : undefined}
+        >
+          {content}
+        </div>
+      ))}
+    </div>
+  )
+}
+
+const editor = css.compose({
+  '--container-type': 'inline-size',
+  '--border-top': 'var(--border_panel)',
+  '--overflow': 'hidden',
+  '--min-width': '0',
+  '--background-color': 'var(--color_code)',
+  '--align-self': 'start',
+  '--desktop_align-self': 'stretch',
+})
+
+function Pick<T extends string>({
+  label,
+  value,
+  options,
+  change,
+  disabled,
+  chip,
+  style,
+  className,
+}: TokenamiStyle<{
+  className?: string
+  label: string
+  value: T
+  options: Record<T, string>
+  change: (v: T) => void
+  disabled?: (i: number) => boolean
+  chip?: TokenValue<'gradient-color'>
+}>) {
+  return (
+    <TokenSelect.Root value={value} onValueChange={(v) => v && change(v)}>
+      <TokenSelect.Trigger className={className} style={style} aria-label={label} title={label}>
+        {chip && (
+          <span
+            aria-hidden="true"
+            style={css({
+              '--display': 'inline-block',
+              '--width': '.84em',
+              '--height': '.84em',
+              '--border-radius': 'var(--radius_round)',
+              '--border': 'var(--border_demoChip)',
+              '--background-color': chip,
+            })}
+          />
+        )}
+        <span aria-hidden="true">{value}</span>
+      </TokenSelect.Trigger>
+      <TokenSelect.Popup>
+        {Object.keys(options).map((key, i) => (
+          <TokenSelect.Item key={key} value={key} disabled={disabled?.(i)}>
+            {key}
+          </TokenSelect.Item>
+        ))}
+      </TokenSelect.Popup>
+    </TokenSelect.Root>
+  )
+}
+
+function FoldingTitle({ className, style, ...props }: TokenamiStyle<ComponentProps<'h2'>>) {
+  const [cn, sx] = foldingTitle()
+  return <h2 {...props} className={cn(className)} style={sx(style)} />
+}
+
+const foldingTitle = css.compose({
+  '--position': 'absolute',
+  '--top': '83%',
+  '--left': '0',
+  '--width': '100%',
+  '--transform': 'translateY(-50%)',
+  '--tinyCard_transform': 'translateY(-50%) scale(.81)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-lg)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_2xl)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_6xl)',
+  '--preview-width': 208, // 832px preview at the divider’s midpoint.
+  '--tablet_preview-width': 'var(--size_demoStackedPreview)',
+  '--margin': '0',
+  '--font-weight': 'var(--weight_semibold)',
+  '--line-height': 'var(--leading_none)',
+  '--letter-spacing': 'var(--tracking_compact)',
+  '--text-align': 'center',
+  '--white-space': 'nowrap',
+  '--color': 'var(--color_paper)',
+})
+
+function ResetButton({ className, style, ...props }: TokenamiStyle<ComponentProps<'button'>>) {
+  const [cn, sx] = resetButton()
+  return (
+    <button {...props} type="button" className={cn(className)} style={sx(style)}>
+      <svg
+        style={css({ '--width': '1rem', '--height': '1rem' })}
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 3v5h5M3 8a7.2 7.2 0 1 1 .1 4.5" />
+      </svg>
+      Reset
+    </button>
+  )
+}
+
+const resetButton = css.compose({
+  '--background': 'var(--color_demoReset)',
+  '--border': 'var(--border_demoOverlay)',
+  '--font-weight': 'var(--weight_medium)',
+  '--font-size': 'var(--font-size_sm)',
+  '--position': 'absolute',
+  '--display': 'inline-flex',
+  '--align-items': 'center',
+  '--justify-content': 'center',
+  '--color': 'var(--color_paper)',
+  '--text-decoration': 'none',
+  '--gap': 1.75,
+  '--font-family': 'var(--font_sans)',
+  '--padding-block': 1.75,
+  '--padding-inline': 3,
+  '--border-radius': 'var(--radius_md)',
+  '--z-index': '1',
+  '--right': '0.875rem',
+  '--top': '0.875rem',
+  '--box-shadow': '0 0.125rem 0.5rem #11072426',
+  '--backdrop-filter': 'blur(0.625rem)',
+  '--disabled_cursor': 'default',
+  '--disabled_background': 'var(--color_demoResetMuted)',
+  '--hover_background': 'var(--color_panel)',
+  '--hover_border-color': 'var(--color_overlayHover)',
+  '--smallPhone_top': '0.5625rem',
+  '--smallPhone_right': '0.5625rem',
+  '--smallPhone_font-size': 'var(--font-size_xs)',
+  '--smallPhone_gap': 1.25,
+  '--smallPhone_padding-block': 1.5,
+  '--smallPhone_padding-inline': 2.25,
+})
+
+const defaultMin = '2xl'
+const defaultMax = '6xl'
+
+function Fluid() {
+  const { width, split, setSplit } = useRequiredContext(Context)
+  const [min, setMin] = useState<Size>(defaultMin)
+  const [max, setMax] = useState<Size>(defaultMax)
+  const heading = useRef<HTMLHeadingElement>(null)
+  const [px, setPx] = useState(0)
+  useEffect(() => {
+    const el = heading.current
+    if (!el) return
+    const measure = () => setPx(+parseFloat(getComputedStyle(el).fontSize).toFixed(1))
+    measure()
+    const observer = new ResizeObserver(measure)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [min, max, width])
+  return (
+    <Panel
+      style={{
+        '--display': 'grid',
+        '--grid-template-rows': 'auto auto auto',
+        '--min-width': '0',
+        '--desktop_grid-column': '1',
+        '--desktop_grid-row': '1/4',
+        '--desktop_grid-template-columns': 'minmax(0,1fr)',
+        '--desktop_grid-template-rows': 'subgrid',
+        '--desktop_row-gap': 0,
+        '--desktop_align-self': 'stretch',
+      }}
+      as="section"
+      id="fluid"
+      aria-labelledby="fluid-type"
+    >
+      <header style={demoHeaderStyle}>
+        <h3 style={demoTitleStyle} id="fluid-type">
+          Fluid type
+        </h3>
+        <p style={descriptionStyle}>
+          <span style={css({ '--display': 'none', '--desktop_display': 'inline' })}>
+            Drag the divider to resize the preview.{' '}
+          </span>
+          Set the type range in the code.
+        </p>
+      </header>
+      <div
+        style={css({
+          '--background': 'var(--gradient_demoNight)',
+          '--isolation': 'isolate',
+          '--width': '100%',
+          '--aspect-ratio': '500/324',
+          '--position': 'relative',
+          '--overflow': 'hidden',
+          '--box-shadow': '0 0.0625rem var(--color_line),0 -0.0625rem var(--color_line)',
+          '--container-type': 'inline-size',
+          '--desktop_height': '100%',
+          '--desktop_aspect-ratio': 'auto',
+          '--desktop_min-height': '0',
+        })}
+      >
+        <PaperGlow />
+        <img
+          style={css({
+            '--position': 'absolute',
+            '--inset': '0',
+            '--width': '100%',
+            '--height': 'auto',
+            '--desktop_height': '100%',
+            '--desktop_width': 'auto',
+            '--desktop_max-width': 'none',
+            '--desktop_left': '50%',
+            '--desktop_transform': 'translateX(-50%)',
+            '--desktop_overflow': 'visible',
+          })}
+          alt=""
+          src="/paper-crane.svg"
+        />
+        <FoldingTitle
+          ref={heading}
+          style={{
+            '--fluid-text-size-min': sizes[min],
+            '--fluid-text-size-max': sizes[max],
+            '--preview-width': width / 4,
+          }}
+        >
+          Crane folding
+        </FoldingTitle>
+        <ResetButton
+          aria-label="Reset fluid type"
+          disabled={min === defaultMin && max === defaultMax && split === 0.5}
+          onClick={() => {
+            setMin(defaultMin)
+            setMax(defaultMax)
+            setSplit(0.5)
+          }}
+        />
+        <div
+          style={css({
+            '--display': 'none',
+            '--desktop_display': 'block',
+            '--desktop_position': 'absolute',
+            '--desktop_top': '0.875rem',
+            '--desktop_left': '0.875rem',
+            '--desktop_border-radius': 'var(--radius_sm)',
+            '--desktop_padding-block': 2,
+            '--desktop_padding-inline': 2.75,
+            '--desktop_background': 'var(--color_demoReadout)',
+            '--desktop_border': 'var(--border_demoOverlay)',
+            '--desktop_color': 'var(--color_paper)',
+            '--font-family': 'var(--font_mono)',
+            '--font-size': 'var(--font-size_xs)',
+            '--line-height': 'var(--leading_snug)',
+            '--desktop_opacity': '0',
+            '--desktop_resizing_opacity': '1',
+            '--desktop_pointer-events': 'none',
+          })}
+          data-readout=""
+          aria-hidden="true"
+        >
+          {width}px → {px}px
+        </div>
+      </div>
+      <Editor file="type" name="Heading.tsx" config={<FluidConfig />}>
+        <Code.Root style={fluidSourceStyle}>
+          {'<'}
+          <Code.Token kind="tag">h2</Code.Token> <Code.Token kind="property">style</Code.Token>
+          {'={'}
+          <Code.Token kind="call">css</Code.Token>
+          {'({\n  '}
+          <Code.Token kind="key">'--font-size'</Code.Token>
+          {':\n  '}
+          <span style={css({ '--tinyCard_display': 'none' })}>{'  '}</span>
+          <Code.Token kind="string">'var(--fluid-text-size-clamp_sm-lg)'</Code.Token>
+          {',\n  '}
+          <Code.Token kind="key">'--fluid-text-size-min'</Code.Token>
+          {':\n    '}
+          <Code.Token kind="string">
+            'var(--fluid-text-size_
+            <Pick
+              label="Minimum size token"
+              options={sizes}
+              value={min}
+              change={setMin}
+              disabled={(i) => i >= Object.keys(sizes).indexOf(max)}
+            />
+            )'
+          </Code.Token>
+          {',\n  '}
+          <Code.Token kind="key">'--fluid-text-size-max'</Code.Token>
+          {':\n    '}
+          <Code.Token kind="string">
+            'var(--fluid-text-size_
+            <Pick
+              label="Maximum size token"
+              options={sizes}
+              value={max}
+              change={setMax}
+              disabled={(i) => i <= Object.keys(sizes).indexOf(min)}
+            />
+            )'
+          </Code.Token>
+          {',\n})}>\n  Crane folding\n</'}
+          <Code.Token kind="tag">h2</Code.Token>
+          {'>'}
+        </Code.Root>
+      </Editor>
+    </Panel>
+  )
+}
+
+function Boat() {
+  const [palette, setPalette] = useState(defaults)
+  const [active, setActive] = useState<Stop>()
+  const reset = () => {
+    setPalette(defaults)
+    setActive(undefined)
+  }
+  return (
+    <Panel
+      style={{
+        '--display': 'grid',
+        '--grid-template-rows': 'auto auto auto',
+        '--min-width': '0',
+        '--desktop_grid-column': '3',
+        '--desktop_grid-row': '1/4',
+        '--desktop_grid-template-columns': 'minmax(0,1fr)',
+        '--desktop_grid-template-rows': 'subgrid',
+        '--desktop_row-gap': 0,
+        '--desktop_align-self': 'stretch',
+      }}
+      as="section"
+      id="gradients"
+      aria-labelledby="gradient-stops"
+    >
+      <header style={demoHeaderStyle}>
+        <h3 style={demoTitleStyle} id="gradient-stops">
+          Gradient stops
+        </h3>
+        <p style={descriptionStyle}>Choose a colour for each stop in the code.</p>
+      </header>
+      <div
+        style={css({
+          '--position': 'relative',
+          '--desktop_height': '100%',
+          '--desktop_aspect-ratio': 'auto',
+          '--desktop_min-height': '0',
+        })}
+      >
+        <div
+          style={css({
+            '--width': '100%',
+            '--aspect-ratio': '500/324',
+            '--position': 'relative',
+            '--overflow': 'hidden',
+            '--box-shadow': '0 0.0625rem var(--color_line),0 -0.0625rem var(--color_line)',
+            '--desktop_height': '100%',
+            '--desktop_aspect-ratio': 'auto',
+            '--desktop_min-height': '0',
+            '--background': 'var(--gradient_demoNight)',
+            '--container-type': 'inline-size',
+          })}
+        >
+          <PaperGlow palette={palette} />
+          <img
+            alt="A folded paper boat against a three-stop gradient"
+            src="/sail.svg"
+            style={css({
+              '--display': 'block',
+              '--width': '100%',
+              '--height': '86%',
+              '--top': '2%',
+              '--object-fit': 'contain',
+              '--position': 'relative',
+            })}
+          />
+          <FoldingTitle>Boat folding</FoldingTitle>
+        </div>
+        <ResetButton
+          disabled={stops.every((k) => palette[k] === defaults[k])}
+          onClick={reset}
+          aria-label="Reset gradient colours"
+        />
+      </div>
+      <Editor
+        name="Boat.tsx"
+        file="boat"
+        config={
+          <Code.Root style={boatSourceStyle}>
+            <ConfigCode hasTheme>
+              <Code.Token kind="property">customProperties</Code.Token>
+              {': {\n'}
+              {stops.map((k) => (
+                <span
+                  style={css(
+                    {},
+                    active === k && {
+                      '--display': 'inline-block',
+                      '--background': 'var(--color_soft)',
+                      '--box-shadow': '-0.1875rem 0 var(--color_coral)',
+                      '--padding-block': 0,
+                      '--padding-inline': 2.25,
+                      '--margin': '0 -0.5625rem',
+                      '--border-radius': 'var(--radius_demoChange)',
+                    },
+                  )}
+                  key={k}
+                >
+                  {"    'gradient-" + k + "': ["}
+                  <Code.Token kind="string">'gradient-color'</Code.Token>
+                  {'],\n'}
+                </span>
+              ))}
+              {'  },\n  '}
+              <Code.Token kind="property">theme</Code.Token>
+              {': {\n    '}
+              <Code.Token kind="property">'gradient-color'</Code.Token>
+              {': {\n'}
+              {gradientNames.map((name) => (
+                <Fragment key={name}>
+                  {'      '}
+                  <span
+                    style={css(
+                      {},
+                      active &&
+                        name === palette[active] && {
+                          '--display': 'inline-block',
+                          '--background': 'var(--color_soft)',
+                          '--box-shadow': '-0.1875rem 0 var(--color_coral)',
+                          '--padding-block': 0,
+                          '--padding-inline': 2.25,
+                          '--margin': '0 -0.5625rem',
+                          '--border-radius': 'var(--radius_demoChange)',
+                        },
+                    )}
+                  >
+                    <Code.Token kind="property">{name}</Code.Token>
+                    {': '}
+                    <Code.Token kind="string">'{gradientColors[name]}'</Code.Token>,
+                  </span>{' '}
+                  <span
+                    style={css({
+                      '--display': 'inline-block',
+                      '--width': '.84em',
+                      '--height': '.84em',
+                      '--border-radius': 'var(--radius_round)',
+                      '--border': 'var(--border_demoChip)',
+                      '--background-color': colors[name],
+                    })}
+                  />
+                  {'\n'}
+                </Fragment>
+              ))}
+              {'    },\n    '}
+              <Code.Token kind="property">gradient</Code.Token>
+              {': {\n      '}
+              <Code.Token kind="property">demoGlow</Code.Token>
+              {': '}
+              <Code.Token kind="string">
+                {'`' + paperGlow.replaceAll('\n', '\n        ') + '`'}
+              </Code.Token>
+              {',\n    },\n  },\n  '}
+              <Code.Token kind="property">properties</Code.Token>
+              {': {'}
+              <span
+                style={css({
+                  '--smallCard_after_content': "'\\A  '",
+                })}
+              >
+                {' '}
+              </span>
+              <Code.Token kind="string">'background-image'</Code.Token>
+              {': ['}
+              <Code.Token kind="string">'gradient'</Code.Token>
+              {'] }'}
+            </ConfigCode>
+          </Code.Root>
+        }
+      >
+        <Code.Root style={boatSourceStyle}>
+          {'<'}
+          <Code.Token kind="tag">div</Code.Token> <Code.Token kind="property">style</Code.Token>
+          {'={'}
+          <Code.Token kind="call">css</Code.Token>
+          {'({\n  '}
+          <Code.Token kind="key">'--background-image'</Code.Token>:
+          <span
+            style={css({
+              '--tinyCard_after_content': "'\\A    '",
+            })}
+          >
+            {' '}
+          </span>
+          <Code.Token kind="string">'var(--gradient_demoGlow)'</Code.Token>
+          {',\n'}
+          {stops.map((k) => (
+            <Fragment key={k}>
+              {'  '}
+              <Code.Token kind="key">'--gradient-{k}'</Code.Token>
+              {':\n    '}
+              <Code.Token kind="string">
+                'var(--gradient-color_
+                <Pick
+                  label={k + ' colour token'}
+                  value={palette[k]}
+                  chip={colors[palette[k]]}
+                  options={colors}
+                  change={(value) => {
+                    setPalette({ ...palette, [k]: value })
+                    setActive(k)
+                  }}
+                />
+                )'
+              </Code.Token>
+              {',\n'}
+            </Fragment>
+          ))}
+          {'})} />'}
+        </Code.Root>
+      </Editor>
+    </Panel>
+  )
+}
+
+const Context = createContext<{
+  split: number
+  setSplit: (split: number) => void
+  width: number
+} | null>(null)
+
+export function Properties({ children }: { children: ReactNode }) {
+  const [split, setSplit] = useState(0.5)
+  const width = Math.round(640 + 384 * split)
+  const available = '100% - 2.375rem'
+  const min = 'max(19.375rem, (100% - 2.375rem) * 0.3)'
+  const left = `calc(${min} + ${split} * (${available} - 2 * ${min}))`
+  return (
+    <Demo.Root
+      id="custom-properties"
+      aria-labelledby="theme-properties"
+      style={{
+        '--padding': 'var(--space_demoPanelInset)',
+        '--padding-block': 'var(--space_demoPropertiesBlock)',
+      }}
+    >
+      <header
+        style={css({
+          '--gap': 5.5,
+          '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)',
+          '--text-align': 'center',
+          '--max-width': '68.75rem',
+          '--margin': 'auto',
+          '--tablet_text-align': 'left',
+        })}
+      >
+        <Demo.Title id="theme-properties">Connect custom properties to your theme</Demo.Title>
+        <Demo.Description
+          style={{
+            '--margin': '0.9375rem auto 0',
+            '--max-width': '50em',
+            '--tablet_margin-inline': '0',
+          }}
+        >
+          Define your own custom properties in <Code.Mention>tokenami.config.ts</Code.Mention> to
+          control which theme tokens they accept. Here we use them to set the font size range and
+          the colour of each gradient stop.
+        </Demo.Description>
+      </header>
+      <div
+        data-resizable=""
+        style={css({
+          '--display': 'grid',
+          '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
+          '--gap': 5.5,
+          '--margin-top': 'var(--space_demoCards)',
+          '--align-items': 'start',
+          '--position': 'relative',
+          '--isolation': 'isolate',
+          '--desktop_grid-template-rows': 'auto min(27.15vw,24.4375rem) auto',
+          '--desktop_gap': 0,
+          '--desktop_dragging_user-select': 'none',
+          '--desktop_dragging_cursor': 'col-resize',
+          '--tablet_grid-template-columns': '100%',
+          '--tablet_gap': 6,
+          '--tablet_max-width': '40rem',
+          '--tablet_margin-inline': 'auto',
+          '--desktop_grid-template-columns': left + ' 2.375rem 1fr',
+        })}
+      >
+        <Context.Provider value={{ split, setSplit, width }}>{children}</Context.Provider>{' '}
+      </div>
+    </Demo.Root>
+  )
+}
+
+function Divider() {
+  const { width, split, setSplit } = useRequiredContext(Context)
+  const [dragging, setDragging] = useState(false)
+  const drag = useRef<{ id: number; x: number; start: number } | null>(null)
+  const clamp = (value: number) => setSplit(Math.max(0, Math.min(1, value)))
+  function move(e: PointerEvent<HTMLDivElement>) {
+    if (drag.current?.id !== e.pointerId) return
+    const parent = e.currentTarget.parentElement
+    if (!parent) return
+    const available = parent.clientWidth - e.currentTarget.offsetWidth
+    const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize)
+    const travel = available - 2 * Math.max(19.375 * rootSize, available * 0.3)
+    if (travel <= 0) return
+    const next = drag.current.start + (e.clientX - drag.current.x) / travel
+    const snapDistance = Math.min(rootSize, travel * 0.06)
+    clamp(Math.abs(next - 0.5) * travel <= snapDistance ? 0.5 : next)
+  }
+  function keyDown(e: KeyboardEvent) {
+    const step = (e.shiftKey ? 64 : 16) / 384
+    const values: Record<string, number> = {
+      ArrowLeft: split - step,
+      ArrowRight: split + step,
+      Home: 0,
+      End: 1,
+      Enter: 0.5,
+    }
+    if (e.key in values) {
+      e.preventDefault()
+      clamp(values[e.key])
+    }
+  }
+  return (
+    <div
+      style={css({
+        '--display': 'none',
+        '--desktop_grid-column': '2',
+        '--desktop_grid-row': '1/4',
+        '--desktop_align-self': 'stretch',
+        '--desktop_position': 'relative',
+        '--desktop_display': 'grid',
+        '--desktop_place-items': 'center',
+        '--desktop_cursor': 'col-resize',
+        '--desktop_touch-action': 'none',
+        '--desktop_user-select': 'none',
+        '--desktop_outline': 'var(--border_none)',
+        '--desktop_z-index': '2',
+        '--desktop_before_content': "''",
+        '--desktop_before_position': 'absolute',
+        '--desktop_before_inset': '0 auto',
+        '--desktop_before_width': '0.0625rem',
+        '--desktop_before_background': 'var(--gradient_demoDivider)',
+        '--desktop_focusHandle_outline': 'var(--border_focusPeach)',
+        '--desktop_focusHandle_outline-offset': '0.1875rem',
+        '--desktop_handle_color': 'var(--color_night)',
+        '--desktop_handle_background': 'var(--color_coral)',
+        '--desktop_handle_border-color': 'var(--color_peach)',
+      })}
+      role="separator"
+      data-resize-handle=""
+      tabIndex={0}
+      aria-orientation="vertical"
+      aria-controls="fluid gradients"
+      aria-label="Resize fluid type preview"
+      aria-valuemin={640}
+      aria-valuemax={1024}
+      aria-valuenow={width}
+      title="Drag or use the arrow keys to resize. Double-click to center."
+      data-dragging={dragging ? '' : undefined}
+      onPointerDown={(e) => {
+        if (!e.isPrimary || e.button) return
+        e.currentTarget.setPointerCapture(e.pointerId)
+        drag.current = { id: e.pointerId, x: e.clientX, start: split }
+        setDragging(true)
+      }}
+      onPointerMove={move}
+      onLostPointerCapture={() => {
+        drag.current = null
+        setDragging(false)
+      }}
+      onDoubleClick={() => setSplit(0.5)}
+      onKeyDown={keyDown}
+    >
+      <span
+        style={css({
+          '--desktop_position': 'relative',
+          '--desktop_display': 'grid',
+          '--desktop_place-items': 'center',
+          '--desktop_width': '2rem',
+          '--desktop_height': '3rem',
+          '--desktop_border-radius': 'var(--radius_lg)',
+          '--desktop_border': 'var(--border_demoControl)',
+          '--desktop_color': 'var(--color_peach)',
+          '--desktop_background': 'var(--color_tile)',
+          '--desktop_box-shadow': '0 0.1875rem 0.75rem #080b164d',
+        })}
+        aria-hidden="true"
+      >
+        <svg
+          style={css({ '--desktop_width': '1.625rem', '--desktop_height': '1.625rem' })}
+          viewBox="0 0 28 28"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="1.75"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          <path d="M8 10l-4 4 4 4m12-8 4 4-4 4M14 6v16" />
+        </svg>
+      </span>
+    </div>
+  )
+}
+export { Properties as Root, Fluid, Divider, Boat }
+function FluidConfig() {
+  return (
+    <Code.Root style={fluidSourceStyle}>
+      <ConfigCode hasTheme>
+        <Code.Token kind="property">{'customProperties'}</Code.Token>
+        {': {\n    '}
+        <Code.Token kind="key">{"'fluid-text-size-min'"}</Code.Token>
+        {': ['}
+        <Code.Token kind="string">{"'fluid-text-size'"}</Code.Token>
+        {'],\n    '}
+        <Code.Token kind="key">{"'fluid-text-size-max'"}</Code.Token>
+        {': ['}
+        <Code.Token kind="string">{"'fluid-text-size'"}</Code.Token>
+        {'],\n  },\n  '}
+        <Code.Token kind="property">{'properties'}</Code.Token>
+        {': {\n    '}
+        <Code.Token kind="key">{"'font-size'"}</Code.Token>
+        {': ['}
+        <Code.Token kind="string">{"'fluid-text-size-clamp'"}</Code.Token>
+        {'],\n  },\n  '}
+        <Code.Token kind="property">{'theme'}</Code.Token>
+        {': {\n    '}
+        <Code.Token kind="key">{"'fluid-text-size'"}</Code.Token>
+        {': {\n      '}
+        <Code.Token kind="string">{"'xl'"}</Code.Token>
+        {': 1.25, '}
+        <Code.Token kind="string">{"'2xl'"}</Code.Token>
+        {': 1.5, '}
+        <Code.Token kind="string">{"'3xl'"}</Code.Token>
+        {': 1.875,\n      '}
+        <Code.Token kind="string">{"'4xl'"}</Code.Token>
+        {': 2.25, '}
+        <Code.Token kind="string">{"'5xl'"}</Code.Token>
+        {': 3, '}
+        <Code.Token kind="string">{"'6xl'"}</Code.Token>
+        {': 3.75,\n    },\n    '}
+        <Code.Token kind="key">{"'fluid-text-size-clamp'"}</Code.Token>
+        {': {\n      '}
+        <Code.Token kind="string">{"'sm-lg'"}</Code.Token>
+        {': '}
+        <Code.Token kind="string">
+          {
+            '`clamp(\n        var(--fluid-text-size-min) * 1rem,\n        var(--fluid-text-size-min) * 1rem +\n          (var(--fluid-text-size-max) - var(--fluid-text-size-min)) *\n          (var(--preview-width) - 40rem) / 24,\n        var(--fluid-text-size-max) * 1rem\n      )`'
+          }
+        </Code.Token>
+        {',\n    },\n  },'}
+      </ConfigCode>
+    </Code.Root>
+  )
+}
+
+const demoHeaderStyle = css({
+  '--gap': 5.5,
+  '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)',
+  '--margin': '0',
+  '--padding': 'var(--space_demoHeaderInset)',
+  '--desktop_container-type': 'inline-size',
+  '--desktop_padding': 'var(--space_demoHeaderInsetDesktop)',
+})
+
+const demoTitleStyle = css({
+  '--font-size': 'var(--font-size_2xl)',
+  '--margin': '0',
+  '--padding-block': 0,
+  '--padding-inline': 0,
+  '--letter-spacing': 'var(--tracking_snug)',
+  '--font-weight': 'var(--weight_medium)',
+  '--display': 'flex',
+  '--line-height': 'var(--leading_tight)',
+  '--align-items': 'center',
+  '--flex-wrap': 'wrap',
+  '--justify-content': 'space-between',
+  '--gap': 3,
+})
+
+const descriptionStyle = css({
+  '--margin': '0.4375rem 0 0',
+  '--color': 'var(--color_dim)',
+  '--font-size': 'var(--font-size_caption)',
+  '--letter-spacing': 'var(--tracking_copy)',
+  '--max-width': '52.8125rem',
+  '--text-wrap': 'pretty',
+  '--smallCard_font-size': 'var(--font-size_sm)',
+  '--smallCard_letter-spacing': 'var(--tracking_button)',
+})
+
+const fluidSourceStyle = css({
+  '--padding': 'var(--space_demoCodeInset)',
+  '--background': 'var(--gradient_none)',
+  '--border': 'var(--border_none)',
+  '--border-radius': 'var(--radius_square)',
+  '--min-height': '0',
+  '--line-height': 'var(--leading_relaxed)',
+  '--font-size': 'inherit',
+  '--desktop_font-size': 'var(--font-size_demoSnippet)',
+  '--desktop_padding': 'var(--space_demoCodeInsetDesktop)',
+  '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
+  '--smallPhone_padding-inline': 'var(--space_demoCompactInset)',
+  '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
+})
+
+const boatSourceStyle = css({
+  '--padding': 'var(--space_demoCodeInset)',
+  '--background': 'var(--gradient_none)',
+  '--border': 'var(--border_none)',
+  '--border-radius': 'var(--radius_square)',
+  '--min-height': '0',
+  '--line-height': 'var(--leading_relaxed)',
+  '--font-size': 'var(--font-size_demoSnippet)',
+  '--desktop_padding': 'var(--space_demoCodeInsetDesktop)',
+  '--compact_font-size': 'var(--font-size_demoFluidCode)',
+  '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
+  '--tablet_font-size': 'var(--font-size_demoMobileGradient)',
+  '--smallPhone_padding-inline': 'var(--space_demoCompactInset)',
+  '--smallPhone_font-size': 'var(--font-size_demoNarrowGradient)',
+  '--smallPhone_line-height': 'var(--leading_normal)',
+})

@@ -1,0 +1,48 @@
+# Tokenami
+
+> Tokenami is a utility-first CSS library for dynamic UIs and type-safe design systems. It compiles styles from CSS custom properties. You write the components and choose how their styles are generated.
+
+## Writing styles
+
+- Use `css.compose()` for every reusable styled component, including individual parts of compound components. Place each declaration at module scope immediately below the component that uses it. Tokenami extracts the base styles into a class shared by instances.
+- Prefer the `variants` API for recurring choices such as size, tone, kind and boolean states. In React, define one component and pass the choice as a prop. Avoid factories that return a component per variant.
+- For a one-off layout on a native element, use `style={css({ '--display': 'grid', '--gap': 4 })}`. Different gap values share one stylesheet rule, `gap: var(--gap)`.
+- For a one-off override on a component typed with `TokenamiStyle`, pass the style object directly, e.g. `<Button style={{ '--padding-inline': 6 }} />`. The component resolves it with `sx(style)`.
+- Read the project's Tokenami config before choosing values. Reuse its tokens, grid, aliases, selectors and breakpoints. Where a property is themed, use a configured token. For example, use a border preset for the entire border shorthand.
+- Keep property names statically discoverable. For dynamic values, vary the value of a literal property such as `'--hover_color': accent`.
+
+## React example
+
+This example assumes the project has grid spacing enabled. Use the project's configured CSS helper if it provides one.
+
+```tsx
+import type { ComponentProps } from 'react'
+import { css, type TokenamiStyle, type Variants } from '@tokenami/css'
+
+type ButtonProps = TokenamiStyle<ComponentProps<'button'>> & Variants<typeof button>
+
+export function Button({ size = 'sm', className, style, ...props }: ButtonProps) {
+  const [cn, sx] = button({ size })
+  return <button type="button" {...props} className={cn(className)} style={sx(style)} />
+}
+
+const button = css.compose({
+  '--display': 'inline-flex',
+  '--align-items': 'center',
+  variants: {
+    size: {
+      sm: { '--padding-inline': 4 },
+      lg: { '--padding-inline': 6 },
+    },
+  },
+})
+```
+
+## Documentation
+
+- [Installation](https://github.com/tokenami/tokenami#installation) and [setup](https://github.com/tokenami/tokenami#get-started) cover the CLI, config and generated stylesheet.
+- [Components](https://github.com/tokenami/tokenami#components) covers composition, variants, overrides and extending styles.
+- [One-off styles](https://github.com/tokenami/tokenami#one-off-styles) explains utility rules and merging styles.
+- [Design systems](https://github.com/tokenami/tokenami#design-systems) covers themes, global styles and breakpoints.
+- [Advanced usage](https://github.com/tokenami/tokenami#advanced-usage) covers named selectors, aliases and property scales.
+- [TypeScript integration](https://github.com/tokenami/tokenami#typescript-integration) covers utility types and CI checks.

@@ -1,0 +1,142 @@
+import type { Variants } from '@tokenami/css'
+import type { ComponentProps, ReactNode } from 'react'
+import { css, type TokenamiStyle } from '@/css'
+
+export function Root({ className, style, ...props }: TokenamiStyle<ComponentProps<'pre'>>) {
+  const [cn, sx] = root()
+  return <pre {...props} className={cn(className)} style={sx(style)} />
+}
+
+const root = css.compose({
+  '--color': 'var(--color_syntax)',
+  '--margin': '0',
+})
+
+export function Inline({ className, style, ...props }: TokenamiStyle<ComponentProps<'code'>>) {
+  const [cn, sx] = inline()
+  return <code {...props} className={cn(className)} style={sx(style)} />
+}
+
+const inline = css.compose({ '--font-family': 'var(--font_mono)' })
+
+export function Mention({ className, style, ...props }: TokenamiStyle<ComponentProps<'code'>>) {
+  const [cn, sx] = code()
+  return <code {...props} className={cn(className)} style={sx(style)} />
+}
+
+const code = css.compose({
+  '--font-size': 'var(--font-size_inlineToken)',
+  '--color': 'var(--color_peach)',
+  '--white-space': 'nowrap',
+})
+
+export function Highlight({ className, style, ...props }: TokenamiStyle<ComponentProps<'mark'>>) {
+  const [cn, sx] = highlight()
+  return <mark {...props} className={cn(className)} style={sx(style)} />
+}
+
+const highlight = css.compose({
+  '--color': 'var(--color_prop)',
+  '--background': 'var(--color_demoHighlight)',
+  '--border-radius': 'var(--radius_demoMeter)',
+})
+
+type SpanProps = TokenamiStyle<ComponentProps<'span'>>
+
+export function Line({
+  highlighted,
+  className,
+  style,
+  ...props
+}: SpanProps & { highlighted?: boolean | 'previous' }) {
+  const [cn, sx] = line({ highlight: highlighted === true ? 'current' : highlighted || undefined })
+  return <span {...props} className={cn(className)} style={sx(style)} />
+}
+
+const line = css.compose({
+  '--display': 'block',
+  '--min-height': '1lh',
+  variants: {
+    highlight: {
+      current: {
+        '--background': 'var(--color_demoHighlight)',
+        '--box-shadow': 'inset 0.1875rem 0 var(--color_prop)',
+      },
+      previous: {
+        '--background': 'var(--color_soft)',
+        '--box-shadow': 'inset 0.1875rem 0 var(--color_peach)',
+      },
+    },
+  },
+})
+
+type TokenKind = NonNullable<Variants<typeof syntaxToken>['kind']>
+
+export function Token({ kind, className, style, ...props }: SpanProps & { kind: TokenKind }) {
+  const [cn, sx] = syntaxToken({ kind })
+  return <span {...props} className={cn(className)} style={sx(style)} />
+}
+
+const syntaxToken = css.compose({
+  variants: {
+    kind: {
+      keyword: { '--color': 'var(--color_keyword)' },
+      string: { '--color': 'var(--color_string)' },
+      property: { '--color': 'var(--color_prop)' },
+      key: { '--color': 'var(--color_peach)' },
+      variable: { '--color': 'var(--color_prop)' },
+      tag: { '--color': 'var(--color_peach)' },
+      number: { '--color': 'var(--color_peach)' },
+      call: { '--color': 'var(--color_function)' },
+    },
+  },
+})
+
+const kinds = [
+  'keyword',
+  'string',
+  'property',
+  'key',
+  'call',
+  'variable',
+  'tag',
+  'number',
+] as const satisfies readonly TokenKind[]
+const tokens =
+  /(?<key>'[^']*'(?=:))|(?<string>'[^']*'|"[^"]*")|(?<keyword>\b(?:import|from|const|return|export|function|typeof|type(?![=]))\b)|(?<tag>(?<=<|<\/)\w+)|(?<property>[\w-]+(?=[:=]))|(?<call>\b(?:[A-Z]\w*|\w+(?=\()))|(?<variable>\b(?:size|tone|children|cn|sx|css|button)\b)|(?<number>\b\d+\b)/g
+
+// Lightweight highlighting for the TSX snippets used in the demos.
+export function Source({
+  children,
+  highlights = [],
+  renderLine,
+}: {
+  children: string
+  highlights?: readonly number[]
+  renderLine?: (text: string, content: ReactNode, index: number) => ReactNode
+}) {
+  return children.split('\n').map((line, index) => {
+    let start = 0
+    const parts: ReactNode[] = []
+    for (const token of line.matchAll(tokens)) {
+      const kind = kinds.find((key) => token.groups?.[key] !== undefined)
+      if (!kind) continue
+      parts.push(
+        line.slice(start, token.index),
+        <Token kind={kind} key={token.index}>
+          {token[0]}
+        </Token>,
+      )
+      start = token.index + token[0].length
+    }
+    parts.push(line.slice(start))
+
+    return renderLine ? (
+      renderLine(line, parts, index)
+    ) : (
+      <Line key={index} highlighted={highlights.includes(index + 1)}>
+        {parts}
+      </Line>
+    )
+  })
+}
