@@ -3,6 +3,7 @@ import glob from 'fast-glob';
 import * as fs from 'fs';
 import * as csstree from 'css-tree';
 import ts from 'typescript/lib/tsserverlibrary.js';
+import { parseFragment } from 'parse5';
 import * as pathe from 'pathe';
 import * as sheet from './sheet';
 import * as utils from './utils';
@@ -106,18 +107,25 @@ function scanFileContent(
   if (/\.css$/i.test(file)) {
     Object.assign(composeBlocks, findSheetComposeBlocks(content, propertySets));
   } else if (/\.vue$/i.test(file) && /<(?:template|script)\b/i.test(content)) {
-    // TSX cannot see JavaScript inside quoted directive values. Parse script
-    // blocks and template expressions separately, including <script setup>.
-    const template = content
-      .replace(/<!--[\s\S]*?-->/g, '')
-      .replace(/<script\b([^>]*)>([\s\S]*?)<\/script\s*>/gi, (_, attrs, body) => {
-        scan(body, /\b[jt]sx\b/i.test(attrs) ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
-        return '';
-      });
-    for (const match of template.matchAll(
-      /(?:^|\s)(?:v-[\w:.-]+|[:@][\w.-]+)\s*=\s*(["'])([\s\S]*?)\1/g
-    )) {
-      scan('(' + match[2] + ')', ts.ScriptKind.TS);
+    // Vue bindings are quoted JavaScript, invisible to the TSX parser.
+    // Parse HTML once so comments, script text and attribute values stay separate.
+    const nodes = parseFragment(content).childNodes.reverse();
+    while (nodes.length) {
+      const node = nodes.pop()!;
+      if (!('tagName' in node)) continue;
+      if (node.tagName === 'script') {
+        const lang = node.attrs.find((attr) => attr.name === 'lang')?.value;
+        const body = node.childNodes[0];
+        if (body && 'value' in body) {
+          scan(body.value, lang === 'tsx' || lang === 'jsx' ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+        }
+        continue;
+      }
+      for (const { name, value } of node.attrs) {
+        if (value && /^(?:v-|:|@)/.test(name)) scan('(' + value + ')', ts.ScriptKind.TS);
+      }
+      const children = 'content' in node ? node.content.childNodes : node.childNodes;
+      for (let i = children.length - 1; i >= 0; i--) nodes.push(children[i]!);
     }
   } else {
     scan(content);

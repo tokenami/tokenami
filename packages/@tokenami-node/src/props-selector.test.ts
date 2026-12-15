@@ -217,3 +217,35 @@ it('scans raw Vue script blocks and multiline template bindings', () => {
     '.' + generateClassName({ '--height': 'auto' }),
   ]);
 });
+
+it('preserves script literals and reads only Vue bindings, even with a malformed end tag', () => {
+  const store = new TokenStore(config);
+  store.updateFile(
+    'App.vue',
+    `
+    <script setup lang="ts">
+      const example = '<!--';
+      const template = " v-bind=\\"css({ '--left': 2 })\\"";
+      const button = css.compose({ '--display': 'flex' });
+    </script\t\n ignored>
+    <template>
+      <!-- <span v-bind="css({ '--right': 1 })" /> -->
+      <button v-bind="css({ &quot;--margin&quot;: 3 })" />
+    </template>
+  `
+  );
+  const tokens = store.getTokens();
+  expect(tokens.propertySets).toEqual([['--margin']]);
+  expect(Object.keys(tokens.composeBlocks)).toEqual([
+    '.' + generateClassName({ '--display': 'flex' }),
+  ]);
+});
+
+it('ignores bindings inside an unterminated Vue comment', () => {
+  const store = new TokenStore(config);
+  store.updateFile(
+    'App.vue',
+    '<template>' + '<!--'.repeat(500) + `<div v-bind="css({ '--gap': 2 })" />`
+  );
+  expect(store.getTokens().propertySets).toEqual([]);
+});
