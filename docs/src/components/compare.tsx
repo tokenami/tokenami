@@ -28,8 +28,7 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
           </Demo.Title>
           <Demo.Description style={{ '--max-width': '32em' }}>
             Use <Code.Mention>--hover_color</Code.Mention> to set a link’s hover colour from a prop.
-            Switch to Classes to compare how the same link handles the hover state and colour
-            separately.
+            Switch to Classes to compare the two approaches.
           </Demo.Description>
         </div>
         <div

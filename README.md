@@ -374,7 +374,7 @@ Use `css.compose` for reusable components and `css` for one-off styles and utili
 
 ### Components
 
-Define your styles with `css.compose`, then pass your component’s props to the returned function and spread the result onto the element.
+Use `css.compose` to style every instance of a component.
 
 ```tsx
 const button = css.compose({
@@ -390,7 +390,7 @@ function Button(props) {
 
 #### Variants
 
-The `variants` object lets you define different style variations or boolean states:
+Use `variants` for recurring choices like size, colour or emphasis.
 
 ```tsx
 const card = css.compose({
@@ -428,17 +428,15 @@ function Card({ color = 'blue', size = 'small', emphasised = false, ...props }) 
 
 #### Overrides
 
-For components whose props use [TokenamiStyle](#user-content-tokenamistyle), pass overrides directly through `style`:
+Use the [`style` prop](#user-content-tokenamistyle) to override styles on a single instance.
 
 ```tsx
 <Button style={{ '--margin-left': 'auto', '--padding-inline': 6 }}>Save playlist</Button>
 ```
 
-The composed function applies `props.style` after the base styles and selected variants. Pass the override object directly. Use variants for recurring choices such as size or appearance, and the `style` prop for callsite-specific adjustments.
-
 #### Extending styles
 
-Pass composed functions and the results of `css()` directly to `includes`. Tokenami preserves their classes and merges their styles in order before applying the component’s own defaults.
+Use `includes` to reuse component styles and utilities.
 
 ```tsx
 // Reusable focus utility
@@ -464,20 +462,9 @@ function TomatoButton(props) {
 }
 ```
 
-Included component definitions contribute their extracted classes. The non-conflicting `font-weight` stays in the stylesheet. The focus utility and conflicting background appear inline so the extending definition takes precedence. For example:
-
-```html
-<button
-  class="tk-tomato-button tk-button tk-focusable"
-  style="--focus_outline: var(--line_ring); --outline-offset: var(--offset_ring); --background: tomato;"
->
-  click me
-</button>
-```
-
 ### One-off styles
 
-`css()` returns `{ className, style }` in React. The class activates rules for the property set, and the inline custom properties supply the values. Changing a value reuses the same class. The class key is omitted when no class is needed.
+Use `css` for one-off styles on native elements, such as spacing a row of buttons.
 
 ```tsx
 <div
@@ -494,20 +481,18 @@ Included component definitions contribute their extracted classes. The non-confl
 </div>
 ```
 
-For components whose props use [TokenamiStyle](#user-content-tokenamistyle), pass overrides directly through `style`. See [component overrides](#user-content-overrides).
-
-Pass styles as separate arguments. Later arguments override earlier ones. Keep property names literal so the scanner can find them. Avoid computed keys and object spreads inside style objects.
+To combine styles, pass them as separate arguments. Later values win.
 
 ```tsx
 const layout = { '--display': 'grid', '--gap': 2 } as const;
 <div {...css(layout, { '--gap': 4 })} />
 ```
 
-Spread the full result of `css()` on native elements so they receive the generated classes too. If you need just the style object for a Tokenami component’s `style` prop, use `css(...styles).style`.
+Use literal property names. Computed keys and object spreads inside style objects aren’t supported.
 
 ### createCss
 
-Configure `css` and `css.compose` using `createCss` when your Tokenami config changes how properties are parsed, e.g. [property aliases](#user-content-property-aliases).
+Use `createCss` to enable [property aliases](#user-content-property-aliases) from your config.
 
 ```ts
 // css.ts
@@ -517,15 +502,13 @@ import config from '../.tokenami/tokenami.config';
 export const css = createCss(config);
 ```
 
-For frameworks that use `class`, set `classProp` on the helper. Both `css()` and composed functions then return `{ class, style }`.
+If your framework uses `class` instead of `className`, set `classProp` to `class`.
 
 ```ts
 export const css = createCss(config, { classProp: 'class' });
 ```
 
-Utility rules for inherited properties such as `color` and `font-size` use `[style]`. Other utilities use generated classes. A call that only sets inherited properties can therefore return just `style`.
-
-`escapeSpecialChars` defaults to `true`. With Vite, disable it to avoid double-escaping property names, which prevents inline styles from matching the generated stylesheet:
+With Vite, set `escapeSpecialChars` to `false` to avoid double escaping.
 
 ```ts
 export const css = createCss(config, { escapeSpecialChars: false });

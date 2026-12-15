@@ -27,9 +27,8 @@ export function Root({ children }: { children: ReactNode }) {
         <div>
           <Demo.Title id="component-variants">Build variants into your components</Demo.Title>
           <Demo.Description>
-            Define sizes and colours with <Code.Mention>css.compose</Code.Mention>. Pass the
-            variants first and the remaining props second. Tokenami merges the class and style and
-            forwards everything else.
+            Use <Code.Mention>css.compose</Code.Mention> to give your button a choice of sizes and
+            colours.
           </Demo.Description>
         </div>
       </header>
