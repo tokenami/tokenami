@@ -250,15 +250,11 @@ function isCSSWideKeyword(value: unknown) {
   return typeof value === 'string' && /^(inherit|initial|unset|revert|revert-layer)$/.test(value);
 }
 
-// Each group of supported names has a fixed displacement so their low 12 bits
-// are unique. Keep these stable across builds and check new properties in tests.
-const shifts = '00001000100001105121304720D51803';
+// The low 18 bits are unique across supported properties (verified by the generator tests).
 const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_';
-function propertyClass(key: string, extended = false) {
+function propertyClass(key: string) {
   const h = hashNumber(stringifyProperty(key));
-  if (extended || key.includes('_')) return 't' + h.toString(36).padStart(3, '0');
-  const id = h + shifts.charCodeAt((h >>> 12) & 31);
-  return 't' + alphabet[(id >>> 6) & 63] + alphabet[id & 63];
+  return 't' + alphabet[(h >>> 12) & 63] + alphabet[(h >>> 6) & 63] + alphabet[h & 63];
 }
 
 /* -------------------------------------------------------------------------------------------------

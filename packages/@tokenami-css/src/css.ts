@@ -1,7 +1,7 @@
 import type { TokenamiProperties } from 'tokenami';
 import * as Tokenami from '@tokenami/config';
 
-const runtimeKey = Symbol.for('@tokenami/css.v3');
+const runtimeKey = Symbol.for('@tokenami/css.v4');
 const cacheLimit = 750;
 
 // return type purposfully isn't `TokenamiProperties` bcos frameworks limit the `style`
@@ -37,7 +37,7 @@ type CreateCssOptions = {
   escapeSpecialChars?: boolean;
 };
 
-type RuntimeConfig = Pick<Tokenami.Config, 'aliases' | 'customProperties'> & CreateCssOptions;
+type RuntimeConfig = Pick<Tokenami.Config, 'aliases'> & CreateCssOptions;
 /* -------------------------------------------------------------------------------------------------
  * getProperties
  * -----------------------------------------------------------------------------------------------*/
@@ -59,10 +59,7 @@ function getProperties(key: string): ParsedProperty[] | null {
       const base = prefix === '--' ? property : Tokenami.parseProperty(`--${name}`, runtime);
       const scope = property.slice(0, -name.length);
       const overrides = getLonghands(name).map((key) => (scope + key) as Tokenami.TokenProperty);
-      const id = Tokenami.propertyClass(
-        property,
-        alias !== name || !!runtime.customProperties?.[name]
-      );
+      const id = Tokenami.propertyClass(property);
       return [property, base, overrides, id];
     });
   }
@@ -175,23 +172,17 @@ const runtime: Runtime = ((globalThis as any)[runtimeKey] ??= {
 const { cache, components } = runtime;
 
 export function createCss<K extends ClassProp = 'className'>(
-  config: Pick<Tokenami.Config, 'aliases' | 'customProperties'>,
+  config: Pick<Tokenami.Config, 'aliases'>,
   options?: Options<K>
 ) {
   const classProp = options?.classProp ?? 'className';
   const aliases = 'aliases' in config ? config.aliases : runtime.aliases;
-  const custom = 'customProperties' in config ? config.customProperties : runtime.customProperties;
   const escape = options?.escapeSpecialChars ?? runtime.escapeSpecialChars;
-  if (
-    custom !== runtime.customProperties ||
-    aliases !== runtime.aliases ||
-    escape !== runtime.escapeSpecialChars
-  ) {
+  if (aliases !== runtime.aliases || escape !== runtime.escapeSpecialChars) {
     runtime.aliases = aliases;
     runtime.escapeSpecialChars = escape;
     // Replacing the map invalidates cached styles and selections in every copy.
     runtime.properties = new Map();
-    runtime.customProperties = custom;
   }
 
   // Keep two generations like createLRUCache. A previous-generation hit is promoted
@@ -251,7 +242,7 @@ export function createCss<K extends ClassProp = 'className'>(
     let composed = seed?.composed;
     const names: Entry['ids'] = { ...seed?.ids };
 
-    function apply(style: TokenamiCSSResult, source?: TokenamiCSSResult, forwarded?: Entry) {
+    function apply(style: TokenamiCSSResult, source?: TokenamiCSSResult) {
       for (let key in style) {
         let value = style[key];
         let properties = getProperties(key);
@@ -260,7 +251,7 @@ export function createCss<K extends ClassProp = 'className'>(
           continue;
         }
         for (let [property, baseProperty, overrides, id] of properties) {
-          names[property] = forwarded?.ids[key] ?? id;
+          names[property] = id;
           for (let longhand of overrides) {
             if (composed?.[longhand] !== undefined) result[longhand] = 'initial';
             else if (longhand in result) delete result[longhand];
@@ -289,7 +280,7 @@ export function createCss<K extends ClassProp = 'className'>(
       }
       if (forwarded) classes.push(...forwarded.classes);
       else if (!seed && !defaults) styles[i] = { ...style };
-      apply(style, source, forwarded);
+      apply(style, source);
     }
 
     // Only extracted component classes need forwarding. Utility classes follow
@@ -298,8 +289,8 @@ export function createCss<K extends ClassProp = 'className'>(
     for (const key in result) {
       const value = result[key];
       if (value == null || value === '') continue;
-      if (value === 'initial' && /-(block|inline)$/.test(key)) {
-        ids.push('tkx-' + Tokenami.hash(Tokenami.stringifyProperty(key)));
+      if (value === 'initial' && composed?.[key] !== undefined && /-(block|inline)$/.test(key)) {
+        ids.push('tx' + names[key]);
       }
       // Component rules already read the inline value, except native keyword defaults.
       if (composed?.[key] !== undefined && !Tokenami.isCSSWideKeyword(composed[key])) continue;

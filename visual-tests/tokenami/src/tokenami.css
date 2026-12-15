@@ -205,6 +205,7 @@
     --margin-inline-start__calc: var(--_grid);
     --margin-block__calc: var(--_grid);
     --margin-block-start__calc: var(--_grid);
+    --padding-inline-start__calc: var(--_grid);
     --anim_pulse: pulse 2s cubic-bezier(.4, 0, .6, 1) infinite;
     --anim_wiggle: wiggle 1s ease-in-out infinite;
     --font_mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
@@ -231,7 +232,7 @@
     --weight_medium: 500;
   }
 
-  :root, :root :where([style], .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn, .tk-qh8o6z, .tk-1ik23pe, .tk-hl1ope, .tk-1fyl5iw, .tk-i982rj, .tk-troag1) {
+  :root, :root :where([style], .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn, .tk-qh8o6z, .tk-1ik23pe, .tk-hl1ope, .tk-1fyl5iw, .tk-i982rj, .tk-4gdkwi, .tk-troag1) {
     --gradient_to-b: linear-gradient(to bottom in var(--_color-space, srgb), var(--_gradient-from) var(--_gradient-from-stop, ), var(---via, var(--_gradient-to) var(--_gradient-to-stop, )));
     ---via: var(--_gradient-via) var(--_gradient-via-stop, ), var(--_gradient-to);
     --text_base: var(--font-stretch) var(--font-style) var(--font-variant) var(--font-weight) 1rem / 1.5rem var(--font-family);
@@ -389,6 +390,11 @@
     --padding-block-start: 2px;
   }
 
+  .tk-4gdkwi {
+    --md_padding-inline: 3px;
+    --md_padding-inline-start: 2px;
+  }
+
   .tk-troag1 {
     --font-size: 15px;
   }
@@ -396,59 +402,59 @@
 
 @layer tk {
   @layer l0 {
-    .ttZ, .tk-1c5dgkz {
+    .t6sV, .tk-1c5dgkz {
       color: var(--color, revert-layer);
     }
 
-    .t8Z, .tk-1c5dgkz {
+    .tV8d, .tk-1c5dgkz {
       border-radius: var(--border-radius, revert-layer);
     }
 
-    .t2P, .tk-1c5dgkz {
+    .tk15, .tk-1c5dgkz {
       transition: var(--transition, revert-layer);
     }
 
-    .t5j {
+    .t_4w {
       font: var(--font, revert-layer);
     }
 
-    .td6 {
+    .tGdk {
       min-height: var(--min-height, revert-layer);
     }
 
-    .tIB {
+    .tTHQ {
       display: var(--display, revert-layer);
     }
 
-    .tJh {
+    .tnIw {
       position: var(--position, revert-layer);
     }
 
-    .tap {
+    .tf_F {
       z-index: var(--z-index, revert-layer);
     }
 
-    .ttF, .tikk8mm, .tk-hl1ope {
+    .tOsU, .tk-hl1ope {
       padding: var(--padding, revert-layer);
     }
 
-    .t15xc18v {
+    .tPzp {
       margin: var(--margin, revert-layer);
     }
 
-    .tQA {
+    .tAPw {
       background: var(--background, revert-layer);
     }
 
-    .twA {
+    .tRvQ {
       text-align: var(--text-align, revert-layer);
     }
 
-    .t0v {
+    .tbZL {
       overflow: var(--overflow, revert-layer);
     }
 
-    .tKA, .tk-erz9s7 {
+    .tZJP, .tk-erz9s7 {
       border: var(--border, revert-layer);
     }
 
@@ -458,152 +464,156 @@
   }
 
   @layer l1 {
-    .t5a {
+    .t94i {
       font-family: var(--font-family, revert-layer);
     }
 
-    .tQS {
+    .tKP7 {
       font-weight: var(--font-weight, revert-layer);
     }
 
-    .tIj, .tw5d9w9, .tk-1c5dgkz {
+    .tHHz, .tk-1c5dgkz {
       background-color: var(--background-color, revert-layer);
     }
 
-    .ty4 {
+    .t9ya {
       background-size: var(--background-size, revert-layer);
     }
 
-    .tww {
+    .tKvL {
       background-image: var(--background-image, revert-layer);
     }
 
-    .tVj {
+    .tfUz {
       flex-direction: var(--flex-direction, revert-layer);
     }
 
-    .tch {
+    .t_bu {
       align-items: var(--align-items, revert-layer);
     }
 
-    .tgD {
+    .tvfT {
       justify-content: var(--justify-content, revert-layer);
     }
 
-    .tAg {
+    .tCzv {
       justify-items: var(--justify-items, revert-layer);
     }
 
-    .tg5 {
+    .t7ge {
       line-height: var(--line-height, revert-layer);
     }
 
-    .tp5, .tk-troag1 {
+    .tQpj, .tk-troag1 {
       font-size: var(--font-size, revert-layer);
     }
 
-    .tuk2wjw {
+    .tD1m {
       border-start-start-radius: var(--border-start-start-radius, revert-layer);
     }
 
-    .thekqqs {
+    .tNzK {
       border-start-end-radius: var(--border-start-end-radius, revert-layer);
     }
   }
 
   @layer l2 {
-    .trt {
+    .tDqB {
       background-position-x: var(--background-position-x, revert-layer);
     }
 
-    .tMS {
+    .tQL8 {
       background-position-y: var(--background-position-y, revert-layer);
     }
   }
 
   @layer l3 {
-    .t8fdzn7, .tk-1c5dgkz {
+    .t4sZ, .tk-1c5dgkz {
       inline-size: var(--inline-size, revert-layer);
     }
 
-    .tx08bs8, .tk-1c5dgkz, .tk-qh8o6z {
+    .trgO, .tk-1c5dgkz, .tk-qh8o6z {
       block-size: var(--block-size, revert-layer);
     }
   }
 
   @layer l4 {
-    .tq9a6rf:where(:not(.tkx-q9a6rf)) {
+    .tPg7 {
       padding-inline: var(--padding-inline, revert-layer);
     }
 
-    .t1xcbvle:where(:not(.tkx-1xcbvle)), .ttI:where(:not(.tkx-1xcbvle)), .tk-i982rj:where(:not(.tkx-1xcbvle)) {
+    .tJsY, .tk-i982rj {
       padding-block: var(--padding-block, revert-layer);
     }
 
-    .t1ipeiz9:where(:not(.tkx-1ipeiz9)) {
+    .txtJsY {
+      padding-block: revert-layer;
+    }
+
+    .tAIv {
       margin-inline: var(--margin-inline, revert-layer);
     }
 
-    .t1svwls4:where(:not(.tkx-1svwls4)) {
+    .tRve {
       margin-block: var(--margin-block, revert-layer);
     }
   }
 
   @layer l5 {
-    .tQF, .tk-1c5dgkz {
+    .t6PB, .tk-1c5dgkz {
       border-block-end: var(--border-block-end, revert-layer);
     }
 
-    .t1tv3puo, .tJq, .tk-i982rj {
+    .tmIG, .tk-i982rj {
       padding-block-start: var(--padding-block-start, revert-layer);
     }
 
-    .tm06tjs {
+    .tVmy {
       margin-block-end: var(--margin-block-end, revert-layer);
     }
 
-    .tpkzd37 {
+    .t8ud {
       margin-inline-start: var(--margin-inline-start, revert-layer);
     }
 
-    .ty2527b {
+    .tkrN {
       margin-block-start: var(--margin-block-start, revert-layer);
     }
   }
 
   @layer l6 {
-    .t1wnd18g, .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn {
+    .tK6a, .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn {
       border-block-color: var(--border-block-color, revert-layer);
     }
 
-    .tgkneua, .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn {
+    .t37I, .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn {
       border-inline-color: var(--border-inline-color, revert-layer);
     }
 
-    .t19uk9qr {
+    .tIbt {
       border-block-width: var(--border-block-width, revert-layer);
     }
 
-    .tnt2ybt {
+    .tHnj {
       border-inline-width: var(--border-inline-width, revert-layer);
     }
   }
 
   @layer l7 {
     @media (width >= 48rem) {
-      .t14te5o3 {
+      .tVeZ {
         border-radius: var(--md_border-radius, revert-layer);
       }
 
-      .t1fha9q5 {
+      .tAY9 {
         display: var(--md_display, revert-layer);
       }
 
-      .tag1iul {
+      .ty2T {
         padding: var(--md_padding, revert-layer);
       }
 
-      .tz68d0y {
+      .tcxY {
         text-align: var(--md_text-align, revert-layer);
       }
     }
@@ -611,7 +621,7 @@
 
   @layer l8 {
     @media (width >= 96rem) {
-      .t15jdain {
+      .tk1_ {
         font-size: var(--xxl_font-size, revert-layer);
       }
     }
@@ -619,7 +629,7 @@
 
   @layer l9 {
     @media (width >= 48rem) {
-      .t12pnz2y {
+      .tIjA {
         font-size: var(--md_font-size, revert-layer);
       }
     }
@@ -627,43 +637,63 @@
 
   @layer l10 {
     @media (width >= 48rem) {
-      .t23cc3f {
+      .tVm7 {
         inline-size: var(--md_inline-size, revert-layer);
       }
 
-      .ty89j8a {
+      .tzMA {
         block-size: var(--md_block-size, revert-layer);
       }
     }
   }
 
   @layer l11 {
-    :is(.tb9767m, .tk-1c5dgkz):where(:focus:hover) {
-      background-color: var(--\{\&\;focus\;hover\}_background-color, revert-layer);
+    @media (width >= 48rem) {
+      .tk-4gdkwi {
+        padding-inline: var(--md_padding-inline, revert-layer);
+      }
+
+      .txtEom {
+        padding-inline: revert-layer;
+      }
     }
   }
 
   @layer l12 {
-    @media (hover: hover) and (pointer: fine) {
-      .t13834ni:where(:not(:disabled):hover) {
-        color: var(--hover_color, revert-layer);
-      }
-
-      :is(.taa0vkp, .tk-1c5dgkz):where(:not(:disabled):hover) {
-        animation: var(--hover_animation, revert-layer);
+    @media (width >= 48rem) {
+      .tk-4gdkwi {
+        padding-inline-start: var(--md_padding-inline-start, revert-layer);
       }
     }
   }
 
   @layer l13 {
+    :is(.tnaY, .tk-1c5dgkz):where(:focus:hover) {
+      background-color: var(--\{\&\;focus\;hover\}_background-color, revert-layer);
+    }
+  }
+
+  @layer l14 {
     @media (hover: hover) and (pointer: fine) {
-      :is(.t1591rsv, .tk-1c5dgkz):where(:not(:disabled):hover) {
+      .tJ5o:where(:not(:disabled):hover) {
+        color: var(--hover_color, revert-layer);
+      }
+
+      :is(.t1hz, .tk-1c5dgkz):where(:not(:disabled):hover) {
+        animation: var(--hover_animation, revert-layer);
+      }
+    }
+  }
+
+  @layer l15 {
+    @media (hover: hover) and (pointer: fine) {
+      :is(.tc__, .tk-1c5dgkz):where(:not(:disabled):hover) {
         background-color: var(--hover_background-color, revert-layer);
       }
     }
   }
 
-  @layer l14 {
+  @layer l16 {
     @media (hover: hover) and (pointer: fine) {
       .tk-qh8o6z:where(:not(:disabled):hover) {
         block-size: var(--hover_block-size, revert-layer);
@@ -671,87 +701,87 @@
     }
   }
 
-  @layer l15 {
-    .t3437os:after {
+  @layer l17 {
+    .tlMS:after {
       content: var(--after_content, revert-layer);
     }
   }
 
-  @layer l16 {
-    .t1qvbkst:before {
+  @layer l18 {
+    .tNun:before {
       position: var(--before_position, revert-layer);
     }
 
-    .t177c6so:before {
+    .tAbO:before {
       z-index: var(--before_z-index, revert-layer);
     }
 
-    .tz7f9hy:before {
+    .tRdw:before {
       content: var(--before_content, revert-layer);
     }
 
-    .t1uf2wan:before {
+    .tmB_:before {
       inset: var(--before_inset, revert-layer);
     }
 
-    .t1pt1qmv:before {
+    .ty4x:before {
       background: var(--before_background, revert-layer);
     }
 
-    .ty8hc8y:before {
+    .tYHc:before {
       --_gradient-from: var(--before_gradient-from, revert-layer);
     }
 
-    .t1t9ipoe:before {
+    .t59-:before {
       --_gradient-to: var(--before_gradient-to, revert-layer);
     }
   }
 
-  @layer l17 {
-    .t1bka74s::selection {
+  @layer l19 {
+    .t_kC::selection {
       color: var(--selection_color, revert-layer);
     }
   }
 
-  @layer l18 {
-    .t1cmtv3m::selection {
+  @layer l20 {
+    .t9IY::selection {
       background-color: var(--selection_background-color, revert-layer);
     }
   }
 
-  @layer l19 {
-    .tlbxpc7 > :where(p) {
+  @layer l21 {
+    .tv2h > :where(p) {
       border-radius: var(--child-p_border-radius, revert-layer);
     }
   }
 
-  @layer l20 {
-    .tfp3ok2 > :where(p) {
+  @layer l22 {
+    .tVqs > :where(p) {
       background-color: var(--child-p_background-color, revert-layer);
     }
   }
 
-  @layer l21 {
-    .t1ycvgpi:where(:not(.tkx-1ycvgpi)) > :where(p) {
+  @layer l23 {
+    .tSPw > :where(p) {
       padding-inline: var(--child-p_padding-inline, revert-layer);
     }
   }
 
-  @layer l22 {
-    .t1aci0ai :where(p) {
+  @layer l24 {
+    .tDx6 :where(p) {
       background-color: var(--prose-p_background-color, revert-layer);
     }
   }
 
-  @layer l23 {
-    .t1r4yk6s :where(.card) {
+  @layer l25 {
+    .txQ0 :where(.card) {
       background-color: var(--prose-card_background-color, revert-layer);
     }
   }
 
-  @layer l24 {
+  @layer l26 {
     @media (width >= 48rem) {
-      .tnjyh9n:after {
+      .tdRR:after {
         content: var(--md_after_content, revert-layer);
       }
     }

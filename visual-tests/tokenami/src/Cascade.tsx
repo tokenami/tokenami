@@ -6,6 +6,11 @@ const padded = css.compose({ '--padding': '20px' } as {});
 const reset = css.compose({ '--padding': 'initial' });
 const logical = css.compose({ '--padding-block': '3px', '--padding-block-start': '2px' } as {});
 
+const responsive = css.compose({
+  '--md_padding-inline': '3px',
+  '--md_padding-inline-start': '2px',
+} as {});
+
 const text = css.compose({ '--font-size': '15px' } as {});
 
 export function Cascade() {
@@ -31,6 +36,10 @@ export function Cascade() {
       <div {...padded()}>
         <div data-testid="reset" {...reset()} />
       </div>
+      <div
+        data-testid="responsive-logical"
+        {...responsive({ style: { '--md_padding': '10px 15px 20px 25px' } as {} })}
+      />
       <div data-testid="logical" {...logical({ style: override })} />
       <div
         data-testid="partial"

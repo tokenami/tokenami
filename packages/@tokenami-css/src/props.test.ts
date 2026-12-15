@@ -1,4 +1,4 @@
-import { generateClassName, hash, propertyClass } from '@tokenami/config';
+import { generateClassName, propertyClass } from '@tokenami/config';
 import { afterEach, expect, expectTypeOf, it } from 'vitest';
 import { createCss, type Variants } from './index';
 
@@ -339,7 +339,7 @@ it('suppresses masked logical shorthands only while the physical override wins',
   };
   const button = css.compose(defaults as {});
   const style = { '--padding': '20px' } as {};
-  const marker = 'tkx-' + hash('--padding-block');
+  const marker = 'tx' + propertyClass('--padding-block');
   expect(button({ style }).className).toContain(marker);
   expect(css(defaults as {}, style).className).not.toContain(marker);
   expect(css(defaults as {}, style).className).not.toContain(propertyClass('--padding-block'));
@@ -357,11 +357,11 @@ it('uses a utility class when overriding native component keywords', () => {
   );
 });
 
-it('preserves expanded alias IDs while forwarding and resets them for direct overrides', () => {
-  const css = createCss({ aliases: { pad: ['padding'] }, customProperties: { sep: ['number'] } });
+it('shares alias and longhand IDs and handles custom properties without runtime configuration', () => {
+  const css = createCss({ aliases: { pad: ['padding'] } });
   const alias = css({ '--pad': 2 } as {});
-  expect(alias.className).toBe(propertyClass('--padding', true));
+  expect(alias.className).toBe(propertyClass('--padding'));
   expect(css(alias.style).className).toBe(alias.className);
   expect(css(alias.style, { '--padding': 3 } as {}).className).toBe(propertyClass('--padding'));
-  expect(css({ '--sep': 2 } as {}).className).toBe(propertyClass('--sep', true));
+  expect(css({ '--sep': 2 } as {}).className).toBe(propertyClass('--sep'));
 });

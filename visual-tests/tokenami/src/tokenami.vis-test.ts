@@ -62,3 +62,13 @@ test('responsive variables stay local and children inherit computed font sizes',
     await expect(page.getByTestId('component-size')).toHaveCSS('font-size', '15px');
   }
 });
+
+test('rolls back logical defaults in the same responsive condition', async ({ page }) => {
+  await page.goto('/?cascade');
+  const el = page.getByTestId('responsive-logical');
+  await page.setViewportSize({ width: 1000, height: 800 });
+  await expect(el).toHaveCSS('padding-left', '25px');
+  await expect(el).toHaveCSS('padding-right', '15px');
+  await page.setViewportSize({ width: 500, height: 800 });
+  await expect(el).toHaveCSS('padding-left', '0px');
+});

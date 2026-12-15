@@ -68,12 +68,16 @@ function createSheet(params: CreateSheetParams): string {
     }
   }
 
-  function activate(key: string, id: string) {
-    if (activations.get(key)?.includes('.' + id)) return;
+  function register(key: string, id: string) {
     const previous = signatures.get(id);
     if (previous && previous !== key)
       throw new Error(`Conflicting class hash ${id} for "${previous}" and "${key}"`);
     signatures.set(id, key);
+  }
+
+  function activate(key: string, id: string) {
+    if (activations.get(key)?.includes('.' + id)) return;
+    register(key, id);
     addSelector(key, '.' + id);
   }
   for (const property of params.tokens.utilities) {
@@ -87,17 +91,18 @@ function createSheet(params: CreateSheetParams): string {
       if (!properties.has(key)) continue;
       // Only activate a declaration when this element supplies its value.
       // Inherited custom properties would reapply an ancestor's responsive rules.
-      activate(
-        key,
-        Tokenami.propertyClass(key, alias !== name || !!config.customProperties?.[name])
-      );
+      activate(key, Tokenami.propertyClass(key));
     }
   }
 
+  const componentKeys = new Set<string>();
   // Extracted defaults must work on elements with no inline style attribute.
   for (const [selector, styles] of Object.entries(composeBlocks)) {
     for (const key of Object.keys(styles)) {
-      if (key.startsWith('--') && !(key.slice(2) in styles)) addSelector(key, selector);
+      if (key.startsWith('--') && !(key.slice(2) in styles)) {
+        componentKeys.add(key);
+        addSelector(key, selector);
+      }
     }
   }
 
@@ -113,15 +118,18 @@ function createSheet(params: CreateSheetParams): string {
     const key = prop.tokenProperty;
     const active = activations.get(key);
     if (!active) continue;
-    // WebKit drops the physical value when it rolls back both a logical
-    // shorthand and its longhand through var(). Skip the masked shorthand.
-    const targets =
-      /-(block|inline)$/.test(name) && Tokenami.mapShorthandToLonghands.has(name as any)
-        ? active.map(
-            (target) =>
-              `${target}:where(:not(.tkx-${Tokenami.hash(Tokenami.stringifyProperty(key))}))`
-          )
-        : active;
+    // WebKit can lose physical padding when two nested logical properties
+    // both roll back through var(). An explicit rollback in the same layer
+    // bypasses that path only when a composed shorthand has been masked.
+    let reset: string | undefined;
+    if (
+      /-(block|inline)$/.test(name) &&
+      Tokenami.mapShorthandToLonghands.has(name as any) &&
+      componentKeys.has(key)
+    ) {
+      reset = 'tx' + Tokenami.propertyClass(key);
+      register(key, reset);
+    }
     const scope = [prop.order, prop.layer, priority].join('/');
     const layer = layers.get(scope) ?? new Map<string, string[]>();
     layers.set(scope, layer);
@@ -133,11 +141,16 @@ function createSheet(params: CreateSheetParams): string {
       // across a cascade boundary.
       const query = media || (group[0]?.startsWith('@') && group.shift()) || '';
       const declarations = layer.get(query) ?? [];
-      let rule = `${property}: var(${key}, revert-layer);`;
-      for (const selector of group.reverse()) {
-        rule = `${propsSelector(selector, targets)} { ${rule} }`;
-      }
-      declarations.push(rule);
+      group.reverse();
+      const emit = (targets: string[], value: string) => {
+        let rule = `${property}: ${value};`;
+        for (const selector of group) {
+          rule = `${propsSelector(selector, targets)} { ${rule} }`;
+        }
+        declarations.push(rule);
+      };
+      emit(active, `var(${key}, revert-layer)`);
+      if (reset) emit(['.' + reset], 'revert-layer');
       layer.set(query, declarations);
     }
   }

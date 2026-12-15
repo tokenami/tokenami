@@ -329,13 +329,9 @@ function findSheetComposeBlocks(fileContents: string, utilities: Utility[]) {
               const match = /^var\((--.+),\s*revert-layer\)$/.exec(csstree.generate(decl.value));
               if (!match) continue;
               const key = Tokenami.stringifyProperty(match[1]!);
-              for (const id of new Set([
-                Tokenami.propertyClass(key),
-                Tokenami.propertyClass(key, true),
-              ])) {
-                if (selector.match(new RegExp('\\.' + id + '(?![\\w-])')))
-                  utilities.push({ key: key as Tokenami.TokenProperty, id });
-              }
+              const id = Tokenami.propertyClass(key);
+              if (selector.match(new RegExp('\\.' + id + '(?![\\w-])')))
+                utilities.push({ key: key as Tokenami.TokenProperty, id });
             }
           },
         });

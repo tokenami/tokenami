@@ -33,9 +33,7 @@ it('generates one class and rule per property, regardless of key order or values
   const padding = sheet.match(/[^{}]+\{ padding: var\(--padding, revert-layer\); \}/g);
   expect(padding).toHaveLength(1);
   expect(padding?.[0]?.trim()).toBe(
-    `.${propertyClass('--padding', true)},.${propertyClass(
-      '--padding'
-    )} { padding: var(--padding, revert-layer); }`
+    `.${propertyClass('--padding')} { padding: var(--padding, revert-layer); }`
   );
   expect(sheet).not.toMatch(/\[style|--background-color:|--padding:|data-tk/);
 });
@@ -50,14 +48,14 @@ it('flattens conditions in config order and keeps pseudo-elements outside :where
     sheet.indexOf(':where(:not(:disabled):hover)')
   );
   expect(sheet).toContain('@media (min-width: 30rem)');
-  expect(sheet).toMatch(/:where\(\.group:hover\)>\.t[a-z0-9]{3,7}::before/);
+  expect(sheet).toMatch(/:where\(\.group:hover\)>\.t[\w-]{3}::before/);
   expect(sheet).not.toContain('--focus:');
 });
 
 it('keeps short CSS identifiers stable when other properties are added', () => {
   const group = "css({ '--background-color': 'red', '--padding': 4 })";
   const id = propertyClass('--padding');
-  expect(id).toMatch(/^t[\w-]{2}$/);
+  expect(id).toMatch(/^t[\w-]{3}$/);
   expect(compile(group)).toContain('.' + id);
   expect(compile("css({ '--display': 'grid', '--top': 0 });" + group)).toContain('.' + id);
 });
@@ -69,7 +67,7 @@ it('emits a hover condition once per declaration and shares matching media queri
   `);
   expect(sheet.match(/:where\(:not\(:disabled\):hover\)/g)).toHaveLength(1);
   expect(sheet.match(/@media \(min-width: 30rem\)/g)).toHaveLength(1);
-  expect(sheet).toMatch(/\.t[a-z0-9]{3,7}:where\(:not\(:disabled\):hover\)/);
+  expect(sheet).toMatch(/\.t[\w-]{3}:where\(:not\(:disabled\):hover\)/);
 });
 
 it('uses the same class for standalone and grouped properties', () => {
@@ -172,7 +170,7 @@ it.each([true, false])(
     const app = new TokenStore(config);
     app.updateFile('library.css', published);
     const sheet = createSheet({ tokens: app.getTokens(), config });
-    const variant = '.' + propertyClass('--padding', true);
+    const variant = '.' + propertyClass('--padding');
     const utility = '.' + propertyClass('--md_display');
     expect(sheet).toContain(variant + ' { padding:');
     expect(sheet).toContain(utility + ' { display:');
@@ -340,10 +338,10 @@ it('omits utility selectors for repeated extracted keys until an inline style us
   expect(compile(components + "; css({ '--display': display })")).toContain(id);
 });
 
-it('assigns unique t-prefixed three-character IDs to every supported property', () => {
+it('assigns unique t-prefixed four-character IDs to every supported property', () => {
   const ids = [...supportedProperties].map((name) => propertyClass('--' + name));
   expect(new Set(ids).size).toBe(supportedProperties.size);
-  expect(ids.every((id) => /^t[\w-]{2}$/.test(id))).toBe(true);
+  expect(ids.every((id) => /^t[\w-]{3}$/.test(id))).toBe(true);
 });
 
 it('never replays a parent font size on unrelated inline styles', () => {
@@ -367,4 +365,16 @@ it('shares identical composed declarations across classes and preserves publishe
   const store = new TokenStore(config);
   store.updateFile('library.css', sheet);
   expect(store.getTokens().composeBlocks).toEqual({ [a]: first, [b]: second });
+});
+
+it('uses a separate rollback rule only for composed logical shorthands', () => {
+  const sheet = compile(`
+    css({ '--padding-inline': '4px' })
+    css.compose({ '--md_padding-block': '4px', '--md_padding-block-start': '8px' })
+  `);
+  expect(sheet).not.toContain(':where(:not(.tkx-');
+  expect(sheet).not.toContain('padding-inline: revert-layer;');
+  expect(sheet).toContain(
+    `.tx${propertyClass('--md_padding-block')} { padding-block: revert-layer; }`
+  );
 });
