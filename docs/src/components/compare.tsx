@@ -270,12 +270,8 @@ const sourceBlock = css.compose({
   '--min-height': '13lh',
   '--padding': 'var(--space_demoComparisonCodeInset)',
   '--counter-reset': 'ln',
-  '--font-size': 'var(--font-size_demoCompare)',
-  '--line-height': 'var(--leading_loose)',
   '--motion_animation': 'revealCode .24s ease-out',
-  '--tablet_font-size': 'var(--font-size_demoSmallCode)',
   '--phone_padding-block': 4,
-  '--phone_font-size': 'var(--font-size_demoCompactCode)',
 })
 
 const codeLine = css.compose({

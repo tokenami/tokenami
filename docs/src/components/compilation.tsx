@@ -9,7 +9,6 @@ export function Compilation() {
   const [rowsCn] = rows()
   const [rowCn] = row()
   const [sourceCn] = source()
-  const [snippetCn] = snippet()
   const [resultCn] = result()
   const [labelCn] = label()
   const [emphasisCn] = emphasis()
@@ -35,7 +34,7 @@ export function Compilation() {
         <dl className={rowsCn()}>
           <div className={rowCn()}>
             <dt className={sourceCn()}>
-              <Code.Inline className={snippetCn()}>
+              <Code.Root>
                 <Code.Token kind="keyword">const</Code.Token>{' '}
                 <Code.Token kind="variable">button</Code.Token>
                 {' = '}
@@ -65,7 +64,7 @@ export function Compilation() {
                   'var(--color_coral)'
                 </Code.Token>
                 {',\n})'}
-              </Code.Inline>
+              </Code.Root>
             </dt>
             <dd className={resultCn()}>
               <h3 className={labelCn()}>
@@ -79,7 +78,7 @@ export function Compilation() {
           </div>
           <div className={rowCn()}>
             <dt className={sourceCn()}>
-              <Code.Inline className={snippetCn()}>
+              <Code.Root>
                 <Code.Token kind="keyword">const</Code.Token>{' '}
                 <Code.Token kind="variable">tight</Code.Token>
                 {' = '}
@@ -108,7 +107,7 @@ export function Compilation() {
                   4
                 </Code.Token>
                 {',\n})'}
-              </Code.Inline>
+              </Code.Root>
             </dt>
             <dd className={resultCn()}>
               <h3 className={labelCn()}>
@@ -155,19 +154,9 @@ const source = css.compose({
   '--padding-block': 6,
   '--padding-inline': 7,
   '--background': 'var(--color_code)',
-  '--color': 'var(--color_syntax)',
   '--tablet_padding-inline': 4,
   '--smallPhone_padding-inline': 3,
   '--tablet_padding-block': 4,
-})
-
-const snippet = css.compose({
-  '--font-size': 'var(--font-size_base)',
-  '--line-height': 'var(--leading_relaxed)',
-  '--white-space': 'pre-wrap',
-  '--overflow-wrap': 'anywhere',
-  '--compact_font-size': 'var(--font-size_sm)',
-  '--phone_font-size': 'var(--font-size_xs)',
 })
 
 const result = css.compose({

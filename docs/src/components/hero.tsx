@@ -363,7 +363,6 @@ function HeroPalette() {
   const [paletteGroupCn] = paletteGroup()
   const [optionsCn] = options()
   const [paletteButtonCn] = paletteButton()
-  const [previewCodeCn] = previewCode()
   const [inkLabelCn] = inkLabel()
 
   return (
@@ -384,10 +383,10 @@ function HeroPalette() {
           )
         })}
       </div>
-      <Code.Inline className={previewCodeCn()} aria-live="polite">
+      <Code.Root aria-live="polite">
         --hover_background-color: var(--color_
         <span className={inkLabelCn()}>{ink})</span>
-      </Code.Inline>
+      </Code.Root>
     </div>
   )
 }
@@ -414,13 +413,6 @@ const paletteButton = css.compose({
   '--border-radius': 'var(--radius_swatchButton)',
   '--display': 'grid',
   '--place-items': 'center',
-})
-
-const previewCode = css.compose({
-  '--font-family': 'var(--font_sans)',
-  '--font-size': 'var(--font-size_sm)',
-  '--color': 'var(--color_syntax)',
-  '--phone_font-size': 'var(--font-size_xs)',
 })
 
 const inkLabel = css.compose({ '--display': 'inline-block', '--width': '3.75em' })

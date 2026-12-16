@@ -8,6 +8,9 @@ export function Root({ className, style, ...props }: TokenamiStyle<ComponentProp
 }
 
 const root = css.compose({
+  '--font-family': 'var(--font_mono)',
+  '--font-size': 'var(--font-size_code)',
+  '--line-height': 'var(--leading_relaxed)',
   '--color': 'var(--color_syntax)',
   '--margin': '0',
 })
