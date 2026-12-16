@@ -85,7 +85,6 @@ export default createConfig({
       inlineCode: '.65em',
       inlineToken: '.92em',
       code: 'clamp(0.8125rem,1.12vw,1rem)',
-      command: 'min(0.9375rem, (100cqi - 3rem) / 19.5)',
       caption: 'clamp(0.9375rem,1.2vw,1.0625rem)',
       intro: 'clamp(1.125rem,1.53vw,1.375rem)',
       introTablet: 'clamp(1.0625rem,2.7vw,1.3125rem)',

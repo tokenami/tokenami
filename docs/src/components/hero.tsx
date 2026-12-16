@@ -222,9 +222,9 @@ const commandText = css.compose({
   '--font-size': 'var(--font-size_sm)',
   '--white-space': 'nowrap',
   '--compact_font-size': 'var(--font-size_xs)',
-  '--phone_font-family': 'var(--font_sans)',
-  '--phone_font-size': 'var(--font-size_command)',
-  '--phone_letter-spacing': 'var(--tracking_copy)',
+  '--phone_font-size': 'var(--font-size_code)',
+  '--phone_white-space': 'normal',
+  '--phone_text-wrap': 'balance',
 })
 
 const copyIcon = css.compose({
