@@ -220,7 +220,7 @@ const tabIcon = css.compose({
 })
 
 const tabPanel = css.compose({
-  '--font-size': 'var(--font-size_demoMobileSnippet)',
+  '--font-size': 'var(--font-size_code)',
   '--line-height': 'var(--leading_relaxed)',
   '--height': 'calc(8lh + max(3.5rem, 4em) + 3.25rem)',
   '--overflow': 'auto',
@@ -403,7 +403,7 @@ function Fluid() {
   const [fluidPreviewCn] = fluidPreview()
   const [craneCn] = crane()
   const [measurementCn] = measurement()
-  const [fluidSourceCn] = fluidSource()
+  const [editorSourceCn] = editorSource()
 
   return (
     <Panel
@@ -458,7 +458,7 @@ function Fluid() {
         </div>
       </div>
       <Editor file="type" name="Heading.tsx" config={<FluidConfig />}>
-        <Code.Root className={fluidSourceCn()}>
+        <Code.Root className={editorSourceCn()}>
           {'<'}
           <Code.Token kind="tag">h2</Code.Token> <Code.Token kind="property">style</Code.Token>
           {'={'}
@@ -588,19 +588,15 @@ const measurement = css.compose({
   '--desktop_pointer-events': 'none',
 })
 
-const fluidSource = css.compose({
-  '--font-size': 'var(--font-size_demoMobileSnippet)',
+const editorSource = css.compose({
   '--padding': 'var(--space_demoCodeInset)',
   '--background': 'var(--gradient_none)',
   '--border': 'var(--border_none)',
   '--border-radius': 'var(--radius_square)',
   '--min-height': '0',
-  '--line-height': 'var(--leading_relaxed)',
-  '--desktop_font-size': 'var(--font-size_demoSnippet)',
   '--desktop_padding': 'var(--space_demoCodeInsetDesktop)',
   '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
   '--smallPhone_padding-inline': 'var(--space_demoCompactInset)',
-  '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
 })
 
 function Boat() {
@@ -616,7 +612,7 @@ function Boat() {
   const [boatPreviewCn] = boatPreview()
   const [boatCanvasCn] = boatCanvas()
   const [boatImageCn] = boatImage()
-  const [boatSourceCn] = boatSource()
+  const [editorSourceCn] = editorSource()
   const [colorChipCn] = colorChip()
   const [highlightCn] = configHighlight()
 
@@ -663,7 +659,7 @@ function Boat() {
         name="Boat.tsx"
         file="boat"
         config={
-          <Code.Root className={boatSourceCn()}>
+          <Code.Root className={editorSourceCn()}>
             <ConfigCode hasTheme>
               <Code.Token kind="property">customProperties</Code.Token>
               {': {\n'}
@@ -720,7 +716,7 @@ function Boat() {
           </Code.Root>
         }
       >
-        <Code.Root className={boatSourceCn()}>
+        <Code.Root className={editorSourceCn()}>
           {'<'}
           <Code.Token kind="tag">div</Code.Token> <Code.Token kind="property">style</Code.Token>
           {'={'}
@@ -802,23 +798,6 @@ const boatImage = css.compose({
   '--top': '2%',
   '--object-fit': 'contain',
   '--position': 'relative',
-})
-
-const boatSource = css.compose({
-  '--padding': 'var(--space_demoCodeInset)',
-  '--background': 'var(--gradient_none)',
-  '--border': 'var(--border_none)',
-  '--border-radius': 'var(--radius_square)',
-  '--min-height': '0',
-  '--line-height': 'var(--leading_relaxed)',
-  '--font-size': 'var(--font-size_demoSnippet)',
-  '--desktop_padding': 'var(--space_demoCodeInsetDesktop)',
-  '--compact_font-size': 'var(--font-size_demoFluidCode)',
-  '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
-  '--tablet_font-size': 'var(--font-size_demoMobileGradient)',
-  '--smallPhone_padding-inline': 'var(--space_demoCompactInset)',
-  '--smallPhone_font-size': 'var(--font-size_demoNarrowGradient)',
-  '--smallPhone_line-height': 'var(--leading_normal)',
 })
 
 const Context = createContext<{
@@ -1018,10 +997,10 @@ const gripIcon = css.compose({ '--desktop_width': '1.625rem', '--desktop_height'
 
 export { Properties as Root, Fluid, Divider, Boat }
 function FluidConfig() {
-  const [fluidSourceCn] = fluidSource()
+  const [editorSourceCn] = editorSource()
 
   return (
-    <Code.Root className={fluidSourceCn()}>
+    <Code.Root className={editorSourceCn()}>
       <ConfigCode hasTheme>
         <Code.Token kind="property">{'customProperties'}</Code.Token>
         {': {\n    '}

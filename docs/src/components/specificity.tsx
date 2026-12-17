@@ -307,7 +307,6 @@ const sourceBlock = css.compose({
   '--background': 'var(--color_code)',
   '--border': 'var(--border_hover)',
   '--border-radius': 'var(--radius_lg)',
-  '--font-size': 'var(--font-size_demoCode)',
   '--min-height': 'calc(13.95em + 2.375rem)',
   '--margin-bottom': '0',
   '--tablet_padding-block': 3.5,
