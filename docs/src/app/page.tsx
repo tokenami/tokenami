@@ -200,7 +200,7 @@ export default function Home() {
                       opacity="1"
                     />
                   </Hero.Framework>
-                  <Hero.Framework name="React Native" viewBox="317 780 39 39">
+                  <Hero.Framework name="Preact" viewBox="317 780 39 39">
                     <g transform="translate(336 799)">
                       <path d="M0 -17L15 -8.5V8.5L0 17 -15 8.5V-8.5Z" fill="#c2c3cb" />
                       <ellipse
