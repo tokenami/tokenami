@@ -29,3 +29,17 @@ export function propsSelector(selector: string, selectors: string[]) {
   if (condition) result += `:where(${condition})`;
   return result;
 }
+
+// A combinator before & constrains the source. One after & changes the
+// target. Ignore combinators nested in conditions such as &:has(> img).
+export function targetsAnotherElement(selector: string) {
+  if (selector === '&' || selector.startsWith('@')) return false;
+  const ast = parse(selector, { context: 'selector' });
+  if (ast.type !== 'Selector') return true;
+  let source = false;
+  for (const node of ast.children) {
+    if (node.type === 'NestingSelector') source = true;
+    if (source && node.type === 'Combinator') return true;
+  }
+  return false;
+}

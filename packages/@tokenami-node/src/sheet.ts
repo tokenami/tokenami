@@ -3,7 +3,7 @@ import { stringify } from '@stitches/stringify';
 import { type TokenamiProperties } from './declarations';
 import { type ComposeBlocks, type UsedTokens } from './core';
 import * as utils from './utils';
-import { propsSelector } from './props-selector';
+import { propsSelector, targetsAnotherElement } from './props-selector';
 import * as Supports from './supports';
 
 const DEFAULT_SELECTOR = '[style]';
@@ -112,13 +112,28 @@ function createSheet(params: CreateSheetParams): string {
     }
   }
 
-  // Resolve only collisions present in this sheet. The class still narrows
-  // the candidates and :where() keeps the inline check at zero specificity.
+  // Reset only the colliding inputs on this class. A descendant needs its
+  // source variable to inherit through elements that may share the same ID.
+  const shared = new Set<string>();
   for (const [id, keys] of utilityKeys) {
+    const resets: string[] = [];
     for (const key of keys) {
-      const guard = keys.size > 1 ? `:where([style*=${JSON.stringify(key + ':')}])` : '';
-      selectorsFor(key).unshift('.' + id + guard);
+      let target = '.' + id;
+      if (keys.size > 1) {
+        const selector = properties.get(key)?.prop.selector;
+        const conditions = getSelectorFromConfig(selector, config);
+        if (
+          conditions.some((condition) => parseSelectorList(condition).some(targetsAnotherElement))
+        ) {
+          target += `:where([style*=${JSON.stringify(key + ':')}])`;
+        } else {
+          shared.add(key);
+          resets.push(`${key}: initial;`);
+        }
+      }
+      selectorsFor(key).unshift(target);
     }
+    if (resets.length) sheet.resets.push(`.${id} { ${resets.join(' ')} }`);
   }
 
   const entries = [...properties.values()].sort(
@@ -156,7 +171,11 @@ function createSheet(params: CreateSheetParams): string {
       const query = media || (group[0]?.startsWith('@') && group.shift()) || '';
       const declarations = layer.get(query) ?? [];
       const defaults = nativeDefaults.get(key);
-      if (defaults) declarations.push(...defaults);
+      if (defaults) {
+        // A missing colliding value rolls back to the native keyword.
+        if (shared.has(key)) declarations.push(`@layer keywords { ${defaults.join(' ')} }`);
+        else declarations.push(...defaults);
+      }
       group.reverse();
       const emit = (targets: string[], value: string) => {
         let rule = `${property}: ${value};`;
@@ -194,6 +213,7 @@ class Sheet {
   config: Tokenami.Config;
   tokenValues: Tokenami.TokenValue[];
   themeTokenSelectors: string[] = [];
+  resets: string[] = [];
   gridProperties = new Set<Tokenami.TokenProperty>();
 
   constructor(tokenValues: Tokenami.TokenValue[], config: Tokenami.Config) {
@@ -214,6 +234,7 @@ class Sheet {
     const themeTokenSelectors = utils.unique(this.themeTokenSelectors);
     return `
       @layer tkb {
+        ${this.resets.join('')}
         ${this.#generateKeyframeRules()}
         ${this.#generateThemeTokens(themeTokenSelectors)}
       }

@@ -330,7 +330,9 @@ it('disambiguates escaped arbitrary selectors even when their full hashes collid
   expect(id.length).toBeGreaterThan(5);
   expect(id).toBe(propertyClass('--{&.ȁ}_padding'));
   const sheet = compile("css({ '--{&.ā}_padding': 1, '--{&.ȁ}_padding': 2 })");
-  expect(sheet.split(`.${id}:where([style*=`)).toHaveLength(3);
+  expect(sheet).not.toContain('[style*=');
+  expect(sheet).toContain(`.${id} { `);
+  expect(sheet.match(/_padding: initial;/g)).toHaveLength(2);
 });
 
 it('omits utility selectors for repeated extracted keys until an inline style uses one', () => {
@@ -415,10 +417,42 @@ it.each([true, false])('disambiguates only colliding inline keys (minify=%s)', (
   const app = new TokenStore(custom);
   app.updateFile('lib.css', published);
   const sheet = createSheet({ tokens: app.getTokens(), config: custom });
-  for (const key of [a, b]) {
-    expect(sheet).toContain(`.${id}:where([style*="${key}:"])`);
-  }
+  expect(sheet).not.toContain('[style*=');
+  for (const key of [a, b]) expect(sheet).toContain(`${key}: initial;`);
+  expect(sheet).not.toContain('--display: initial;');
   expect(sheet).toContain(`.${propertyClass('--display')} { display:`);
+  store.removeFile('second.tsx');
+  expect(createSheet({ tokens: store.getTokens(), config: custom })).not.toContain(
+    `${a}: initial;`
+  );
+});
+
+it.each([
+  ['& > span', true],
+  ['&:is(:hover, :focus) span', true],
+  ['&:focus, & > span', true],
+  ['&:has(> span)', false],
+  ['.group > &::before', false],
+  ['&[data-size="a b"]', false],
+] as const)('isolates the colliding key for %s', (selector, descendant) => {
+  const custom = { ...config, selectors: { state2279: selector, state2604: '&:focus' } };
+  const store = new TokenStore(custom);
+  const a = '--state2279_color';
+  const b = '--state2604_background-color';
+  const id = propertyClass(a);
+  expect(propertyClass(b)).toBe(id);
+  store.updateFile('app.tsx', `css({ '${a}': 'red', '${b}': 'blue' })`);
+  const tokens = store.getTokens();
+  const published = generate({ config: custom, tokens, output: 'lib.css', minify: true });
+  const app = new TokenStore(custom);
+  app.updateFile('lib.css', published);
+  for (const source of [tokens, app.getTokens()]) {
+    const sheet = createSheet({ tokens: source, config: custom });
+    expect(sheet.includes(`.${id}:where([style*="${a}:"])`)).toBe(descendant);
+    expect(sheet.includes(`${a}: initial;`)).toBe(!descendant);
+    expect(sheet).toContain(`${b}: initial;`);
+    expect(sheet).not.toContain(`[style*="${b}:"]`);
+  }
 });
 
 it('keeps condition hashes separate from base IDs and other conditions', () => {
