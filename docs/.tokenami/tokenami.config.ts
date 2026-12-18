@@ -335,7 +335,11 @@ export default createConfig({
   },
   keyframes: { revealCode: { from: { opacity: 0.45, transform: 'translateY(0.25rem)' } } },
   globalStyles: {
-    html: { fontFamily: 'var(--font_sans)', lineHeight: 'var(--leading_normal)' },
+    html: {
+      fontFamily: 'var(--font_sans)',
+      lineHeight: 'var(--leading_normal)',
+      WebkitTextSizeAdjust: '100%',
+    },
     'button,input,select,textarea': { font: 'inherit' },
     'pre,code,kbd,samp': { fontFamily: 'var(--font_mono)', fontSize: 'inherit' },
     pre: { whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' },
