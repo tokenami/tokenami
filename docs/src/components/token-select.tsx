@@ -25,7 +25,6 @@ const trigger = css.compose({
   '--background': 'var(--color_demoPicker)',
   '--border': 'var(--border_demoControl)',
   '--font-weight': 'var(--weight_semibold)',
-  '--font-size': 'inherit',
   '--justify-content': 'center',
   '--color': 'var(--color_paper)',
   '--text-decoration': 'none',

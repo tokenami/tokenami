@@ -11,9 +11,10 @@ type Writeable<T> = { -readonly [P in keyof T]: T[P] };
 type ComposeBlock = Record<string, string | number>;
 type ComposeBlocks = Record<`.${string}`, ComposeBlock>;
 
-type Utility = Tokenami.TokenProperty | { key: Tokenami.TokenProperty; id: string };
 interface UsedTokens {
-  utilities: Utility[];
+  utilities: Tokenami.TokenProperty[];
+  // Published stylesheets already contain expanded property names.
+  publishedUtilities?: Tokenami.TokenProperty[];
   properties: Tokenami.TokenProperty[];
   values: Tokenami.TokenValue[];
   composeBlocks: ComposeBlocks;
@@ -67,24 +68,27 @@ class TokenStore {
   }
 
   getTokens(): UsedTokens {
-    const utilities = new Set<Utility>();
-    let properties: Tokenami.TokenProperty[] = [];
-    let values: Tokenami.TokenValue[] = [];
-    let composeBlocks: ComposeBlocks = {};
+    const utilities = new Set<Tokenami.TokenProperty>();
+    const publishedUtilities = new Set<Tokenami.TokenProperty>();
+    const properties = new Set<Tokenami.TokenProperty>();
+    const values = new Set<Tokenami.TokenValue>();
+    const composeBlocks: ComposeBlocks = {};
 
-    for (const fileTokens of this.#tokensByFile.values()) {
-      for (const key of fileTokens.current.utilities) utilities.add(key);
-      properties.push(...fileTokens.current.properties);
-      values = [...values, ...fileTokens.current.values];
-      composeBlocks = Object.assign(
-        {},
-        composeBlocks,
-        ...fileTokens.prevComposeBlocks,
-        fileTokens.current.composeBlocks
-      );
+    for (const { current, prevComposeBlocks } of this.#tokensByFile.values()) {
+      for (const key of current.utilities) utilities.add(key);
+      for (const key of current.publishedUtilities ?? []) publishedUtilities.add(key);
+      for (const key of current.properties) properties.add(key);
+      for (const value of current.values) values.add(value);
+      Object.assign(composeBlocks, ...prevComposeBlocks, current.composeBlocks);
     }
 
-    return { properties, values, composeBlocks, utilities: [...utilities] };
+    return {
+      properties: [...properties],
+      values: [...values],
+      composeBlocks,
+      utilities: [...utilities],
+      publishedUtilities: [...publishedUtilities],
+    };
   }
 
   #mergePrevComposeBlocks(fileTokens: FileTokens) {
@@ -105,17 +109,21 @@ function scanFileContent(
   // Utility names come directly from the token scan, even in quoted attributes.
   // Only extracted component defaults require a JavaScript syntax tree.
   if (/\.css$/i.test(file)) {
-    const utilities: Utility[] = [];
-    const composeBlocks = findSheetComposeBlocks(content, utilities);
+    if (!content.includes('@layer')) return { ...tokens, utilities: [], composeBlocks };
+    const publishedUtilities: Tokenami.TokenProperty[] = [];
+    const blocks = findSheetComposeBlocks(content, publishedUtilities);
     // Escaped arbitrary selectors aren't visible to the plain source scanner.
-    const properties = new Set(tokens.properties);
-    for (const utility of utilities) {
-      properties.add(typeof utility === 'string' ? utility : utility.key);
-    }
-    for (const styles of Object.values(composeBlocks)) {
+    const properties = new Set([...tokens.properties, ...publishedUtilities]);
+    for (const styles of Object.values(blocks)) {
       for (const key of Object.keys(styles)) properties.add(key as Tokenami.TokenProperty);
     }
-    return { ...tokens, properties: [...properties], utilities, composeBlocks };
+    return {
+      ...tokens,
+      properties: [...properties],
+      utilities: [],
+      publishedUtilities,
+      composeBlocks: blocks,
+    };
   } else if (content.includes('compose')) {
     const scan = (source: string, kind?: ts.ScriptKind) =>
       Object.assign(composeBlocks, findComposeBlocks(source, counts, kind));
@@ -319,7 +327,7 @@ function matchTokens(keys: string[], theme: Tokenami.Config['theme']) {
   return { properties, values };
 }
 
-function findSheetComposeBlocks(fileContents: string, utilities: Utility[]) {
+function findSheetComposeBlocks(fileContents: string, utilities: Tokenami.TokenProperty[]) {
   const ast = csstree.parse(fileContents);
   const stylesObject: ComposeBlocks = {};
   csstree.walk(ast, {
@@ -340,7 +348,7 @@ function findSheetComposeBlocks(fileContents: string, utilities: Utility[]) {
               const key = Tokenami.stringifyProperty(match[1]!);
               const id = Tokenami.propertyClass(key);
               if (selector.match(new RegExp('\\.' + id + '(?![\\w-])')))
-                utilities.push({ key: key as Tokenami.TokenProperty, id });
+                utilities.push(key as Tokenami.TokenProperty);
             }
           },
         });

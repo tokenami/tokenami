@@ -287,11 +287,10 @@ export function createCss<K extends ClassProp = 'className'>(
     for (const key in result) {
       const value = result[key];
       if (value == null || value === '') continue;
-      if (value === 'initial' && composed?.[key] !== undefined && /-(block|inline)$/.test(key)) {
-        ids.push(Tokenami.resetClass(key));
+      if (composed?.[key] !== undefined) {
+        if (value === 'initial' && /-(block|inline)$/.test(key)) ids.push(Tokenami.resetClass(key));
+        continue;
       }
-      // Component rules already read the inline value, except native keyword defaults.
-      if (composed?.[key] !== undefined && !Tokenami.isCSSWideKeyword(composed[key])) continue;
       const id = names[key];
       if (id) ids.push(id);
     }

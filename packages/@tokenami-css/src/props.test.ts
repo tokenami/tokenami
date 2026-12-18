@@ -318,13 +318,14 @@ it('suppresses masked logical shorthands only while the physical override wins',
   expect(button()[0]).not.toContain(marker);
 });
 
-it('uses a utility class when overriding native component keywords', () => {
-  const css = createCss({});
-  const button = css.compose({ '--height': 'inherit' } as {});
-  expect(button({ style: { '--height': '3px' } as {} })[0]).toBe(
-    button()[0] + ' ' + propertyClass('--height')
-  );
-});
+it.each(['inherit', 'initial', 'unset', 'revert', 'revert-layer'])(
+  'overrides %s through the existing component class',
+  (keyword) => {
+    const button = createCss({}).compose({ '--height': keyword } as {});
+    const style = { '--height': '3px' } as {};
+    expect(button({ style })).toEqual([button()[0], style]);
+  }
+);
 
 it('shares alias and longhand IDs and handles custom properties without runtime configuration', () => {
   const css = createCss({ aliases: { pad: ['padding'] } });

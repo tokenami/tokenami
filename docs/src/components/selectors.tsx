@@ -386,4 +386,4 @@ const downloadIcon = css.compose({
   '--phone_width': '0.75rem',
 })
 
-const focusTextStyle = css({ '--color': 'var(--color_demoCrane)' }).style
+const focusTextStyle = { '--color': 'var(--color_demoCrane)' } as const

@@ -40,14 +40,15 @@ test.describe('Tokenami Visual Regression Tests', () => {
   });
 });
 
-test('native keywords follow parent state and logical resets preserve physical padding', async ({
-  page,
-}) => {
+test('component and utility inherit read the same variable on hover', async ({ page }) => {
   await page.goto('/?cascade');
   const child = page.getByTestId('inherit');
   await expect(child).toHaveCSS('height', '10px');
   await child.hover();
-  await expect(child).toHaveCSS('height', '20px');
+  await expect(page.getByTestId('parent')).toHaveCSS('height', '20px');
+  await expect(page.getByTestId('native-inherit')).toHaveCSS('height', '20px');
+  await expect(child).toHaveCSS('height', '10px');
+  await expect(page.getByTestId('utility-inherit')).toHaveCSS('height', '10px');
   await expect(page.getByTestId('reset')).toHaveCSS('padding-left', '0px');
   for (const name of ['logical', 'partial']) {
     await expect(page.getByTestId(name)).toHaveCSS('padding-top', '20px');
@@ -91,10 +92,13 @@ test('pseudo-elements resolve gradients from their originating element', async (
   expect(image).toMatch(/^linear-gradient\(/);
 });
 
-test('native longhands beat shorthand defaults and yield to overrides', async ({ page }) => {
+test('missing longhand variables fall back to the shorthand and still accept overrides', async ({
+  page,
+}) => {
   await page.goto('/?cascade');
-  await expect(page.getByTestId('initial-left')).toHaveCSS('padding-left', '0px');
-  await expect(page.getByTestId('inherit-left')).toHaveCSS('padding-left', '40px');
+  for (const id of ['initial-left', 'utility-initial', 'inherit-left']) {
+    await expect(page.getByTestId(id)).toHaveCSS('padding-left', '20px');
+  }
   await expect(page.getByTestId('override-left')).toHaveCSS('padding-left', '5px');
   await expect(page.getByTestId('override-all')).toHaveCSS('padding-left', '8px');
 });

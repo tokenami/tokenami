@@ -49,11 +49,17 @@ export function Cascade() {
           Component
         </span>
       </div>
-      <div className={parentClassName}>
+      <div className={parentClassName} data-testid="parent">
         <div data-testid="inherit" className={childClassName} />
+        <div data-testid="utility-inherit" {...css({ '--height': 'inherit' })} />
+        <div data-testid="native-inherit" style={{ height: 'inherit' }} />
       </div>
       <div style={{ padding: 40 }}>
         <div data-testid="initial-left" className={initialLeftClassName} />
+        <div
+          data-testid="utility-initial"
+          {...css({ '--padding': '20px', '--padding-left': 'initial' } as {})}
+        />
         <div data-testid="inherit-left" className={inheritLeftClassName} />
         <div
           data-testid="override-left"

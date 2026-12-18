@@ -246,10 +246,6 @@ function getCSSPropertiesForAlias(alias: string, aliases: Config['aliases']): st
   return (aliases as any)?.[alias] || [alias];
 }
 
-function isCSSWideKeyword(value: unknown) {
-  return typeof value === 'string' && /^(inherit|initial|unset|revert|revert-layer)$/.test(value);
-}
-
 // Keep the three utility namespaces disjoint even when a full hash is short.
 function propertyClass(key: string) {
   const name = stringifyProperty(key);
@@ -411,7 +407,6 @@ export {
   generateClassName,
   propertyClass,
   resetClass,
-  isCSSWideKeyword,
   iterateAliasProperties,
   hash,
   createLRUCache,

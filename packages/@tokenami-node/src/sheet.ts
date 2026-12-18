@@ -1,6 +1,5 @@
 import * as Tokenami from '@tokenami/config';
 import { stringify } from '@stitches/stringify';
-import { type TokenamiProperties } from './declarations';
 import { type ComposeBlocks, type UsedTokens } from './core';
 import * as utils from './utils';
 import { propsSelector, targetsAnotherElement } from './props-selector';
@@ -34,7 +33,12 @@ function createSheet(params: CreateSheetParams): string {
 
   const { config } = params;
   const sheet = new Sheet(params.tokens.values, params.config);
-  const propertyConfigsByCSSProperty = getPropertyConfigs(params.tokens.properties, params.config);
+  const published = new Set(params.tokens.publishedUtilities);
+  const propertyConfigsByCSSProperty = getPropertyConfigs(
+    params.tokens.properties,
+    config,
+    published
+  );
 
   for (const cssProperty of propertyConfigsByCSSProperty.keys()) {
     if (isGridProperty(cssProperty, params.config)) {
@@ -71,50 +75,35 @@ function createSheet(params: CreateSheetParams): string {
     }
   }
 
-  function activate(key: string, id: string) {
+  function activate(key: string) {
+    const id = Tokenami.propertyClass(key);
     const keys = utilityKeys.get(id);
     if (keys) keys.add(key);
     else utilityKeys.set(id, new Set([key]));
   }
 
+  for (const key of published) activate(Tokenami.parseProperty(key));
   for (const property of params.tokens.utilities) {
-    if (typeof property !== 'string') {
-      activate(Tokenami.parseProperty(property.key), property.id);
-      continue;
-    }
     const { alias } = Tokenami.getTokenPropertySplit(property);
     for (const name of Tokenami.getCSSPropertiesForAlias(alias, config.aliases)) {
       const key = Tokenami.parseProperty(Tokenami.createLonghandProperty(property, name));
       if (!properties.has(key)) continue;
       // Only activate a declaration when this element supplies its value.
       // Inherited custom properties would reapply an ancestor's responsive rules.
-      activate(key, Tokenami.propertyClass(key));
+      activate(key);
     }
   }
 
   const componentKeys = new Set<string>();
-  const nativeDefaults = new Map<string, string[]>();
-  // Extracted defaults must work on elements with no inline style attribute.
   for (const [selector, styles] of Object.entries(composeBlocks)) {
     for (const key of Object.keys(styles)) {
-      if (key.startsWith('--') && !(key.slice(2) in styles)) {
-        componentKeys.add(key);
-        selectorsFor(key).push(selector);
-      } else if (!key.startsWith('--')) {
-        // Native keywords must also beat any less specific shorthand.
-        // Keep the original pair in tkc for consumers of published sheets.
-        const property = '--' + key;
-        const rules = nativeDefaults.get(property) ?? [];
-        rules.push(`${selector} { ${key}: ${styles[key]}; }`);
-        nativeDefaults.set(property, rules);
-        activate(property, Tokenami.propertyClass(property));
-      }
+      componentKeys.add(key);
+      selectorsFor(key).push(selector);
     }
   }
 
   // Reset only the colliding inputs on this class. A descendant needs its
   // source variable to inherit through elements that may share the same ID.
-  const shared = new Set<string>();
   for (const [id, keys] of utilityKeys) {
     const resets: string[] = [];
     for (const key of keys) {
@@ -127,7 +116,6 @@ function createSheet(params: CreateSheetParams): string {
         ) {
           target += `:where([style*=${JSON.stringify(key + ':')}])`;
         } else {
-          shared.add(key);
           resets.push(`${key}: initial;`);
         }
       }
@@ -170,12 +158,6 @@ function createSheet(params: CreateSheetParams): string {
       // across a cascade boundary.
       const query = media || (group[0]?.startsWith('@') && group.shift()) || '';
       const declarations = layer.get(query) ?? [];
-      const defaults = nativeDefaults.get(key);
-      if (defaults) {
-        // A missing colliding value rolls back to the native keyword.
-        if (shared.has(key)) declarations.push(`@layer keywords { ${defaults.join(' ')} }`);
-        else declarations.push(...defaults);
-      }
       group.reverse();
       const emit = (targets: string[], value: string) => {
         let rule = `${property}: ${value};`;
@@ -212,7 +194,6 @@ const CUSTOM_PROP_REGEX = /\(--[^-][\w-]+/g;
 class Sheet {
   config: Tokenami.Config;
   tokenValues: Tokenami.TokenValue[];
-  themeTokenSelectors: string[] = [];
   resets: string[] = [];
   gridProperties = new Set<Tokenami.TokenProperty>();
 
@@ -221,17 +202,12 @@ class Sheet {
     this.config = config;
   }
 
-  addThemeTokenSelectors(baseSelectors: string[]) {
-    this.themeTokenSelectors.push(...baseSelectors.map(removePseudoElementSelector));
-  }
-
   #generateGlobalStyles() {
     if (!this.config.globalStyles) return '';
     return `@layer global { ${stringify(this.config.globalStyles)} }`;
   }
 
-  #generateTokenamiResets() {
-    const themeTokenSelectors = utils.unique(this.themeTokenSelectors);
+  #generateTokenamiResets(themeTokenSelectors: string) {
     return `
       @layer tkb {
         ${this.resets.join('')}
@@ -256,8 +232,7 @@ class Sheet {
     return rules.join(' ');
   }
 
-  #generateThemeTokens(styleSelector: string | string[]) {
-    if (styleSelector.length === 0) return '';
+  #generateThemeTokens(styleSelector: string) {
     const theme = utils.getThemeFromConfig(this.config.theme);
     const rootSelector = this.config.themeSelector('root');
     const gridStyles = this.#getGridStyles();
@@ -292,11 +267,7 @@ class Sheet {
     return declarations.length ? `${rootSelector} { ${declarations.join(' ')} }` : '';
   }
 
-  #getThemeStyles(
-    styleSelector: string | string[],
-    selector: string | string[],
-    theme: Tokenami.Theme
-  ) {
+  #getThemeStyles(styleSelector: string, selector: string | string[], theme: Tokenami.Theme) {
     const themeValues = utils.getThemeValuesByTokenValues(this.tokenValues, theme);
     const customPropertyThemeValues = this.#getCustomPropertyThemeValues(themeValues);
     const customPropertyThemeKeys = Object.keys(customPropertyThemeValues);
@@ -352,27 +323,23 @@ class Sheet {
   }
 
   #getScopedThemeStyles(
-    styleSelector: string | string[],
+    styleSelector: string,
     selector: string,
     themeValues: Record<string, string>
   ) {
-    const styleSelectors = [styleSelector].flat().join(', ');
     const themeStyles = selector.split(',').map((selector) => {
       selector = selector.trim();
-      return `${selector}, ${selector} :where(${styleSelectors}) { ${stringify(themeValues)} }`;
+      return `${selector}, ${selector} :where(${styleSelector}) { ${stringify(themeValues)} }`;
     });
     return themeStyles.join(' ');
   }
 
   render(rules: string[], composeBlocks: ComposeBlocks) {
-    this.addThemeTokenSelectors([DEFAULT_SELECTOR, ...Object.keys(composeBlocks)]);
+    const themeTokenSelectors = [DEFAULT_SELECTOR, ...Object.keys(composeBlocks)].join(', ');
     const selectors = new Map<string, string[]>();
     for (const [selector, styles] of Object.entries(composeBlocks)) {
       for (const [key, value] of Object.entries(styles)) {
-        // Keep native keywords paired with their local reset when importing a sheet.
-        if (key.startsWith('--') && key.slice(2) in styles) continue;
-        const reset = key.startsWith('--') ? '' : ` --${key}: initial;`;
-        const declaration = `${key}: ${value};${reset}`;
+        const declaration = `${key}: ${value};`;
         const targets = selectors.get(declaration);
         if (targets) targets.push(selector);
         else selectors.set(declaration, [selector]);
@@ -385,15 +352,15 @@ class Sheet {
       if (declarations) declarations.push(declaration);
       else components.set(selector, [declaration]);
     }
-    const blocks = Array.from(
+    const variables = Array.from(
       components,
       ([selector, declarations]) => `${selector} { ${declarations.join(' ')} }`
     );
     return `
       ${this.#generateGlobalStyles()}
-      ${this.#generateTokenamiResets()}
-      ${blocks.length ? `@layer ${LAYERS.COMPONENTS} { ${blocks.join(' ')} }` : ''}
+      ${this.#generateTokenamiResets(themeTokenSelectors)}
       @layer tk { ${rules.join(' ')} }
+      ${variables.length ? `@layer ${LAYERS.COMPONENTS} { ${variables.join(' ')} }` : ''}
     `;
   }
 }
@@ -413,26 +380,10 @@ function parseComposeBlocks(composeBlocks: ComposeBlocks, config: Tokenami.Confi
 
     for (let [key, value, propertyConfig] of aliasProperties) {
       const tokenProperty = key as Tokenami.TokenProperty;
-      const parts = Tokenami.getTokenPropertySplit(tokenProperty);
-      const shouldUseBaseProperty = parts.variants.length === 0 && Tokenami.isCSSWideKeyword(value);
-
       for (const cssProperty of propertyConfig.cssProperties) {
         const longProperty = Tokenami.createLonghandProperty(tokenProperty, cssProperty);
-        const parsedProperty = Tokenami.parseProperty(longProperty);
-
-        if (shouldUseBaseProperty) {
-          // WebKit fails to update inherited values on hover when the keyword
-          // is hidden inside a var() fallback. The utility layer overrides this default.
-          styles[cssProperty] = String(value);
-          // A parent's inline variable must not shadow the native keyword.
-          styles[parsedProperty] = 'initial';
-        } else {
-          const baseProperty = Tokenami.parsedTokenProperty(cssProperty);
-          styles[parsedProperty as keyof TokenamiProperties] = Tokenami.parseValue(
-            value,
-            baseProperty
-          );
-        }
+        const baseProperty = Tokenami.parsedTokenProperty(cssProperty);
+        styles[Tokenami.parseProperty(longProperty)] = Tokenami.parseValue(value, baseProperty);
       }
     }
 
@@ -454,15 +405,19 @@ function isGridProperty(cssProperty: string, config: Tokenami.Config) {
 
 function getPropertyConfigs(
   tokenProperties: Tokenami.TokenProperty[],
-  config: Tokenami.Config
+  config: Tokenami.Config,
+  published: Set<Tokenami.TokenProperty>
 ): Map<string, PropertyConfig[]> {
-  let propertyConfigs: Map<string, PropertyConfig[]> = new Map();
+  const propertyConfigs = new Map<string, PropertyConfig[]>();
 
   for (const property of tokenProperties) {
     const parts = Tokenami.getTokenPropertyParts(property, config);
     if (!parts) continue;
 
-    const properties = Tokenami.getCSSPropertiesForAlias(parts.alias, config.aliases);
+    const names = Tokenami.getCSSPropertiesForAlias(parts.alias, config.aliases);
+    // A local alias can have the same name as a published CSS property.
+    const properties =
+      published.has(property) && !names.includes(parts.alias) ? [...names, parts.alias] : names;
     const responsiveOrder = parts.responsive ? 1 : 0;
     const selectorOrder = parts.selector ? 2 : 0;
     const selectorRank = getSelectorRank(parts.selector, config);
@@ -474,7 +429,7 @@ function getPropertyConfigs(
 
       const longhandProperty = Tokenami.createLonghandProperty(property, cssProperty);
       const tokenProperty = Tokenami.parseProperty(longhandProperty);
-      const currentConfigs = propertyConfigs.get(cssProperty as any) || [];
+      const currentConfigs = propertyConfigs.get(cssProperty) || [];
       const customConfig = config.customProperties?.[cssProperty];
       const isLogical = Supports.supportedLogicalProperties.has(cssProperty as any);
       const isCustom = Boolean(customConfig);
@@ -482,13 +437,12 @@ function getPropertyConfigs(
         ? `${isLogical ? LAYERS.SELECTORS_LOGICAL : LAYERS.SELECTORS}${layerIndex}`
         : `${isLogical ? LAYERS.LOGICAL : LAYERS.BASE}${layerIndex}`;
 
-      const nextConfig = { ...parts, tokenProperty, order, layer, isCustom };
-      const sortedConfigs = [...currentConfigs, nextConfig].sort((a, b) => a.order - b.order);
-
-      propertyConfigs.set(cssProperty, sortedConfigs);
+      currentConfigs.push({ ...parts, tokenProperty, order, layer, isCustom });
+      propertyConfigs.set(cssProperty, currentConfigs);
     }
   }
 
+  for (const configs of propertyConfigs.values()) configs.sort((a, b) => a.order - b.order);
   return propertyConfigs;
 }
 

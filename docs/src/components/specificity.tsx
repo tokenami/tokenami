@@ -6,37 +6,32 @@ import { ConfigCode } from './config-code'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
-import { css, type TokenamiStyle } from '@/css'
+import { css } from '@/css'
 import { Panel } from './panel'
 
 function Menu({
   hovered,
   focused,
   tokenami,
-  className,
-  style,
-}: TokenamiStyle<{ className?: string; hovered: boolean; focused: boolean; tokenami: boolean }>) {
-  const [menuClassName, menuStyle] = menu(
+}: {
+  hovered: boolean
+  focused: boolean
+  tokenami: boolean
+}) {
+  const [className, style] = menu(
     { tokenami },
     {
-      className,
-      style: css(
-        !tokenami && {
-          '--color': hovered
-            ? 'var(--color_demoHover)'
-            : focused
-              ? 'var(--color_demoFocus)'
-              : 'var(--color_paper)',
+      style: !tokenami &&
+        (hovered || focused) && {
+          '--color': hovered ? 'var(--color_demoHover)' : 'var(--color_demoFocus)',
         },
-        style,
-      ).style,
     },
   )
   return (
     <button
       inert
-      className={menuClassName}
-      style={menuStyle}
+      className={className}
+      style={style}
       data-hover={hovered ? '' : undefined}
       data-focus={focused ? '' : undefined}
     >
@@ -64,6 +59,7 @@ function Menu({
 }
 
 const menu = css.compose({
+  '--color': 'var(--color_paper)',
   '--font-size': 'var(--font-size_lg)',
   '--font-weight': 'var(--weight_semibold)',
   '--line-height': 'var(--leading_tight)',

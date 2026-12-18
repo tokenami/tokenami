@@ -338,78 +338,6 @@
   }
 }
 
-@layer tkc {
-  .tk-1c5dgkz {
-    --background-color: var(--color_violet9);
-    --color: var(--color_white);
-    --border-block-end: var(--line_px);
-    --border-block-color: var(--color_violet11);
-    --border-inline-color: var(--color_violet11);
-    --border-radius: var(--radii_lg);
-    --inline-size: calc(45 * var(--inline-size__calc, 1));
-    --block-size: calc(15 * var(--block-size__calc, 1));
-    --transition: var(--morph_all);
-    --hover_background-color: var(--color_violet10);
-    --hover_animation: var(--anim_wiggle);
-    --\{\&\;focus\;hover\}_background-color: red;
-  }
-
-  .tk-erz9s7 {
-    --border: var(--line_8);
-    --border-block-color: var(--color_red10);
-    --border-inline-color: var(--color_red10);
-  }
-
-  .tk-rychtn {
-    --object-fit: cover;
-    --border-block-color: var(--color_iris10);
-    --border-inline-color: var(--color_iris10);
-  }
-
-  .tk-qh8o6z {
-    --block-size: 10px;
-    --hover_block-size: 20px;
-  }
-
-  .tk-1ik23pe {
-    block-size: inherit;
-    --block-size: initial;
-  }
-
-  .tk-hl1ope, .tk-1n12hvy, .tk-b3dq2s {
-    --padding: 20px;
-  }
-
-  .tk-1fyl5iw {
-    padding: initial;
-    --padding: initial;
-  }
-
-  .tk-1n12hvy {
-    --padding-inline-start: initial;
-    padding-inline-start: initial;
-  }
-
-  .tk-b3dq2s {
-    --padding-inline-start: initial;
-    padding-inline-start: inherit;
-  }
-
-  .tk-i982rj {
-    --padding-block: 3px;
-    --padding-block-start: 2px;
-  }
-
-  .tk-4gdkwi {
-    --md_padding-inline: 3px;
-    --md_padding-inline-start: 2px;
-  }
-
-  .tk-troag1 {
-    --font-size: 15px;
-  }
-}
-
 @layer tk {
   @layer l0 {
     .t449, .tk-1c5dgkz {
@@ -444,11 +372,7 @@
       z-index: var(--z-index, revert-layer);
     }
 
-    .tk-1fyl5iw {
-      padding: initial;
-    }
-
-    .t9lr, .tk-hl1ope, .tk-1n12hvy, .tk-b3dq2s {
+    .t9lr, .tk-hl1ope, .tk-1fyl5iw, .tk-1n12hvy, .tk-b3dq2s {
       padding: var(--padding, revert-layer);
     }
 
@@ -546,11 +470,7 @@
       inline-size: var(--inline-size, revert-layer);
     }
 
-    .tk-1ik23pe {
-      block-size: inherit;
-    }
-
-    .toj6, .tk-1c5dgkz, .tk-qh8o6z {
+    .toj6, .tk-1c5dgkz, .tk-qh8o6z, .tk-1ik23pe {
       block-size: var(--block-size, revert-layer);
     }
   }
@@ -598,15 +518,7 @@
       margin-block-start: var(--margin-block-start, revert-layer);
     }
 
-    .tk-1n12hvy {
-      padding-inline-start: initial;
-    }
-
-    .tk-b3dq2s {
-      padding-inline-start: inherit;
-    }
-
-    .t29m {
+    .t29m, .tk-1n12hvy, .tk-b3dq2s {
       padding-inline-start: var(--padding-inline-start, revert-layer);
     }
   }
@@ -815,5 +727,73 @@
         content: var(--md_after_content, revert-layer);
       }
     }
+  }
+}
+
+@layer tkc {
+  .tk-1c5dgkz {
+    --background-color: var(--color_violet9);
+    --color: var(--color_white);
+    --border-block-end: var(--line_px);
+    --border-block-color: var(--color_violet11);
+    --border-inline-color: var(--color_violet11);
+    --border-radius: var(--radii_lg);
+    --inline-size: calc(45 * var(--inline-size__calc, 1));
+    --block-size: calc(15 * var(--block-size__calc, 1));
+    --transition: var(--morph_all);
+    --hover_background-color: var(--color_violet10);
+    --hover_animation: var(--anim_wiggle);
+    --\{\&\;focus\;hover\}_background-color: red;
+  }
+
+  .tk-erz9s7 {
+    --border: var(--line_8);
+    --border-block-color: var(--color_red10);
+    --border-inline-color: var(--color_red10);
+  }
+
+  .tk-rychtn {
+    --object-fit: cover;
+    --border-block-color: var(--color_iris10);
+    --border-inline-color: var(--color_iris10);
+  }
+
+  .tk-qh8o6z {
+    --block-size: 10px;
+    --hover_block-size: 20px;
+  }
+
+  .tk-1ik23pe {
+    --block-size: inherit;
+  }
+
+  .tk-hl1ope, .tk-1n12hvy, .tk-b3dq2s {
+    --padding: 20px;
+  }
+
+  .tk-1fyl5iw {
+    --padding: initial;
+  }
+
+  .tk-1n12hvy {
+    --padding-inline-start: initial;
+  }
+
+  .tk-b3dq2s {
+    --padding-inline-start: inherit;
+  }
+
+  .tk-i982rj {
+    --padding-block: 3px;
+    --padding-block-start: 2px;
+  }
+
+  .tk-4gdkwi {
+    --md_padding-inline: 3px;
+    --md_padding-inline-start: 2px;
+  }
+
+  .tk-troag1 {
+    --font-size: 15px;
   }
 }
