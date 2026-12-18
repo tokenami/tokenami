@@ -1,4 +1,4 @@
-import { generateClassName, propertyClass, resetClass } from '@tokenami/config';
+import { generateClassName, parseProperty, propertyClass, resetClass } from '@tokenami/config';
 import { afterEach, expect, expectTypeOf, it } from 'vitest';
 import { createCss, type TokenamiCSS, type Variants } from './index';
 
@@ -335,3 +335,16 @@ it('shares alias and longhand IDs and handles custom properties without runtime 
   expect(css(alias.style, { '--padding': 3 } as {}).className).toBe(propertyClass('--padding'));
   expect(css({ '--sep': 2 } as {}).className).toBe(propertyClass('--sep'));
 });
+
+it.each([true, false])(
+  'resolves aliases inside responsive arbitrary selectors with escaping %s',
+  (escapeSpecialChars) => {
+    const css = createCss({ aliases: { pad: ['padding'] } }, { escapeSpecialChars });
+    const key = '--md_{&:has(>_span)}_padding';
+    const props = css({ '--md_{&:has(>_span)}_pad': '4px' } as {});
+    expect(props.className).toBe(propertyClass(key));
+    expect(props.style).toEqual({ [parseProperty(key, { escapeSpecialChars })]: '4px' });
+    expect(css(props.style)).toEqual(props);
+    expect(css.compose({})(props)).toEqual([props.className, props.style]);
+  }
+);

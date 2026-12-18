@@ -43,24 +43,22 @@ type RuntimeConfig = Pick<Tokenami.Config, 'aliases'> & CreateCssOptions;
  * -----------------------------------------------------------------------------------------------*/
 
 function getProperties(key: string): ParsedProperty[] | null {
-  let cached = runtime.properties.get(key);
-  if (cached !== undefined) return cached;
+  let properties = runtime.properties.get(key);
+  if (properties !== undefined) return properties;
 
-  let properties: ParsedProperty[] | null = null;
+  properties = null;
   if (/^--[^-]/.test(key)) {
-    // Only the last segment is needed. Ignore underscores inside arbitrary selectors.
-    let alias = key
-      .slice(2)
-      .split(/_(?![^{}]*})/)
-      .pop()!;
-    let prefix = key.slice(0, -alias.length);
-    properties = (runtime.aliases?.[alias] || [alias]).map((name) => {
+    const alias = Tokenami.splitPropertyName(key.slice(2)).pop()!;
+    const prefix = key.slice(0, -alias.length);
+    properties = (runtime.aliases?.[alias] || [alias]).map<ParsedProperty>((name) => {
       const property = Tokenami.parseProperty((prefix + name) as Tokenami.TokenProperty, runtime);
-      const base = prefix === '--' ? property : Tokenami.parseProperty(`--${name}`, runtime);
       const scope = property.slice(0, -name.length);
-      const overrides = getLonghands(name).map((key) => (scope + key) as Tokenami.TokenProperty);
-      const id = Tokenami.propertyClass(property);
-      return [property, base, overrides, id];
+      return [
+        property,
+        prefix === '--' ? property : Tokenami.parseProperty(`--${name}`, runtime),
+        getLonghands(name).map((key) => (scope + key) as Tokenami.TokenProperty),
+        Tokenami.propertyClass(property),
+      ];
     });
   }
   runtime.properties.set(key, properties);

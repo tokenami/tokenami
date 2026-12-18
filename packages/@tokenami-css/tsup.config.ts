@@ -22,6 +22,7 @@ export default defineConfig({
       classes: 't',
       composed: 'a',
       sources: 'u',
+      override: 'f',
     };
     options.mangleProps = new RegExp('^(' + Object.keys(internal).join('|') + ')$');
     options.mangleCache = internal;
