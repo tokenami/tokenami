@@ -1,4 +1,4 @@
-import { aliases, customProperties } from '../src/aliases'
+import { aliases } from '../src/aliases'
 import { createConfig } from '@tokenami/css'
 import { gradientColors, paperGlow } from '../src/gradient-colors'
 
@@ -322,7 +322,17 @@ export default createConfig({
     outline: ['border'],
     'outline-color': ['color'],
   },
-  customProperties,
+  customProperties: {
+    'mix-bg-color': ['color'],
+    'mix-bg-percent': ['number'],
+    'gradient-from': ['gradient-color'],
+    'gradient-via': ['gradient-color'],
+    'gradient-to': ['gradient-color'],
+    'fluid-text-size-min': ['fluid-text-size'],
+    'fluid-text-size-max': ['fluid-text-size'],
+    'preview-width': ['grid', 'size'],
+    sample: ['gradient-color'],
+  },
   keyframes: { revealCode: { from: { opacity: 0.45, transform: 'translateY(0.25rem)' } } },
   globalStyles: {
     html: {
