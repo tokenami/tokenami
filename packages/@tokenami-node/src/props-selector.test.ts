@@ -1,7 +1,7 @@
 import { supportedProperties } from './supports';
 import { generate } from './generate';
 import { expect, it } from 'vitest';
-import { generateClassName, propertyClass, type Config } from '@tokenami/config';
+import { generateClassName, hash, propertyClass, resetClass, type Config } from '@tokenami/config';
 import { TokenStore } from './core';
 import { createSheet } from './sheet';
 
@@ -48,14 +48,14 @@ it('flattens conditions in config order and keeps pseudo-elements outside :where
     sheet.indexOf(':where(:not(:disabled):hover)')
   );
   expect(sheet).toContain('@media (min-width: 30rem)');
-  expect(sheet).toMatch(/:where\(\.group:hover\)>\.t[a-z0-9]{4,7}::before/);
+  expect(sheet).toMatch(/:where\(\.group:hover\)>\.t[a-z0-9]{4}::before/);
   expect(sheet).not.toContain('--focus:');
 });
 
 it('keeps short CSS identifiers stable when other properties are added', () => {
   const group = "css({ '--background-color': 'red', '--padding': 4 })";
   const id = propertyClass('--padding');
-  expect(id).toMatch(/^t[\w-]{3}$/);
+  expect(id).toMatch(/^t[a-z0-9]{3}$/);
   expect(compile(group)).toContain('.' + id);
   expect(compile("css({ '--display': 'grid', '--top': 0 });" + group)).toContain('.' + id);
 });
@@ -67,7 +67,7 @@ it('emits a hover condition once per declaration and shares matching media queri
   `);
   expect(sheet.match(/:where\(:not\(:disabled\):hover\)/g)).toHaveLength(1);
   expect(sheet.match(/@media \(min-width: 30rem\)/g)).toHaveLength(1);
-  expect(sheet).toMatch(/\.t[a-z0-9]{4,7}:where\(:not\(:disabled\):hover\)/);
+  expect(sheet).toMatch(/\.t[a-z0-9]{4}:where\(:not\(:disabled\):hover\)/);
 });
 
 it('uses the same class for standalone and grouped properties', () => {
@@ -324,11 +324,13 @@ it('keeps comparisons in brace expressions and angle brackets in script attribut
   ]);
 });
 
-it('reports collisions between distinct arbitrary selectors', () => {
+it('disambiguates escaped arbitrary selectors even when their full hashes collide', () => {
   // The component-compatible hash reads only the low byte of each character.
-  expect(() => compile("css({ '--{&.ā}_padding': 1, '--{&.ȁ}_padding': 2 })")).toThrow(
-    /Conflicting class hash/
-  );
+  const id = propertyClass('--{&.ā}_padding');
+  expect(id.length).toBeGreaterThan(5);
+  expect(id).toBe(propertyClass('--{&.ȁ}_padding'));
+  const sheet = compile("css({ '--{&.ā}_padding': 1, '--{&.ȁ}_padding': 2 })");
+  expect(sheet.split(`.${id}:where([style*=`)).toHaveLength(3);
 });
 
 it('omits utility selectors for repeated extracted keys until an inline style uses one', () => {
@@ -341,7 +343,7 @@ it('omits utility selectors for repeated extracted keys until an inline style us
 it('assigns unique t-prefixed four-character IDs to every supported property', () => {
   const ids = [...supportedProperties].map((name) => propertyClass('--' + name));
   expect(new Set(ids).size).toBe(supportedProperties.size);
-  expect(ids.every((id) => /^t[\w-]{3}$/.test(id))).toBe(true);
+  expect(ids.every((id) => /^t[a-z0-9]{3}$/.test(id))).toBe(true);
 });
 
 it('never replays a parent font size on unrelated inline styles', () => {
@@ -374,9 +376,49 @@ it('uses a separate rollback rule only for composed logical shorthands', () => {
   `);
   expect(sheet).not.toContain(':where(:not(.tkx-');
   expect(sheet).not.toContain('padding-inline: revert-layer;');
-  expect(sheet).toContain(
-    `.tx${propertyClass('--md_padding-block')} { padding-block: revert-layer; }`
-  );
+  expect(sheet).toContain(`.${resetClass('--md_padding-block')} { padding-block: revert-layer; }`);
+});
+
+it('hashes the full condition and property independently of configuration', () => {
+  const first = propertyClass('--state1_color');
+  const second = propertyClass('--state84_color');
+  expect(first).not.toBe(second);
+  expect(first).toMatch(/^t[a-z0-9]{4}$/);
+  expect(second).toMatch(/^t[a-z0-9]{4}$/);
+});
+
+it('uses the full lowercase component hash for arbitrary conditions', () => {
+  for (const key of ['--{&:hover}_color', '--{&:hover}_background-color']) {
+    expect(propertyClass(key)).toBe('t' + hash(key));
+    expect(propertyClass(key)).toMatch(/^t[a-z0-9]{5,7}$/);
+  }
+  // This key has a four-digit hash, which would otherwise overlap named variants.
+  expect(propertyClass('--{&.a3104}_padding')).toBe('t0s71r');
+});
+
+it.each([true, false])('disambiguates only colliding inline keys (minify=%s)', (minify) => {
+  const custom = { ...config, selectors: { state2279: '&:hover', state2604: '&:focus' } };
+  const store = new TokenStore(custom);
+  const a = '--state2279_color';
+  const b = '--state2604_background-color';
+  const id = propertyClass(a);
+  expect(id).toBe(propertyClass(b));
+  store.updateFile('app.tsx', `css({ '${a}': 'red', '--display': 'flex' })`);
+  expect(createSheet({ tokens: store.getTokens(), config: custom })).not.toContain('[style*=');
+  store.updateFile('second.tsx', `css({ '${b}': 'blue' })`);
+  const published = generate({
+    tokens: store.getTokens(),
+    config: custom,
+    output: 'lib.css',
+    minify,
+  });
+  const app = new TokenStore(custom);
+  app.updateFile('lib.css', published);
+  const sheet = createSheet({ tokens: app.getTokens(), config: custom });
+  for (const key of [a, b]) {
+    expect(sheet).toContain(`.${id}:where([style*="${key}:"])`);
+  }
+  expect(sheet).toContain(`.${propertyClass('--display')} { display:`);
 });
 
 it('keeps condition hashes separate from base IDs and other conditions', () => {

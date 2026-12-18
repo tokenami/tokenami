@@ -20,13 +20,14 @@ const Context = createContext<{
 export function Aliases({ children }: { children: React.ReactNode }) {
   const [rtl, setRtl] = useState(true)
   const [logical, setLogical] = useState(true)
+  const [className] = header()
   return (
     <Demo.Root
       id="aliases"
       aria-labelledby="property-aliases"
       style={{ '--padding': 'var(--space_demoPanelInset)' }}
     >
-      <header {...header()}>
+      <header className={className}>
         <Demo.Title id="property-aliases">Define your own property aliases</Demo.Title>
         <Demo.Description style={{ '--max-width': '59.375rem' }}>
           Give one or more CSS properties a shorthand, or remap a name your components already use.
@@ -42,7 +43,9 @@ export function Aliases({ children }: { children: React.ReactNode }) {
           '--tablet_grid-template-columns': '100%',
         }}
       >
-        <Context.Provider value={{ rtl, setRtl, logical, setLogical }}>{children}</Context.Provider>{' '}
+        <Context.Provider value={{ rtl, setRtl, logical, setLogical }}>
+          {children}
+        </Context.Provider>{' '}
       </Panel>
     </Demo.Root>
   )
@@ -221,7 +224,8 @@ function AliasEditor() {
 }
 
 function SourcePanel({ children }: { children: React.ReactNode }) {
-  return <div {...sourcePanel()}>{children}</div>
+  const [className] = sourcePanel()
+  return <div className={className}>{children}</div>
 }
 
 const sourcePanel = css.compose({
@@ -255,6 +259,8 @@ function AliasPreview() {
     ? css({ '--padding-left': 6 })
     : css({ '--padding': 'var(--space_demoPhysical)' })
 
+  const [lessonTitleClassName, lessonTitleStyle] = lessonTitle({ rtl })
+  const [paddingMarkerClassName, paddingMarkerStyle] = paddingMarker({ flip })
   return (
     <div
       {...css({
@@ -369,10 +375,12 @@ function AliasPreview() {
                   '--white-space': 'nowrap',
                   '--line-height': 'var(--leading_snug)',
                 },
-                padding.style
+                padding.style,
               )}
             >
-              <h3 {...lessonTitle({ rtl })}>{rtl ? 'قط ورقي' : 'Paper cat'}</h3>
+              <h3 className={lessonTitleClassName} style={lessonTitleStyle}>
+                {rtl ? 'قط ورقي' : 'Paper cat'}
+              </h3>
               <p
                 {...css({
                   '--max-width': '52.8125rem',
@@ -385,7 +393,11 @@ function AliasPreview() {
               >
                 {rtl ? 'سهل · ١٢ طيّة' : 'Easy · 12 folds'}
               </p>
-              <div aria-hidden="true" {...paddingMarker({ flip })} />
+              <div
+                aria-hidden="true"
+                className={paddingMarkerClassName}
+                style={paddingMarkerStyle}
+              />
             </div>
           </div>
         </div>
@@ -421,7 +433,8 @@ function AliasPreview() {
 }
 
 function LanguageButton(props: TokenamiStyle<React.ComponentProps<'button'>>) {
-  return <button {...languageButton(props)} />
+  const [className, style] = languageButton(props)
+  return <button {...props} className={className} style={style} />
 }
 
 const languageButton = css.compose({

@@ -144,7 +144,8 @@ export function Editor() {
 }
 
 function FileHeading({ children }: { children: React.ReactNode }) {
-  return <div {...fileHeading()}>{children}</div>
+  const [className] = fileHeading()
+  return <div className={className}>{children}</div>
 }
 
 const fileHeading = css.compose({
@@ -171,7 +172,8 @@ const fileHeading = css.compose({
 })
 
 function FileLabel({ children }: { children: React.ReactNode }) {
-  return <div {...fileLabel()}>{children}</div>
+  const [className] = fileLabel()
+  return <div className={className}>{children}</div>
 }
 
 const fileLabel = css.compose({
@@ -182,7 +184,12 @@ const fileLabel = css.compose({
 })
 
 function SelectorSource({ example, children }: React.PropsWithChildren<{ example?: boolean }>) {
-  return <Code.Root {...selectorSource({ example })}>{children}</Code.Root>
+  const [className, style] = selectorSource({ example })
+  return (
+    <Code.Root className={className} style={style}>
+      {children}
+    </Code.Root>
+  )
 }
 
 const selectorSource = css.compose({
@@ -206,6 +213,9 @@ export function Preview() {
   const [focused, setFocused] = useState<string | null>(null)
   const links = useRef<HTMLElement>(null)
   const nextIndex = useRef(0)
+  const [origamiClassName] = origami()
+  const [linkLabelClassName] = linkLabel()
+  const [downloadIconClassName] = downloadIcon()
 
   function focusNextLink() {
     const link = links.current?.querySelectorAll('a')[nextIndex.current]
@@ -291,41 +301,45 @@ export function Preview() {
             '--gap': 'var(--space_demoDownloads)',
           })}
         >
-          {folds.map(({ name, accent }) => (
-            <a
-              key={name}
-              href="#"
-              onClick={(event) => event.preventDefault()}
-              data-focus={focused === name ? '' : undefined}
-              onFocus={(e) => setFocused(e.currentTarget.matches(':focus-visible') ? name : null)}
-              onBlur={() => setFocused(null)}
-              {...link({
-                style: group
-                  ? {
-                      '--interactive_background': accent,
-                      '--keyboard_background': accent,
-                      '--keyboard_color': 'var(--color_night)',
-                      '--interactive_color': 'var(--color_night)',
-                    }
-                  : { '--hover_background': accent, '--hover_color': 'var(--color_night)' },
-              })}
-            >
-              <img alt="" src={'/' + name.toLowerCase() + '.svg'} {...origami()} />
-              <span {...linkLabel()}>
-                {name}
-                <svg
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  aria-hidden="true"
-                  {...downloadIcon()}
-                >
-                  <path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3" />
-                </svg>
-              </span>
-            </a>
-          ))}
+          {folds.map(({ name, accent }) => {
+            const [linkClassName, linkStyle] = link({
+              style: group
+                ? {
+                    '--interactive_background': accent,
+                    '--keyboard_background': accent,
+                    '--keyboard_color': 'var(--color_night)',
+                    '--interactive_color': 'var(--color_night)',
+                  }
+                : { '--hover_background': accent, '--hover_color': 'var(--color_night)' },
+            })
+            return (
+              <a
+                key={name}
+                href="#"
+                onClick={(event) => event.preventDefault()}
+                data-focus={focused === name ? '' : undefined}
+                onFocus={(e) => setFocused(e.currentTarget.matches(':focus-visible') ? name : null)}
+                onBlur={() => setFocused(null)}
+                className={linkClassName}
+                style={linkStyle}
+              >
+                <img alt="" src={'/' + name.toLowerCase() + '.svg'} className={origamiClassName} />
+                <span className={linkLabelClassName}>
+                  {name}
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    aria-hidden="true"
+                    className={downloadIconClassName}
+                  >
+                    <path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3" />
+                  </svg>
+                </span>
+              </a>
+            )
+          })}
         </nav>
       </div>
     </div>

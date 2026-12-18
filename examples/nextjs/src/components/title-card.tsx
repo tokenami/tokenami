@@ -14,7 +14,8 @@ interface TitleCardProps extends TokenamiStyle<React.ComponentProps<'div'>> {
 
 const TitleCard = ({ asChild = false, ...props }: TitleCardProps) => {
   const Comp = asChild ? Slot : 'div';
-  return <Comp {...titleCard(props)} />;
+  const [className, style] = titleCard(props);
+  return <Comp {...props} className={className} style={style} />;
 };
 
 TitleCard.displayName = 'TitleCard';
@@ -26,7 +27,8 @@ TitleCard.displayName = 'TitleCard';
 interface TitleCardGraphicProps extends React.ComponentProps<typeof Cover> {}
 
 const TitleCardGraphic = (props: TitleCardGraphicProps) => {
-  return <Cover {...titleCardGraphic(props)} />;
+  const [className, style] = titleCardGraphic(props);
+  return <Cover {...props} className={className} style={style} />;
 };
 
 TitleCardGraphic.displayName = 'TitleCardGraphic';
@@ -41,7 +43,8 @@ interface TitleCardTitleProps extends Omit<HeadingProps, 'level'> {
 }
 
 const TitleCardTitle = (props: TitleCardTitleProps) => {
-  return <Heading level={3} variant={5} {...titleCardTitle(props)} />;
+  const [className, style] = titleCardTitle(props);
+  return <Heading level={3} variant={5} {...props} className={className} style={style} />;
 };
 
 TitleCardTitle.displayName = 'TitleCardTitle';
@@ -56,7 +59,8 @@ interface TitleCardDescriptionProps extends TokenamiStyle<React.ComponentProps<'
 
 const TitleCardDescription = ({ asChild = false, ...props }: TitleCardDescriptionProps) => {
   const Comp = asChild ? Slot : 'p';
-  return <Comp {...titleCardDescription(props)} />;
+  const [className, style] = titleCardDescription(props);
+  return <Comp {...props} className={className} style={style} />;
 };
 
 TitleCardDescription.displayName = 'TitleCardDescription';

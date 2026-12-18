@@ -90,13 +90,13 @@ const icon = css.compose({
 
 interface TestContext {
   className?: string;
-  output: ReturnType<typeof button>['style'];
+  output: ReturnType<typeof button>[1];
 }
 
 describe('css compose', () => {
   describe('when invoked without a config', () => {
     beforeEach<TestContext>((context) => {
-      const { className, style } = button();
+      const [className, style] = button();
       context.output = style;
       context.className = className;
     });
@@ -112,7 +112,7 @@ describe('css compose', () => {
 
   describe('when invoked with a variant', () => {
     beforeEach<TestContext>((context) => {
-      context.output = button({ type: 'primary' }).style;
+      context.output = button({ type: 'primary' })[1];
     });
 
     it<TestContext>('should not include base styles', (context) => {
@@ -133,7 +133,7 @@ describe('css compose', () => {
       context.output = button(
         { type: 'secondary' },
         { style: css({ '--color': 'red' } as any, { '--border-color': 'red' } as any).style }
-      ).style;
+      )[1];
     });
 
     it<TestContext>('should not include base styles', (context) => {
@@ -156,7 +156,7 @@ describe('css compose', () => {
             { '--font': 'arial', '--padding': 30 } as any
           ).style,
         }
-      ).style;
+      )[1];
     });
 
     it<TestContext>('should remove longhand styles', (context) => {
@@ -181,11 +181,8 @@ describe('css compose', () => {
   describe('when invoked with compose override', () => {
     beforeEach<TestContext>((context) => {
       const linked = link({}, { style: { '--border-color': 'green' } as {} });
-      context.output = button(
-        {},
-        { style: css({ '--color': 'red' } as {}, linked.style).style }
-      ).style;
-      context.className = button({}, link()).className;
+      context.output = button({}, { style: css({ '--color': 'red' } as {}, linked[1]).style })[1];
+      context.className = button({}, { style: link()[1] })[0];
     });
 
     it<TestContext>('should chain classes', (context) => {
@@ -210,7 +207,7 @@ describe('css compose', () => {
 
   describe('when providing includes', () => {
     beforeEach<TestContext>((context) => {
-      const { className, style } = buttonIncludes({ disabled: true });
+      const [className, style] = buttonIncludes({ disabled: true });
       context.output = style;
       context.className = className;
     });
@@ -236,8 +233,8 @@ describe('css compose', () => {
 
   describe('when used as a css override', () => {
     it('should respect variant overrides when styles are cached', () => {
-      const style1 = () => icon({ size: 'sm' }).style;
-      const style2 = () => icon({ size: 'lg' }).style;
+      const style1 = () => icon({ size: 'sm' })[1];
+      const style2 = () => icon({ size: 'lg' })[1];
       // cache icon styles
       const output1 = css({}, style1()).style;
       // should not reuse icon cache
@@ -257,7 +254,7 @@ describe('css compose', () => {
         },
       },
     } as {});
-    const style = () => component({ active: true }).style;
+    const style = () => component({ active: true })[1];
 
     createCss({}, { escapeSpecialChars: false });
     expect(style()).toEqual({ '--{&;hover}_color': 'red' });
@@ -274,7 +271,7 @@ describe('css compose', () => {
         },
       },
     });
-    const style = () => component({ inherited: true }).style;
+    const style = () => component({ inherited: true })[1];
 
     const inherited = style();
     expect(inherited).toEqual({ '--padding': 'inherit' });
@@ -285,7 +282,7 @@ describe('css compose', () => {
   it('should reuse cached overrides after rendering different overrides', () => {
     const localCss = createCss({});
     const styleComponent = localCss.compose({ '--padding': 1 });
-    const style = (style?: {}) => styleComponent({ style }).style;
+    const style = (style?: {}) => styleComponent({ style })[1];
     const first = style({ '--padding': 2 });
     const second = style({ '--padding': 4 });
 
@@ -298,9 +295,9 @@ describe('css compose', () => {
   it('should not mutate base composition metadata when merging another composition', () => {
     const localCss = createCss({});
     const baseStyleComponent = localCss.compose({ '--padding-left': 1 });
-    const baseStyle = (style?: {}) => baseStyleComponent({ style }).style;
+    const baseStyle = (style?: {}) => baseStyleComponent({ style })[1];
     const extraStyleComponent = localCss.compose({ '--padding-right': 2 });
-    const extraStyle = (style?: {}) => extraStyleComponent({ style }).style;
+    const extraStyle = (style?: {}) => extraStyleComponent({ style })[1];
 
     baseStyle(extraStyle());
 
@@ -320,7 +317,7 @@ describe('css compose', () => {
         },
       },
     });
-    const style = (style: {}) => component({ size: 'large' }, { style }).style;
+    const style = (style: {}) => component({ size: 'large' }, { style })[1];
 
     expect(style({ '--padding': 4 })).toEqual({
       '--padding-left': 'initial',

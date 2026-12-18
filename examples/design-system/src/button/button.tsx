@@ -10,8 +10,9 @@ interface ButtonProps extends TokenamiStyle<ButtonElementProps>, Variants<typeof
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>((props, forwardedRef) => {
   const { size = 'small', children, ...buttonProps } = props;
+  const [className, style] = button({ size }, buttonProps);
   return (
-    <button type="button" {...button({ size }, buttonProps)} ref={forwardedRef}>
+    <button type="button" {...buttonProps} className={className} style={style} ref={forwardedRef}>
       {children}
     </button>
   );

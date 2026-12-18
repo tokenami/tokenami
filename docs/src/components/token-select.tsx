@@ -7,7 +7,8 @@ type PartProps<P> = TokenamiStyle<Omit<P, 'style' | 'className'> & { className?:
 export const Root = Select.Root
 
 export function Trigger(props: PartProps<Select.Trigger.Props>) {
-  return <Select.Trigger {...trigger(props)} />
+  const [className, style] = trigger(props)
+  return <Select.Trigger {...props} className={className} style={style} />
 }
 
 const trigger = css.compose({
@@ -45,12 +46,15 @@ const trigger = css.compose({
 })
 
 export function Positioner(props: PartProps<Select.Positioner.Props>) {
+  const [className, style] = positioner(props)
   return (
     <Select.Portal>
       <Select.Positioner
         alignItemWithTrigger={false}
         sideOffset={6}
-        {...positioner(props)}
+        {...props}
+        className={className}
+        style={style}
       />
     </Select.Portal>
   )
@@ -59,9 +63,10 @@ export function Positioner(props: PartProps<Select.Positioner.Props>) {
 const positioner = css.compose({ '--isolation': 'isolate' })
 
 export function Popup({ children, ...props }: PartProps<Select.Popup.Props>) {
+  const [className, style] = popup(props)
   return (
     <Positioner style={{ '--z-index': 20 }}>
-      <Select.Popup {...popup(props)}>
+      <Select.Popup {...props} className={className} style={style}>
         <Select.List>{children}</Select.List>
       </Select.Popup>
     </Positioner>
@@ -84,8 +89,9 @@ const popup = css.compose({
 })
 
 export function Item({ children, ...props }: PartProps<Select.Item.Props>) {
+  const [className, style] = item(props)
   return (
-    <Select.Item {...item(props)}>
+    <Select.Item {...props} className={className} style={style}>
       <Select.ItemText>{children}</Select.ItemText>
       <Select.ItemIndicator>✓</Select.ItemIndicator>
     </Select.Item>

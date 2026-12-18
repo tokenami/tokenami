@@ -32,10 +32,17 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const [bodyClassName, bodyStyle] = body({
+    className: `${geistSans.variable} ${geistMono.variable}`,
+  });
+  const [headerClassName] = header();
+  const [libraryHeaderClassName] = libraryHeader();
+  const [mainClassName] = main();
+  const [footerClassName] = footer();
   return (
     <html lang="en" data-theme="dark">
-      <body {...body({ className: `${geistSans.variable} ${geistMono.variable}` })}>
-        <header {...header()}>
+      <body className={bodyClassName} style={bodyStyle}>
+        <header className={headerClassName}>
           <Search />
         </header>
 
@@ -56,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             }}
           >
             <aside>
-              <header {...libraryHeader()}>
+              <header className={libraryHeaderClassName}>
                 <div
                   {...css({
                     '--display': 'flex',
@@ -119,11 +126,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </aside>
           </Frame>
 
-          <main {...main()}>{children}</main>
+          <main className={mainClassName}>{children}</main>
         </div>
 
         <AudioPlayer.Root asChild>
-          <footer {...footer()}>
+          <footer className={footerClassName}>
             <TitleCard.Root>
               <TitleCard.Graphic color="crimson" />
               <TitleCard.Title variant={6}>Flip</TitleCard.Title>

@@ -70,8 +70,9 @@ function Logo() {
 }
 
 function ExternalArrow() {
+  const [className] = externalArrow()
   return (
-    <svg {...externalArrow()} viewBox="0 0 14 14" aria-hidden="true">
+    <svg className={className} viewBox="0 0 14 14" aria-hidden="true">
       <path d="M2 12 12 2M3 2h9v9" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   )
@@ -131,7 +132,8 @@ function Navigation() {
 }
 
 function NavLink(props: TokenamiStyle<React.ComponentProps<'a'>>) {
-  return <a {...navLink(props)} />
+  const [className, style] = navLink(props)
+  return <a {...props} className={className} style={style} />
 }
 
 const navLink = css.compose({
@@ -147,13 +149,16 @@ const navLink = css.compose({
 })
 
 export default function Home() {
+  const [siteHeaderClassName] = siteHeader()
+  const [mainClassName] = main()
+  const [footerClassName] = footer()
   return (
     <>
-      <HeroContent as="header" {...siteHeader()}>
+      <HeroContent as="header" className={siteHeaderClassName}>
         <Logo />
         <Navigation />
       </HeroContent>
-      <main {...main()}>
+      <main className={mainClassName}>
         <div
           {...css({
             '--background-image': 'var(--gradient_hero)',
@@ -293,7 +298,7 @@ export default function Home() {
         </PageContent>
       </main>
       <PageContent as="footer">
-        <div {...footer()}>
+        <div className={footerClassName}>
           <FooterLink href="#top">↑ &nbsp; Back to top</FooterLink>
           <FooterLink href="https://github.com/tokenami/tokenami#installation">
             Get started with Tokenami <ExternalArrow />
@@ -323,7 +328,8 @@ function HeroContent({
   as: Tag = 'div',
   ...props
 }: TokenamiStyle<React.ComponentProps<'div'>> & { as?: 'div' | 'header' }) {
-  return <Tag {...heroContent(props)} />
+  const [className, style] = heroContent(props)
+  return <Tag {...props} className={className} style={style} />
 }
 
 const heroContent = css.compose({
@@ -337,7 +343,8 @@ function PageContent({
   as: Tag = 'div',
   ...props
 }: TokenamiStyle<React.ComponentProps<'div'>> & { as?: 'div' | 'footer' }) {
-  return <Tag {...content(props)} />
+  const [className, style] = content(props)
+  return <Tag {...props} className={className} style={style} />
 }
 
 const content = css.compose({
@@ -360,7 +367,8 @@ const footer = css.compose({
 })
 
 function FooterLink(props: TokenamiStyle<React.ComponentProps<'a'>>) {
-  return <a {...footerLink(props)} />
+  const [className, style] = footerLink(props)
+  return <a {...props} className={className} style={style} />
 }
 
 const footerLink = css.compose({

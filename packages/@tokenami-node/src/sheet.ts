@@ -46,13 +46,16 @@ function createSheet(params: CreateSheetParams): string {
   const composeBlocks = parseComposeBlocks(params.tokens.composeBlocks, params.config);
   const rules: string[] = [];
   const properties = new Map<string, { name: string; prop: PropertyConfig; priority: number }>();
-  const signatures = new Map<string, string>();
+  const utilityKeys = new Map<string, Set<string>>();
   const activations = new Map<string, string[]>();
 
-  function addSelector(property: string, selector: string) {
-    const targets = activations.get(property) ?? [];
-    targets.push(selector);
-    activations.set(property, targets);
+  function selectorsFor(key: string) {
+    let targets = activations.get(key);
+    if (!targets) {
+      targets = [];
+      activations.set(key, targets);
+    }
+    return targets;
   }
 
   for (const [name, group] of propertyConfigsByCSSProperty) {
@@ -68,18 +71,12 @@ function createSheet(params: CreateSheetParams): string {
     }
   }
 
-  function register(key: string, id: string) {
-    const previous = signatures.get(id);
-    if (previous && previous !== key)
-      throw new Error(`Conflicting class hash ${id} for "${previous}" and "${key}"`);
-    signatures.set(id, key);
+  function activate(key: string, id: string) {
+    const keys = utilityKeys.get(id);
+    if (keys) keys.add(key);
+    else utilityKeys.set(id, new Set([key]));
   }
 
-  function activate(key: string, id: string) {
-    if (activations.get(key)?.includes('.' + id)) return;
-    register(key, id);
-    addSelector(key, '.' + id);
-  }
   for (const property of params.tokens.utilities) {
     if (typeof property !== 'string') {
       activate(Tokenami.parseProperty(property.key), property.id);
@@ -102,7 +99,7 @@ function createSheet(params: CreateSheetParams): string {
     for (const key of Object.keys(styles)) {
       if (key.startsWith('--') && !(key.slice(2) in styles)) {
         componentKeys.add(key);
-        addSelector(key, selector);
+        selectorsFor(key).push(selector);
       } else if (!key.startsWith('--')) {
         // Native keywords must also beat any less specific shorthand.
         // Keep the original pair in tkc for consumers of published sheets.
@@ -112,6 +109,15 @@ function createSheet(params: CreateSheetParams): string {
         nativeDefaults.set(property, rules);
         activate(property, Tokenami.propertyClass(property));
       }
+    }
+  }
+
+  // Resolve only collisions present in this sheet. The class still narrows
+  // the candidates and :where() keeps the inline check at zero specificity.
+  for (const [id, keys] of utilityKeys) {
+    for (const key of keys) {
+      const guard = keys.size > 1 ? `:where([style*=${JSON.stringify(key + ':')}])` : '';
+      selectorsFor(key).unshift('.' + id + guard);
     }
   }
 
@@ -136,8 +142,7 @@ function createSheet(params: CreateSheetParams): string {
       Tokenami.mapShorthandToLonghands.has(name as any) &&
       componentKeys.has(key)
     ) {
-      reset = 'tx' + Tokenami.propertyClass(key);
-      register(key, reset);
+      reset = Tokenami.resetClass(key);
     }
     const scope = [prop.order, prop.layer, priority].join('/');
     const layer = layers.get(scope) ?? new Map<string, string[]>();

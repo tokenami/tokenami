@@ -129,17 +129,15 @@ type Options<K extends ClassProp> = CreateCssOptions & {
   /** The framework's element attribute, defaulting to className. */
   classProp?: K;
 };
-type ForwardedProps<K extends ClassProp> = {
+type ComponentProps<K extends ClassProp> = {
   style?: TokenamiOverride;
 } & Partial<Record<K, string | null | false>>;
-type ComposedProps<P, K extends ClassProp> = P extends unknown
-  ? Omit<P, K | 'style'> & Pick<Props, K | 'style'>
-  : never;
+type ComponentResult = readonly [className: string | undefined, style: TokenamiCSS];
 type ComponentArgs<T, P> = keyof T extends never
   ? [props?: P]
   : [variants?: Selection<T>, props?: P];
 type Composition<T, K extends ClassProp> = {
-  <P extends object = {}>(...args: ComponentArgs<T, P & ForwardedProps<K>>): ComposedProps<P, K>;
+  <P extends object = {}>(...args: ComponentArgs<T, P & ComponentProps<K>>): ComponentResult;
 };
 type Input<T> = TokenamiProperties & {
   includes?: (Composition<any, ClassProp> | Composition<unknown, ClassProp> | Props)[];
@@ -290,7 +288,7 @@ export function createCss<K extends ClassProp = 'className'>(
       const value = result[key];
       if (value == null || value === '') continue;
       if (value === 'initial' && composed?.[key] !== undefined && /-(block|inline)$/.test(key)) {
-        ids.push('tx' + names[key]);
+        ids.push(Tokenami.resetClass(key));
       }
       // Component rules already read the inline value, except native keyword defaults.
       if (composed?.[key] !== undefined && !Tokenami.isCSSWideKeyword(composed[key])) continue;
@@ -320,9 +318,10 @@ export function createCss<K extends ClassProp = 'className'>(
     // mask overridden longhands without putting the values back inline.
     const base = Object.keys(defaults).length ? Tokenami.generateClassName(defaults) : undefined;
     let properties = runtime.properties;
-    let selections = new CacheNode<Entry & { override?: typeof css }>();
+    type SelectionEntry = Entry & { result?: ComponentResult; override?: typeof css };
+    let selections = new CacheNode<SelectionEntry>();
 
-    function run(selected?: Selection<T>, override?: TokenamiOverride): Props {
+    function select(selected?: Selection<T>): SelectionEntry {
       if (properties !== runtime.properties) {
         properties = runtime.properties;
         selections = new CacheNode();
@@ -342,28 +341,31 @@ export function createCss<K extends ClassProp = 'className'>(
         }
         node.result = resolve(inputs, undefined, defaults, base);
       }
-      const entry = node.result;
-      if (!override) return entry.props;
-      return (entry.override ??= memoizeStyles(entry))(override);
+      return node.result;
     }
 
     function component<P extends object = {}>(
-      ...args: ComponentArgs<T, P & ForwardedProps<K>>
-    ): ComposedProps<P, K>;
-    function component(selected?: Selection<T>, props?: ForwardedProps<ClassProp>) {
-      // Never pass arbitrary element props through the variant cache.
+      ...args: ComponentArgs<T, P & ComponentProps<K>>
+    ): ComponentResult;
+    function component(
+      selected?: Selection<T>,
+      props?: ComponentProps<ClassProp>
+    ): ComponentResult {
       if (!hasVariants) {
-        props = selected as ForwardedProps<ClassProp>;
+        props = selected as ComponentProps<ClassProp>;
         selected = undefined;
       }
-      if (!props) return run(selected);
+      const entry = select(selected);
+      const override = props?.style;
+      let external: string | undefined = props?.[classProp] || undefined;
+      if (!override && !external) {
+        return (entry.result ??= [entry.props[classProp], entry.props.style]);
+      }
 
-      // Only style resolution is cached. Never retain the caller's other props.
-      const forwarded = { ...props };
-      const override = forwarded.style;
-      const resolved = run(selected, override);
-      let external = forwarded[classProp];
-      // A forwarded result already carries the classes for its styles.
+      const resolved: Props = override
+        ? (entry.override ??= memoizeStyles(entry))(override)
+        : entry.props;
+      // A caller passing css() already supplied the classes for its style.
       if (override && external) {
         const previous = cache.get(override)?.props[classProp];
         if (previous === external) external = undefined;
@@ -372,14 +374,10 @@ export function createCss<K extends ClassProp = 'className'>(
         }
       }
       const generated = resolved[classProp];
-      if (generated || classProp in forwarded) {
-        forwarded[classProp] =
-          generated && external ? generated + ' ' + external : generated || external || undefined;
-      }
-      forwarded.style = resolved.style;
-      return forwarded;
+      const className = generated && external ? generated + ' ' + external : generated || external;
+      return [className, resolved.style];
     }
-    components.set(component, run);
+    components.set(component, (selected) => select(selected).props);
     return component;
   }
 

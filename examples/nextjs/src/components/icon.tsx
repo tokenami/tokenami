@@ -14,8 +14,9 @@ interface IconProps extends TokenamiStyle<React.ComponentProps<'svg'>>, Variants
 const Icon = ({ name, size, ...props }: IconProps) => {
   const href = typeof spriteHref === 'string' ? spriteHref : spriteHref.src;
 
+  const [className, style] = icon({ size }, props);
   return (
-    <svg {...icon({ size }, props)}>
+    <svg {...props} className={className} style={style}>
       <use href={`${href}#${name}`} />
     </svg>
   );

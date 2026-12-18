@@ -14,7 +14,8 @@ interface FrameProps
 
 const Frame = ({ asChild = false, color, ...props }: FrameProps) => {
   const Comp = asChild ? Slot : 'div';
-  return <Comp {...frame({ color }, props)} />;
+  const [className, style] = frame({ color }, props);
+  return <Comp {...props} className={className} style={style} />;
 };
 
 Frame.displayName = 'Frame';

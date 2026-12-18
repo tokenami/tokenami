@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
 exports[`@tokenami/unplugin > emits tokenami.css during Vite builds 1`] = `
-"@layer tkb{:root{--color_blue: #00f;--color_red: red;--space_sm: 4px}}@layer tk{@layer l0{.t6sV{color:var(--color, revert-layer)}.tOsU{padding:var(--padding, revert-layer)}}@layer l1{.tHHz{background-color:var(--background-color, revert-layer)}}}
+"@layer tkb{:root{--color_blue: #00f;--color_red: red;--space_sm: 4px}}@layer tk{@layer l0{.t449{color:var(--color, revert-layer)}.t9lr{padding:var(--padding, revert-layer)}}@layer l1{.tuhj{background-color:var(--background-color, revert-layer)}}}
 "
 `;

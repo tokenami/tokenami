@@ -250,14 +250,20 @@ function isCSSWideKeyword(value: unknown) {
   return typeof value === 'string' && /^(inherit|initial|unset|revert|revert-layer)$/.test(value);
 }
 
-// The low 18 bits are unique across supported properties (verified by the generator tests).
-const alphabet = 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_';
+// Keep the three utility namespaces disjoint even when a full hash is short.
 function propertyClass(key: string) {
-  const h = hashNumber(stringifyProperty(key));
-  // Conditions multiply the possible keys. Keep all 32 bits and reserve
-  // four or more suffix characters so they never overlap base classes.
-  if (key.includes('_')) return 't' + h.toString(36).padStart(4, '0');
-  return 't' + alphabet[(h >>> 12) & 63] + alphabet[(h >>> 6) & 63] + alphabet[h & 63];
+  const name = stringifyProperty(key);
+  if (name.includes('{')) return 't' + hash(name).padStart(5, '0');
+  if (name.includes('_')) return 't' + hash(name).slice(-4).padStart(4, '0');
+
+  // The low 15 bits of the unprefixed property are unique for all supported properties.
+  const id = hashNumber(name.slice(2)) & 0x7fff;
+  return 't' + id.toString(32).padStart(3, '0');
+}
+
+// Masked shorthands still have an inline value, so use an independent ID.
+function resetClass(key: string) {
+  return 'tx-' + hash(stringifyProperty(key));
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -404,6 +410,7 @@ export {
   getCSSPropertiesForAlias,
   generateClassName,
   propertyClass,
+  resetClass,
   isCSSWideKeyword,
   iterateAliasProperties,
   hash,

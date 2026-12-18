@@ -21,9 +21,10 @@ const Context = createContext<{
 export function Root({ children }: { children: ReactNode }) {
   const [size, setSize] = useState<Size>('lg')
   const [tone, setTone] = useState<Tone>('coral')
+  const [className] = header()
   return (
     <Demo.Root id="compose" aria-labelledby="component-variants">
-      <header {...header()}>
+      <header className={className}>
         <div>
           <Demo.Title id="component-variants">Build variants into your components</Demo.Title>
           <Demo.Description>
@@ -33,7 +34,9 @@ export function Root({ children }: { children: ReactNode }) {
         </div>
       </header>
       <Panel>
-        <Context.Provider value={{ size, setSize, tone, setTone }}>{children}</Context.Provider>{' '}
+        <Context.Provider value={{ size, setSize, tone, setTone }}>
+          {children}
+        </Context.Provider>{' '}
       </Panel>
     </Demo.Root>
   )
@@ -134,7 +137,8 @@ export function Preview() {
 }
 
 function ChoiceGroup(props: TokenamiStyle<React.ComponentProps<'div'>>) {
-  return <div {...choiceGroup(props)} />
+  const [className, style] = choiceGroup(props)
+  return <div {...props} className={className} style={style} />
 }
 
 const choiceGroup = css.compose({
@@ -149,7 +153,8 @@ const choiceGroup = css.compose({
 })
 
 function Choice(props: TokenamiStyle<React.ComponentProps<'button'>>) {
-  return <button {...choice(props)} />
+  const [className, style] = choice(props)
+  return <button {...props} className={className} style={style} />
 }
 
 const choice = css.compose({
@@ -182,8 +187,9 @@ const choice = css.compose({
 export function VariantLine({ variant, children }: { variant?: string; children: ReactNode }) {
   const { size, tone } = useRequiredContext(Context)
 
+  const [className] = variantLine()
   return (
-    <Code.Line highlighted={variant === size || variant === tone} {...variantLine()}>
+    <Code.Line highlighted={variant === size || variant === tone} className={className}>
       {children}
     </Code.Line>
   )
@@ -206,6 +212,9 @@ export function ButtonCode({ children }: { children: ReactNode }) {
       toggle.current?.scrollIntoView({ block: 'nearest' })
   }, [expanded])
 
+  const [buttonSourceClassName, buttonSourceStyle] = buttonSource({ collapsed: !expanded })
+  const [disclosureClassName, disclosureStyle] = disclosure({ collapsed: !expanded })
+  const [chevronClassName, chevronStyle] = chevron({ expanded })
   return (
     <div {...css({ '--border-top': 'var(--border_panel)' })}>
       <div
@@ -243,10 +252,15 @@ export function ButtonCode({ children }: { children: ReactNode }) {
         </span>
       </div>
       <div {...css({ '--position': 'relative', '--background': 'var(--color_code)' })}>
-        <Code.Root {...buttonSource({ collapsed: !expanded })} id="button-code" inert={!expanded}>
+        <Code.Root
+          className={buttonSourceClassName}
+          style={buttonSourceStyle}
+          id="button-code"
+          inert={!expanded}
+        >
           {children}
         </Code.Root>
-        <div {...disclosure({ collapsed: !expanded })}>
+        <div className={disclosureClassName} style={disclosureStyle}>
           <button
             {...css({
               '--background': 'var(--color_tile)',
@@ -278,7 +292,8 @@ export function ButtonCode({ children }: { children: ReactNode }) {
           >
             <span>{expanded ? 'Hide code' : 'Show code'}</span>
             <svg
-              {...chevron({ expanded: expanded })}
+              className={chevronClassName}
+              style={chevronStyle}
               aria-hidden="true"
               width="14"
               height="14"

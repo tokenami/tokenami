@@ -2,7 +2,8 @@ import type { ComponentProps } from 'react'
 import { css, type TokenamiStyle } from '@/css'
 
 export function Root(props: TokenamiStyle<ComponentProps<'label'>>) {
-  return <label {...label(props)} />
+  const [className, style] = label(props)
+  return <label {...props} className={className} style={style} />
 }
 
 const label = css.compose({
@@ -15,7 +16,8 @@ const label = css.compose({
 })
 
 export function Input(props: TokenamiStyle<Omit<ComponentProps<'input'>, 'type'>>) {
-  return <input type="checkbox" {...input(props)} />
+  const [className, style] = input(props)
+  return <input type="checkbox" {...props} className={className} style={style} />
 }
 
 const input = css.compose({

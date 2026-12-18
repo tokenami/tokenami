@@ -58,18 +58,17 @@ type Stop = (typeof stops)[number]
 const defaults: Record<Stop, Color> = { from: 'flame', via: 'peach', to: 'orange' }
 
 function PaperGlow({ palette = defaults }: { palette?: Record<Stop, Color> }) {
+  const [glowClassName, glowStyle] = glow({
+    style: {
+      '--gradient-from': colors[palette.from],
+      '--gradient-via': colors[palette.via],
+      '--gradient-to': colors[palette.to],
+    },
+  })
+  const [grainClassName] = grain()
   return (
-    <div
-      aria-hidden="true"
-      {...glow({
-        style: {
-          '--gradient-from': colors[palette.from],
-          '--gradient-via': colors[palette.via],
-          '--gradient-to': colors[palette.to],
-        },
-      })}
-    >
-      <img alt="" src="/paper-grain.svg" {...grain()} />
+    <div aria-hidden="true" className={glowClassName} style={glowStyle}>
+      <img alt="" src="/paper-grain.svg" className={grainClassName} />
     </div>
   )
 }
@@ -119,14 +118,24 @@ function Editor({
     document.getElementById(tabId(next[e.key]))?.focus()
   }
 
+  const [editorClassName, editorStyle] = editor({ className, style })
+  const [tabListClassName] = tabList()
+  const [tabClassName] = tab()
+  const [tabPanelClassName] = tabPanel()
   return (
-    <div {...editor({ className, style })}>
-      <div {...tabList()} role="tablist" aria-label={name + ' files'} onKeyDown={navigate}>
+    <div className={editorClassName} style={editorStyle}>
+      <div
+        className={tabListClassName}
+        role="tablist"
+        aria-label={name + ' files'}
+        onKeyDown={navigate}
+      >
         {tabs.map((title, i) => {
+          const [tabIconClassName, tabIconStyle] = tabIcon({ selected: index === i })
           return (
             <button
               key={title}
-              {...tab()}
+              className={tabClassName}
               role="tab"
               id={tabId(i)}
               aria-selected={index === i}
@@ -135,7 +144,7 @@ function Editor({
               tabIndex={index === i ? 0 : -1}
               onClick={() => setIndex(i)}
             >
-              <span {...tabIcon({ selected: index === i })} aria-hidden="true">
+              <span className={tabIconClassName} style={tabIconStyle} aria-hidden="true">
                 {i ? '{ }' : '</>'}
               </span>
               {title}
@@ -146,7 +155,7 @@ function Editor({
       {[children, config].map((content, i) => (
         <div
           key={tabs[i]}
-          {...tabPanel()}
+          className={tabPanelClassName}
           role="tabpanel"
           id={panelId(i)}
           aria-labelledby={tabId(i)}
@@ -270,7 +279,8 @@ function Pick<T extends string>({
 }
 
 function ColorChip({ color }: { color: TokenValue<'gradient-color'> }) {
-  return <span aria-hidden="true" {...colorChip({ style: { '--background-color': color } })} />
+  const [className, style] = colorChip({ style: { '--background-color': color } })
+  return <span aria-hidden="true" className={className} style={style} />
 }
 
 const colorChip = css.compose({
@@ -282,7 +292,8 @@ const colorChip = css.compose({
 })
 
 function FoldingTitle(props: TokenamiStyle<ComponentProps<'h2'>>) {
-  return <h2 {...foldingTitle(props)} />
+  const [className, style] = foldingTitle(props)
+  return <h2 {...props} className={className} style={style} />
 }
 
 const foldingTitle = css.compose({
@@ -307,10 +318,12 @@ const foldingTitle = css.compose({
 })
 
 function ResetButton(props: TokenamiStyle<ComponentProps<'button'>>) {
+  const [resetButtonClassName, resetButtonStyle] = resetButton(props)
+  const [resetIconClassName] = resetIcon()
   return (
-    <button {...resetButton(props)} type="button">
+    <button {...props} className={resetButtonClassName} style={resetButtonStyle} type="button">
       <svg
-        {...resetIcon()}
+        className={resetIconClassName}
         viewBox="0 0 20 20"
         fill="none"
         stroke="currentColor"
@@ -532,7 +545,8 @@ function Fluid() {
 }
 
 function DemoHeader({ children }: { children: React.ReactNode }) {
-  return <header {...demoHeader()}>{children}</header>
+  const [className] = demoHeader()
+  return <header className={className}>{children}</header>
 }
 
 const demoHeader = css.compose({
@@ -544,7 +558,8 @@ const demoHeader = css.compose({
 })
 
 function DemoTitle(props: TokenamiStyle<React.ComponentProps<'h3'>>) {
-  return <h3 {...demoTitle(props)} />
+  const [className, style] = demoTitle(props)
+  return <h3 {...props} className={className} style={style} />
 }
 
 const demoTitle = css.compose({
@@ -563,7 +578,8 @@ const demoTitle = css.compose({
 })
 
 function Description({ children }: { children: React.ReactNode }) {
-  return <p {...description()}>{children}</p>
+  const [className] = description()
+  return <p className={className}>{children}</p>
 }
 
 const description = css.compose({
@@ -578,7 +594,8 @@ const description = css.compose({
 })
 
 function FluidSource({ children }: { children: React.ReactNode }) {
-  return <Code.Root {...fluidSource()}>{children}</Code.Root>
+  const [className] = fluidSource()
+  return <Code.Root className={className}>{children}</Code.Root>
 }
 
 const fluidSource = css.compose({
@@ -772,7 +789,8 @@ function Boat() {
 }
 
 function ConfigHighlight({ active, children }: { active: boolean; children: ReactNode }) {
-  return <span {...(active ? configHighlight() : {})}>{children}</span>
+  const [className] = configHighlight()
+  return <span className={active ? className : undefined}>{children}</span>
 }
 
 const configHighlight = css.compose({
@@ -786,7 +804,8 @@ const configHighlight = css.compose({
 })
 
 function BoatSource({ children }: { children: React.ReactNode }) {
-  return <Code.Root {...boatSource()}>{children}</Code.Root>
+  const [className] = boatSource()
+  return <Code.Root className={className}>{children}</Code.Root>
 }
 
 const boatSource = css.compose({
@@ -819,6 +838,7 @@ export function Properties({ children }: { children: ReactNode }) {
   const min = 'max(19.375rem, (100% - 2.375rem) * 0.3)'
   const left = `calc(${min} + ${split} * (${available} - 2 * ${min}))`
 
+  const [className] = propertiesHeader()
   return (
     <Demo.Root
       id="custom-properties"
@@ -828,7 +848,7 @@ export function Properties({ children }: { children: ReactNode }) {
         '--padding-block': 'var(--space_demoPropertiesBlock)',
       }}
     >
-      <header {...propertiesHeader()}>
+      <header className={className}>
         <Demo.Title id="theme-properties">Connect custom properties to your theme</Demo.Title>
         <Demo.Description
           style={{

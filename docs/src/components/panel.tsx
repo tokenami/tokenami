@@ -6,7 +6,8 @@ interface PanelProps extends TokenamiStyle<ComponentProps<'article'>> {
 }
 
 export function Panel({ as: Tag = 'article', ...props }: PanelProps) {
-  return <Tag {...panel(props)} />
+  const [className, style] = panel(props)
+  return <Tag {...props} className={className} style={style} />
 }
 
 const panel = css.compose({

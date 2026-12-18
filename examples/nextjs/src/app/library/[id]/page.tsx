@@ -172,7 +172,8 @@ export default async function LibraryItemPage({ params }: { params: Promise<{ id
  * -----------------------------------------------------------------------------------------------*/
 
 const TableRow = (props: TokenamiStyle<React.ComponentProps<'tr'>>) => {
-  return <tr {...tableRow(props)} />;
+  const [className, style] = tableRow(props);
+  return <tr {...props} className={className} style={style} />;
 };
 
 const tableRow = css.compose({
@@ -185,7 +186,8 @@ const tableRow = css.compose({
  * -----------------------------------------------------------------------------------------------*/
 
 const TableHead = (props: TokenamiStyle<React.ComponentProps<'th'>>) => {
-  return <th {...tableHead(props)} />;
+  const [className, style] = tableHead(props);
+  return <th {...props} className={className} style={style} />;
 };
 
 const tableHead = css.compose({
@@ -201,7 +203,8 @@ const tableHead = css.compose({
  * -----------------------------------------------------------------------------------------------*/
 
 const TableCell = (props: TokenamiStyle<React.ComponentProps<'td'>>) => {
-  return <td {...tableCell(props)} />;
+  const [className, style] = tableCell(props);
+  return <td {...props} className={className} style={style} />;
 };
 
 const tableCell = css.compose({

@@ -4,7 +4,8 @@ import { css, type TokenamiStyle, type Variants } from '@/css'
 type ButtonProps = TokenamiStyle<ComponentProps<'button'>> & Variants<typeof button>
 
 export function Button({ size, tone, ...props }: ButtonProps) {
-  return <button type="button" {...button({ size, tone }, props)} />
+  const [className, style] = button({ size, tone }, props)
+  return <button type="button" {...props} className={className} style={style} />
 }
 
 const button = css.compose({

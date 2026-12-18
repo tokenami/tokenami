@@ -291,6 +291,8 @@ type FrameworkProps = TokenamiStyle<{
 export function Framework({ name, viewBox, children, style }: FrameworkProps) {
   const [openedBy, setOpenedBy] = useState<'press' | 'hoverOrFocus' | null>(null)
 
+  const [frameworkClassName, frameworkStyle] = framework({ style })
+  const [tooltipClassName] = tooltip()
   return (
     <Tooltip.Root
       open={openedBy !== null}
@@ -303,7 +305,8 @@ export function Framework({ name, viewBox, children, style }: FrameworkProps) {
       <Tooltip.Trigger
         type="button"
         aria-label={name}
-        {...framework({ style })}
+        className={frameworkClassName}
+        style={frameworkStyle}
         closeOnClick={false}
         onClick={() => setOpenedBy(openedBy ? null : 'press')}
       >
@@ -313,7 +316,7 @@ export function Framework({ name, viewBox, children, style }: FrameworkProps) {
       </Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Positioner side="top" sideOffset={8} {...css({ '--z-index': 20 })}>
-          <Tooltip.Popup role="tooltip" {...tooltip()}>
+          <Tooltip.Popup role="tooltip" className={tooltipClassName}>
             {name}
           </Tooltip.Popup>
         </Tooltip.Positioner>
@@ -345,6 +348,7 @@ const framework = css.compose({
 
 function HeroPalette() {
   const { ink, setInk } = useRequiredContext(InkContext)
+  const [paletteButtonClassName] = paletteButton()
 
   return (
     <div
@@ -367,15 +371,16 @@ function HeroPalette() {
         aria-label="Butterfly hover colour"
       >
         {palette.map((key) => {
+          const [swatchClassName, swatchStyle] = swatch({ ink: key })
           return (
             <button
-              {...paletteButton()}
+              className={paletteButtonClassName}
               key={key}
               aria-label={key}
               {...pressedProps(key === ink)}
               onClick={() => setInk(key)}
             >
-              <span {...swatch({ ink: key })} />
+              <span className={swatchClassName} style={swatchStyle} />
             </button>
           )
         })}

@@ -16,30 +16,33 @@ function Menu({
   className,
   style,
 }: TokenamiStyle<{ className?: string; hovered: boolean; focused: boolean; tokenami: boolean }>) {
+  const [menuClassName, menuStyle] = menu(
+    { tokenami },
+    {
+      className,
+      style: css(
+        !tokenami && {
+          '--color': hovered
+            ? 'var(--color_demoHover)'
+            : focused
+              ? 'var(--color_demoFocus)'
+              : 'var(--color_paper)',
+        },
+        style,
+      ).style,
+    },
+  )
+  const [chevronClassName] = chevron()
   return (
     <button
       inert
-      {...menu(
-        { tokenami },
-        {
-          className,
-          style: css(
-            !tokenami && {
-              '--color': hovered
-                ? 'var(--color_demoHover)'
-                : focused
-                ? 'var(--color_demoFocus)'
-                : 'var(--color_paper)',
-            },
-            style
-          ).style,
-        }
-      )}
+      className={menuClassName}
+      style={menuStyle}
       data-hover={hovered ? '' : undefined}
       data-focus={focused ? '' : undefined}
     >
       Menu
-      <svg aria-hidden="true" viewBox="0 0 10 10" fill="none" {...chevron()}>
+      <svg aria-hidden="true" viewBox="0 0 10 10" fill="none" className={chevronClassName}>
         <path
           d="M1.5 3.25 5 6.75 8.5 3.25"
           stroke="currentColor"
@@ -218,28 +221,36 @@ function Comparison({
 }: React.PropsWithChildren<{ tokenami?: boolean }>) {
   const { hovered, focused } = useRequiredContext(Context)
   const winner = focused && (tokenami || !hovered) ? 'Focus' : hovered ? 'Hover' : 'Base'
+  const [demoTitleClassName] = demoTitle()
+  const [statusClassName, statusStyle] = status({ winner })
+  const [stageClassName] = stage()
+  const [detailsClassName] = details()
+  const [metricClassName] = metric()
+  const [weightsClassName] = weights()
+  const [scoreClassName] = score()
+  const [sourceBlockClassName] = sourceBlock()
   return (
     <Panel>
-      <h3 {...demoTitle()}>
+      <h3 className={demoTitleClassName}>
         {tokenami ? 'Tokenami' : 'Plain CSS'}{' '}
-        <span aria-live="polite" {...status({ winner })}>
+        <span aria-live="polite" className={statusClassName} style={statusStyle}>
           {winner} colour
         </span>
       </h3>
-      <div {...stage()}>
+      <div className={stageClassName}>
         <Menu hovered={hovered} focused={focused} tokenami={tokenami} />
       </div>
-      <div {...details()}>
-        <div {...metric()}>
+      <div className={detailsClassName}>
+        <div className={metricClassName}>
           {tokenami ? 'Colour rule specificity' : 'Hover colour specificity'}{' '}
-          <span {...weights()}>
+          <span className={weightsClassName}>
             <Bar tone={tokenami ? 'mint' : 'coral'} />
             <Bar tone={tokenami ? undefined : 'coral'} />
             <Bar />
-            <b {...score()}>{tokenami ? '0,1,0' : '0,2,0'}</b>
+            <b className={scoreClassName}>{tokenami ? '0,1,0' : '0,2,0'}</b>
           </span>
         </div>
-        <Code.Root {...sourceBlock()}>{children}</Code.Root>
+        <Code.Root className={sourceBlockClassName}>{children}</Code.Root>
       </div>
     </Panel>
   )
@@ -313,7 +324,8 @@ const weights = css.compose({
 })
 
 function Bar({ tone }: { tone?: 'coral' | 'mint' }) {
-  return <i {...bar({ tone })} />
+  const [className, style] = bar({ tone })
+  return <i className={className} style={style} />
 }
 
 const bar = css.compose({

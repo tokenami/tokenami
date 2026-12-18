@@ -27,7 +27,8 @@ const AudioPlayer = ({ asChild = false, ...props }: AudioPlayerProps) => {
 interface AudioPlayerPlayerProps extends TokenamiStyle<React.ComponentProps<'div'>> {}
 
 const AudioPlayerPlayer = (props: AudioPlayerPlayerProps) => {
-  return <div {...audioPlayerPlayer(props)} />;
+  const [className, style] = audioPlayerPlayer(props);
+  return <div {...props} className={className} style={style} />;
 };
 
 /* -------------------------------------------------------------------------------------------------
@@ -39,8 +40,9 @@ interface AudioPlayerControlsProps extends TokenamiStyle<React.ComponentProps<'d
 const AudioPlayerControls = (props: AudioPlayerControlsProps) => {
   const [isPlaying, setIsPlaying] = React.useState(false);
 
+  const [className, style] = audioPlayerControls(props);
   return (
-    <div {...audioPlayerControls(props)}>
+    <div {...props} className={className} style={style}>
       <IconButton icon="shuffle-line" size="sm">
         Shuffle
       </IconButton>
@@ -80,8 +82,9 @@ const AudioPlayerScrubber = (props: AudioPlayerScrubberProps) => {
   const [value, setValue] = React.useState(149);
   const duration = 272;
 
+  const [className, style] = audioPlayerScrubber(props);
   return (
-    <div {...audioPlayerScrubber(props)}>
+    <div {...props} className={className} style={style}>
       <Timestamp seconds={value} />
       <Slider.Root
         value={value}
@@ -111,8 +114,9 @@ interface AudioPlayerVolumeProps extends TokenamiStyle<React.ComponentProps<'div
 const AudioPlayerVolume = (props: AudioPlayerVolumeProps) => {
   const [volume, setVolume] = React.useState(70);
 
+  const [className, style] = audioPlayerVolume(props);
   return (
-    <div {...audioPlayerVolume(props)}>
+    <div {...props} className={className} style={style}>
       <Icon
         name="volume-up-line"
         size="lg"
@@ -124,7 +128,7 @@ const AudioPlayerVolume = (props: AudioPlayerVolumeProps) => {
         onValueChange={(newValue) => setVolume(newValue as number)}
         min={0}
         max={100}
-        style={css({ '--width': 25 }).style}
+        style={{ '--width': 25 }}
       >
         <Slider.Control>
           <Slider.Track>
@@ -160,7 +164,8 @@ const audioPlayerControls = css.compose({
 });
 
 function Timestamp({ seconds }: { seconds: number }) {
-  return <time {...audioPlayerTimestamp()}>{formatTime(seconds)}</time>;
+  const [className] = audioPlayerTimestamp();
+  return <time className={className}>{formatTime(seconds)}</time>;
 }
 
 const audioPlayerTimestamp = css.compose({

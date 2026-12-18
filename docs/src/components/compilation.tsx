@@ -73,7 +73,8 @@ const container = css({
 }
 
 function ColumnHeading({ children }: { children: React.ReactNode }) {
-  return <span {...heading()}>{children}</span>
+  const [className] = heading()
+  return <span className={className}>{children}</span>
 }
 
 const heading = css.compose({
@@ -91,16 +92,22 @@ function Example({
   title: React.ReactNode
   children: React.ReactNode
 }) {
+  const [rowClassName] = row()
+  const [sourceClassName] = source()
+  const [snippetClassName] = snippet()
+  const [resultClassName] = result()
+  const [labelClassName] = label()
+  const [descriptionClassName] = description()
   return (
-    <div {...row()}>
-      <dt {...source()}>
-        <Code.Inline {...snippet()}>
+    <div className={rowClassName}>
+      <dt className={sourceClassName}>
+        <Code.Inline className={snippetClassName}>
           <Code.Source>{code}</Code.Source>
         </Code.Inline>
       </dt>
-      <dd {...result()}>
-        <h3 {...label()}>{title}</h3>
-        <p {...description()}>{children}</p>
+      <dd className={resultClassName}>
+        <h3 className={labelClassName}>{title}</h3>
+        <p className={descriptionClassName}>{children}</p>
       </dd>
     </div>
   )
@@ -161,7 +168,8 @@ const label = css.compose({
 })
 
 function Emphasis({ children }: { children: React.ReactNode }) {
-  return <em {...emphasis()}>{children}</em>
+  const [className] = emphasis()
+  return <em className={className}>{children}</em>
 }
 
 const emphasis = css.compose({ '--color': 'var(--color_peach)', '--font-style': 'normal' })

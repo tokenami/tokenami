@@ -15,8 +15,9 @@ interface IconButtonProps
 }
 
 function IconButton({ size, icon, ...props }: IconButtonProps) {
+  const [className, style] = iconButton({ size }, props);
   return (
-    <button type="button" {...iconButton({ size }, props)}>
+    <button type="button" {...props} className={className} style={style}>
       <Icon name={icon} size={size} />
       <VisuallyHidden>{props.children}</VisuallyHidden>
     </button>

@@ -4,7 +4,8 @@ export function VisuallyHidden({
   as: Tag = 'span',
   children,
 }: React.PropsWithChildren<{ as?: 'span' | 'dt' }>) {
-  return <Tag {...srOnly()}>{children}</Tag>;
+  const [className] = srOnly();
+  return <Tag className={className}>{children}</Tag>;
 }
 
 const srOnly = css.compose({

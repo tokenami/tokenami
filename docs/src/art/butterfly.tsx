@@ -672,9 +672,10 @@ export function Butterfly() {
 }
 
 function PaperTexture() {
+  const [className] = paperTexture()
   return (
     <rect
-      {...paperTexture()}
+      className={className}
       x="-1"
       y="-215"
       width="294"

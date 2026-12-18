@@ -9,9 +9,10 @@ const Context = createContext(false)
 export function Root({ children, guide }: React.PropsWithChildren<{ guide: React.ReactNode }>) {
   const [after, setAfter] = useState(false)
 
+  const [className] = comparisonHeader()
   return (
     <Demo.Root id="compare" aria-label="From classes to properties">
-      <header {...comparisonHeader()}>
+      <header className={className}>
         <div>
           <Demo.Title style={{ '--position': 'relative' }}>
             {guide}
@@ -94,7 +95,8 @@ const comparisonHeader = css.compose({
 })
 
 function ModeButton(props: TokenamiStyle<React.ComponentProps<'button'>>) {
-  return <button {...modeButton(props)} />
+  const [className, style] = modeButton(props)
+  return <button {...props} className={className} style={style} />
 }
 
 const modeButton = css.compose({
@@ -228,7 +230,8 @@ export function Intro() {
 }
 
 function FileHeading({ children }: { children: React.ReactNode }) {
-  return <h3 {...fileHeading()}>{children}</h3>
+  const [className] = fileHeading()
+  return <h3 className={className}>{children}</h3>
 }
 
 const fileHeading = css.compose({
@@ -252,7 +255,12 @@ const fileHeading = css.compose({
 
 function ModeLabel() {
   const after = use(Context)
-  return <small {...modeLabel({ classes: !after })}>{after ? 'Tokenami' : 'Classes'}</small>
+  const [className, style] = modeLabel({ classes: !after })
+  return (
+    <small className={className} style={style}>
+      {after ? 'Tokenami' : 'Classes'}
+    </small>
+  )
 }
 
 const modeLabel = css.compose({
@@ -263,7 +271,8 @@ const modeLabel = css.compose({
 })
 
 function SourceBlock(props: React.ComponentProps<typeof Code.Root>) {
-  return <Code.Root {...sourceBlock(props)} />
+  const [className, style] = sourceBlock(props)
+  return <Code.Root {...props} className={className} style={style} />
 }
 
 const sourceBlock = css.compose({
@@ -276,7 +285,8 @@ const sourceBlock = css.compose({
 })
 
 function CodeLine(props: React.ComponentProps<typeof Code.Line>) {
-  return <Code.Line {...codeLine(props)} />
+  const [className, style] = codeLine(props)
+  return <Code.Line {...props} className={className} style={style} />
 }
 
 const codeLine = css.compose({

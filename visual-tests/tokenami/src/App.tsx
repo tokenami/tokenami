@@ -177,9 +177,12 @@ export default function Index() {
 }
 
 const QuoteImage = (props: TokenamiStyle<React.ComponentProps<'img'>>) => {
+  const [className, style] = quoteImage({ variant: 'circle', md_variant: 'fill' }, props);
   return (
     <img
-      {...quoteImage({ variant: 'circle', md_variant: 'fill' }, props)}
+      {...props}
+      className={className}
+      style={style}
       src="/me.jpg"
       alt=""
       width="400"

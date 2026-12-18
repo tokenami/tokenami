@@ -17,6 +17,23 @@ const text = css.compose({ '--font-size': '15px' } as {});
 
 export function Cascade() {
   const override = { '--padding': '20px' } as {};
+  const [textClassName, textStyle] = text({ style: { '--display': 'block' } });
+  const [parentClassName] = parent();
+  const [childClassName] = child();
+  const [initialLeftClassName] = initialLeft();
+  const [inheritLeftClassName] = inheritLeft();
+  const [overrideLeftClassName, overrideLeftStyle] = inheritLeft({
+    style: { '--padding-left': '5px' } as {},
+  });
+  const [overrideAllClassName, overrideAllStyle] = inheritLeft({
+    style: { '--padding': '8px' } as {},
+  });
+  const [paddedClassName] = padded();
+  const [resetClassName] = reset();
+  const [responsiveClassName, responsiveStyle] = responsive({
+    style: { '--md_padding': '10px 15px 20px 25px' } as {},
+  });
+  const [logicalClassName, logicalStyle] = logical({ style: override });
   return (
     <>
       <div {...css({ '--font-size': '20px', '--md_font-size': '30px' } as {})}>
@@ -28,30 +45,32 @@ export function Cascade() {
             Inherited
           </span>
         </span>
-        <span data-testid="component-size" {...text({ style: { '--display': 'block' } })}>
+        <span data-testid="component-size" className={textClassName} style={textStyle}>
           Component
         </span>
       </div>
-      <div {...parent()}>
-        <div data-testid="inherit" {...child()} />
+      <div className={parentClassName}>
+        <div data-testid="inherit" className={childClassName} />
       </div>
       <div style={{ padding: 40 }}>
-        <div data-testid="initial-left" {...initialLeft()} />
-        <div data-testid="inherit-left" {...inheritLeft()} />
+        <div data-testid="initial-left" className={initialLeftClassName} />
+        <div data-testid="inherit-left" className={inheritLeftClassName} />
         <div
           data-testid="override-left"
-          {...inheritLeft({ style: { '--padding-left': '5px' } as {} })}
+          className={overrideLeftClassName}
+          style={overrideLeftStyle}
         />
-        <div data-testid="override-all" {...inheritLeft({ style: { '--padding': '8px' } as {} })} />
+        <div data-testid="override-all" className={overrideAllClassName} style={overrideAllStyle} />
       </div>
-      <div {...padded()}>
-        <div data-testid="reset" {...reset()} />
+      <div className={paddedClassName}>
+        <div data-testid="reset" className={resetClassName} />
       </div>
       <div
         data-testid="responsive-logical"
-        {...responsive({ style: { '--md_padding': '10px 15px 20px 25px' } as {} })}
+        className={responsiveClassName}
+        style={responsiveStyle}
       />
-      <div data-testid="logical" {...logical({ style: override })} />
+      <div data-testid="logical" className={logicalClassName} style={logicalStyle} />
       <div
         data-testid="partial"
         {...css(

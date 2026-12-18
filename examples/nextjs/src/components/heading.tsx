@@ -12,7 +12,8 @@ interface HeadingProps extends TokenamiStyle<React.ComponentProps<'h1'>>, Varian
 const Heading = ({ level = 2, variant = level, ...props }: HeadingProps) => {
   const Comp = `h${level}` as const;
 
-  return <Comp {...heading({ variant }, props)} />;
+  const [className, style] = heading({ variant }, props);
+  return <Comp {...props} className={className} style={style} />;
 };
 
 Heading.displayName = 'Heading';

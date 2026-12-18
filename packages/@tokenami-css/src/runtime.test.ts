@@ -52,7 +52,7 @@ it('updates warm variant, include, shorthand and override results, including ret
   } as any);
   const outer = ds.compose({ includes: [inner], variants: { active: { true: {} } } });
   const selected = { active: true };
-  const sx = (style?: {}) => outer(selected, { style }).style;
+  const sx = (style?: {}) => outer(selected, { style })[1];
   const override = { '--edge': 2 } as any;
   expect(sx()).toEqual({ '--color': 'blue' });
   expect(sx(override)).toHaveProperty('--margin-left');
@@ -67,7 +67,7 @@ it('updates warm variant, include, shorthand and override results, including ret
   });
   expect(sx({ '--padding': 3 })).not.toHaveProperty('--padding-left');
   expect(sx({ '--margin': 3 })).toHaveProperty('--margin-right', 'initial');
-  expect(outer(selected, { style: override }).style).toBe(sx(override));
+  expect(outer(selected, { style: override })[1]).toBe(sx(override));
 });
 
 it('updates escaping even when the same alias map and already rendered selectors are reused', () => {
@@ -75,7 +75,7 @@ it('updates escaping even when the same alias map and already rendered selectors
   const ds = createCss(config, { escapeSpecialChars: true });
   const input = { '--{&:hover}_ink': 'red' } as any;
   const component = ds.compose({ variants: { active: { true: input } } } as any);
-  const sx = () => component({ active: true }).style;
+  const sx = () => component({ active: true })[1];
   const escaped = { '--\\{\\&\\;hover\\}_color': 'red' };
   const unescaped = { '--{&;hover}_color': 'red' };
   expect(ds(input).style).toEqual(escaped);
@@ -113,11 +113,12 @@ it('resolves utility includes with the app config across copies, even before fir
   const app = await vi.importActual<typeof import('./css')>('./css');
   const css = app.createCss({ aliases: { pad: ['margin'] } });
   const expected = css({ '--pad': '4px' } as {}, { '--display': 'block' } as {});
-  expect(warm()).toEqual(expected);
-  expect(cold()).toEqual(expected);
-  expect(nested()).toEqual(css(expected.style, { '--gap': '1px' } as {}));
-  expect(app.css.compose({ includes: [warm] })()).toEqual(expected);
-  expect(before.style).toHaveProperty('--padding', '4px');
+  const expectedNested = css(expected.style, { '--gap': '1px' } as {});
+  expect(warm()).toEqual([expected.className, expected.style]);
+  expect(cold()).toEqual(warm());
+  expect(nested()).toEqual([expectedNested.className, expectedNested.style]);
+  expect(app.css.compose({ includes: [warm] })()).toEqual(warm());
+  expect(before[1]).toHaveProperty('--padding', '4px');
   expect(utility.style).toHaveProperty('--padding', '4px');
 });
 
@@ -128,9 +129,9 @@ it('does not retain a mutable selection when rebuilding nested includes', () => 
   });
   const outer = ds.compose({ includes: [inner], variants: { size: { sm: {}, lg: {} } } });
   const selection: { size: 'sm' | 'lg' } = { size: 'sm' };
-  expect(outer(selection).style).toEqual({ '--width': '5px' });
+  expect(outer(selection)[1]).toEqual({ '--width': '5px' });
   selection.size = 'lg';
-  expect(outer(selection).style).toEqual({ '--width': '10px' });
+  expect(outer(selection)[1]).toEqual({ '--width': '10px' });
   createCss({ aliases: {} });
-  expect(outer({ size: 'sm' }).style).toEqual({ '--width': '5px' });
+  expect(outer({ size: 'sm' })[1]).toEqual({ '--width': '5px' });
 });

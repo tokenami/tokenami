@@ -3,7 +3,8 @@ import type { ComponentProps, ReactNode } from 'react'
 import { css, type TokenamiStyle } from '@/css'
 
 export function Root(props: TokenamiStyle<ComponentProps<'pre'>>) {
-  return <pre {...root(props)} />
+  const [className, style] = root(props)
+  return <pre {...props} className={className} style={style} />
 }
 
 const root = css.compose({
@@ -15,13 +16,15 @@ const root = css.compose({
 })
 
 export function Inline(props: TokenamiStyle<ComponentProps<'code'>>) {
-  return <code {...inline(props)} />
+  const [className, style] = inline(props)
+  return <code {...props} className={className} style={style} />
 }
 
 const inline = css.compose({ '--font-family': 'var(--font_mono)' })
 
 export function Mention(props: TokenamiStyle<ComponentProps<'code'>>) {
-  return <code {...code(props)} />
+  const [className, style] = code(props)
+  return <code {...props} className={className} style={style} />
 }
 
 const code = css.compose({
@@ -31,7 +34,8 @@ const code = css.compose({
 })
 
 export function Highlight(props: TokenamiStyle<ComponentProps<'mark'>>) {
-  return <mark {...highlight(props)} />
+  const [className, style] = highlight(props)
+  return <mark {...props} className={className} style={style} />
 }
 
 const highlight = css.compose({
@@ -46,11 +50,11 @@ export function Line({
   highlighted,
   ...props
 }: SpanProps & { highlighted?: boolean | 'previous' }) {
-  return (
-    <span
-      {...line({ highlight: highlighted === true ? 'current' : highlighted || undefined }, props)}
-    />
+  const [className, style] = line(
+    { highlight: highlighted === true ? 'current' : highlighted || undefined },
+    props,
   )
+  return <span {...props} className={className} style={style} />
 }
 
 const line = css.compose({
@@ -73,7 +77,8 @@ const line = css.compose({
 type TokenKind = NonNullable<Variants<typeof syntaxToken>['kind']>
 
 export function Token({ kind, ...props }: SpanProps & { kind: TokenKind }) {
-  return <span {...syntaxToken({ kind }, props)} />
+  const [className, style] = syntaxToken({ kind }, props)
+  return <span {...props} className={className} style={style} />
 }
 
 const syntaxToken = css.compose({
@@ -102,7 +107,7 @@ const kinds = [
   'number',
 ] as const satisfies readonly TokenKind[]
 const tokens =
-  /(?<key>'[^']*'(?=:))|(?<string>'[^']*'|"[^"]*")|(?<keyword>\b(?:import|from|const|return|export|function|typeof|type(?![=]))\b)|(?<tag>(?<=<|<\/)\w+)|(?<property>[\w-]+(?=[:=]))|(?<call>\b(?:[A-Z]\w*|\w+(?=\()))|(?<variable>\b(?:size|tone|children|props|css|button|link)\b)|(?<number>\b\d+\b)/g
+  /(?<key>'[^']*'(?=:))|(?<string>'[^']*'|"[^"]*")|(?<keyword>\b(?:import|from|const|return|export|function|typeof|type(?![=]))\b)|(?<tag>(?<=<|<\/)\w+)|(?<property>[\w-]+(?=[:=]))|(?<call>\b(?:[A-Z]\w*|\w+(?=\()))|(?<variable>\b(?:size|tone|children|props|className|style|css|button|link)\b)|(?<number>\b\d+\b)/g
 
 // Lightweight highlighting for the TSX snippets used in the demos.
 export function Source({

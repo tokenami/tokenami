@@ -183,7 +183,8 @@ type ButtonElementProps = TokenamiStyle<React.ComponentProps<'button'>>;
 interface ButtonProps extends ButtonElementProps, ButtonVariants {}
 
 function Button({ size = 'default', ...props }: ButtonProps) {
-  return <button {...button({ size }, props)} />;
+  const [className, style] = button({ size }, props);
+  return <button {...props} className={className} style={style} />;
 }
 
 const button = css.compose({
@@ -374,7 +375,7 @@ Use `css.compose` for reusable components and `css` for one-off styles and utili
 
 ### Components
 
-Use `css.compose` to style every instance of a component.
+Pass props to your composed function to merge the caller’s classes and styles.
 
 ```tsx
 const button = css.compose({
@@ -384,7 +385,8 @@ const button = css.compose({
 });
 
 function Button(props) {
-  return <button {...button(props)} />;
+  const [className, style] = button(props);
+  return <button {...props} className={className} style={style} />;
 }
 ```
 
@@ -422,7 +424,8 @@ Pass your variants first, then the remaining props.
 
 ```tsx
 function Card({ color = 'blue', size = 'small', emphasised = false, ...props }) {
-  return <div {...card({ color, size, emphasised }, props)} />;
+  const [className, style] = card({ color, size, emphasised }, props);
+  return <div {...props} className={className} style={style} />;
 }
 ```
 
@@ -458,7 +461,8 @@ const tomatoButton = css.compose({
 });
 
 function TomatoButton(props) {
-  return <button {...tomatoButton(props)} />;
+  const [className, style] = tomatoButton(props);
+  return <button {...props} className={className} style={style} />;
 }
 ```
 
@@ -650,7 +654,8 @@ const previewButton = css.compose({
 });
 
 function PreviewButton(props) {
-  return <button {...previewButton(props)} />;
+  const [className, style] = previewButton(props);
+  return <button {...props} className={className} style={style} />;
 }
 
 <div className="parent">
@@ -790,7 +795,8 @@ const banner = css.compose({
 });
 
 function Banner(props) {
-  return <div {...banner(props)} />;
+  const [className, style] = banner(props);
+  return <div {...props} className={className} style={style} />;
 }
 ```
 
@@ -827,7 +833,8 @@ interface ButtonProps extends TokenamiStyle<React.ComponentProps<'button'>> {}
 const button = css.compose({ '--padding': 4 });
 
 function Button(props: ButtonProps) {
-  return <button {...button(props)} />;
+  const [className, style] = button(props);
+  return <button {...props} className={className} style={style} />;
 }
 ```
 
