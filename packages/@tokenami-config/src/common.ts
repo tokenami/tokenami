@@ -251,7 +251,9 @@ function getCSSPropertiesForAlias(alias: string, aliases: Config['aliases']): st
   return (aliases as any)?.[alias] || [alias];
 }
 
-// Keep the three utility namespaces disjoint even when a full hash is short.
+// The runtime cannot see the rest of the stylesheet, so an ID must depend
+// only on the key. Length separates base, named and arbitrary conditions.
+// createSheet handles collisions within each group without a client lookup.
 function propertyClass(key: string) {
   const name = stringifyProperty(key);
   if (hasArbitrarySelector(name)) return 't' + hash(name).padStart(5, '0');
@@ -262,7 +264,8 @@ function propertyClass(key: string) {
   return 't' + id.toString(32).padStart(3, '0');
 }
 
-// Masked shorthands still have an inline value, so use an independent ID.
+// The utility ID enables a declaration. This marker forces it to roll back
+// instead, so a collision with a short utility ID could hide a real value.
 function resetClass(key: string) {
   return 'tx-' + hash(stringifyProperty(key));
 }

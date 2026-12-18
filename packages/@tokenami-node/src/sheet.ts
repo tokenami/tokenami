@@ -102,8 +102,8 @@ function createSheet(params: CreateSheetParams): string {
     }
   }
 
-  // Reset only the colliding inputs on this class. A descendant needs its
-  // source variable to inherit through elements that may share the same ID.
+  // A short ID can activate more than one rule. Reset just the colliding
+  // variables on this class so an absent inline value cannot come from a parent.
   for (const [id, keys] of utilityKeys) {
     const resets: string[] = [];
     for (const key of keys) {
@@ -114,6 +114,10 @@ function createSheet(params: CreateSheetParams): string {
         if (
           conditions.some((condition) => parseSelectorList(condition).some(targetsAnotherElement))
         ) {
+          // For "& > span", the span can carry the same ID for another key.
+          // Resetting there cuts off the parent's value. Omitting the reset
+          // also styles the next span down. Check the key on the source only,
+          // inside :where() so collisions never change selector priority.
           target += `:where([style*=${JSON.stringify(key + ':')}])`;
         } else {
           resets.push(`${key}: initial;`);
@@ -352,6 +356,9 @@ class Sheet {
       if (declarations) declarations.push(declaration);
       else components.set(selector, [declaration]);
     }
+    // tkc supplies only custom properties. Keeping it above tk surfaces the
+    // defaults in DevTools without reordering the native declarations in tk.
+    // Inline variables still override the defaults, including CSS-wide keywords.
     const variables = Array.from(
       components,
       ([selector, declarations]) => `${selector} { ${declarations.join(' ')} }`

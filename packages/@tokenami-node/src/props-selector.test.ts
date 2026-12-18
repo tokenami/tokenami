@@ -147,10 +147,44 @@ it.each(['inherit', 'initial', 'unset', 'revert', 'revert-layer'])(
   }
 );
 
-it('still reads published keywords paired with a reset in the original component layer', () => {
+it('imports only component variables from the component layer', () => {
   const store = new TokenStore(config);
-  store.updateFile('library.css', '@layer tkc { .button { color: inherit; --color: initial; } }');
-  expect(store.getTokens().composeBlocks).toEqual({ '.button': { '--color': 'inherit' } });
+  store.updateFile(
+    'library.css',
+    `@layer tkc {
+    .card { color: inherit; --color: initial; --padding: calc(2 * var(--grid, 1)); }
+    .other { height: var(--height, inherit); }
+  }`
+  );
+  expect(store.getTokens().composeBlocks).toEqual({
+    '.card': { '--color': 'initial', '--padding': 'calc(2 * var(--grid, 1))' },
+  });
+});
+
+it('distinguishes utility classes from selector text and nested fallbacks', () => {
+  const store = new TokenStore(config);
+  const color = propertyClass('--color');
+  const gap = propertyClass('--gap');
+  store.updateFile(
+    'library.css',
+    `@layer tk { @layer l0 {
+    .card[data-label=".${color}"] { color: var(--color, revert-layer); }
+    .${color}-extra { color: var(--color, revert-layer); }
+    .${color} { color: var(--color, var(--other, revert-layer)); }
+    :is(.${gap}, .card):where(:hover) { gap: var(--gap, revert-layer); }
+  } }`
+  );
+  expect(store.getTokens().publishedUtilities).toEqual(['--gap']);
+});
+
+it.each([true, false])('recovers published custom property utilities (minify=%s)', (minify) => {
+  const custom = { ...config, customProperties: { tone: ['color'] } } satisfies Config;
+  const source = new TokenStore(custom);
+  source.updateFile('lib.ts', "css({ '--tone': 'blue' })");
+  const sheet = generate({ tokens: source.getTokens(), config: custom, output: 'lib.css', minify });
+  const app = new TokenStore(custom);
+  app.updateFile('lib.css', sheet);
+  expect(app.getTokens().publishedUtilities).toEqual(['--tone']);
 });
 
 it('keeps distinct defaults under distinct classes while sharing one declaration', () => {

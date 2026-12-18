@@ -8,7 +8,7 @@ it('can cache a prefix, a longer style and a different branch independently', ()
   const tall = css(base, { '--height': 2 }).style;
   const wide = css({ '--width': 2 }).style;
   expect(css({ '--width': 1 }, { '--height': 2 }).style).toBe(tall);
-  // A single object activates a different class from two independent groups.
+  // Argument boundaries matter when replaying includes after an alias change.
   const combined = css({ '--width': 1, '--height': 2 }).style;
   expect(combined).toEqual(tall);
   expect(combined).not.toBe(tall);

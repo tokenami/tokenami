@@ -134,8 +134,10 @@ function scanFileContent(
   return { ...tokens, composeBlocks, utilities };
 }
 
-// Keep JavaScript parsing in TypeScript. Only separate the regions that TSX
-// treats as text (script bodies and quoted bindings) from brace expressions.
+// A TSX parse of an entire template treats <script> bodies and quoted
+// bindings as text. The token scan still finds the keys, but without the
+// compose call we cannot reproduce the component class or its default values.
+// Isolate just the code regions and let TypeScript parse the expressions.
 function scanMarkup(source: string, scan: (code: string, kind?: ts.ScriptKind) => void) {
   const boundary = /<!--|<(script|style)(?=[\s/>])|(?<![=<>!])=\s*(["'])/gi;
   const opening = /^\s*---[ \t]*\r?\n/.exec(source);
@@ -327,66 +329,73 @@ function matchTokens(keys: string[], theme: Tokenami.Config['theme']) {
   return { properties, values };
 }
 
+// The same var() declaration can serve both utility and component classes.
+// Only restore a utility if its exact class occurs in the selector, including :is().
+function getPublishedUtility(value: csstree.Declaration['value']) {
+  if (value.type !== 'Value' || value.children.size !== 1) return;
+  const fn = value.children.first;
+  if (fn?.type !== 'Function' || fn.name !== 'var') return;
+  const property = fn.children.first;
+  const fallback = fn.children.last;
+  if (property?.type !== 'Identifier' || !property.name.startsWith('--')) return;
+  if (fallback?.type !== 'Value' || fallback.children.size !== 1) return;
+  const keyword = fallback.children.first;
+  if (keyword?.type !== 'Identifier' || keyword.name !== 'revert-layer') return;
+  return Tokenami.stringifyProperty(property.name as Tokenami.TokenProperty);
+}
+
 function findSheetComposeBlocks(fileContents: string, utilities: Tokenami.TokenProperty[]) {
-  const ast = csstree.parse(fileContents);
-  const stylesObject: ComposeBlocks = {};
+  // Parse var() even in custom property utilities. Keep the original source
+  // for component values so re-importing a sheet preserves their token spacing.
+  const ast = csstree.parse(fileContents, { parseCustomProperty: true, positions: true });
+  const blocks: ComposeBlocks = {};
   csstree.walk(ast, {
     visit: 'Atrule',
     enter(node) {
-      if (node.name !== 'layer' || !node.prelude) return;
+      if (node.name !== 'layer' || !node.prelude || !node.block) return;
       const layer = csstree.generate(node.prelude);
-      if (layer === sheet.LAYERS.BASE) {
-        // A published component can share its declaration with a utility.
-        csstree.walk(node, {
-          visit: 'Rule',
-          enter(rule) {
-            const selector = csstree.generate(rule.prelude);
+      if (layer !== sheet.LAYERS.BASE && layer !== sheet.LAYERS.COMPONENTS) return;
+      csstree.walk(node.block, {
+        visit: 'Rule',
+        enter(rule) {
+          if (rule.prelude.type !== 'SelectorList') return;
+          if (layer === sheet.LAYERS.BASE) {
             for (const decl of rule.block.children) {
               if (decl.type !== 'Declaration') continue;
-              const match = /^var\((--.+),\s*revert-layer\)$/.exec(csstree.generate(decl.value));
-              if (!match) continue;
-              const key = Tokenami.stringifyProperty(match[1]!);
+              const key = getPublishedUtility(decl.value);
+              if (!key) continue;
               const id = Tokenami.propertyClass(key);
-              if (selector.match(new RegExp('\\.' + id + '(?![\\w-])')))
-                utilities.push(key as Tokenami.TokenProperty);
+              const matches = csstree.find(
+                rule.prelude,
+                (n) => n.type === 'ClassSelector' && n.name === id
+              );
+              if (matches) utilities.push(key);
             }
-          },
-        });
-      }
-      if (layer === sheet.LAYERS.COMPONENTS) {
-        csstree.walk(node, {
-          visit: 'Rule',
-          enter(ruleNode) {
-            if (!ruleNode.prelude || !ruleNode.block) return;
-            const selector = csstree.generate(ruleNode.prelude).trim();
-            let styles: ComposeBlock = {};
+            return;
+          }
 
-            csstree.walk(ruleNode.block, {
-              visit: 'Declaration',
-              enter(declNode) {
-                const escapedProperty = declNode.property.trim();
-                const property = Tokenami.stringifyProperty(escapedProperty);
-                const value = csstree.generate(declNode.value).trim();
-                // A native keyword and its local reset describe one composed property.
-                if (!property.startsWith('--')) {
-                  const fallback =
-                    /^var\(--.+,\s*(inherit|initial|unset|revert|revert-layer)\)$/.exec(value);
-                  styles['--' + property] = fallback?.[1] ?? value;
-                } else if (!(property in styles)) styles[property] = value;
-              },
-            });
-
-            for (const target of selector.split(',')) {
-              const key = target.trim() as `.${string}`;
-              stylesObject[key] = { ...stylesObject[key], ...styles };
-            }
-          },
-        });
-      }
+          // tkc groups identical declarations across components. A single class
+          // can receive its defaults from several different selector lists.
+          const styles: ComposeBlock = {};
+          for (const decl of rule.block.children) {
+            if (decl.type !== 'Declaration' || !decl.property.startsWith('--')) continue;
+            const { start, end } = decl.value.loc!;
+            styles[Tokenami.stringifyProperty(decl.property)] = fileContents
+              .slice(start.offset, end.offset)
+              .trim();
+          }
+          if (!Object.keys(styles).length) return;
+          for (const selector of rule.prelude.children) {
+            if (selector.type !== 'Selector' || selector.children.size !== 1) continue;
+            const target = selector.children.first;
+            if (target?.type !== 'ClassSelector') continue;
+            Object.assign((blocks[`.${target.name}`] ??= {}), styles);
+          }
+        },
+      });
     },
   });
-
-  return stylesObject;
+  return blocks;
 }
 
 export { TokenStore, findUsedTokens };

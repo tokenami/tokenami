@@ -1,7 +1,9 @@
 import type { TokenamiProperties } from 'tokenami';
 import * as Tokenami from '@tokenami/config';
 
-const runtimeKey = Symbol.for('@tokenami/css.v4');
+// Apps and design systems can load separate builds. Keep the shared Runtime
+// and Entry field names unmangled and bump this key if their shapes diverge.
+const runtimeKey = Symbol.for('@tokenami/css.v5');
 const cacheLimit = 750;
 
 // return type purposfully isn't `TokenamiProperties` bcos frameworks limit the `style`
@@ -248,6 +250,8 @@ export function createCss<K extends ClassProp = 'className'>(
         }
         for (let [property, baseProperty, overrides, id] of properties) {
           names[property] = id;
+          // Deleting an inline longhand would expose a component default again.
+          // Mask it with initial so var() falls back to the new shorthand's layer.
           for (let longhand of overrides) {
             if (composed?.[longhand] !== undefined) result[longhand] = 'initial';
             else if (longhand in result) delete result[longhand];
@@ -286,6 +290,8 @@ export function createCss<K extends ClassProp = 'className'>(
       const value = result[key];
       if (value == null || value === '') continue;
       if (composed?.[key] !== undefined) {
+        // Pair with the explicit WebKit rollback in createSheet. Only the CLI
+        // knows which logical shorthands have an extracted declaration.
         if (value === 'initial' && /-(block|inline)$/.test(key)) ids.push(Tokenami.resetClass(key));
         continue;
       }
