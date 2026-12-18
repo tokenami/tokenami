@@ -21,10 +21,9 @@ const Context = createContext<{
 export function Root({ children }: { children: ReactNode }) {
   const [size, setSize] = useState<Size>('lg')
   const [tone, setTone] = useState<Tone>('coral')
-  const [className] = header()
   return (
     <Demo.Root id="compose" aria-labelledby="component-variants">
-      <header className={className}>
+      <header {...css({ '--margin-bottom': '2.25rem' })}>
         <div>
           <Demo.Title id="component-variants">Build variants into your components</Demo.Title>
           <Demo.Description>
@@ -41,8 +40,6 @@ export function Root({ children }: { children: ReactNode }) {
     </Demo.Root>
   )
 }
-
-const header = css.compose({ '--margin-bottom': '2.25rem' })
 
 export function Preview() {
   const { size, setSize, tone, setTone } = useRequiredContext(Context)
@@ -213,8 +210,6 @@ export function ButtonCode({ children }: { children: ReactNode }) {
   }, [expanded])
 
   const [buttonSourceClassName, buttonSourceStyle] = buttonSource({ collapsed: !expanded })
-  const [disclosureClassName, disclosureStyle] = disclosure({ collapsed: !expanded })
-  const [chevronClassName, chevronStyle] = chevron({ expanded })
   return (
     <div {...css({ '--border-top': 'var(--border_panel)' })}>
       <div
@@ -260,7 +255,16 @@ export function ButtonCode({ children }: { children: ReactNode }) {
         >
           {children}
         </Code.Root>
-        <div className={disclosureClassName} style={disclosureStyle}>
+        <div
+          {...css(
+            {
+              '--display': 'flex',
+              '--justify-content': 'center',
+              '--padding': 'var(--space_demoDisclosureInset)',
+            },
+            !expanded && { '--position': 'absolute', '--inset': 'auto 0 0' },
+          )}
+        >
           <button
             {...css({
               '--background': 'var(--color_tile)',
@@ -292,8 +296,12 @@ export function ButtonCode({ children }: { children: ReactNode }) {
           >
             <span>{expanded ? 'Hide code' : 'Show code'}</span>
             <svg
-              className={chevronClassName}
-              style={chevronStyle}
+              {...css({
+                '--color': 'var(--color_peach)',
+                '--width': '0.875rem',
+                '--height': '0.875rem',
+                '--transform': expanded ? 'rotate(180deg)' : undefined,
+              })}
               aria-hidden="true"
               width="14"
               height="14"
@@ -339,18 +347,4 @@ const buttonSource = css.compose({
       },
     },
   },
-})
-
-const disclosure = css.compose({
-  '--display': 'flex',
-  '--justify-content': 'center',
-  '--padding': 'var(--space_demoDisclosureInset)',
-  variants: { collapsed: { true: { '--position': 'absolute', '--inset': 'auto 0 0' } } },
-})
-
-const chevron = css.compose({
-  '--color': 'var(--color_peach)',
-  '--width': '0.875rem',
-  '--height': '0.875rem',
-  variants: { expanded: { true: { '--transform': 'rotate(180deg)' } } },
 })

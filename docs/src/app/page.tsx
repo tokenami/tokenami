@@ -70,15 +70,16 @@ function Logo() {
 }
 
 function ExternalArrow() {
-  const [className] = externalArrow()
   return (
-    <svg className={className} viewBox="0 0 14 14" aria-hidden="true">
+    <svg
+      {...css({ '--width': '0.8125rem', '--height': 'auto' })}
+      viewBox="0 0 14 14"
+      aria-hidden="true"
+    >
       <path d="M2 12 12 2M3 2h9v9" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   )
 }
-
-const externalArrow = css.compose({ '--width': '0.8125rem', '--height': 'auto' })
 
 function Navigation() {
   return (

@@ -58,17 +58,26 @@ type Stop = (typeof stops)[number]
 const defaults: Record<Stop, Color> = { from: 'flame', via: 'peach', to: 'orange' }
 
 function PaperGlow({ palette = defaults }: { palette?: Record<Stop, Color> }) {
-  const [glowClassName, glowStyle] = glow({
+  const [className, style] = glow({
     style: {
       '--gradient-from': colors[palette.from],
       '--gradient-via': colors[palette.via],
       '--gradient-to': colors[palette.to],
     },
   })
-  const [grainClassName] = grain()
   return (
-    <div aria-hidden="true" className={glowClassName} style={glowStyle}>
-      <img alt="" src="/paper-grain.svg" className={grainClassName} />
+    <div aria-hidden="true" className={className} style={style}>
+      <img
+        alt=""
+        src="/paper-grain.svg"
+        {...css({
+          '--display': 'block',
+          '--width': '100%',
+          '--height': '100%',
+          '--opacity': 0.059,
+          '--mix-blend-mode': 'overlay',
+        })}
+      />
     </div>
   )
 }
@@ -77,14 +86,6 @@ const glow = css.compose({
   '--position': 'absolute',
   '--inset': '0',
   '--background-image': 'var(--gradient_demoGlow)',
-})
-
-const grain = css.compose({
-  '--display': 'block',
-  '--width': '100%',
-  '--height': '100%',
-  '--opacity': 0.059,
-  '--mix-blend-mode': 'overlay',
 })
 
 function Editor({
@@ -318,12 +319,11 @@ const foldingTitle = css.compose({
 })
 
 function ResetButton(props: TokenamiStyle<ComponentProps<'button'>>) {
-  const [resetButtonClassName, resetButtonStyle] = resetButton(props)
-  const [resetIconClassName] = resetIcon()
+  const [className, style] = resetButton(props)
   return (
-    <button {...props} className={resetButtonClassName} style={resetButtonStyle} type="button">
+    <button {...props} className={className} style={style} type="button">
       <svg
-        className={resetIconClassName}
+        {...css({ '--width': '1rem', '--height': '1rem' })}
         viewBox="0 0 20 20"
         fill="none"
         stroke="currentColor"
@@ -338,8 +338,6 @@ function ResetButton(props: TokenamiStyle<ComponentProps<'button'>>) {
     </button>
   )
 }
-
-const resetIcon = css.compose({ '--width': '1rem', '--height': '1rem' })
 
 const resetButton = css.compose({
   '--background': 'var(--color_demoReset)',
@@ -838,7 +836,6 @@ export function Properties({ children }: { children: ReactNode }) {
   const min = 'max(19.375rem, (100% - 2.375rem) * 0.3)'
   const left = `calc(${min} + ${split} * (${available} - 2 * ${min}))`
 
-  const [className] = propertiesHeader()
   return (
     <Demo.Root
       id="custom-properties"
@@ -848,7 +845,15 @@ export function Properties({ children }: { children: ReactNode }) {
         '--padding-block': 'var(--space_demoPropertiesBlock)',
       }}
     >
-      <header className={className}>
+      <header
+        {...css({
+          '--gap': 5.5,
+          '--text-align': 'center',
+          '--max-width': '68.75rem',
+          '--margin': 'auto',
+          '--tablet_text-align': 'left',
+        })}
+      >
         <Demo.Title id="theme-properties">Connect custom properties to your theme</Demo.Title>
         <Demo.Description
           style={{
@@ -888,14 +893,6 @@ export function Properties({ children }: { children: ReactNode }) {
     </Demo.Root>
   )
 }
-
-const propertiesHeader = css.compose({
-  '--gap': 5.5,
-  '--text-align': 'center',
-  '--max-width': '68.75rem',
-  '--margin': 'auto',
-  '--tablet_text-align': 'left',
-})
 
 function Divider() {
   const { width, split, setSplit } = useRequiredContext(Context)

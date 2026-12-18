@@ -32,7 +32,6 @@ function Menu({
       ).style,
     },
   )
-  const [chevronClassName] = chevron()
   return (
     <button
       inert
@@ -42,7 +41,16 @@ function Menu({
       data-focus={focused ? '' : undefined}
     >
       Menu
-      <svg aria-hidden="true" viewBox="0 0 10 10" fill="none" className={chevronClassName}>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 10 10"
+        fill="none"
+        {...css({
+          '--width': '0.625rem',
+          '--height': '0.625rem',
+          '--color': 'var(--color_current)',
+        })}
+      >
         <path
           d="M1.5 3.25 5 6.75 8.5 3.25"
           stroke="currentColor"
@@ -54,12 +62,6 @@ function Menu({
     </button>
   )
 }
-
-const chevron = css.compose({
-  '--width': '0.625rem',
-  '--height': '0.625rem',
-  '--color': 'var(--color_current)',
-})
 
 const menu = css.compose({
   '--font-size': 'var(--font-size_lg)',
@@ -223,11 +225,6 @@ function Comparison({
   const winner = focused && (tokenami || !hovered) ? 'Focus' : hovered ? 'Hover' : 'Base'
   const [demoTitleClassName] = demoTitle()
   const [statusClassName, statusStyle] = status({ winner })
-  const [stageClassName] = stage()
-  const [detailsClassName] = details()
-  const [metricClassName] = metric()
-  const [weightsClassName] = weights()
-  const [scoreClassName] = score()
   const [sourceBlockClassName] = sourceBlock()
   return (
     <Panel>
@@ -237,17 +234,58 @@ function Comparison({
           {winner} colour
         </span>
       </h3>
-      <div className={stageClassName}>
+      <div
+        {...css({
+          '--display': 'grid',
+          '--place-items': 'center',
+          '--height': '7.5rem',
+          '--tablet_height': '6.875rem',
+          '--border-block': 'var(--border_panel)',
+          '--background': 'var(--gradient_demoMenuDots)',
+        })}
+      >
         <Menu hovered={hovered} focused={focused} tokenami={tokenami} />
       </div>
-      <div className={detailsClassName}>
-        <div className={metricClassName}>
+      <div
+        {...css({
+          '--padding': 'var(--space_demoDetailsInset)',
+          '--tablet_padding-block': 4.5,
+          '--tablet_padding-inline': 4.5,
+        })}
+      >
+        <div
+          {...css({
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--flex-wrap': 'wrap',
+            '--justify-content': 'space-between',
+            '--gap': 3,
+            '--tablet_font-size': 'var(--font-size_sm)',
+          })}
+        >
           {tokenami ? 'Colour rule specificity' : 'Hover colour specificity'}{' '}
-          <span className={weightsClassName}>
+          <span
+            {...css({
+              '--gap': 3,
+              '--display': 'flex',
+              '--align-items': 'center',
+              '--flex-wrap': 'wrap',
+              '--justify-content': 'space-between',
+            })}
+          >
             <Bar tone={tokenami ? 'mint' : 'coral'} />
             <Bar tone={tokenami ? undefined : 'coral'} />
             <Bar />
-            <b className={scoreClassName}>{tokenami ? '0,1,0' : '0,2,0'}</b>
+            <b
+              {...css({
+                '--margin-left': '0.3125rem',
+                '--font-family': 'var(--font_mono)',
+                '--font-size': 'var(--font-size_sm)',
+                '--font-weight': 'var(--weight_normal)',
+              })}
+            >
+              {tokenami ? '0,1,0' : '0,2,0'}
+            </b>
           </span>
         </div>
         <Code.Root className={sourceBlockClassName}>{children}</Code.Root>
@@ -291,38 +329,6 @@ const status = css.compose({
   },
 })
 
-const stage = css.compose({
-  '--display': 'grid',
-  '--place-items': 'center',
-  '--height': '7.5rem',
-  '--tablet_height': '6.875rem',
-  '--border-block': 'var(--border_panel)',
-  '--background': 'var(--gradient_demoMenuDots)',
-})
-
-const details = css.compose({
-  '--padding': 'var(--space_demoDetailsInset)',
-  '--tablet_padding-block': 4.5,
-  '--tablet_padding-inline': 4.5,
-})
-
-const metric = css.compose({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--flex-wrap': 'wrap',
-  '--justify-content': 'space-between',
-  '--gap': 3,
-  '--tablet_font-size': 'var(--font-size_sm)',
-})
-
-const weights = css.compose({
-  '--gap': 3,
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--flex-wrap': 'wrap',
-  '--justify-content': 'space-between',
-})
-
 function Bar({ tone }: { tone?: 'coral' | 'mint' }) {
   const [className, style] = bar({ tone })
   return <i className={className} style={style} />
@@ -339,13 +345,6 @@ const bar = css.compose({
       mint: { '--background': 'var(--color_mint)' },
     },
   },
-})
-
-const score = css.compose({
-  '--margin-left': '0.3125rem',
-  '--font-family': 'var(--font_mono)',
-  '--font-size': 'var(--font-size_sm)',
-  '--font-weight': 'var(--weight_normal)',
 })
 
 const sourceBlock = css.compose({

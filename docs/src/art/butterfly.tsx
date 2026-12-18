@@ -672,10 +672,9 @@ export function Butterfly() {
 }
 
 function PaperTexture() {
-  const [className] = paperTexture()
   return (
     <rect
-      className={className}
+      {...css({ '--mix-blend-mode': 'overlay' })}
       x="-1"
       y="-215"
       width="294"
@@ -685,8 +684,6 @@ function PaperTexture() {
     />
   )
 }
-
-const paperTexture = css.compose({ '--mix-blend-mode': 'overlay' })
 
 const pigments = {
   ff8653: { coral: '#ff8653', amber: '#ffc753', mint: '#7cd6cf', iris: '#6763ef' },

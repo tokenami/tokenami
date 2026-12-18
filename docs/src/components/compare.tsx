@@ -9,10 +9,19 @@ const Context = createContext(false)
 export function Root({ children, guide }: React.PropsWithChildren<{ guide: React.ReactNode }>) {
   const [after, setAfter] = useState(false)
 
-  const [className] = comparisonHeader()
   return (
     <Demo.Root id="compare" aria-label="From classes to properties">
-      <header className={className}>
+      <header
+        {...css({
+          '--container-type': 'inline-size',
+          '--display': 'flex',
+          '--align-items': 'center',
+          '--justify-content': 'space-between',
+          '--gap': 6,
+          '--flex-wrap': 'wrap',
+          '--margin-bottom': '2.625rem',
+        })}
+      >
         <div>
           <Demo.Title style={{ '--position': 'relative' }}>
             {guide}
@@ -83,16 +92,6 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
     </Demo.Root>
   )
 }
-
-const comparisonHeader = css.compose({
-  '--container-type': 'inline-size',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--justify-content': 'space-between',
-  '--gap': 6,
-  '--flex-wrap': 'wrap',
-  '--margin-bottom': '2.625rem',
-})
 
 function ModeButton(props: TokenamiStyle<React.ComponentProps<'button'>>) {
   const [className, style] = modeButton(props)

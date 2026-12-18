@@ -20,14 +20,13 @@ const Context = createContext<{
 export function Aliases({ children }: { children: React.ReactNode }) {
   const [rtl, setRtl] = useState(true)
   const [logical, setLogical] = useState(true)
-  const [className] = header()
   return (
     <Demo.Root
       id="aliases"
       aria-labelledby="property-aliases"
       style={{ '--padding': 'var(--space_demoPanelInset)' }}
     >
-      <header className={className}>
+      <header {...css({ '--gap': 5.5, '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)' })}>
         <Demo.Title id="property-aliases">Define your own property aliases</Demo.Title>
         <Demo.Description style={{ '--max-width': '59.375rem' }}>
           Give one or more CSS properties a shorthand, or remap a name your components already use.
@@ -50,8 +49,6 @@ export function Aliases({ children }: { children: React.ReactNode }) {
     </Demo.Root>
   )
 }
-
-const header = css.compose({ '--gap': 5.5, '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)' })
 
 function AliasEditor() {
   const { logical, setLogical } = useRequiredContext(Context)
@@ -255,12 +252,7 @@ const sourcePanel = css.compose({
 function AliasPreview() {
   const { rtl, setRtl, logical } = useRequiredContext(Context)
   const flip = rtl && logical
-  const padding = logical
-    ? css({ '--padding-left': 6 })
-    : css({ '--padding': 'var(--space_demoPhysical)' })
 
-  const [lessonTitleClassName, lessonTitleStyle] = lessonTitle({ rtl })
-  const [paddingMarkerClassName, paddingMarkerStyle] = paddingMarker({ flip })
   return (
     <div
       {...css({
@@ -375,10 +367,21 @@ function AliasPreview() {
                   '--white-space': 'nowrap',
                   '--line-height': 'var(--leading_snug)',
                 },
-                padding.style,
+                logical ? { '--padding-left': 6 } : { '--padding': 'var(--space_demoPhysical)' },
               )}
             >
-              <h3 className={lessonTitleClassName} style={lessonTitleStyle}>
+              <h3
+                {...css({
+                  '--letter-spacing': rtl ? 'var(--tracking_normal)' : 'var(--tracking_demoLesson)',
+                  '--tablet_padding-block': 4.5,
+                  '--tablet_padding-inline': 4.5,
+                  '--display': 'block',
+                  '--padding': 0,
+                  '--margin': '0',
+                  '--font-size': 'var(--font-size_demoLesson)',
+                  '--font-weight': 'var(--weight_semibold)',
+                })}
+              >
                 {rtl ? 'قط ورقي' : 'Paper cat'}
               </h3>
               <p
@@ -395,8 +398,14 @@ function AliasPreview() {
               </p>
               <div
                 aria-hidden="true"
-                className={paddingMarkerClassName}
-                style={paddingMarkerStyle}
+                {...css({
+                  '--inset': flip ? '-0.375rem 0 -0.375rem auto' : '-0.375rem auto -0.375rem 0',
+                  '--position': 'absolute',
+                  '--background': 'var(--gradient_demoSpacing)',
+                  '--border-inline': 'var(--border_demoSpacing)',
+                  '--width': '1.5rem',
+                  '--pointer-events': 'none',
+                })}
               />
             </div>
           </div>
@@ -466,28 +475,6 @@ const languageButton = css.compose({
   '--compact_padding-inline': 2.25,
   '--smallPhone_font-size': 'var(--font-size_xs)',
   '--tinyCard_padding-inline': 1.75,
-})
-
-const lessonTitle = css.compose({
-  '--letter-spacing': 'var(--tracking_demoLesson)',
-  variants: { rtl: { true: { '--letter-spacing': 'var(--tracking_normal)' } } },
-  '--tablet_padding-block': 4.5,
-  '--tablet_padding-inline': 4.5,
-  '--display': 'block',
-  '--padding': 0,
-  '--margin': '0',
-  '--font-size': 'var(--font-size_demoLesson)',
-  '--font-weight': 'var(--weight_semibold)',
-})
-
-const paddingMarker = css.compose({
-  '--inset': '-0.375rem auto -0.375rem 0',
-  variants: { flip: { true: { '--inset': '-0.375rem 0 -0.375rem auto' } } },
-  '--position': 'absolute',
-  '--background': 'var(--gradient_demoSpacing)',
-  '--border-inline': 'var(--border_demoSpacing)',
-  '--width': '1.5rem',
-  '--pointer-events': 'none',
 })
 
 export { Aliases as Root, AliasEditor as Editor, AliasPreview as Preview }

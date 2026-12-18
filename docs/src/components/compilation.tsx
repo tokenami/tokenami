@@ -92,44 +92,58 @@ function Example({
   title: React.ReactNode
   children: React.ReactNode
 }) {
-  const [rowClassName] = row()
-  const [sourceClassName] = source()
   const [snippetClassName] = snippet()
-  const [resultClassName] = result()
   const [labelClassName] = label()
-  const [descriptionClassName] = description()
   return (
-    <div className={rowClassName}>
-      <dt className={sourceClassName}>
+    <div
+      {...css({
+        '--display': 'grid',
+        '--grid-template-columns': 'repeat(2, minmax(0, 1fr))',
+        '--border-top': 'var(--border_panel)',
+        '--tablet_grid-template-columns': 'minmax(0, 1fr)',
+      })}
+    >
+      <dt
+        {...css({
+          '--display': 'flex',
+          '--align-items': 'center',
+          '--padding-block': 6,
+          '--padding-inline': 7,
+          '--background': 'var(--color_code)',
+          '--color': 'var(--color_syntax)',
+          '--tablet_padding-inline': 4,
+          '--smallPhone_padding-inline': 3,
+          '--tablet_padding-block': 4,
+        })}
+      >
         <Code.Inline className={snippetClassName}>
           <Code.Source>{code}</Code.Source>
         </Code.Inline>
       </dt>
-      <dd className={resultClassName}>
+      <dd
+        {...css({
+          '--display': 'flex',
+          '--flex-direction': 'column',
+          '--justify-content': 'center',
+          '--gap': 1,
+          '--margin': '0',
+          '--padding-block': 6,
+          '--padding-inline': 7,
+          '--color': 'var(--color_dim)',
+          '--font-size': 'var(--font-size_caption)',
+          '--letter-spacing': 'var(--tracking_copy)',
+          '--tablet_padding-inline': 4,
+          '--smallPhone_padding-inline': 3,
+          '--tablet_font-size': 'var(--font-size_base)',
+          '--tablet_padding-block': 4,
+        })}
+      >
         <h3 className={labelClassName}>{title}</h3>
-        <p className={descriptionClassName}>{children}</p>
+        <p {...css({ '--margin': '0' })}>{children}</p>
       </dd>
     </div>
   )
 }
-
-const row = css.compose({
-  '--display': 'grid',
-  '--grid-template-columns': 'repeat(2, minmax(0, 1fr))',
-  '--border-top': 'var(--border_panel)',
-  '--tablet_grid-template-columns': 'minmax(0, 1fr)',
-})
-
-const source = css.compose({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--padding-block': 6,
-  '--padding-inline': 7,
-  '--background': 'var(--color_code)',
-  '--tablet_padding-inline': 4,
-  '--smallPhone_padding-inline': 3,
-  '--tablet_padding-block': 4,
-})
 
 const snippet = css.compose({
   '--font-size': 'var(--font-size_base)',
@@ -138,23 +152,6 @@ const snippet = css.compose({
   '--overflow-wrap': 'anywhere',
   '--compact_font-size': 'var(--font-size_sm)',
   '--phone_font-size': 'var(--font-size_xs)',
-})
-
-const result = css.compose({
-  '--display': 'flex',
-  '--flex-direction': 'column',
-  '--justify-content': 'center',
-  '--gap': 1,
-  '--margin': '0',
-  '--padding-block': 6,
-  '--padding-inline': 7,
-  '--color': 'var(--color_dim)',
-  '--font-size': 'var(--font-size_caption)',
-  '--letter-spacing': 'var(--tracking_copy)',
-  '--tablet_padding-inline': 4,
-  '--smallPhone_padding-inline': 3,
-  '--tablet_font-size': 'var(--font-size_base)',
-  '--tablet_padding-block': 4,
 })
 
 const label = css.compose({
@@ -173,5 +170,3 @@ function Emphasis({ children }: { children: React.ReactNode }) {
 }
 
 const emphasis = css.compose({ '--color': 'var(--color_peach)', '--font-style': 'normal' })
-
-const description = css.compose({ '--margin': '0' })
