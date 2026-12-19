@@ -608,7 +608,7 @@ async function createFixture(
   await writeFile(
     configPath,
     [
-      'export default {',
+      'export default () => ({',
       `  include: ${JSON.stringify(
         [
           './src/**/*.{js,ts,tsx}',
@@ -626,7 +626,7 @@ async function createFixture(
       "    padding: ['space'],",
       "    margin: ['space'],",
       '  },',
-      '};',
+      '});',
     ].join('\n')
   );
 
