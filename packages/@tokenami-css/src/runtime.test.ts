@@ -163,7 +163,7 @@ it('rejects unregistered function includes at definition time in development', (
   const base = css.compose({ '--display': 'block' });
   const wrapped = () => base();
   expect(() => css.compose({ includes: [wrapped] })).toThrow(
-    /direct css\.compose.*compatible @tokenami\/css/
+    'Pass the result of css.compose directly to includes.'
   );
 });
 

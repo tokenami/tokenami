@@ -349,9 +349,7 @@ export function createCss<K extends ClassProp = 'className'>(
     const { variants, includes = [], ...defaults } = input;
     // Wrappers omit the extracted defaults needed for overrides.
     if (__DEV__ && includes.some((item) => typeof item === 'function' && !components.has(item))) {
-      throw new TypeError(
-        'Use a direct css.compose result from a compatible @tokenami/css version in includes.'
-      );
+      throw new TypeError('Pass the result of css.compose directly to includes.');
     }
     const hasVariants = Object.keys(variants ?? {}).length;
     // Match the CLI once per definition. The resolver uses the defaults to
