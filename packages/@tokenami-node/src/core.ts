@@ -117,7 +117,7 @@ function scanFileContent(
     if (!content.includes('@layer')) return { ...tokens, utilities: [], composeBlocks };
     const publishedUtilities: Tokenami.TokenProperty[] = [];
     const blocks = findSheetComposeBlocks(content, publishedUtilities);
-    // Escaped arbitrary selectors aren't visible to the plain source scanner.
+    // Include keys recovered from published utilities and component declarations.
     const properties = new Set([...tokens.properties, ...publishedUtilities]);
     for (const styles of Object.values(blocks)) {
       for (const key of Object.keys(styles)) properties.add(key as Tokenami.TokenProperty);

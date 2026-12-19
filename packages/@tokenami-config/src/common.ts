@@ -63,7 +63,7 @@ const GridValue = {
 type TokenProperty<P extends string = string> = `--${P}`;
 // will match css variable names that start with `--` and optionally include curly brackets
 // (for arbitrary values), while excluding those prefixed with `var(`
-const tokenPropertyRegex = /(?<!var\()--(?:[^'":{}]+|{[^}]*})+/g;
+const tokenPropertyRegex = /^--(?:[\w-]+_)?\{.+\}_[\w-]+$|(?<!var\()--(?:[^'":{}]+|{[^}]*})+/g;
 
 const TokenProperty = {
   safeParse: (input: unknown) => validate<TokenProperty>(tokenPropertyRegex, input),
@@ -160,8 +160,13 @@ function getTokenPropertyName(property: TokenProperty) {
  * getTokenPropertySplit
  * -----------------------------------------------------------------------------------------------*/
 
-// split on underscores that aren't inside curly brackets (arbitrary selectors)
-const splitPropertyName = (name: string) => name.split(/_(?![^{}]*})/);
+// Only the outer braces delimit the selector. Attribute values can contain braces too.
+function splitPropertyName(name: string) {
+  const parts = name.match(/^(?:([^_{]+)_)?(\{.*\})_(.*)$/);
+  if (!parts) return name.split('_');
+  const [, responsive, selector, alias] = parts;
+  return responsive ? [responsive, selector!, alias!] : [selector!, alias!];
+}
 
 // Check the shape of a property without parsing or consulting the user's config.
 const isCustomVariable = (property: string) => property.startsWith('---');
@@ -224,8 +229,7 @@ function getValidResponsive(responsive: string | undefined, config: Config) {
  * -----------------------------------------------------------------------------------------------*/
 
 function getArbitrarySelector(selector: string | undefined) {
-  const [, arbitrarySelector] = selector?.match(/^{(.+)}$/) || [];
-  return arbitrarySelector?.replace(/;/g, ':');
+  return selector?.match(/^{(.+)}$/)?.[1];
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -292,53 +296,50 @@ function createLonghandProperty(tokenProperty: TokenProperty, cssProperty: strin
 
 /* -------------------------------------------------------------------------------------------------
  * parseProperty
- * -------------------------------------------------------------------------------------------------
- * escape special chars and replace colons with semi colons:
- * - https://issues.chromium.org/u/1/issues/342857961
- * - colons also break in solidjs
  * -----------------------------------------------------------------------------------------------*/
 
-// Forwarded styles can already contain escaped selectors.
-const specialCharsRegex = /\\?[&#.;>~*[\]=,"'()+{}]/g;
+// CSS text and CSSOM setProperty must use the same identifier. An empty variant
+// before "a" distinguishes encoded selectors from named ones.
+function encodeSelector(selector: string) {
+  return (
+    '_a' +
+    selector.replace(
+      /[^a-zA-Z0-9]/g,
+      (char) => '-' + char.charCodeAt(0).toString(16).padStart(4, '0')
+    )
+  );
+}
+
+function decodeSelector(selector: string) {
+  return selector.replace(/-([\da-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+}
+
+// Forwarded property names may already be escaped.
+const specialCharsRegex = /\\?[&#.:;>~*[\]=,"'()+{}]/g;
 
 function parseProperty<T extends TokenProperty>(str: T) {
-  // CSS text and CSSOM setProperty must use the same identifier. Reserve an empty
-  // variant before "a" to distinguish encoded selectors from named ones.
-  if (str.includes('{')) {
-    return str.replace(
-      /\{([^{}]*)\}/g,
-      (_, selector: string) =>
-        '_a' +
-        selector.replace(
-          /[^a-zA-Z0-9]/g,
-          (char) => '-' + char.charCodeAt(0).toString(16).padStart(4, '0')
-        )
-    ) as T;
+  if (hasArbitrarySelector(str)) {
+    const start = str.indexOf('{');
+    const end = str.lastIndexOf('}');
+    if (end <= start) return str;
+    const selector = str.slice(start + 1, end);
+    return (str.slice(0, start) + encodeSelector(selector) + str.slice(end + 1)) as T;
   }
-  const noColon = str.replace(/:/g, ';');
-  return noColon.replace(specialCharsRegex, (match) =>
-    match.length > 1 ? match : '\\' + match
-  ) as T;
+  return str.replace(specialCharsRegex, (match) => (match.length > 1 ? match : '\\' + match)) as T;
 }
 
 /* -------------------------------------------------------------------------------------------------
  * stringifyProperty
- * -------------------------------------------------------------------------------------------------
- * undo parseProperty
  * -----------------------------------------------------------------------------------------------*/
 
 function stringifyProperty<T extends string>(property: T) {
+  if (hasArbitrarySelector(property)) return property;
   // Published stylesheets carry the selector in the variable name.
   return property
     .replace(/\\/g, '')
-    .replace(/;/g, ':')
     .replace(
       /^(--(?:[\w-]+_)?)_a((?:[a-zA-Z0-9]|-[\da-f]{4})+)(?=_)/,
-      (_, prefix, selector: string) =>
-        prefix +
-        '{' +
-        selector.replace(/-([\da-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16))) +
-        '}'
+      (_, prefix, selector: string) => prefix + '{' + decodeSelector(selector) + '}'
     ) as T;
 }
 

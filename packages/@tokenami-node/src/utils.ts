@@ -1,4 +1,5 @@
 import * as Tokenami from '@tokenami/config';
+import ts from 'typescript/lib/tsserverlibrary.js';
 import createJiti from 'jiti';
 import { transform } from 'sucrase';
 import * as pathe from 'pathe';
@@ -209,9 +210,36 @@ function getValidProperties(config: Tokenami.Config): Set<string> {
  * -----------------------------------------------------------------------------------------------*/
 
 function* findTokens(content: string) {
-  for (const match of content.matchAll(CSS_VARIABLE_REGEX)) {
-    const [value] = match;
-    yield Tokenami.stringifyProperty(value);
+  // Read quoted selector keys as JS literals so escaped quotes, backslashes and
+  // braces in attributes have the same meaning here as at runtime.
+  const pattern = new RegExp(/["'`]--(?:[\w-]+_)?\{/.source + '|' + CSS_VARIABLE_REGEX.source, 'g');
+  let scanner: ts.Scanner | undefined;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(content))) {
+    if (match[0].startsWith('--')) {
+      yield Tokenami.stringifyProperty(match[0]);
+      continue;
+    }
+    scanner ??= ts.createScanner(
+      ts.ScriptTarget.Latest,
+      false,
+      ts.LanguageVariant.Standard,
+      content
+    );
+    scanner.setTextPos(match.index);
+    const kind = scanner.scan();
+    if (
+      kind === ts.SyntaxKind.StringLiteral ||
+      kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral
+    ) {
+      const key = scanner.getTokenValue();
+      if (/^--(?:[\w-]+_)?\{.+\}_[\w-]+$/.test(key)) {
+        yield key;
+        pattern.lastIndex = scanner.getTextPos();
+        continue;
+      }
+    }
+    pattern.lastIndex = match.index + 1;
   }
 }
 

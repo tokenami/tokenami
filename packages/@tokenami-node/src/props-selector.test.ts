@@ -689,6 +689,8 @@ it('keeps condition hashes separate from base IDs and other conditions', () => {
 it.each([
   '--{&:hover}_color',
   '--md_{&_em}_color',
+  '--{&[data-label="a;b"]:hover}_color',
+  '--{&.foo\\:bar}_color',
   '--{&[data-id="a-b"]:has(>span.🌸)}_color',
 ] as const)('round-trips %s through a CSS-safe identifier', (key) => {
   const encoded = parseProperty(key);
@@ -698,6 +700,25 @@ it.each([
   expect(propertyClass(encoded)).toBe(propertyClass(key));
 });
 
+it.each([
+  ['--{&[data-label="{x}"]}_color', '[data-label="{x}"]'],
+  ['--md_{&_span[data-label="}"]}_color', 'span[data-label="}"]'],
+  ['--{&.foo\\:bar}_color', '.foo\\:bar'],
+  ['--{&[data-label="a;b"]:hover}_color', '[data-label="a;b"]:hover'],
+] as const)('keeps %s intact from JS source to the generated sheet', (key, selector) => {
+  const encoded = parseProperty(key);
+  const source = new TokenStore(config);
+  source.updateFile('a.tsx', 'css(' + JSON.stringify({ [key]: 'red' }) + ')');
+  const tokens = source.getTokens();
+  expect(tokens.utilities).toEqual([key]);
+  expect(encoded).toMatch(/^--[\w-]+$/);
+  expect(stringifyProperty(encoded)).toBe(key);
+  const sheet = createSheet({ tokens, config });
+  expect(sheet).toContain('.' + propertyClass(encoded));
+  expect(sheet).toContain('var(' + encoded + ',');
+  expect(sheet).toContain(selector);
+});
+
 it('leaves similarly named selectors alone', () => {
   expect(stringifyProperty('--md_a-0026_color')).toBe('--md_a-0026_color');
 });
@@ -705,14 +726,19 @@ it('leaves similarly named selectors alone', () => {
 it.each([true, false])('reimports encoded arbitrary conditions (minify=%s)', (minify) => {
   const source = new TokenStore(config);
   source.updateFile('lib.tsx', "css({'--{&:hover}_background-color':'red'})");
-  const defaults = { '--md_{&_em}_color': 'blue' };
-  source.updateFile('card.tsx', "css.compose({ '--md_{&_em}_color': 'blue' })");
+  const key = '--{&[data-label="{a;b}"]:hover}_color';
+  source.updateFile('label.tsx', `css({ '${key}': 'red' })`);
+  const defaults = { '--md_{&_em[data-label="{x}"]}_color': 'blue' };
+  source.updateFile('card.tsx', 'css.compose(' + JSON.stringify(defaults) + ')');
   const sheet = generate({ tokens: source.getTokens(), config, output: 'lib.css', minify });
   const app = new TokenStore(config);
   app.updateFile('lib.css', sheet);
   const tokens = app.getTokens();
   expect(tokens.composeBlocks).toEqual({ ['.' + generateClassName(defaults)]: defaults });
-  expect(createSheet({ tokens, config })).toContain(':where(:hover)');
+  const rebuilt = createSheet({ tokens, config });
+  expect(rebuilt).toContain(':where(:hover)');
+  expect(rebuilt).toContain('[data-label="{a;b}"]:hover');
+  expect(rebuilt).toContain(parseProperty(key));
 });
 
 it('extracts raw custom variables independently of grid values and aliases', () => {
