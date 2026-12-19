@@ -6,6 +6,10 @@ import * as Tokenami from '@tokenami/config';
 const runtimeKey = Symbol.for('@tokenami/css.v5');
 const cacheLimit = 750;
 
+// Vite replaces NODE_ENV without defining process. Keep the Vite probe pure and
+// inline so esbuild drops it with the nested NODE_ENV check in production.
+type ModuleMeta = ImportMeta & { env?: { DEV: boolean } };
+
 // return type purposfully isn't `TokenamiProperties` bcos frameworks limit the `style`
 // types to `CSS.PropertiesHyphen` or `CSS.Properties` which doesn't include `--custom-properties`
 type TokenamiCSS = { [_: symbol]: TokenamiProperties };
@@ -179,8 +183,10 @@ function resolveAliases(incoming: Tokenami.Aliases | undefined) {
     return current;
   }
 
-  // Bundlers replace NODE_ENV even in browsers without a process global.
-  try {
+  if (
+    typeof process !== 'undefined' ||
+    /* @__PURE__ */ (() => (import.meta as ModuleMeta).env?.DEV)()
+  ) {
     if (process.env.NODE_ENV !== 'production') {
       const missing = names.find((key) => !Object.hasOwn(incoming, key));
       if (missing !== undefined) {
@@ -190,9 +196,6 @@ function resolveAliases(incoming: Tokenami.Aliases | undefined) {
         );
       }
     }
-  } catch (error) {
-    // Unbundled browsers may have no process global.
-    if (!(error instanceof ReferenceError)) throw error;
   }
   return incoming;
 }
@@ -351,8 +354,10 @@ export function createCss<K extends ClassProp = 'className'>(
 
   function compose<T>(input: Input<T>): Composition<T, K> {
     const { variants, includes = [], ...defaults } = input;
-    // Keep the browser guard separate so bundlers can drop the entire check in production.
-    if (typeof process !== 'undefined') {
+    if (
+      typeof process !== 'undefined' ||
+      /* @__PURE__ */ (() => (import.meta as ModuleMeta).env?.DEV)()
+    ) {
       // Wrappers omit the extracted defaults needed for overrides.
       if (
         process.env.NODE_ENV !== 'production' &&

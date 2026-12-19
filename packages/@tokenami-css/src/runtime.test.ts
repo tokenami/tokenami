@@ -161,11 +161,18 @@ it('retires both generations and leaves outputs already handed to the caller alo
 });
 
 it('rejects unregistered function includes at definition time in development', () => {
+  vi.stubEnv('NODE_ENV', 'development');
   const base = css.compose({ '--display': 'block' });
   const wrapped = () => base();
   expect(() => css.compose({ includes: [wrapped] })).toThrow(
     /direct css\.compose.*compatible @tokenami\/css/
   );
+});
+
+it('skips the function include check in production', () => {
+  vi.stubEnv('NODE_ENV', 'production');
+  const base = css.compose({ '--display': 'block' });
+  expect(() => css.compose({ includes: [() => base()] })).not.toThrow();
 });
 
 it('resolves utility includes with the app config across copies, even before first use', async () => {
