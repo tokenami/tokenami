@@ -1,6 +1,7 @@
 import ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
 import * as pathe from 'pathe';
+import { getPropertyName, getReferenceTheme } from './common';
 import * as tokenami from '../utils';
 import * as ERROR_CODES from './error-codes';
 import { Logger } from './logger';
@@ -32,6 +33,13 @@ class TokenamiDiagnostics {
     context.logger?.log('Setting up diagnostics');
   }
 
+  isConfigFile(sourceFile: ts.SourceFile) {
+    return (
+      !!this.#configPath &&
+      pathe.normalize(sourceFile.fileName) === pathe.normalize(this.#configPath)
+    );
+  }
+
   getSemanticDiagnostics(sourceFile: ts.SourceFile) {
     const diagnostics: ts.Diagnostic[] = [];
 
@@ -56,7 +64,7 @@ class TokenamiDiagnostics {
     sourceFile: ts.SourceFile,
     configDiagnostics: ConfigReferenceDiagnostic[]
   ): ts.Diagnostic[] | undefined {
-    if (this.#configPath && !isSamePath(sourceFile.fileName, this.#configPath)) return;
+    if (this.#configPath && !this.isConfigFile(sourceFile)) return;
 
     const config = getCreateConfigObject(sourceFile);
     if (!config) return;
@@ -309,12 +317,6 @@ function getInvalidTokenProperty(
   return `selector '${variants.join('_')}' does not exist in the Tokenami config`;
 }
 
-function getReferenceTheme(themeConfig: TokenamiConfig.Config['theme']) {
-  const theme = tokenami.getThemeFromConfig(themeConfig);
-  const modes = Object.values(theme.modes);
-  return Object.assign({}, theme.root, ...modes) as TokenamiConfig.Theme;
-}
-
 function getCreateConfigObject(sourceFile: ts.SourceFile) {
   let config: ts.ObjectLiteralExpression | undefined;
 
@@ -371,16 +373,6 @@ function* getConfigValueInitializerEntries(
   }
 
   yield { path: getConfigPathLabel(pathPrefix), initializer: node };
-}
-
-function getPropertyName(name: ts.PropertyName) {
-  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
-    return name.text;
-  }
-}
-
-function isSamePath(left: string, right: string) {
-  return pathe.normalize(left) === pathe.normalize(right);
 }
 
 function getConfigPathLabel(path: readonly string[]) {

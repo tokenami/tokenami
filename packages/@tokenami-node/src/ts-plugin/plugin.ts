@@ -126,6 +126,19 @@ class TokenamiPlugin {
     const node = findNodeAtPosition(sourceFile, position);
     if (!node) return original();
 
+    if (this.#diagnostics.isConfigFile(sourceFile)) {
+      const results = this.#completions.themeValueSearch(node, position);
+      if (results) {
+        this.#completionsForPosition = results;
+        return {
+          entries: Object.values(results),
+          isGlobalCompletion: false,
+          isMemberCompletion: false,
+          isNewIdentifierLocation: false,
+        };
+      }
+    }
+
     const input = this.#parseTokenamiCompletionsInput(node, fileName, position);
     if (!input) return original();
 
