@@ -289,7 +289,7 @@ class Sheet {
     const dependents = new Map<string, Set<string>>();
     for (const tokens of values) {
       for (const [key, value] of Object.entries(tokens)) {
-        tokens[key] = value.replace(utils.THEME_REFERENCE, (_, variable: string) => {
+        tokens[key] = utils.replaceThemeReferences(value, (variable) => {
           const name = variable.slice(2);
           let input = variable;
           if (Object.hasOwn(customProperties, name)) {
@@ -304,7 +304,7 @@ class Sheet {
           const keys = dependents.get(input) ?? new Set<string>();
           keys.add(key);
           dependents.set(input, keys);
-          return `var(${input}`;
+          return input;
         });
       }
     }

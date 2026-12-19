@@ -94,7 +94,9 @@ function getUsedThemeValues(tokenValues: Tokenami.TokenValue[], themes: Tokenami
       if (value == null) return;
       const text = String(value);
       values[index]![property] = text;
-      for (const [, variable] of text.matchAll(THEME_REFERENCE)) {
+      for (const match of text.matchAll(CSS_VARIABLE_REGEX)) {
+        if (!isThemeReference(text, match.index)) continue;
+        const [variable] = match;
         const reference = Tokenami.TokenValue.safeParse(`var(${variable})`);
         if (reference.success) visit(reference.output);
       }
@@ -105,8 +107,16 @@ function getUsedThemeValues(tokenValues: Tokenami.TokenValue[], themes: Tokenami
   return values;
 }
 
-// Match the first argument, including var() calls nested in a fallback.
-const THEME_REFERENCE = /var\(\s*(--[\w-]+)/g;
+// Theme values can contain declarations as well as references, e.g. ---via: var(--colour).
+function isThemeReference(value: string, offset: number) {
+  return value.slice(0, offset).trimEnd().endsWith('var(');
+}
+
+function replaceThemeReferences(value: string, replace: (variable: string) => string) {
+  return value.replace(CSS_VARIABLE_REGEX, (variable, offset) =>
+    isThemeReference(value, offset) ? replace(variable) : variable
+  );
+}
 
 /* -------------------------------------------------------------------------------------------------
  * getThemeFromConfig
@@ -236,7 +246,7 @@ export {
   getValidProperties,
   getThemeValuesByTokenValues,
   getUsedThemeValues,
-  THEME_REFERENCE,
+  replaceThemeReferences,
   getThemeFromConfig,
   getThemeValuesByThemeMode,
   findTokens,

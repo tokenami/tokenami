@@ -164,6 +164,30 @@ describe('sheet', () => {
     expect(sheet).not.toContain(':where(.other');
   });
 
+  it('only resolves variable references, including those nested in a fallback', () => {
+    const sheet = createSheet({
+      config: {
+        ...testConfig,
+        customProperties: { tone: ['color'] },
+        theme: {
+          color: {
+            mixed: 'var(---via, var( --tone, var( --color_accent))); --tone: blue',
+            accent: 'red',
+          },
+        },
+      },
+      tokens: {
+        properties: ['--tone'],
+        utilities: ['--tone'],
+        values: ['var(--color_mixed)'],
+        composeBlocks: {},
+      },
+    });
+
+    expect(sheet).toContain('var(---via, var( --_tone, var( --color_accent))); --tone: blue');
+    expect(sheet).toMatch(/--color_accent:\s*red/);
+  });
+
   it('resolves inputs on the targeted child or the originating element of a pseudo-element', () => {
     const sheet = createSheet({
       config: {
