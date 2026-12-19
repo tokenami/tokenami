@@ -1,3 +1,71 @@
+# v0.0.105 (Sat Dec 19 2026)
+
+### Release Notes
+
+#### Improve tree shaking when importing Tokenami aliases ([#546](https://github.com/tokenami/tokenami/pull/546))
+
+**Breaking change** — `tokenami.config` and `@tokenami/ds` now export config functions so apps can import aliases without bundling the full theme.
+
+**AI migration prompt**
+
+```text
+Migrate this project using the updated Tokenami README.
+https://github.com/tokenami/tokenami/blob/main/README.md
+
+1. Upgrade all Tokenami packages together.
+2. Make each tokenami.config export a synchronous function returning
+   createConfig(...), preserving settings and module format.
+3. Use ReturnType<typeof config> in type declarations and call config()
+   wherever the full config is needed.
+4. Import the default from @tokenami/ds as dsConfig and call it once
+   inside the config function, e.g. ...dsConfig().
+5. Merge named design system aliases with local overrides, export the
+   result as aliases and use satisfies Aliases from @tokenami/css in TS.
+6. Share aliases between createConfig and createCss({ aliases }, options)
+   or use createCss(null, options), preserving existing options.
+7. Apply the same export pattern to shared design systems and update
+   their consumers.
+
+Regenerate CSS, run type checks and tests, and verify the UI is unchanged.
+```
+
+#### Shorten the css.compose() class prefix to t- ([#544](https://github.com/tokenami/tokenami/pull/544))
+
+Rebuild your stylesheet with the matching Tokenami CLI or plugin when updating `@tokenami/css`. If you publish a design system, rebuild its stylesheet too.
+
+---
+
+#### 💥 Breaking Change
+
+- Improve tree shaking when importing Tokenami aliases [#546](https://github.com/tokenami/tokenami/pull/546) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🐛 Bug Fix
+
+- Explain incompatible css.compose() includes in development [#542](https://github.com/tokenami/tokenami/pull/542) ([@jjenzz](https://github.com/jjenzz))
+- Fix colliding arbitrary child selectors in WebKit [#541](https://github.com/tokenami/tokenami/pull/541) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🏠 Housekeeping
+
+- Use example-design-system package in next-js example [#523](https://github.com/tokenami/tokenami/pull/523) ([@jjenzz](https://github.com/jjenzz))
+- Update Discord announcements when release notes change [#547](https://github.com/tokenami/tokenami/pull/547) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🏎 Performance
+
+- Shorten the css.compose() class prefix to t- [#544](https://github.com/tokenami/tokenami/pull/544) ([@jjenzz](https://github.com/jjenzz))
+- Reduce style recalculation by scoping theme tokens to their inputs [#540](https://github.com/tokenami/tokenami/pull/540) ([@jjenzz](https://github.com/jjenzz))
+
+#### 📝 Documentation
+
+- Simplify homepage styles and share demo headers [#545](https://github.com/tokenami/tokenami/pull/545) ([@jjenzz](https://github.com/jjenzz))
+- Clarify how to load Tokenami design system stylesheets [#543](https://github.com/tokenami/tokenami/pull/543) ([@jjenzz](https://github.com/jjenzz))
+- Unify docs code panels and clarify the specificity demo [#539](https://github.com/tokenami/tokenami/pull/539) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.104 (Sat Dec 19 2026)
 
 ### Release Notes
