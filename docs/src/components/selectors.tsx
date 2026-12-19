@@ -116,7 +116,7 @@ export function Editor() {
 
 const editor = css.compose({
   '--border-right': 'var(--border_panel)',
-  '--background': 'var(--color_panel)',
+  '--background': 'var(--color_code)',
   '--tablet_border': 'var(--border_none)',
   '--tablet_border-bottom': 'var(--border_demo-divider)',
 })
@@ -159,7 +159,7 @@ const fileIcon = css.compose({
 
 const sourcePane = css.compose({
   '--padding': 'var(--space_demo-keyboard-body-inset)',
-  '--background': 'var(--color_panel)',
+  '--background': 'var(--color_code)',
   '--compact_padding-block': 6.25,
   '--compact_padding-inline': 4,
   '--tablet_padding-block': 5.5,

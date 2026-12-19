@@ -160,7 +160,7 @@ function AliasEditor() {
 
 const editorPane = css.compose({
   '--border-right': 'var(--border_panel)',
-  '--background': 'var(--color_panel)',
+  '--background': 'var(--color_code)',
   '--min-width': '0',
   '--tablet_border': 'var(--border_none)',
 })

@@ -106,10 +106,9 @@ const modeButton = css.compose({
   '--font-weight': 'var(--weight_medium)',
   '--width': 'clamp(7.5rem,11.6vw,10.4375rem)',
   '--height': '3.25rem',
-  '--pressed_background': 'var(--mix-bg_tint)',
-  '--mix-bg-color': 'var(--color_night)',
-  '--mix-bg-percent': 13,
-  '--pressed_box-shadow': 'inset 0 0 0 0.0625rem #474d59',
+  '--pressed_background': 'var(--color_tile)',
+  '--pressed_color': 'var(--color_dim)',
+  '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_line)',
   '--phone_width': '33vw',
   '--phone_height': '2.625rem',
   '--phone_font-size': 'var(--font-size_sm)',
@@ -122,7 +121,7 @@ const tokenamiIcon = css.compose({ '--width': '0.875rem', '--height': '1.625rem'
 const files = css.compose({
   '--display': 'grid',
   '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-  '--background': 'var(--color_panel)',
+  '--background': 'var(--color_code)',
   '--border': 'var(--border_panel)',
   '--border-radius': 'var(--radius_panel)',
   '--overflow': 'hidden',
@@ -257,6 +256,7 @@ export function Intro() {
 }
 
 const fileHeading = css.compose({
+  '--background': 'var(--color_panel)',
   '--display': 'flex',
   '--align-items': 'center',
   '--margin': '0',

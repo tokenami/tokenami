@@ -168,55 +168,60 @@ const panels = css.compose({
 })
 
 export function Plain() {
+  return (
+    <Preview>
+      <Code.Highlight>:not(:disabled)</Code.Highlight>
+      {':hover {\n  background-color: '}
+      <Code.Token kind="string">{'var(--color_coral)'}</Code.Token>
+      {';\n}\n\n:focus {\n  background-color: '}
+      <Code.Token kind="string">{'var(--color_mint)'}</Code.Token>
+      {';\n}'}
+    </Preview>
+  )
+}
+
+function Preview({ tokenami = false, children }: React.PropsWithChildren<{ tokenami?: boolean }>) {
   const { hovered, focused } = useRequiredContext(Context)
-  const cssWin = hovered ? 'Hover' : focused ? 'Focus' : 'Base'
+  const winner = focused && (tokenami || !hovered) ? 'Focus' : hovered ? 'Hover' : 'Base'
+  const [panelCn, panelSx] = panel()
   const [demoTitleCn, demoTitleSx] = demoTitle()
-  const [statusCn, statusSx] = status({ winner: cssWin })
   const [stageCn, stageSx] = stage()
-  const [detailsCn, detailsSx] = details()
-  const [metricCn, metricSx] = metric()
-  const [weightsCn, weightsSx] = weights()
-  const [scoreCn, scoreSx] = score()
+  const [captionCn, captionSx] = caption()
   const [sourceBlockCn, sourceBlockSx] = sourceBlock()
 
   return (
-    <Panel>
+    <Panel className={panelCn} style={panelSx}>
       <h3 className={demoTitleCn} style={demoTitleSx}>
-        Plain CSS{' '}
-        <span aria-live="polite" className={statusCn} style={statusSx}>
-          {cssWin} colour
+        {tokenami ? 'Tokenami' : 'Plain CSS'}{' '}
+        <span
+          className={captionCn}
+          style={captionSx}
+          role="status"
+          aria-label={`Selector specificity. ${winner} colour`}
+        >
+          <span {...css(winner === 'Hover' && { '--color': 'var(--color_coral)' })}>
+            Hover {tokenami ? '0,1,0' : '0,2,0'}
+          </span>
+          <span aria-hidden="true">·</span>
+          <span {...css(winner === 'Focus' && { '--color': 'var(--color_mint)' })}>
+            Focus 0,1,0
+          </span>
         </span>
       </h3>
       <div className={stageCn} style={stageSx}>
-        <Menu hovered={hovered} focused={focused} tokenami={false} />
+        <Menu hovered={hovered} focused={focused} tokenami={tokenami} />
       </div>
-      <div className={detailsCn} style={detailsSx}>
-        <div className={metricCn} style={metricSx}>
-          Hover colour specificity{' '}
-          <span className={weightsCn} style={weightsSx}>
-            <Bar tone="coral" />
-            <Bar tone="coral" />
-            <Bar />
-            <b className={scoreCn} style={scoreSx}>
-              0,2,0
-            </b>
-          </span>
-        </div>
-        <Code.Root className={sourceBlockCn} style={sourceBlockSx}>
-          <Code.Highlight>:not(:disabled)</Code.Highlight>
-          {':hover {\n  background-color: '}
-          <Code.Token kind="string">{'var(--color_coral)'}</Code.Token>
-          {';\n}\n\n:focus {\n  background-color: '}
-          <Code.Token kind="string">{'var(--color_mint)'}</Code.Token>
-          {';\n}'}
-        </Code.Root>
-      </div>
+      <Code.Root className={sourceBlockCn} style={sourceBlockSx}>
+        {children}
+      </Code.Root>
     </Panel>
   )
 }
 
 const demoTitle = css.compose({
   '--font-size': 'var(--font-size_2xl)',
+  '--phone_font-size': 'var(--font-size_lg)',
+  '--phone_gap': 2,
   '--margin': '0',
   '--padding-block': 4.5,
   '--padding-inline': 6.5,
@@ -231,166 +236,76 @@ const demoTitle = css.compose({
   '--tablet_padding-inline': 4.5,
 })
 
-const status = css.compose({
-  '--font-size': 'var(--font-size_sm)',
-  '--letter-spacing': 'var(--tracking_normal)',
-  '--before_content': "''",
-  '--before_display': 'inline-block',
-  '--before_border-radius': 'var(--radius_round)',
-  '--before_width': '0.5rem',
-  '--before_height': '0.5rem',
-  '--before_background': 'var(--color_current)',
-  '--before_margin-right': '0.5rem',
-  variants: {
-    winner: {
-      Hover: { '--color': 'var(--color_coral)' },
-      Focus: { '--color': 'var(--color_mint)' },
-      Base: { '--color': 'var(--color_paper)' },
-    },
-  },
-})
-
 const stage = css.compose({
   '--display': 'grid',
   '--place-items': 'center',
-  '--height': '7.5rem',
-  '--tablet_height': '6.875rem',
-  '--border-block': 'var(--border_panel)',
+  '--height': '13rem',
+  '--tablet_height': '10.5rem',
+  '--border-top': 'var(--border_panel)',
   '--background': 'var(--gradient_demo-menu-sky)',
 })
 
-const details = css.compose({
+const panel = css.compose({
+  '--display': 'grid',
+  '--grid-template-columns': 'minmax(0,1fr)',
+  '--grid-template-rows': 'auto auto 1fr',
+})
+
+const caption = css.compose({
+  '--letter-spacing': 'var(--tracking_normal)',
+  '--font-weight': 'var(--weight_normal)',
+  '--phone_gap': 1.5,
+  '--display': 'flex',
+  '--gap': 3,
+  '--color': 'var(--color_muted)',
+  '--font-family': 'var(--font_mono)',
+  '--font-size': 'var(--font-size_sm)',
+  '--phone_font-size': 'var(--font-size_xs)',
+})
+
+const sourceBlock = css.compose({
   '--padding': 'var(--space_demo-details-inset)',
+  '--background': 'var(--color_code)',
+  '--border-top': 'var(--border_panel)',
+  '--overflow-x': 'auto',
   '--tablet_padding-block': 4.5,
   '--tablet_padding-inline': 4.5,
 })
 
-const metric = css.compose({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--flex-wrap': 'wrap',
-  '--justify-content': 'space-between',
-  '--gap': 3,
-  '--tablet_font-size': 'var(--font-size_sm)',
-})
-
-const weights = css.compose({
-  '--gap': 3,
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--flex-wrap': 'wrap',
-  '--justify-content': 'space-between',
-})
-
-function Bar({ tone }: { tone?: 'coral' | 'mint' }) {
-  const [cn, sx] = bar({ tone })
-  return <i className={cn} style={sx} />
-}
-
-const bar = css.compose({
-  '--width': '1.375rem',
-  '--height': '0.375rem',
-  '--border-radius': 'var(--radius_demo-meter)',
-  '--background': 'var(--color_line)',
-  variants: {
-    tone: {
-      coral: { '--background': 'var(--color_coral)' },
-      mint: { '--background': 'var(--color_mint)' },
-    },
-  },
-})
-
-const score = css.compose({
-  '--margin-left': '0.3125rem',
-  '--font-family': 'var(--font_mono)',
-  '--font-size': 'var(--font-size_sm)',
-  '--font-weight': 'var(--weight_normal)',
-})
-
-const sourceBlock = css.compose({
-  '--padding-block': 4.5,
-  '--padding-inline': 5,
-  '--margin': '1.125rem 0',
-  '--background': 'var(--color_code)',
-  '--border': 'var(--border_hover)',
-  '--border-radius': 'var(--radius_lg)',
-  '--min-height': 'calc(13.95em + 2.375rem)',
-  '--margin-bottom': '0',
-  '--tablet_padding-block': 3.5,
-  '--tablet_padding-inline': 3.5,
-  '--tablet_min-height': 'auto',
-})
-
 export function Tokenami() {
-  const { hovered, focused } = useRequiredContext(Context)
-  const tkWin = focused ? 'Focus' : hovered ? 'Hover' : 'Base'
-  const [demoTitleCn, demoTitleSx] = demoTitle()
-  const [statusCn, statusSx] = status({ winner: tkWin })
-  const [stageCn, stageSx] = stage()
-  const [detailsCn, detailsSx] = details()
-  const [metricCn, metricSx] = metric()
-  const [weightsCn, weightsSx] = weights()
-  const [scoreCn, scoreSx] = score()
-  const [sourceBlockCn, sourceBlockSx] = sourceBlock()
-
   return (
-    <Panel>
-      <h3 className={demoTitleCn} style={demoTitleSx}>
-        Tokenami{' '}
-        <span aria-live="polite" className={statusCn} style={statusSx}>
-          {tkWin} colour
-        </span>
-      </h3>
-      <div className={stageCn} style={stageSx}>
-        <Menu hovered={hovered} focused={focused} tokenami={true} />
-      </div>
-      <div className={detailsCn} style={detailsSx}>
-        <div className={metricCn} style={metricSx}>
-          Colour rule specificity{' '}
-          <span className={weightsCn} style={weightsSx}>
-            <Bar tone="mint" />
-            <Bar />
-            <Bar />
-            <b className={scoreCn} style={scoreSx}>
-              0,1,0
-            </b>
-          </span>
-        </div>
-        <Code.Root className={sourceBlockCn} style={sourceBlockSx}>
-          <ConfigCode>
-            <Code.Token kind="property">selectors</Code.Token>
-            {': {\n    '}
-            <Code.Token kind="property">hover</Code.Token>
-            {': '}
-            <Code.Token kind="string">
-              {"'&"}
-              <Code.Highlight>:not(:disabled)</Code.Highlight>
-              {":hover'"}
-            </Code.Token>
-            {',\n    '}
-            <Code.Token kind="property">focus</Code.Token>
-            {': '}
-            <Code.Token kind="string">{"'&:focus'"}</Code.Token>
-            {',\n  },'}
-          </ConfigCode>
-          {'\n\n'}
-          <Code.Inline>
-            <Code.Token kind="keyword">const</Code.Token>{' '}
-            <Code.Token kind="property">menu</Code.Token>
-            {' = '}
-            <Code.Token kind="call">css</Code.Token>
-            {'({\n  '}
-            <Code.Token kind="key">{"'--hover_background-color'"}</Code.Token>
-            {': '}
-            <Code.Token kind="string">{"'var(--color_coral)'"}</Code.Token>
-            {',\n  '}
-            <Code.Token kind="key">{"'--focus_background-color'"}</Code.Token>
-            {': '}
-            <Code.Token kind="string">{"'var(--color_mint)'"}</Code.Token>
-            {',\n})'}
-          </Code.Inline>
-        </Code.Root>
-      </div>
-    </Panel>
+    <Preview tokenami>
+      <ConfigCode>
+        <Code.Token kind="property">selectors</Code.Token>
+        {': {\n    '}
+        <Code.Token kind="property">hover</Code.Token>
+        {': '}
+        <Code.Token kind="string">
+          {"'&"}
+          <Code.Highlight>:not(:disabled)</Code.Highlight>
+          {":hover'"}
+        </Code.Token>
+        {',\n    '}
+        <Code.Token kind="property">focus</Code.Token>
+        {': '}
+        <Code.Token kind="string">{"'&:focus'"}</Code.Token>
+        {',\n  },'}
+      </ConfigCode>
+      {'\n\n'}
+      <Code.Inline>
+        <Code.Token kind="keyword">const</Code.Token> <Code.Token kind="property">menu</Code.Token>
+        {' = '}
+        <Code.Token kind="call">css</Code.Token>
+        {'({\n  '}
+        <Code.Token kind="key">{"'--hover_bg'"}</Code.Token>
+        {': '}
+        <Code.Token kind="string">{"'var(--color_coral)'"}</Code.Token>
+        {',\n  '}
+        <Code.Token kind="key">{"'--focus_bg'"}</Code.Token>
+        {': '}
+        <Code.Token kind="string">{"'var(--color_mint)'"}</Code.Token>
+        {',\n})'}
+      </Code.Inline>
+    </Preview>
   )
 }

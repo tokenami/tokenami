@@ -690,7 +690,7 @@ function Gradient() {
         file="progress"
         config={
           <Code.Root className={editorSourceCn} style={editorSourceSx}>
-            <ConfigCode hasTheme>
+            <ConfigCode>
               <Code.Token kind="property">customProperties</Code.Token>
               {': {\n'}
               {stops.map((k) => (
@@ -1031,7 +1031,7 @@ function FluidConfig() {
 
   return (
     <Code.Root className={editorSourceCn} style={editorSourceSx}>
-      <ConfigCode hasTheme>
+      <ConfigCode>
         <Code.Token kind="property">{'customProperties'}</Code.Token>
         {': {\n    '}
         <Code.Token kind="key">{"'fluid-text-size-min'"}</Code.Token>
