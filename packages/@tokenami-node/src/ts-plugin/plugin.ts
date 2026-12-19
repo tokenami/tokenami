@@ -11,6 +11,26 @@ import { TokenamiCompletions } from './completions';
 
 type ModeValues = Record<string, string>;
 
+function missingEnvDiagnostic(file: ts.SourceFile): ts.Diagnostic {
+  const statement = file.statements.find(
+    (node) =>
+      ts.isExportAssignment(node) ||
+      (ts.isFunctionDeclaration(node) &&
+        ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Default)
+  );
+  const target = statement?.getFirstToken(file) ?? file.getFirstToken();
+  return {
+    file,
+    start: target?.getStart(file) ?? 0,
+    length: target?.getWidth(file) ?? 0,
+    category: ts.DiagnosticCategory.Error,
+    code: FILE_NOT_FOUND,
+    source: 'Tokenami',
+    messageText:
+      "Missing 'tokenami.env.d.ts'. Restore it alongside this config to enable Tokenami.",
+  };
+}
+
 /* -------------------------------------------------------------------------------------------------
  * createTSPlugin
  * -----------------------------------------------------------------------------------------------*/
@@ -27,9 +47,59 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
       return info.languageService;
     }
 
-    const ctx = { ts: mod.typescript, info, logger };
-    const plugin = new TokenamiPlugin(configPath, ctx);
-    return createServiceProxy(info.languageService, plugin);
+    const { sys, FileWatcherEventKind } = mod.typescript;
+    const envPath = tokenami.getTypeDefsPath(configPath);
+    const missingEnv = {
+      getSemanticDiagnostics(fileName: string) {
+        const original = info.languageService.getSemanticDiagnostics(fileName);
+        if (pathe.normalize(fileName) !== pathe.normalize(configPath)) return original;
+        const file = info.languageService.getProgram()?.getSourceFile(fileName);
+        return file ? [missingEnvDiagnostic(file), ...original] : original;
+      },
+    };
+
+    function loadPlugin(cache: boolean) {
+      if (!sys.fileExists(envPath)) return missingEnv;
+      const config = tokenami.getConfigAtPath(configPath, { cache });
+      try {
+        updateEnvFile(configPath);
+      } catch (e) {
+        logger.error(`Error updating typedefs: ${e}`);
+      }
+      return new TokenamiPlugin(config, { info, logger, configPath });
+    }
+
+    let plugin = loadPlugin(true);
+    function reload() {
+      try {
+        plugin = loadPlugin(false);
+        info.project.refreshDiagnostics();
+      } catch (e) {
+        logger.error(`Error processing config at ${configPath}: ${e}`);
+      }
+    }
+
+    const configWatcher = sys.watchFile?.(
+      configPath,
+      (_, event) => {
+        if (event === FileWatcherEventKind.Changed) reload();
+      },
+      500
+    );
+    const envWatcher = sys.watchFile?.(
+      envPath,
+      (_, event) => {
+        if (event !== FileWatcherEventKind.Changed) reload();
+      },
+      500
+    );
+    const proxy = createServiceProxy(info.languageService, () => plugin);
+    proxy.dispose = () => {
+      configWatcher?.close();
+      envWatcher?.close();
+      info.languageService.dispose();
+    };
+    return proxy;
   },
 });
 
@@ -38,7 +108,7 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
  * -----------------------------------------------------------------------------------------------*/
 
 type TokenamiPluginContext = {
-  ts: typeof ts;
+  configPath: string;
   info: ts.server.PluginCreateInfo;
   logger: LanguageServiceLogger;
 };
@@ -46,96 +116,27 @@ type TokenamiPluginContext = {
 class TokenamiPlugin {
   #diagnostics: TokenamiDiagnostics;
   #config: TokenamiConfig.Config;
-  #configPath: string;
   #ctx: TokenamiPluginContext;
   #completions: TokenamiCompletions;
   #quotedCompletions: TokenamiCompletions;
   #completionsForPosition: { [entryName: string]: ts.CompletionEntry } | null = null;
 
-  constructor(configPath: string, context: TokenamiPluginContext) {
-    this.#configPath = configPath;
-    this.#config = tokenami.getConfigAtPath(configPath);
-    this.#diagnostics = new TokenamiDiagnostics(this.#config, { ...context, configPath });
-    this.#completions = new TokenamiCompletions(this.#config, context);
+  constructor(config: TokenamiConfig.Config, context: TokenamiPluginContext) {
+    this.#config = config;
     this.#ctx = context;
-
-    this.#quotedCompletions = new TokenamiCompletions(this.#config, {
+    this.#diagnostics = new TokenamiDiagnostics(config, context);
+    this.#completions = new TokenamiCompletions(config, context);
+    this.#quotedCompletions = new TokenamiCompletions(config, {
       insertFormatter: quotedInsertFormatter,
       logger: context.logger,
     });
-
-    this.#watchConfig(configPath);
-    context.logger.log(`Watching config at ${configPath}`);
-
-    try {
-      updateEnvFile(configPath);
-    } catch (e) {
-      context.logger.error(`Error updating typedefs: ${e}`);
-    }
-  }
-
-  #watchConfig(configPath: string) {
-    this.#ctx.ts.sys.watchFile?.(configPath, (_fileName, eventKind) => {
-      if (eventKind !== this.#ctx.ts.FileWatcherEventKind.Changed) return;
-      try {
-        this.#reloadConfig();
-        this.#ctx.logger.log(`Config changed at ${configPath}`);
-        this.#ctx.info.project.refreshDiagnostics();
-      } catch (e) {
-        this.#ctx.logger.error(`Error processing config at ${configPath}: ${e}`);
-      }
-    });
-
-    this.#ctx.logger.log(`Watching config at ${configPath}`);
   }
 
   getSemanticDiagnostics(fileName: string) {
     const original = this.#ctx.info.languageService.getSemanticDiagnostics(fileName);
     const sourceFile = this.#ctx.info.languageService.getProgram()?.getSourceFile(fileName);
     if (!sourceFile) return original;
-    const diagnostics = this.#diagnostics.getSemanticDiagnostics(sourceFile);
-    if (
-      pathe.normalize(sourceFile.fileName) === pathe.normalize(this.#configPath) &&
-      !this.#ctx.ts.sys.fileExists(tokenami.getTypeDefsPath(this.#configPath))
-    ) {
-      const statement = sourceFile.statements.find(
-        (node) =>
-          ts.isExportAssignment(node) ||
-          (ts.isFunctionDeclaration(node) &&
-            ts
-              .getModifiers(node)
-              ?.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword))
-      );
-      const target = statement?.getFirstToken(sourceFile) ?? sourceFile.getFirstToken();
-      diagnostics.push({
-        file: sourceFile,
-        start: target?.getStart(sourceFile) ?? 0,
-        length: target?.getWidth(sourceFile) ?? 0,
-        category: ts.DiagnosticCategory.Error,
-        code: FILE_NOT_FOUND,
-        source: 'Tokenami',
-        messageText:
-          "Missing 'tokenami.env.d.ts'. Restore it alongside this config to enable Tokenami project types.",
-      });
-    }
-    return [...diagnostics, ...original];
-  }
-
-  #reloadConfig() {
-    const reloadedConfig = tokenami.getConfigAtPath(this.#configPath, { cache: false });
-    updateEnvFile(this.#configPath);
-
-    this.#config = reloadedConfig;
-    this.#completionsForPosition = null;
-    this.#completions = new TokenamiCompletions(reloadedConfig, this.#ctx);
-    this.#quotedCompletions = new TokenamiCompletions(reloadedConfig, {
-      insertFormatter: quotedInsertFormatter,
-      logger: this.#ctx.logger,
-    });
-    this.#diagnostics = new TokenamiDiagnostics(reloadedConfig, {
-      ...this.#ctx,
-      configPath: this.#configPath,
-    });
+    return [...this.#diagnostics.getSemanticDiagnostics(sourceFile), ...original];
   }
 
   getCompletionsAtPosition(
@@ -375,7 +376,6 @@ class TokenamiPlugin {
 
 function updateEnvFile(configPath: string) {
   const envFilePath = tokenami.getTypeDefsPath(configPath);
-  if (!ts.sys.fileExists(envFilePath)) return;
 
   const envFileContent = ts.sys.readFile(envFilePath, 'utf-8');
 
@@ -507,7 +507,7 @@ function convertToRgb(fill: string, mode?: string) {
 
 const createServiceProxy = (
   service: ts.LanguageService,
-  plugin: TokenamiPlugin
+  getPlugin: () => Partial<TokenamiPlugin>
 ): ts.LanguageService => {
   const proxy = Object.create(null) as ts.LanguageService;
 
@@ -515,6 +515,7 @@ const createServiceProxy = (
     const originalMethod = service[key]!;
 
     proxy[key] = (...args: unknown[]) => {
+      const plugin = getPlugin();
       if (key in plugin) {
         return (plugin[key as keyof TokenamiPlugin] as Function).apply(plugin, args);
       }
