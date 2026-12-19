@@ -100,6 +100,14 @@ it('retires both generations and leaves outputs already handed to the caller alo
   expect(first).toEqual({ '--width': 'calc(0 * var(--width__calc, 1))' });
 });
 
+it('rejects unregistered function includes at definition time in development', () => {
+  const base = css.compose({ '--display': 'block' });
+  const wrapped = () => base();
+  expect(() => css.compose({ includes: [wrapped] })).toThrow(
+    /direct css\.compose.*compatible @tokenami\/css/
+  );
+});
+
 it('resolves utility includes with the app config across copies, even before first use', async () => {
   const ds = createCss({ aliases: { pad: ['padding'] } });
   const source = { '--pad': '4px' };
