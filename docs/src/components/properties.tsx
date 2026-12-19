@@ -182,7 +182,7 @@ const tabPanel = css.compose({
   '--height': 'calc(8lh + max(3.5rem, 4em) + 3.25rem)',
   '--overflow': 'auto',
   '--scrollbar-width': 'thin',
-  '--scrollbar-color': '#3b4558 transparent',
+  '--scrollbar-color': 'var(--color_slate7) transparent',
   '--color-scheme': 'dark',
   '--focus_outline': 'var(--border_focus)',
   '--focus_outline-offset': '-0.1875rem',
@@ -294,7 +294,7 @@ const courseCard = css.compose({
   '--background-color': 'var(--color_tile)',
   '--border': 'var(--border_panel)',
   '--border-radius': 'var(--radius_xl)',
-  '--box-shadow': '0 0.5rem 1.5rem #060c1626',
+  '--box-shadow': '0 0.5rem 1.5rem var(--color_blackA3)',
 })
 
 const courseCopy = css.compose({
@@ -338,7 +338,7 @@ const lessonCrane = css.compose({
   '--width': '0',
   '--max-width': 'min(28cqw,9.5rem)',
   '--margin-right': 'var(--space_demo-course-inset)',
-  '--filter': 'drop-shadow(0 0.375rem 0.25rem #110d2538)',
+  '--filter': 'drop-shadow(0 0.375rem 0.25rem var(--color_blackA4))',
 })
 
 function ResetButton(props: TokenamiStyle<ComponentProps<'button'>>) {
@@ -386,7 +386,7 @@ const resetButton = css.compose({
   '--z-index': '1',
   '--right': '0.875rem',
   '--top': '0.875rem',
-  '--box-shadow': '0 0.125rem 0.5rem #11072426',
+  '--box-shadow': '0 0.125rem 0.5rem var(--color_blackA3)',
   '--backdrop-filter': 'blur(0.625rem)',
   '--disabled_cursor': 'default',
   '--disabled_background': 'var(--color_demo-reset-muted)',
@@ -1015,7 +1015,7 @@ const grip = css.compose({
   '--desktop_border': 'var(--border_demo-control)',
   '--desktop_color': 'var(--color_peach)',
   '--desktop_background': 'var(--color_tile)',
-  '--desktop_box-shadow': '0 0.1875rem 0.75rem #080b164d',
+  '--desktop_box-shadow': '0 0.1875rem 0.75rem var(--color_blackA5)',
 })
 
 const gripIcon = css.compose({ '--desktop_width': '1.625rem', '--desktop_height': '1.625rem' })

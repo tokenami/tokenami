@@ -59,6 +59,9 @@ importers:
       '@tokenami/css':
         specifier: workspace:*
         version: link:../packages/@tokenami-css
+      '@tokenami/ds':
+        specifier: workspace:*
+        version: link:../packages/@tokenami-ds
       next:
         specifier: 16.5.1
         version: 16.5.1(@playwright/test@1.55.1)(@types/node@20.17.19)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

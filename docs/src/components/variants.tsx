@@ -365,7 +365,7 @@ const toggleButton = css.compose({
   '--padding-inline': 4,
   '--border-radius': 'var(--radius_pill)',
   '--white-space': 'nowrap',
-  '--box-shadow': '0 0.1875rem 0.75rem #05081355',
+  '--box-shadow': '0 0.1875rem 0.75rem var(--color_blackA5)',
   '--pressed_background': 'var(--color_soft)',
   '--pressed_border-color': 'var(--color_edge-coral)',
   '--pressed_color': 'var(--color_peach)',

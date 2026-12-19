@@ -61,7 +61,7 @@ export function Editor() {
               height="20"
               viewBox="0 0 22 20"
               fill="none"
-              stroke="#ff9672"
+              stroke="var(--color_coral)"
               strokeWidth="1.7"
               aria-hidden="true"
             >
@@ -310,7 +310,8 @@ const link = css.compose({
   '--background': 'var(--color_tile)',
   '--color': 'var(--color_paper)',
   '--border-radius': 'var(--radius_xl)',
-  '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
+  '--box-shadow':
+    'inset 0 0 0 0.0625rem var(--color_whiteA2),0 0.3125rem 0.625rem var(--color_blackA2)',
   '--padding': 'var(--space_demo-download)',
   '--font-size': 'var(--font-size_demo-download)',
   '--font-weight': 'var(--weight_semibold)',
@@ -321,7 +322,7 @@ const link = css.compose({
 const origami = css.compose({
   '--width': '68%',
   '--max-width': '7rem',
-  '--filter': 'drop-shadow(0 0.375rem 0.25rem #110d2538)',
+  '--filter': 'drop-shadow(0 0.375rem 0.25rem var(--color_blackA4))',
 })
 
 const linkLabel = css.compose({

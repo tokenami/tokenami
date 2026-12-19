@@ -1,77 +1,66 @@
-import { aliases } from '../src/aliases'
+import dsConfig from '@tokenami/ds'
 import { createConfig } from '@tokenami/css'
-import { coral, gradientColors, radialGradient } from '../src/gradient-colors'
+import { gradientColors, radialGradient } from '../src/gradient-colors'
 
 const motion = '@media (prefers-reduced-motion: no-preference)'
-
-const palette = {
-  indigo: (alpha = 1) => `oklch(20.68% 0.0383 273.59 / ${alpha})` as const,
-  white: (alpha = 1) => `oklch(100% 0 none / ${alpha})` as const,
-  transparent: 'oklch(0% 0 none / 0)',
-} as const
-
 const rem = (value: number) => `${value / 16}rem` as const
 
 export default function config() {
+  const ds = dsConfig()
+  const theme = ds.theme.root
+  const palette = ds.theme.modes.dark.color
+
   return createConfig({
+    ...ds,
     include: ['./src/**/*.{tsx,ts}'],
     strict: true,
-    grid: rem(4),
-    themeSelector: () => ':root',
     theme: {
+      ...theme,
       color: {
+        ...palette,
         ...gradientColors,
-        current: 'currentColor',
-        'demo-switch-off': 'oklch(48.29% 0.0356 260.61)',
         clear: palette.transparent,
-        subtle: 'oklch(80% 0.0199 262.99)',
-        muted: 'oklch(72.86% 0.0157 286.0)',
-        paper: 'oklch(97.44% 0.0203 74.66)',
-        night: 'oklch(19.64% 0.0304 263.5)',
-        panel: 'oklch(21.93% 0.0333 265.67)',
-        code: 'oklch(19.12% 0.0311 261.14)',
-        tile: 'oklch(29.23% 0.0359 261.88)',
-        line: 'oklch(35.95% 0.0336 264.01)',
-        dim: 'oklch(83.52% 0.012 264.5)',
-        string: 'oklch(85.92% 0.0645 169.69)',
-        prop: 'oklch(84.43% 0.0772 230.07)',
-        keyword: 'oklch(80.16% 0.1032 306.37)',
-        function: 'oklch(92.78% 0.0775 85.13)',
-        syntax: 'oklch(88.07% 0.0123 259.82)',
-        ink: 'oklch(20.1% 0.0174 359.04)',
-        hover: 'oklch(34.03% 0.0341 263.96)',
-        peach: 'oklch(81.51% 0.1103 43.38)',
-        soft: coral(0.15),
-        'edge-coral': coral(0.4),
-        'control-hover': '#89a4bf',
-        'overlay-hover': palette.white(0.533),
-        'headline-code': palette.white(0.04),
+        subtle: palette.slate11,
+        muted: palette.mauve11,
+        paper: palette.sand12,
+        night: 'color-mix(in oklch, var(--color_sky1) 75%, var(--color_indigo2))',
+        panel: 'color-mix(in oklch, var(--color_sky2), var(--color_indigo2))',
+        code: palette.sky1,
+        tile: 'color-mix(in oklch, var(--color_slate4) 65%, var(--color_indigo3))',
+        line: palette.slate6,
+        dim: 'color-mix(in oklch, var(--color_slate11), var(--color_slate12))',
+        string: palette.mint9,
+        prop: palette.sky9,
+        keyword: palette.purple11,
+        function: palette.amber12,
+        syntax: palette.slate12,
+        ink: palette.sand1,
+        hover: palette.slate5,
+        peach: 'color-mix(in oklch, var(--color_coral) 70%, var(--color_orange12))',
+        soft: 'color-mix(in oklch, var(--color_coral) 15%, transparent)',
+        'edge-coral': 'color-mix(in oklch, var(--color_coral) 40%, transparent)',
+        'control-hover': palette.slate11,
+        'overlay-hover': palette.whiteA7,
+        'headline-code': palette.whiteA1,
 
         // Demos
-        'demo-angle': 'oklch(77.92% 0.1341 40.39)',
-        'demo-crane': 'oklch(80.75% 0.1023 287.64)',
-        'demo-highlight': 'oklch(30.05% 0.0404 245.35)',
-        'demo-line-number': 'oklch(65.09% 0.0311 261.43)',
-        'demo-picker': 'oklch(32.09% 0.0455 255.23)',
-        'demo-readout': 'oklch(20.5% 0.0391 269.47 / 0.875)',
-        'demo-reset': palette.indigo(0.859),
-        'demo-reset-muted': palette.indigo(0.71),
-      },
-      'mix-bg': {
-        tint: `color-mix(in oklch, var(--mix-bg-color), ${palette.white()} calc(var(--mix-bg-percent) * 1%))`,
-        shade:
-          'color-mix(in oklch, var(--mix-bg-color), oklch(0% 0 none) calc(var(--mix-bg-percent) * 1%))',
+        'demo-switch-off': palette.slate9,
+        'demo-angle': palette.tomato11,
+        'demo-crane': palette.iris11,
+        'demo-highlight': palette.blue3,
+        'demo-line-number': palette.slate10,
+        'demo-picker': palette.slate5,
+        'demo-readout': 'color-mix(in srgb, var(--color_indigo2) 88%, transparent)',
+        'demo-reset': 'color-mix(in srgb, var(--color_indigo2) 86%, transparent)',
+        'demo-reset-muted': 'color-mix(in srgb, var(--color_indigo2) 71%, transparent)',
       },
       font: {
+        ...theme.font,
         sans: "Geist, 'Noto Sans Arabic', system-ui, sans-serif",
         mono: "'Tokenami Mono', monospace",
       },
       'font-size': {
-        xs: rem(12),
-        sm: rem(14),
-        base: rem(16),
-        lg: rem(18),
-        '2xl': rem(24),
+        ...theme['text-size'],
 
         // Fluid type
         hero: 'min(4.83vw, 4.375rem)',
@@ -96,38 +85,26 @@ export default function config() {
         'demo-tab': 'clamp(0.8125rem,2.65cqw,0.9375rem)',
       },
       tracking: {
+        ...theme.tracking,
         nav: '-.015em',
         title: '-.045em',
-        button: '-.025em',
+        button: theme.tracking.tight,
         copy: '-.02em',
         compact: '-.055em',
-        tight: '-.05em',
+        tight: theme.tracking.tighter,
         snug: '-.03em',
-        normal: '0em',
 
         // Demos
         'demo-lesson': '-.04em',
       },
-      weight: {
-        normal: 400,
-        medium: 500,
-        semibold: 600,
-      },
-      leading: {
-        none: 1,
-        tight: 1.25,
-        snug: 1.375,
-        normal: 1.5,
-        relaxed: 1.625,
-      },
       radius: {
         square: '0',
-        pill: '6.1875rem',
+        pill: theme.radii.full,
         xs: rem(7),
         xl: rem(13),
         round: '50%',
-        '2xs': rem(4),
-        sm: rem(8),
+        '2xs': theme.radii.base,
+        sm: theme.radii.lg,
         md: rem(9),
         lg: rem(10),
         panel: rem(17),
@@ -140,6 +117,7 @@ export default function config() {
         'demo-meter': '0.1875rem',
       },
       space: {
+        ...theme.space,
         chip: '.5em',
         header: 'clamp(5.125rem,6.94vw,6.25rem)',
         'phone-header': rem(70),
@@ -183,10 +161,10 @@ export default function config() {
         'demo-usage-label-inset': '1.3125rem 0 0.875rem',
       },
       border: {
-        install: '0.0625rem solid oklch(38.78% 0.0138 274.57)',
+        install: '0.0625rem solid var(--color_slate7)',
         divider: '0.0625rem solid color-mix(in srgb, var(--color_paper) 21%, transparent)',
-        action: `0.0625rem solid ${palette.white(0.329)}`,
-        swatch: '0.0625rem solid oklch(91.35% 0.0516 53.75)',
+        action: `0.0625rem solid ${palette.whiteA5}`,
+        swatch: '0.0625rem solid var(--color_orange12)',
         none: 'none',
         panel: '0.0625rem solid var(--color_line)',
         focus: '0.125rem solid var(--color_paper)',
@@ -194,39 +172,41 @@ export default function config() {
         // Demos
         'demo-divider': '0.0625rem solid var(--color_paper)',
         'demo-spacing': '0.0625rem dashed var(--color_edge-coral)',
-        'demo-chevron': '0.125rem solid oklch(87.02% 0.0312 245.15)',
-        'demo-chip': `0.0625rem solid ${palette.white(0.4)}`,
-        'demo-overlay': `0.0625rem solid ${palette.white(0.208)}`,
-        'demo-control': '0.0625rem solid oklch(50.22% 0.0471 257.53)',
+        'demo-chevron': '0.125rem solid var(--color_sky12)',
+        'demo-chip': `0.0625rem solid ${palette.whiteA6}`,
+        'demo-overlay': `0.0625rem solid ${palette.whiteA4}`,
+        'demo-control': '0.0625rem solid var(--color_slate9)',
       },
       gradient: {
+        ...theme.gradient,
         'footer-glow':
-          'radial-gradient(ellipse 31% var(--space_footer-garden) at 54% 90%, #ff80462b, #ff794618 46%, transparent)',
+          'radial-gradient(ellipse 31% var(--space_footer-garden) at 54% 90%, var(--color_orangeA3), var(--color_orangeA2) 46%, transparent)',
         none: 'none',
         folded: 'linear-gradient(135deg,var(--mix-bg-color) 73%,var(--mix-bg_shade) 73%)',
         garden: 'url(/paper-garden.svg)',
-        hero: 'radial-gradient(ellipse at 50% 55%,#40232c55,transparent 55%),linear-gradient(180deg,#111421,#181c30 45%,#101725 81%,var(--color_night) 97%)',
-        sheen: `linear-gradient(${palette.white(0.161)},${palette.transparent})`,
+        hero: 'radial-gradient(ellipse at 50% 55%,var(--color_tomatoA2),transparent 55%),linear-gradient(180deg,var(--color_indigo1),var(--color_indigo2) 45%,var(--color_sky2) 81%,var(--color_night) 97%)',
+        sheen: `linear-gradient(${palette.whiteA3},${palette.transparent})`,
 
         // Demos
-        'demo-button-sky': `radial-gradient(ellipse 42% 105%,oklch(71.37% 0.1842 38.4 / 0.094),${palette.transparent} 78%),url(/fireflies.svg) center / cover no-repeat`,
-        'demo-divider': `linear-gradient(${palette.transparent},oklch(50.9% 0.043 263.36) 23% 77%,${palette.transparent})`,
+        'demo-button-sky': `radial-gradient(ellipse 42% 105%,var(--color_tomatoA2),${palette.transparent} 78%),url(/fireflies.svg) center / cover no-repeat`,
+        'demo-divider': `linear-gradient(${palette.transparent},var(--color_slate9) 23% 77%,${palette.transparent})`,
         'demo-sky': `radial-gradient(ellipse,var(--color_soft),${palette.transparent} 69%)`,
         'demo-menu-sky': `radial-gradient(circle farthest-side,var(--color_soft),${palette.transparent})`,
         radial: radialGradient,
         'demo-spacing': `repeating-linear-gradient(-45deg,var(--color_soft) 0 0.1875rem,${palette.transparent} 0.1875rem 0.375rem)`,
-        'demo-switch-thumb': `radial-gradient(circle,${palette.white()} 0.375rem,${palette.transparent} 0.4375rem)`,
+        'demo-switch-thumb': `radial-gradient(circle,${palette.white} 0.375rem,${palette.transparent} 0.4375rem)`,
       },
 
       // Dedicated demo scales keep the names used in the custom property examples.
-      size: { 'demo-stacked-preview': 'calc(37rem + 50cqw)' },
-      'fluid-text-size': { xl: 1.25, '2xl': 1.5, '3xl': 1.875, '4xl': 2.25, '5xl': 3, '6xl': 3.75 },
+      size: { ...theme.size, 'demo-stacked-preview': 'calc(37rem + 50cqw)' },
       'fluid-text-size-clamp': {
+        ...theme['fluid-text-size-clamp'],
         'sm-lg':
           'clamp(calc(var(--fluid-text-size-min) * 1rem), calc(var(--fluid-text-size-min) * 1rem + (var(--fluid-text-size-max) - var(--fluid-text-size-min)) * (var(--preview-width) - 40rem) / 24), calc(var(--fluid-text-size-max) * 1rem))',
       },
     },
     responsive: {
+      ...ds.responsive,
       compact: '@media (60rem < width <= 75rem)',
       desktop: '@media (width > 60rem)',
       tablet: '@media (width <= 60rem)',
@@ -236,6 +216,7 @@ export default function config() {
       'tiny-card': '@container (width < 21rem)',
     },
     selectors: {
+      ...ds.selectors,
       touch: ['@media (pointer: coarse)', '&'],
       motion: [motion, '&'],
       hover: '&:not(:disabled):hover',
@@ -262,7 +243,6 @@ export default function config() {
       'focus-handle': '[data-resize-handle]:focus-visible > &',
       unavailable: '&[data-disabled]',
     },
-    aliases,
     properties: {
       color: ['color'],
       background: ['color', 'gradient', 'mix-bg'],
@@ -281,6 +261,8 @@ export default function config() {
       'padding-block-start': ['grid', 'space'],
       'padding-top': ['grid'],
       'padding-bottom': ['grid', 'space'],
+      'padding-block-end': ['grid', 'space'],
+      'margin-block-start': ['grid', 'space'],
       'margin-top': ['grid', 'space'],
       'row-gap': ['grid'],
       'column-gap': ['grid'],
@@ -312,16 +294,13 @@ export default function config() {
       'outline-color': ['color'],
     },
     customProperties: {
-      'mix-bg-color': ['color'],
-      'mix-bg-percent': ['number'],
-      'gradient-from': ['color'],
-      'gradient-via': ['color'],
-      'gradient-to': ['color'],
-      'fluid-text-size-min': ['fluid-text-size'],
-      'fluid-text-size-max': ['fluid-text-size'],
+      ...ds.customProperties,
       'preview-width': ['grid', 'size'],
     },
-    keyframes: { revealCode: { from: { opacity: 0.45, transform: 'translateY(0.25rem)' } } },
+    keyframes: {
+      ...ds.keyframes,
+      revealCode: { from: { opacity: 0.45, transform: 'translateY(0.25rem)' } },
+    },
     globalStyles: {
       '[data-butterfly], [data-butterfly] *': {
         WebkitTouchCallout: 'none',
@@ -344,7 +323,7 @@ export default function config() {
         padding: '0',
         borderRadius: 'var(--radius_sm)',
       },
-      'a:hover,button:hover': { background: palette.white(0.067) },
+      'a:hover,button:hover': { background: palette.whiteA1 },
       ':is(a,button):focus-visible': {
         outline: 'var(--border_focus)',
         outlineOffset: '0.1875rem',

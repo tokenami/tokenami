@@ -375,14 +375,15 @@ const card = css.compose({
   '--border-radius': 'var(--radius_xl)',
   '--background': 'var(--color_tile)',
   '--color': 'var(--color_paper)',
-  '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
+  '--box-shadow':
+    'inset 0 0 0 0.0625rem var(--color_whiteA2),0 0.3125rem 0.625rem var(--color_blackA2)',
   '--position': 'relative',
 })
 
 const cat = css.compose({
   '--width': '26%',
   '--border-radius': 'var(--radius_round)',
-  '--box-shadow': '0 0.1875rem 0.4375rem #672d411f',
+  '--box-shadow': '0 0.1875rem 0.4375rem var(--color_blackA2)',
 })
 const lesson = css.compose({
   '--position': 'relative',

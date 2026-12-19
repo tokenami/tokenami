@@ -69,7 +69,7 @@ const betaBadge = css.compose({
   '--border-radius': 'var(--radius_2xs)',
   '--background-color': 'var(--mix-bg_shade)',
   '--mix-bg-color': 'var(--color_peach)',
-  '--mix-bg-percent': 66,
+  '--mix-bg-percent': 75,
   '--color': 'var(--color_peach)',
   '--font-size': 'var(--font-size_xs)',
   '--tablet_font-size': 'var(--font-size_xs)',
@@ -295,33 +295,38 @@ export default function Home() {
               Works with
               <Frameworks>
                 <Framework name="React" viewBox="195 780 39 39">
-                  <g transform="translate(214 799)" fill="none" stroke="#c2c3cb" strokeWidth="1.55">
+                  <g
+                    transform="translate(214 799)"
+                    fill="none"
+                    stroke="var(--color_subtle)"
+                    strokeWidth="1.55"
+                  >
                     <ellipse rx="16.5" ry="6.25" transform="rotate(0)" />
                     <ellipse rx="16.5" ry="6.25" transform="rotate(60)" />
                     <ellipse rx="16.5" ry="6.25" transform="rotate(120)" />
                   </g>
-                  <circle cx="214" cy="799" r="3" fill="#c2c3cb" />
+                  <circle cx="214" cy="799" r="3" fill="var(--color_subtle)" />
                 </Framework>
                 <Framework name="Vue" viewBox="257 780 39 39">
                   <polygon
                     points="260,786 267,786 276,802 285,786 292,786 276,814"
-                    fill="#c2c3cb"
+                    fill="var(--color_subtle)"
                     opacity="1"
                   />
                   <polygon
                     points="267,786 272,786 276,793 280,786 285,786 276,802"
-                    fill="#888a99"
+                    fill="var(--color_slate10)"
                     opacity="1"
                   />
                 </Framework>
                 <Framework name="Preact" viewBox="317 780 39 39">
                   <g transform="translate(336 799)">
-                    <path d="M0 -17L15 -8.5V8.5L0 17 -15 8.5V-8.5Z" fill="#c2c3cb" />
+                    <path d="M0 -17L15 -8.5V8.5L0 17 -15 8.5V-8.5Z" fill="var(--color_subtle)" />
                     <ellipse
                       rx="12"
                       ry="4.6"
                       fill="none"
-                      stroke="#101522"
+                      stroke="var(--color_night)"
                       strokeWidth="1.35"
                       transform="rotate(40)"
                     />
@@ -329,30 +334,30 @@ export default function Home() {
                       rx="12"
                       ry="4.6"
                       fill="none"
-                      stroke="#101522"
+                      stroke="var(--color_night)"
                       strokeWidth="1.35"
                       transform="rotate(-40)"
                     />
-                    <circle cx="0" cy="0" r="2" fill="#101522" />
+                    <circle cx="0" cy="0" r="2" fill="var(--color_night)" />
                   </g>
                 </Framework>
                 <Framework name="Solid" viewBox="377 780 39 39">
                   <g transform="translate(396 799)">
-                    <path d="M-16 -3L-8 -14Q1 -18 16 -10L9 3Z" fill="#868696" />
-                    <path d="M-16 -3Q-11 -14 11 -3L8 3Z" fill="#c2c3cb" />
-                    <path d="M-16 9L-9 -2 16 4 8 15Q-2 18 -16 9Z" fill="#c2c3cb" />
-                    <path d="M-9 -2Q1 -6 16 4Q10 14 -9 -2Z" fill="#868696" />
+                    <path d="M-16 -3L-8 -14Q1 -18 16 -10L9 3Z" fill="var(--color_slate10)" />
+                    <path d="M-16 -3Q-11 -14 11 -3L8 3Z" fill="var(--color_subtle)" />
+                    <path d="M-16 9L-9 -2 16 4 8 15Q-2 18 -16 9Z" fill="var(--color_subtle)" />
+                    <path d="M-9 -2Q1 -6 16 4Q10 14 -9 -2Z" fill="var(--color_slate10)" />
                   </g>
                 </Framework>
                 <Framework name="Qwik" viewBox="437 780 39 39">
                   <polygon
                     points="448,785 464,785 473,799 466,808 471,817 460,813 447,813 439,799"
-                    fill="#c2c3cb"
+                    fill="var(--color_subtle)"
                     opacity="1"
                   />
                   <polygon
                     points="448,785 463,800 458,800 470,816 451,798 456,798"
-                    fill="#101522"
+                    fill="var(--color_night)"
                     opacity="1"
                   />
                 </Framework>
