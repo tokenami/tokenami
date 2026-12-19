@@ -885,8 +885,6 @@ const panels = css.compose({
   '--desktop_grid-template-rows': 'var(--layout_preview-rows)',
   '--dragging_user-select': 'none',
   '--dragging_cursor': 'col-resize',
-  '--tablet_max-width': '40rem',
-  '--tablet_margin-inline': 'auto',
 })
 
 function Divider() {
