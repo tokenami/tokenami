@@ -3,7 +3,6 @@ import type * as Tokenami from '@tokenami/config';
 import browserslist from 'browserslist';
 import { browserslistToTargets } from 'lightningcss';
 import cac from 'cac';
-import inquirer from 'inquirer';
 import * as fs from 'fs';
 import * as chokidar from 'chokidar';
 import * as pathe from 'pathe';
@@ -43,6 +42,7 @@ function run() {
 
       if (projectConfig) questions.shift();
 
+      const { default: inquirer } = await import('inquirer');
       const answers = await inquirer.prompt(questions);
       const type = projectConfig?.type ?? answers.type;
       const extensions = projectConfig?.type === 'ts' ? 'ts,tsx' : 'js,jsx';

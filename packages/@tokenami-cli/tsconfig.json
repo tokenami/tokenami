@@ -6,6 +6,7 @@
     "tsBuildInfoFile": "node_modules/.cache/tsbuildinfo.json",
     "outDir": "dist",
     "target": "ES2022",
+    "module": "ES2022",
     "paths": {
       "@tokenami/config": ["../@tokenami-config/src"],
       "@tokenami/node": ["../@tokenami-node/src"],
