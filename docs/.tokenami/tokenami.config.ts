@@ -130,11 +130,9 @@ export default createConfig({
       md: rem(9),
       lg: rem(10),
       panel: rem(17),
-      'swatch-ring': 'calc(var(--radius_2xs) + 0.3125rem)',
       'swatch-button': 'calc(var(--radius_2xs) + 0.625rem)',
       'mode-button': 'calc(var(--radius_xl) - 0.4375rem)',
       'language-group': 'calc(var(--radius_xs) + 0.25rem)',
-      'menu-ring': 'calc(var(--radius_lg) + 0.4375rem)',
 
       // Demos
       'demo-change': '0 0.25rem 0.25rem 0',

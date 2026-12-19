@@ -9,16 +9,14 @@ import { css } from '@/css'
 const Context = createContext(false)
 export function Root({ children }: React.PropsWithChildren) {
   const [after, setAfter] = useState(false)
-  const [comparisonHeaderCn, comparisonHeaderSx] = comparisonHeader()
   const [modesCn, modesSx] = modes()
   const [modeButtonCn, modeButtonSx] = modeButton()
   const [classIconCn, classIconSx] = classIcon()
   const [tokenamiIconCn, tokenamiIconSx] = tokenamiIcon()
-  const [filesCn, filesSx] = files()
 
   return (
     <Demo.Root id="compare" aria-label="From classes to properties">
-      <header className={comparisonHeaderCn} style={comparisonHeaderSx}>
+      <header {...comparisonHeader}>
         <div>
           <Demo.Title>From classes to properties</Demo.Title>
           <Demo.Description style={{ '--max-width': '32em' }}>
@@ -64,14 +62,14 @@ export function Root({ children }: React.PropsWithChildren) {
           </button>
         </div>
       </header>
-      <div className={filesCn} style={filesSx}>
+      <div {...files}>
         <Context.Provider value={after}>{children}</Context.Provider>{' '}
       </div>
     </Demo.Root>
   )
 }
 
-const comparisonHeader = css.compose({
+const comparisonHeader = css({
   '--position': 'relative',
   '--display': 'flex',
   '--align-items': 'center',
@@ -118,7 +116,7 @@ const classIcon = css.compose({ '--font-size': 'var(--font-size_2xl)', '--margin
 
 const tokenamiIcon = css.compose({ '--width': '0.875rem', '--height': '1.625rem' })
 
-const files = css.compose({
+const files = css({
   '--display': 'grid',
   '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
   '--background': 'var(--color_code)',
@@ -304,14 +302,13 @@ const codeLine = css.compose({
 
 export function DocsLink() {
   const after = use(Context)
-  const [secondFileCn, secondFileSx] = secondFile()
   const [fileHeadingCn, fileHeadingSx] = fileHeading()
   const [modeLabelCn, modeLabelSx] = modeLabel({ classes: !after })
   const [sourceBlockCn, sourceBlockSx] = sourceBlock()
   const [codeLineCn, codeLineSx] = codeLine()
 
   return (
-    <article className={secondFileCn} style={secondFileSx}>
+    <article {...secondFile}>
       <h3 className={fileHeadingCn} style={fileHeadingSx}>
         DocsLink.jsx
         <small className={modeLabelCn} style={modeLabelSx}>
@@ -456,7 +453,7 @@ export function DocsLink() {
   )
 }
 
-const secondFile = css.compose({
+const secondFile = css({
   '--border-left': 'var(--border_panel)',
   '--tablet_border-left': 'var(--border_none)',
   '--tablet_border-top': 'var(--border_demo-divider)',

@@ -838,7 +838,6 @@ export function Properties({ children }: { children: ReactNode }) {
   const available = '100% - 2.375rem'
   const min = 'max(19.375rem, (100% - 2.375rem) * 0.3)'
   const left = `calc(${min} + ${split} * (${available} - 2 * ${min}))`
-  const [propertiesHeaderCn, propertiesHeaderSx] = propertiesHeader()
   const [panelsCn, panelsStyle] = panels({
     style: { '--desktop_grid-template-columns': left + ' 2.375rem 1fr' },
   })
@@ -852,7 +851,7 @@ export function Properties({ children }: { children: ReactNode }) {
         '--padding-block': 'var(--space_demo-properties-block)',
       }}
     >
-      <header className={propertiesHeaderCn} style={propertiesHeaderSx}>
+      <header {...propertiesHeader}>
         <Demo.Title id="theme-properties">Connect custom properties to your theme</Demo.Title>
         <Demo.Description
           style={{
@@ -873,7 +872,7 @@ export function Properties({ children }: { children: ReactNode }) {
   )
 }
 
-const propertiesHeader = css.compose({
+const propertiesHeader = css({
   '--gap': 5.5,
   '--text-align': 'center',
   '--max-width': '68.75rem',

@@ -43,33 +43,34 @@ export function Root({ children }: React.PropsWithChildren) {
 export function Editor() {
   const [group, setGroup] = useRequiredContext(Context)
   const [editorCn, editorSx] = editor()
-  const [fileHeadingCn, fileHeadingSx] = fileHeading()
-  const [fileLabelCn, fileLabelSx] = fileLabel()
   const [fileIconCn, fileIconSx] = fileIcon()
-  const [sourcePaneCn, sourcePaneSx] = sourcePane()
   const [selectorSourceCn, selectorSourceSx] = selectorSource()
   const [separatorCn, separatorSx] = separator()
   const [linkSourceCn, linkSourceSx] = selectorSource({ example: true })
 
   return (
     <div className={editorCn} style={editorSx}>
-      <div className={fileHeadingCn} style={fileHeadingSx}>
-        <div className={fileLabelCn} style={fileLabelSx}>
-          <svg
-            className={fileIconCn}
-            style={fileIconSx}
-            width="22"
-            height="20"
-            viewBox="0 0 22 20"
-            fill="none"
-            stroke="#ff9672"
-            strokeWidth="1.7"
-            aria-hidden="true"
-          >
-            <path d="M6 5 1 10l5 5M16 5l5 5-5 5M13 2 9 18" />
-          </svg>
-          tokenami.config.ts
-        </div>
+      <Demo.Header
+        layout="fixed"
+        label={
+          <>
+            <svg
+              className={fileIconCn}
+              style={fileIconSx}
+              width="22"
+              height="20"
+              viewBox="0 0 22 20"
+              fill="none"
+              stroke="#ff9672"
+              strokeWidth="1.7"
+              aria-hidden="true"
+            >
+              <path d="M6 5 1 10l5 5M16 5l5 5-5 5M13 2 9 18" />
+            </svg>
+            tokenami.config.ts
+          </>
+        }
+      >
         <Switch.Root
           style={{
             '--font-size': 'var(--font-size_sm)',
@@ -80,8 +81,8 @@ export function Editor() {
           <Switch.Input checked={group} onChange={(e) => setGroup(e.target.checked)} />
           Include focus
         </Switch.Root>
-      </div>
-      <div className={sourcePaneCn} style={sourcePaneSx}>
+      </Demo.Header>
+      <div {...sourcePane}>
         <Code.Root className={selectorSourceCn} style={selectorSourceSx}>
           <ConfigCode>
             <Code.Token kind="property" {...focusTextStyle}>
@@ -121,43 +122,13 @@ const editor = css.compose({
   '--tablet_border-bottom': 'var(--border_demo-divider)',
 })
 
-const fileHeading = css.compose({
-  '--padding-block': 3.25,
-  '--padding-inline': 6.5,
-  '--min-height': '4.5rem',
-  '--justify-content': 'space-between',
-  '--border-bottom': 'var(--border_panel)',
-  '--font-size': 'var(--font-size_base)',
-  '--font-weight': 'var(--weight_medium)',
-  '--background': 'var(--color_panel)',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--gap': 3,
-  '--compact_padding-block': 3,
-  '--compact_padding-inline': 4,
-  '--compact_font-size': 'var(--font-size_sm)',
-  '--tablet_min-height': '3.875rem',
-  '--tablet_flex-wrap': 'wrap',
-  '--small-phone_font-size': 'var(--font-size_sm)',
-  '--small-phone_gap': 1.75,
-  '--small-phone_padding-block': 3,
-  '--small-phone_padding-inline': 3,
-})
-
-const fileLabel = css.compose({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--gap': 3,
-  '--small-phone_gap': 1.5,
-})
-
 const fileIcon = css.compose({
   '--width': '1.375rem',
   '--height': '1.25rem',
   '--small-phone_display': 'none',
 })
 
-const sourcePane = css.compose({
+const sourcePane = css({
   '--padding': 'var(--space_demo-keyboard-body-inset)',
   '--compact_padding-block': 6.25,
   '--compact_padding-inline': 4,
@@ -197,25 +168,23 @@ export function Preview() {
     nextIndex.current = (nextIndex.current + 1) % folds.length
   }
 
-  const [previewPaneCn, previewPaneSx] = previewPane()
-  const [fileHeadingCn, fileHeadingSx] = fileHeading()
-  const [fileLabelCn, fileLabelSx] = fileLabel()
-  const [liveDotCn, liveDotSx] = liveDot()
   const [focusButtonCn, focusButtonSx] = focusButton()
   const [keyCapCn, keyCapSx] = keyCap()
-  const [canvasCn, canvasSx] = canvas()
-  const [linkListCn, linkListSx] = linkList()
   const [origamiCn, origamiSx] = origami()
   const [linkLabelCn, linkLabelSx] = linkLabel()
   const [downloadIconCn, downloadIconSx] = downloadIcon()
 
   return (
-    <div className={previewPaneCn} style={previewPaneSx}>
-      <div className={fileHeadingCn} style={fileHeadingSx}>
-        <div className={fileLabelCn} style={fileLabelSx}>
-          <i className={liveDotCn} style={liveDotSx}></i>
-          Live preview
-        </div>
+    <div {...previewPane}>
+      <Demo.Header
+        layout="fixed"
+        label={
+          <>
+            <Demo.LiveDot />
+            Live preview
+          </>
+        }
+      >
         <button
           type="button"
           aria-label="Next link (Tab)"
@@ -229,15 +198,9 @@ export function Preview() {
             Tab ⇥
           </kbd>
         </button>
-      </div>
-      <div className={canvasCn} style={canvasSx}>
-        <nav
-          ref={links}
-          id="origami-links"
-          aria-label="Origami demo links"
-          className={linkListCn}
-          style={linkListSx}
-        >
+      </Demo.Header>
+      <div {...canvas}>
+        <nav ref={links} id="origami-links" aria-label="Origami demo links" {...linkList}>
           {folds.map(({ name, accent }) => {
             const [linkCn, linkStyle] = link({
               style: group
@@ -289,14 +252,7 @@ export function Preview() {
   )
 }
 
-const previewPane = css.compose({ '--display': 'flex', '--flex-direction': 'column' })
-
-const liveDot = css.compose({
-  '--height': '0.5rem',
-  '--width': '0.5rem',
-  '--border-radius': 'var(--radius_round)',
-  '--background': 'var(--color_mint)',
-})
+const previewPane = css({ '--display': 'flex', '--flex-direction': 'column' })
 
 const focusButton = css.compose({
   '--display': 'none',
@@ -323,7 +279,7 @@ const keyCap = css.compose({
   '--padding-block': 0.75,
 })
 
-const canvas = css.compose({
+const canvas = css({
   '--display': 'flex',
   '--flex-direction': 'column',
   '--justify-content': 'center',
@@ -336,7 +292,7 @@ const canvas = css.compose({
   '--small-phone_padding-inline': 3.5,
 })
 
-const linkList = css.compose({
+const linkList = css({
   '--width': 'min(100%,32.5rem)',
   '--display': 'grid',
   '--grid-template-columns': 'repeat(3,minmax(0,1fr))',

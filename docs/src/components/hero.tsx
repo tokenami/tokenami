@@ -42,7 +42,6 @@ function HeroIntro() {
   const [variableCn, variableSx] = variable({ ink })
   const [headlineCn, headlineSx] = headline()
   const [headlineCodeCn, headlineCodeSx] = headlineCode()
-  const [summaryCn, summarySx] = summary()
   return (
     <>
       <h1 className={headlineCn} style={headlineSx}>
@@ -55,9 +54,7 @@ function HeroIntro() {
         </Code.Inline>{' '}
         just worked?
       </h1>
-      <p className={summaryCn} style={summarySx}>
-        Utility‑first CSS for dynamic UIs, built for type‑safe design systems.
-      </p>
+      <p {...summary}>Utility‑first CSS for dynamic UIs, built for type‑safe design systems.</p>
     </>
   )
 }
@@ -107,7 +104,7 @@ const variable = css.compose({
   },
 })
 
-const summary = css.compose({
+const summary = css({
   '--margin': '0',
   '--margin-top': 5,
   '--font-size': 'var(--font-size_intro)',
@@ -134,7 +131,6 @@ export function Actions() {
       window.prompt('Copy both install commands', command)
     }
   }
-  const [actionsCn, actionsSx] = actions()
   const [arrowCn, arrowSx] = arrow()
   const [installCn, installSx] = install()
   const [copyButtonCn, copyButtonSx] = copyButton()
@@ -143,7 +139,7 @@ export function Actions() {
   const [feedbackCn, feedbackSx] = feedback()
 
   return (
-    <div className={actionsCn} style={actionsSx}>
+    <div {...actions}>
       <div className={installCn} style={installSx}>
         <button
           onClick={copy}
@@ -198,7 +194,7 @@ export function Actions() {
   )
 }
 
-const actions = css.compose({
+const actions = css({
   '--gap': 3.5,
   '--margin-top': 8,
   '--flex-wrap': 'wrap',
@@ -304,13 +300,11 @@ const action = css.compose({
 function HeroPalette() {
   const { ink, setInk } = useRequiredContext(InkContext)
   const [variableCn, variableSx] = variable({ ink })
-  const [paletteGroupCn, paletteGroupSx] = paletteGroup()
-  const [optionsCn, optionsSx] = options()
   const [paletteButtonCn, paletteButtonSx] = paletteButton()
 
   return (
-    <div className={paletteGroupCn} style={paletteGroupSx}>
-      <div className={optionsCn} style={optionsSx} role="group" aria-label="Butterfly hover colour">
+    <div {...paletteGroup}>
+      <div {...options} role="group" aria-label="Butterfly hover colour">
         {palette.map((key) => {
           const [cn, sx] = swatch({ ink: key })
           return (
@@ -345,7 +339,7 @@ function HeroPalette() {
   )
 }
 
-const paletteGroup = css.compose({
+const paletteGroup = css({
   '--display': 'flex',
   '--width': '100%',
   '--align-items': 'center',
@@ -356,7 +350,7 @@ const paletteGroup = css.compose({
   '--row-gap': 1,
 })
 
-const options = css.compose({ '--display': 'flex', '--align-items': 'center' })
+const options = css({ '--display': 'flex', '--align-items': 'center' })
 
 const paletteButton = css.compose({
   '--color': 'var(--color_paper)',
@@ -380,7 +374,7 @@ const swatch = css.compose({
   '--pressed-ring_position': 'absolute',
   '--pressed-ring_width': 'calc(100% + 0.5rem)',
   '--pressed-ring_height': 'calc(100% + 0.5rem)',
-  '--pressed-ring_border-radius': 'var(--radius_swatch-ring)',
+  '--pressed-ring_border-radius': 'var(--radius_md)',
   '--pressed-ring_border': 'var(--border_swatch)',
   variants: {
     ink: {

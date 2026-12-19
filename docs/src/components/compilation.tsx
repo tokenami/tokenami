@@ -4,15 +4,12 @@ import { css } from '@/css'
 import { Panel } from './panel'
 
 export function Compilation() {
-  const [columnsCn, columnsSx] = columns()
   const [headingCn, headingSx] = heading()
-  const [rowsCn, rowsSx] = rows()
   const [rowCn, rowSx] = row()
   const [sourceCn, sourceSx] = source()
   const [resultCn, resultSx] = result()
   const [labelCn, labelSx] = label()
   const [emphasisCn, emphasisSx] = emphasis()
-  const [descriptionCn, descriptionSx] = description()
   const [noWrapCn, noWrapSx] = noWrap()
 
   return (
@@ -30,7 +27,7 @@ export function Compilation() {
         </Demo.Description>
       </header>
       <Panel>
-        <div aria-hidden="true" className={columnsCn} style={columnsSx}>
+        <div aria-hidden="true" {...columns}>
           <span className={headingCn} style={headingSx}>
             You write
           </span>
@@ -38,7 +35,7 @@ export function Compilation() {
             Tokenami generates
           </span>
         </div>
-        <dl className={rowsCn} style={rowsSx}>
+        <dl {...rows}>
           <div className={rowCn} style={rowSx}>
             <dt className={sourceCn} style={sourceSx}>
               <Code.Root>
@@ -80,7 +77,7 @@ export function Compilation() {
                 </em>{' '}
                 lean
               </h3>
-              <p className={descriptionCn} style={descriptionSx}>
+              <p {...description}>
                 Use <Code.Inline>css()</Code.Inline> for layout, one-off styles or shared utilities.
                 Both gap values share one{' '}
                 <Code.Inline className={noWrapCn} style={noWrapSx}>
@@ -132,7 +129,7 @@ export function Compilation() {
                 </em>{' '}
                 lean
               </h3>
-              <p className={descriptionCn} style={descriptionSx}>
+              <p {...description}>
                 Use <Code.Inline>css.compose()</Code.Inline> for component styles. Every instance of
                 that component shares the same CSS class.
               </p>
@@ -144,7 +141,7 @@ export function Compilation() {
   )
 }
 
-const columns = css.compose({
+const columns = css({
   '--display': 'grid',
   '--grid-template-columns': '1fr 1fr',
   '--font-size': 'var(--font-size_base)',
@@ -157,7 +154,7 @@ const heading = css.compose({
   '--padding-inline': 7,
 })
 
-const rows = css.compose({ '--display': 'grid', '--grid-auto-rows': '1fr', '--margin': '0' })
+const rows = css({ '--display': 'grid', '--grid-auto-rows': '1fr', '--margin': '0' })
 
 const row = css.compose({
   '--display': 'grid',
@@ -206,7 +203,7 @@ const label = css.compose({
 
 const emphasis = css.compose({ '--color': 'var(--color_peach)', '--font-style': 'normal' })
 
-const description = css.compose({ '--margin': '0' })
+const description = css({ '--margin': '0' })
 
 const noWrap = css.compose({ '--display': 'inline-block', '--white-space': 'nowrap' })
 

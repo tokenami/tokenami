@@ -47,10 +47,8 @@ export function Preview() {
   const { size, setSize, tone, setTone } = useRequiredContext(Context)
   const [previewHeaderCn, previewHeaderSx] = previewHeader()
   const [previewLabelCn, previewLabelSx] = previewLabel()
-  const [controlsCn, controlsSx] = controls()
   const [choiceGroupCn, choiceGroupSx] = choiceGroup()
   const [choiceCn, choiceSx] = choice()
-  const [previewStageCn, previewStageSx] = previewStage()
 
   return (
     <div>
@@ -58,7 +56,7 @@ export function Preview() {
         <span className={previewLabelCn} style={previewLabelSx}>
           Live preview
         </span>
-        <div className={controlsCn} style={controlsSx}>
+        <div {...controls}>
           <div className={choiceGroupCn} style={choiceGroupSx} role="group" aria-label="Size">
             Size
             <button
@@ -103,7 +101,7 @@ export function Preview() {
           </div>
         </div>
       </div>
-      <div className={previewStageCn} style={previewStageSx}>
+      <div {...previewStage}>
         <Garden variant="fronds" />
         <Garden variant="grove" />
         <Button size={size} tone={tone}>
@@ -141,7 +139,7 @@ const previewLabel = css.compose({
   '--gap': 2.5,
 })
 
-const controls = css.compose({
+const controls = css({
   '--gap': 2.5,
   '--display': 'flex',
   '--align-items': 'center',
@@ -191,7 +189,7 @@ const choice = css.compose({
   '--phone_padding-inline': 1.5,
 })
 
-const previewStage = css.compose({
+const previewStage = css({
   '--position': 'relative',
   '--overflow': 'hidden',
   '--display': 'grid',
@@ -235,7 +233,6 @@ export function ButtonCode({ children }: { children: ReactNode }) {
       toggle.current?.scrollIntoView({ block: 'nearest' })
   }, [expanded])
   const [fileHeaderCn, fileHeaderSx] = fileHeader()
-  const [fileLabelCn, fileLabelSx] = fileLabel()
   const [fileIconCn, fileIconSx] = fileIcon()
   const [codePanelCn, codePanelSx] = codePanel()
   const [buttonSourceCn, buttonSourceSx] = buttonSource({ collapsed: !expanded })
@@ -246,7 +243,7 @@ export function ButtonCode({ children }: { children: ReactNode }) {
   return (
     <div {...css({ '--border-top': 'var(--border_panel)' })}>
       <div className={fileHeaderCn} style={fileHeaderSx}>
-        <span className={fileLabelCn} style={fileLabelSx}>
+        <span {...fileLabel}>
           <svg
             className={fileIconCn}
             style={fileIconSx}
@@ -318,7 +315,7 @@ const fileHeader = css.compose({
   '--tablet_padding-inline': 4,
 })
 
-const fileLabel = css.compose({ '--display': 'flex', '--align-items': 'center', '--gap': 2.5 })
+const fileLabel = css({ '--display': 'flex', '--align-items': 'center', '--gap': 2.5 })
 
 const fileIcon = css.compose({
   '--width': '1.5rem',

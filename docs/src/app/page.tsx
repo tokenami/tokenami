@@ -159,14 +159,11 @@ const githubMark = css.compose({ '--width': '1.5rem', '--height': 'auto' })
 
 export default function Home() {
   const [mainCn, mainSx] = main()
-  const [heroBackgroundCn, heroBackgroundSx] = heroBackground()
-  const [trailingLeavesCn, trailingLeavesSx] = trailingLeaves()
   const [heroContentCn, heroContentSx] = heroContent()
   const [siteHeaderCn, siteHeaderSx] = siteHeader({
     className: heroContentCn,
     style: heroContentSx,
   })
-  const [partnersCn, partnersSx] = partners()
   const [contentCn, contentSx] = content()
   const [footerCn, footerSx] = footer()
   const [footerLinkCn, footerLinkSx] = footerLink()
@@ -181,11 +178,10 @@ export default function Home() {
         <Navigation />
       </header>
       <main className={mainCn} style={mainSx}>
-        <div className={heroBackgroundCn} style={heroBackgroundSx}>
+        <div {...heroBackground}>
           <svg
             aria-hidden="true"
-            className={trailingLeavesCn}
-            style={trailingLeavesSx}
+            {...trailingLeaves}
             viewBox="0 0 1440 360"
             preserveAspectRatio="none"
           >
@@ -247,7 +243,7 @@ export default function Home() {
             <a className={footerLinkCn} style={footerLinkSx} href="#top">
               ↑ &nbsp; Back to top
             </a>
-            <div className={partnersCn} style={partnersSx}>
+            <div {...partners}>
               Works with
               <Frameworks>
                 <Framework name="React" viewBox="195 780 39 39">
@@ -360,7 +356,7 @@ const siteHeader = css.compose({
 
 const main = css.compose({ '--isolation': 'isolate', '--overflow-x': 'clip' })
 
-const heroBackground = css.compose({
+const heroBackground = css({
   '--background-image': 'var(--gradient_hero)',
   '--position': 'relative',
   '--before_content': "''",
@@ -383,7 +379,7 @@ const heroBackground = css.compose({
   '--isolation': 'isolate',
 })
 
-const trailingLeaves = css.compose({
+const trailingLeaves = css({
   '--position': 'absolute',
   '--bottom': 'clamp(-8rem,-8vw,-5rem)',
   '--width': '100%',
@@ -403,7 +399,7 @@ const heroContent = css.compose({
   '--phone_width': '90%',
 })
 
-const partners = css.compose({
+const partners = css({
   '--display': 'flex',
   '--align-items': 'center',
   '--justify-content': 'center',
