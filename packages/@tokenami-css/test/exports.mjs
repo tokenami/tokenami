@@ -14,7 +14,7 @@ for (const create of [createCss, require('@tokenami/css').createCss]) {
   const wrapper = () => css.compose({ includes: [() => base()] });
 
   if (development) {
-    assert.throws(conflict, /Incompatible aliases/);
+    assert.throws(conflict, /Include both "pad" and "ink" in your aliases\./);
     assert.throws(wrapper, /Pass the result of css\.compose directly to includes\./);
   } else {
     assert.doesNotThrow(conflict);

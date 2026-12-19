@@ -185,9 +185,7 @@ function resolveAliases(incoming: Tokenami.Aliases | undefined) {
     const missing = names.find((key) => !Object.hasOwn(incoming, key));
     if (missing !== undefined) {
       const added = keys.find((key) => !Object.hasOwn(current, key));
-      throw new Error(
-        `[Tokenami] Incompatible aliases. Combine "${missing}" and "${added}" in the same alias map before calling createCss().`
-      );
+      throw new Error(`Include both "${missing}" and "${added}" in your aliases.`);
     }
   }
   return incoming;

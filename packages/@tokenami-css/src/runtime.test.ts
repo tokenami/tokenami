@@ -81,7 +81,9 @@ it.each(incompatibleAliases)(
   'rejects incompatible alias names in development without replacing the active map (%j)',
   (aliases) => {
     const app = createCss({ aliases: { px: ['padding-left'], ink: ['color'] } });
-    expect(() => createCss({ aliases })).toThrow(/Incompatible aliases.*tone/);
+    expect(() => createCss({ aliases })).toThrow(
+      /Include both "(px|ink)" and "tone" in your aliases\./
+    );
     expect(app({ '--ink': 'red' } as {}).style).toEqual({ '--color': 'red' });
   }
 );
