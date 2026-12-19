@@ -155,7 +155,6 @@ const columns = css.compose({
 const heading = css.compose({
   '--padding-block': 4.5,
   '--padding-inline': 7,
-  '--tablet_padding-inline': 4,
 })
 
 const rows = css.compose({ '--display': 'grid', '--grid-auto-rows': '1fr', '--margin': '0' })

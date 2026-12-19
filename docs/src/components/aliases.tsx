@@ -211,10 +211,6 @@ const fileIcon = css.compose({
 
 const configSource = css.compose({
   '--padding': 'var(--space_demo-alias-code-inset)',
-  '--background': 'var(--gradient_none)',
-  '--border': 'var(--border_none)',
-  '--border-radius': 'var(--radius_square)',
-  '--min-height': 'auto',
   '--tablet_padding': 'var(--space_demo-alias-code-inset-stack)',
   '--tiny-card_min-height': 'calc(4lh + 2.3125rem)',
 })
@@ -239,10 +235,6 @@ const lessonIcon = css.compose({
 
 const lessonSource = css.compose({
   '--padding': 'var(--space_demo-alias-code-inset)',
-  '--background': 'var(--gradient_none)',
-  '--border': 'var(--border_none)',
-  '--border-radius': 'var(--radius_square)',
-  '--min-height': 'auto',
   '--tablet_padding': 'var(--space_demo-alias-code-inset-stack)',
 })
 
@@ -361,34 +353,29 @@ const languages = css.compose({
   '--padding-inline': 0.75,
   '--border': 'var(--border_panel)',
   '--border-radius': 'var(--radius_language-group)',
-  '--background': 'var(--color_night)',
+  '--background': 'var(--mix-bg_shade)',
+  '--mix-bg-color': 'var(--color_night)',
+  '--mix-bg-percent': 14,
   '--compact_gap': 1.5,
   '--tablet_gap': 1.75,
 })
 
 const languageButton = css.compose({
   '--letter-spacing': 'var(--tracking_nav)',
-  '--background': 'var(--color_clear)',
-  '--border': 'var(--border_none)',
   '--font-weight': 'var(--weight_medium)',
   '--font-size': 'var(--font-size_sm)',
-  '--position': 'static',
   '--display': 'inline-flex',
   '--align-items': 'center',
   '--justify-content': 'center',
   '--color': 'var(--color_dim)',
-  '--text-decoration': 'none',
-  '--gap': 2.25,
   '--padding-block': 1.5,
   '--padding-inline': 3.5,
   '--border-radius': 'var(--radius_xs)',
   '--min-width': '4.875rem',
   '--line-height': 'var(--leading_snug)',
   '--pressed_background': 'var(--color_soft)',
-  '--pressed_border-color': 'var(--color_edge-coral)',
   '--pressed_color': 'var(--color_peach)',
   '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_edge-coral)',
-  '--hover_background': 'var(--color_hover)',
   '--small-phone_min-width': '3.75rem',
   '--compact_min-width': '3.75rem',
   '--compact_padding-block': 1.25,

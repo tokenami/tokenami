@@ -232,7 +232,6 @@ const demoTitle = css.compose({
   '--flex-wrap': 'wrap',
   '--justify-content': 'space-between',
   '--gap': 3,
-  '--tablet_padding-block': 4.5,
   '--tablet_padding-inline': 4.5,
 })
 

@@ -188,7 +188,6 @@ export default createConfig({
       divider: '0.0625rem solid color-mix(in srgb, var(--color_paper) 21%, transparent)',
       action: `0.0625rem solid ${palette.white(0.329)}`,
       swatch: '0.0625rem solid oklch(91.35% 0.0516 53.75)',
-      hover: '0.0625rem solid var(--color_hover)',
       none: 'none',
       panel: '0.0625rem solid var(--color_line)',
       focus: '0.125rem solid var(--color_paper)',
