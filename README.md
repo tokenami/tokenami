@@ -558,7 +558,7 @@ export default () => createConfig({
 });
 ```
 
-When one alias map includes every mapping in the other, Tokenami keeps the larger map regardless of import order. Each alias must target the same properties in the same order. If the maps conflict or each has unique aliases, the last `createCss` call that supplies aliases wins. To clear all aliases, use `createCss({ aliases: undefined })`. An empty map is a subset.
+Keep every design system alias so its components can resolve their styles. If the app adds aliases, its map wins in either import order. Tokenami compares alias names only. If both maps have the same names or each has unique names, the last `createCss` call that supplies aliases wins. To clear all aliases, use `createCss({ aliases: undefined })`.
 
 Import only the app’s generated stylesheet. Tokenami scans the design system CSS in `include` and builds one set of cascade layers for both. If the app doesn’t use Tokenami, load the design system stylesheet first, then the app’s CSS.
 

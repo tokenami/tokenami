@@ -50,7 +50,7 @@ it.each(['app first', 'library first'])(
     const appConfig = {
       aliases: { px: ['padding-left', 'padding-right'], ink: ['color'] },
     } satisfies { aliases: Aliases };
-    const libraryConfig = { aliases: { px: ['padding-left', 'padding-right'] } } satisfies {
+    const libraryConfig = { aliases: { px: ['padding-left'] } } satisfies {
       aliases: Aliases;
     };
     const input = { '--px': '4px', '--ink': 'red' } as {};
@@ -65,12 +65,14 @@ it.each(['app first', 'library first'])(
   }
 );
 
-it('replaces conflicting alias targets even when the new map has fewer keys', () => {
+it('keeps app-only aliases when a library lists targets in a different order', () => {
   const app = createCss({ aliases: { px: ['padding-left', 'padding-right'], ink: ['color'] } });
   createCss({ aliases: { px: ['padding-right', 'padding-left'] } });
-  expect(app({ '--ink': 'red' } as {}).style).toEqual({ '--ink': 'red' });
-  createCss({ aliases: { px: ['padding-left'] } });
-  expect(app({ '--px': '4px' } as {}).style).toEqual({ '--padding-left': '4px' });
+  expect(app({ '--ink': 'red' } as {}).style).toEqual({ '--color': 'red' });
+});
+
+it('accepts a smaller map when it introduces a new alias name', () => {
+  const app = createCss({ aliases: { px: ['padding-left'], ink: ['color'] } });
   createCss({ aliases: { tone: ['color'] } });
   expect(app({ '--tone': 'red' } as {}).style).toEqual({ '--color': 'red' });
 });
