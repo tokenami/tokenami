@@ -171,7 +171,7 @@
     --radii_lg: .5rem;
   }
 
-  :root, :root :where([style], .tk-1c5dgkz) {
+  :root, :root :where(.tteb) {
     --text_base: var(--font-stretch) var(--font-style) var(--font-variant) var(--font-weight) 1rem / 1.5rem var(--font-family);
     --text_xl: var(--font-stretch) var(--font-style) var(--font-variant) var(--font-weight) 1.25rem / 1.75rem var(--font-family);
   }
@@ -189,96 +189,76 @@
     --color_violet9: color(display-p3 .417 .341 .784);
     --color_white: color(display-p3 1 1 1);
   }
+}
 
-  * {
-    --background-color: initial;
-    --\{\&\;focus\;hover\}_background-color: initial;
-    --\{\&\;focus\;hover\}: initial;
-    --_aoiy32: initial;
-    --hover_background-color: initial;
-    --hover: initial;
-    --_1gqxh9p: initial;
-    --border-block-end: initial;
-    --border-block-color: initial;
-    --border-inline-color: initial;
-    --border-radius: initial;
-    --inline-size: initial;
-    --block-size: initial;
-    --transition: initial;
-    --hover_animation: initial;
-    --_xgpg9b: initial;
+@layer tk {
+  @layer l0 {
+    .t-1c5dgkz {
+      color: var(--color, revert-layer);
+      border-radius: var(--border-radius, revert-layer);
+      transition: var(--transition, revert-layer);
+    }
+
+    .tkbi {
+      font: var(--font, revert-layer);
+    }
   }
 
-  [style]:focus:hover, .tk-1c5dgkz:focus:hover {
-    --\{\&\;focus\;hover\}: ;
+  @layer l1 {
+    .t-1c5dgkz {
+      background-color: var(--background-color, revert-layer);
+    }
+
+    .tteb {
+      font-family: var(--font-family, revert-layer);
+    }
   }
 
-  @media (hover: hover) and (pointer: fine) {
-    [style]:not(:disabled):hover, .tk-1c5dgkz:not(:disabled):hover {
-      --hover: ;
+  @layer l2 {
+    .t-1c5dgkz {
+      inline-size: var(--inline-size, revert-layer);
+      block-size: var(--block-size, revert-layer);
+    }
+  }
+
+  @layer l3 {
+    .t-1c5dgkz {
+      border-block-end: var(--border-block-end, revert-layer);
+    }
+  }
+
+  @layer l4 {
+    .t-1c5dgkz {
+      border-block-color: var(--border-block-color, revert-layer);
+      border-inline-color: var(--border-inline-color, revert-layer);
+    }
+  }
+
+  @layer l5 {
+    .t-1c5dgkz:where(:focus:hover) {
+      background-color: var(--\{\&\;focus\;hover\}_background-color, revert-layer);
+    }
+  }
+
+  @layer l6 {
+    @media (hover: hover) and (pointer: fine) {
+      .t-1c5dgkz:where(:not(:disabled):hover) {
+        animation: var(--hover_animation, revert-layer);
+      }
+    }
+  }
+
+  @layer l7 {
+    @media (hover: hover) and (pointer: fine) {
+      .t-1c5dgkz:where(:not(:disabled):hover) {
+        background-color: var(--hover_background-color, revert-layer);
+      }
     }
   }
 }
 
-@layer tk1 {
-  .tk-1c5dgkz, [style] {
-    color: var(--color, revert-layer);
-    border-radius: var(--border-radius, revert-layer);
-    transition: var(--transition, revert-layer);
-  }
-
-  [style] {
-    font: var(--font, revert-layer);
-  }
-}
-
-@layer tk2 {
-  .tk-1c5dgkz, [style] {
-    background-color: var(--background-color, revert-layer);
-  }
-
-  [style] {
-    font-family: var(--font-family, revert-layer);
-  }
-}
-
-@layer tkl1 {
-  .tk-1c5dgkz, [style] {
-    inline-size: var(--inline-size, revert-layer);
-    block-size: var(--block-size, revert-layer);
-  }
-}
-
-@layer tkl3 {
-  .tk-1c5dgkz, [style] {
-    border-block-end: var(--border-block-end, revert-layer);
-  }
-}
-
-@layer tkl5 {
-  .tk-1c5dgkz, [style] {
-    border-block-color: var(--border-block-color, revert-layer);
-    border-inline-color: var(--border-inline-color, revert-layer);
-  }
-}
-
-@layer tks1 {
-  .tk-1c5dgkz, [style] {
-    animation: var(--_xgpg9b, revert-layer);
-    --_xgpg9b: var(--hover) var(--hover_animation);
-  }
-}
-
-@layer tks2 {
-  .tk-1c5dgkz, [style] {
-    background-color: var(--_1gqxh9p, var(--_aoiy32, revert-layer));
-    --_aoiy32: var(--\{\&\;focus\;hover\}) var(--\{\&\;focus\;hover\}_background-color);
-    --_1gqxh9p: var(--hover) var(--hover_background-color);
-  }
-}
-
 @layer tkc {
-  .tk-1c5dgkz {
+  .t-1c5dgkz {
     --background-color: var(--color_violet9);
     --color: var(--color_white);
     --border-block-end: var(--line_px);

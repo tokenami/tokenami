@@ -11,9 +11,9 @@ it('matches the published hash for full and partial words, including UTF-16 inpu
   }
 });
 
-it('keeps class names compatible with existing stylesheets', () => {
+it('prefixes the full component hash with t-', () => {
   const style = { '--padding': 2, '--color': 'var(--color_ink)' };
   expect(generateClassName(style)).toBe(
-    'tk-' + emotionHash('--color,var(--color_ink),--padding,2')
+    't-' + emotionHash('--color,var(--color_ink),--padding,2')
   );
 });
