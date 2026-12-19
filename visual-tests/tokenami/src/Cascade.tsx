@@ -13,11 +13,13 @@ const responsive = css.compose({
   '--md_padding-inline-start': '2px',
 } as {});
 
+const gradient = css.compose({ '--gradient-from': 'red', '--child-p_gradient-to': 'blue' } as {});
 const text = css.compose({ '--font-size': '15px' } as {});
 
 export function Cascade() {
   const override = { '--padding': '20px' } as {};
   const [textClassName, textStyle] = text({ style: { '--display': 'block' } });
+  const [gradientClassName] = gradient();
   const [parentClassName] = parent();
   const [childClassName] = child();
   const [initialLeftClassName] = initialLeft();
@@ -36,6 +38,14 @@ export function Cascade() {
   const [logicalClassName, logicalStyle] = logical({ style: override });
   return (
     <>
+      <div className={gradientClassName} data-testid="gradient-source">
+        <p>
+          <span
+            data-testid="nested-gradient"
+            {...css({ '--background-image': 'var(--gradient_to-b)' })}
+          />
+        </p>
+      </div>
       <div {...css({ '--font-size': '20px', '--md_font-size': '30px' } as {})}>
         <span data-testid="own-size" {...css({ '--font-size': '14px' } as {})}>
           Own

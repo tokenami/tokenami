@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseProperty, type Config } from '@tokenami/config';
+import { parseProperty, propertyClass, type Config } from '@tokenami/config';
 import { createSheet } from './sheet';
 
 const testConfig: Config = {
@@ -127,10 +127,165 @@ describe('sheet', () => {
     });
 
     expect(sheet).toMatch(
-      /:root,\s*:root :where\(\[style\]\)\s*{\s*--gradient_to-b:\s*linear-gradient\(to bottom in var\(--_color-space, srgb\)/
+      /:root\s*{\s*--gradient_to-b:\s*linear-gradient\(to bottom in var\(--_color-space, srgb\)/
     );
     expect(sheet).not.toContain(':root *');
-    expect(sheet).not.toContain(':root [style]');
+    expect(sheet).not.toContain('[style]');
+  });
+
+  it('follows local inputs through nested tokens and fallbacks without scoping unrelated styles', () => {
+    const sheet = createSheet({
+      config: {
+        ...testConfig,
+        customProperties: { tone: ['color'], distance: ['number'] },
+        theme: {
+          color: { mixed: 'var(--tone, var(--color_accent))', accent: 'red' },
+          border: { panel: '1px solid var(--color_mixed)' },
+          space: { amount: 'calc(var(--distance) * 1px)' },
+        },
+      },
+      tokens: {
+        properties: ['--tone', '--distance', '--display'],
+        utilities: ['--tone', '--distance', '--display'],
+        values: ['var(--border_panel)', 'var(--space_amount)'],
+        composeBlocks: { '.card': { '--tone': 'red' }, '.other': { '--display': 'grid' } },
+      },
+    });
+
+    const tone = propertyClass('--tone');
+    const distance = propertyClass('--distance');
+    expect(sheet).toMatch(/:root\s*{\s*--color_accent:\s*red/);
+    expect(sheet).toContain(`:root :where(${['.card', '.' + tone].sort().join(',')})`);
+    expect(sheet).toMatch(
+      /:where\([^{}]*\)\s*{\s*--border_panel:\s*1px solid var\(--color_mixed\);\s*--color_mixed:\s*var\(--_tone, var\(--color_accent\)\)/
+    );
+    expect(sheet).toContain(`:root :where(.${distance})`);
+    expect(sheet).not.toContain('[style]');
+    expect(sheet).not.toContain(':where(.other');
+  });
+
+  it('only resolves variable references, including those nested in a fallback', () => {
+    const sheet = createSheet({
+      config: {
+        ...testConfig,
+        customProperties: { tone: ['color'] },
+        theme: {
+          color: {
+            mixed: 'var(---via, var( --tone, var( --color_accent))); --tone: blue',
+            accent: 'red',
+          },
+        },
+      },
+      tokens: {
+        properties: ['--tone'],
+        utilities: ['--tone'],
+        values: ['var(--color_mixed)'],
+        composeBlocks: {},
+      },
+    });
+
+    expect(sheet).toContain('var(---via, var( --_tone, var( --color_accent))); --tone: blue');
+    expect(sheet).toMatch(/--color_accent:\s*red/);
+  });
+
+  it('resolves inputs on the targeted child or the originating element of a pseudo-element', () => {
+    const sheet = createSheet({
+      config: {
+        ...testConfig,
+        selectors: { child: '& > span', before: '&::before' },
+        responsive: { md: '@media (min-width: 40rem)' },
+        customProperties: { tone: ['color'] },
+        theme: { color: { mixed: 'var(--tone)' } },
+      },
+      tokens: {
+        properties: ['--child_tone', '--md_before_tone'],
+        utilities: ['--child_tone', '--md_before_tone'],
+        values: ['var(--color_mixed)'],
+        composeBlocks: {},
+      },
+    });
+
+    const child = '.' + propertyClass('--child_tone') + '>:where(span)';
+    const before = '.' + propertyClass('--md_before_tone');
+    expect(sheet).toContain(`:root :where(${[child, before].sort().join(',')})`);
+    expect(sheet).toContain('@media (min-width: 40rem)');
+  });
+
+  it('resolves static references at theme boundaries, including colours defined only in a mode', () => {
+    const sheet = createSheet({
+      config: {
+        ...testConfig,
+        themeSelector: (mode) => (mode === 'root' ? ':root' : '[data-theme=dark]'),
+        theme: {
+          root: { border: { panel: '1px solid var(--color_accent)' } },
+          modes: { dark: { color: { accent: 'white' } } },
+        },
+      },
+      tokens: {
+        properties: ['--color'],
+        utilities: ['--color'],
+        values: ['var(--border_panel)'],
+        composeBlocks: { '.card': { '--color': 'red' } },
+      },
+    });
+
+    expect(sheet).toMatch(/:root\s*{\s*--border_panel:/);
+    expect(sheet).toMatch(/\[data-theme=dark\]\s*{\s*--color_accent:\s*white;\s*--border_panel:/);
+    expect(sheet).not.toContain(':where(');
+  });
+
+  it('tracks native property variables read directly by a font token', () => {
+    const sheet = createSheet({
+      config: { ...testConfig, theme: { text: { body: 'var(--font-weight) 1rem sans-serif' } } },
+      tokens: {
+        properties: ['--font-weight', '--color'],
+        utilities: ['--font-weight'],
+        values: ['var(--text_body)'],
+        composeBlocks: { '.bold': { '--font-weight': 'bold' }, '.other': { '--color': 'white' } },
+      },
+    });
+
+    expect(sheet).toContain(`:root :where(.bold,.${propertyClass('--font-weight')})`);
+    expect(sheet).not.toContain('[style]');
+  });
+
+  it('tracks utility and component inputs registered only in config.properties', () => {
+    const sheet = createSheet({
+      config: {
+        ...testConfig,
+        properties: { 'field-sizing': ['sizing'] },
+        theme: { sizing: { field: 'var(--field-sizing)' } },
+      },
+      tokens: {
+        properties: ['--field-sizing', '--display'],
+        utilities: ['--field-sizing'],
+        values: ['var(--sizing_field)'],
+        composeBlocks: {
+          '.field': { '--field-sizing': 'fixed' },
+          '.other': { '--display': 'grid' },
+        },
+      },
+    });
+
+    expect(sheet).toContain(`:root :where(.field,.${propertyClass('--field-sizing')})`);
+    expect(sheet).not.toContain('[style]');
+  });
+
+  it('keeps theme tokens that read raw variables at the theme boundary', () => {
+    const sheet = createSheet({
+      config: { ...testConfig, theme: { color: { mixed: 'var(---tint, red)' } } },
+      tokens: {
+        properties: ['--color'],
+        utilities: [],
+        values: ['var(--color_mixed)'],
+        composeBlocks: { '.card': { '---tint': 'red' }, '.other': { '--color': 'white' } },
+      },
+    });
+
+    expect(sheet).toMatch(/:root\s*{\s*--color_mixed:\s*var\(---tint, red\)/);
+    expect(sheet).toContain('.card { ---tint: red; }');
+    expect(sheet).not.toContain('[style]');
+    expect(sheet).not.toContain(':root :where(');
   });
 
   it('keeps inherited component variables distinct from the parent hover variable', () => {

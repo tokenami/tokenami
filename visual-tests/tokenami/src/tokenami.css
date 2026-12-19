@@ -232,9 +232,12 @@
     --weight_medium: 500;
   }
 
-  :root, :root :where([style], .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn, .tk-qh8o6z, .tk-1ik23pe, .tk-hl1ope, .tk-1fyl5iw, .tk-1n12hvy, .tk-b3dq2s, .tk-i982rj, .tk-4gdkwi, .tk-troag1) {
+  :root, :root :where(.tblo, .thc8y, .tipoe, .tk-1xxebsz, .tk-1xxebsz > :where(p)) {
     --gradient_to-b: linear-gradient(to bottom in var(--_color-space, srgb), var(--_gradient-from) var(--_gradient-from-stop, ), var(---via, var(--_gradient-to) var(--_gradient-to-stop, )));
     ---via: var(--_gradient-via) var(--_gradient-via-stop, ), var(--_gradient-to);
+  }
+
+  :root, :root :where(.tfic, .tteb) {
     --text_base: var(--font-stretch) var(--font-style) var(--font-variant) var(--font-weight) 1rem / 1.5rem var(--font-family);
     --text_xl: var(--font-stretch) var(--font-style) var(--font-variant) var(--font-weight) 1.25rem / 1.75rem var(--font-family);
   }
@@ -382,6 +385,10 @@
 
     .tats {
       background: var(--background, revert-layer);
+    }
+
+    .tblo, .tk-1xxebsz {
+      --_gradient-from: var(--gradient-from, revert-layer);
     }
 
     .tucp {
@@ -695,6 +702,10 @@
     .txpc7 > :where(p) {
       border-radius: var(--child-p_border-radius, revert-layer);
     }
+
+    .tk-1xxebsz > :where(p) {
+      --_gradient-to: var(--child-p_gradient-to, revert-layer);
+    }
   }
 
   @layer l22 {
@@ -791,6 +802,11 @@
   .tk-4gdkwi {
     --md_padding-inline: 3px;
     --md_padding-inline-start: 2px;
+  }
+
+  .tk-1xxebsz {
+    --gradient-from: red;
+    --child-p_gradient-to: blue;
   }
 
   .tk-troag1 {
