@@ -47,10 +47,8 @@ export function Preview() {
   const { size, setSize, tone, setTone } = useRequiredContext(Context)
   const [previewHeaderCn, previewHeaderSx] = previewHeader()
   const [previewLabelCn, previewLabelSx] = previewLabel()
-  const [controlsCn, controlsSx] = controls()
   const [choiceGroupCn, choiceGroupSx] = choiceGroup()
   const [choiceCn, choiceSx] = choice()
-  const [previewStageCn, previewStageSx] = previewStage()
 
   return (
     <div>
@@ -58,7 +56,19 @@ export function Preview() {
         <span className={previewLabelCn} style={previewLabelSx}>
           Live preview
         </span>
-        <div className={controlsCn} style={controlsSx}>
+        <div
+          {...css({
+            '--gap': 2.5,
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--tablet_justify-content': 'space-between',
+            '--tablet_gap': 3,
+            '--tablet_flex-wrap': 'wrap',
+            '--phone_display': 'grid',
+            '--phone_grid-template-columns': '100%',
+            '--phone_gap': 2.5,
+          })}
+        >
           <div className={choiceGroupCn} style={choiceGroupSx} role="group" aria-label="Size">
             Size
             <button
@@ -103,7 +113,19 @@ export function Preview() {
           </div>
         </div>
       </div>
-      <div className={previewStageCn} style={previewStageSx}>
+      <div
+        {...css({
+          '--position': 'relative',
+          '--overflow': 'hidden',
+          '--display': 'grid',
+          '--align-content': 'center',
+          '--justify-items': 'center',
+          '--gap': 5,
+          '--min-height': '13.875rem',
+          '--background': 'var(--gradient_demo-button-sky)',
+          '--tablet_min-height': '11.5rem',
+        })}
+      >
         <Garden variant="fronds" />
         <Garden variant="grove" />
         <Button size={size} tone={tone}>
@@ -139,18 +161,6 @@ const previewLabel = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
   '--gap': 2.5,
-})
-
-const controls = css.compose({
-  '--gap': 2.5,
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--tablet_justify-content': 'space-between',
-  '--tablet_gap': 3,
-  '--tablet_flex-wrap': 'wrap',
-  '--phone_display': 'grid',
-  '--phone_grid-template-columns': '100%',
-  '--phone_gap': 2.5,
 })
 
 const choiceGroup = css.compose({
@@ -191,18 +201,6 @@ const choice = css.compose({
   '--phone_padding-inline': 1.5,
 })
 
-const previewStage = css.compose({
-  '--position': 'relative',
-  '--overflow': 'hidden',
-  '--display': 'grid',
-  '--align-content': 'center',
-  '--justify-items': 'center',
-  '--gap': 5,
-  '--min-height': '13.875rem',
-  '--background': 'var(--gradient_demo-button-sky)',
-  '--tablet_min-height': '11.5rem',
-})
-
 export function VariantLine({ variant, children }: { variant?: string; children: ReactNode }) {
   const { size, tone } = useRequiredContext(Context)
   const [variantLineCn, variantLineSx] = variantLine()
@@ -235,7 +233,6 @@ export function ButtonCode({ children }: { children: ReactNode }) {
       toggle.current?.scrollIntoView({ block: 'nearest' })
   }, [expanded])
   const [fileHeaderCn, fileHeaderSx] = fileHeader()
-  const [fileLabelCn, fileLabelSx] = fileLabel()
   const [fileIconCn, fileIconSx] = fileIcon()
   const [codePanelCn, codePanelSx] = codePanel()
   const [buttonSourceCn, buttonSourceSx] = buttonSource({ collapsed: !expanded })
@@ -246,7 +243,7 @@ export function ButtonCode({ children }: { children: ReactNode }) {
   return (
     <div {...css({ '--border-top': 'var(--border_panel)' })}>
       <div className={fileHeaderCn} style={fileHeaderSx}>
-        <span className={fileLabelCn} style={fileLabelSx}>
+        <span {...css({ '--display': 'flex', '--align-items': 'center', '--gap': 2.5 })}>
           <svg
             className={fileIconCn}
             style={fileIconSx}
@@ -317,8 +314,6 @@ const fileHeader = css.compose({
   '--gap': 2.5,
   '--tablet_padding-inline': 4,
 })
-
-const fileLabel = css.compose({ '--display': 'flex', '--align-items': 'center', '--gap': 2.5 })
 
 const fileIcon = css.compose({
   '--width': '1.5rem',

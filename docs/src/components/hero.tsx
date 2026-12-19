@@ -42,7 +42,6 @@ function HeroIntro() {
   const [variableCn, variableSx] = variable({ ink })
   const [headlineCn, headlineSx] = headline()
   const [headlineCodeCn, headlineCodeSx] = headlineCode()
-  const [summaryCn, summarySx] = summary()
   return (
     <>
       <h1 className={headlineCn} style={headlineSx}>
@@ -55,7 +54,17 @@ function HeroIntro() {
         </Code.Inline>{' '}
         just worked?
       </h1>
-      <p className={summaryCn} style={summarySx}>
+      <p
+        {...css({
+          '--margin': '0',
+          '--margin-top': 5,
+          '--font-size': 'var(--font-size_intro)',
+          '--letter-spacing': 'var(--tracking_copy)',
+          '--color': 'var(--color_dim)',
+          '--text-wrap': 'balance',
+          '--tablet_max-width': '28em',
+        })}
+      >
         Utility‑first CSS for dynamic UIs, built for type‑safe design systems.
       </p>
     </>
@@ -107,16 +116,6 @@ const variable = css.compose({
   },
 })
 
-const summary = css.compose({
-  '--margin': '0',
-  '--margin-top': 5,
-  '--font-size': 'var(--font-size_intro)',
-  '--letter-spacing': 'var(--tracking_copy)',
-  '--color': 'var(--color_dim)',
-  '--text-wrap': 'balance',
-  '--tablet_max-width': '28em',
-})
-
 export function Actions() {
   const [actionClass, actionStyle] = action()
   const [copied, setCopied] = useState(false)
@@ -134,7 +133,6 @@ export function Actions() {
       window.prompt('Copy both install commands', command)
     }
   }
-  const [actionsCn, actionsSx] = actions()
   const [arrowCn, arrowSx] = arrow()
   const [installCn, installSx] = install()
   const [copyButtonCn, copyButtonSx] = copyButton()
@@ -143,7 +141,20 @@ export function Actions() {
   const [feedbackCn, feedbackSx] = feedback()
 
   return (
-    <div className={actionsCn} style={actionsSx}>
+    <div
+      {...css({
+        '--gap': 3.5,
+        '--margin-top': 8,
+        '--flex-wrap': 'wrap',
+        '--display': 'flex',
+        '--align-items': 'center',
+        '--compact_gap': 2.5,
+        '--position': 'relative',
+        '--tablet_justify-content': 'center',
+        '--phone_gap': 2.25,
+        '--phone_flex-direction': 'column',
+      })}
+    >
       <div className={installCn} style={installSx}>
         <button
           onClick={copy}
@@ -197,19 +208,6 @@ export function Actions() {
     </div>
   )
 }
-
-const actions = css.compose({
-  '--gap': 3.5,
-  '--margin-top': 8,
-  '--flex-wrap': 'wrap',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--compact_gap': 2.5,
-  '--position': 'relative',
-  '--tablet_justify-content': 'center',
-  '--phone_gap': 2.25,
-  '--phone_flex-direction': 'column',
-})
 
 const arrow = css.compose({ '--width': '1.375rem', '--height': 'auto', '--phone_width': '1rem' })
 
@@ -304,13 +302,26 @@ const action = css.compose({
 function HeroPalette() {
   const { ink, setInk } = useRequiredContext(InkContext)
   const [variableCn, variableSx] = variable({ ink })
-  const [paletteGroupCn, paletteGroupSx] = paletteGroup()
-  const [optionsCn, optionsSx] = options()
   const [paletteButtonCn, paletteButtonSx] = paletteButton()
 
   return (
-    <div className={paletteGroupCn} style={paletteGroupSx}>
-      <div className={optionsCn} style={optionsSx} role="group" aria-label="Butterfly hover colour">
+    <div
+      {...css({
+        '--display': 'flex',
+        '--width': '100%',
+        '--align-items': 'center',
+        '--position': 'relative',
+        '--flex-wrap': 'wrap',
+        '--justify-content': 'center',
+        '--column-gap': 3,
+        '--row-gap': 1,
+      })}
+    >
+      <div
+        {...css({ '--display': 'flex', '--align-items': 'center' })}
+        role="group"
+        aria-label="Butterfly hover colour"
+      >
         {palette.map((key) => {
           const [cn, sx] = swatch({ ink: key })
           return (
@@ -345,19 +356,6 @@ function HeroPalette() {
   )
 }
 
-const paletteGroup = css.compose({
-  '--display': 'flex',
-  '--width': '100%',
-  '--align-items': 'center',
-  '--position': 'relative',
-  '--flex-wrap': 'wrap',
-  '--justify-content': 'center',
-  '--column-gap': 3,
-  '--row-gap': 1,
-})
-
-const options = css.compose({ '--display': 'flex', '--align-items': 'center' })
-
 const paletteButton = css.compose({
   '--color': 'var(--color_paper)',
   '--width': '2.75rem',
@@ -380,7 +378,7 @@ const swatch = css.compose({
   '--pressed-ring_position': 'absolute',
   '--pressed-ring_width': 'calc(100% + 0.5rem)',
   '--pressed-ring_height': 'calc(100% + 0.5rem)',
-  '--pressed-ring_border-radius': 'var(--radius_swatch-ring)',
+  '--pressed-ring_border-radius': 'var(--radius_md)',
   '--pressed-ring_border': 'var(--border_swatch)',
   variants: {
     ink: {

@@ -66,7 +66,7 @@ const menu = css.compose({
   '--keyboard-ring_position': 'absolute',
   '--keyboard-ring_inset': '-0.4375rem',
   '--keyboard-ring_border': 'var(--border_focus)',
-  '--keyboard-ring_border-radius': 'var(--radius_menu-ring)',
+  '--keyboard-ring_border-radius': 'var(--radius_panel)',
   '--display': 'inline-flex',
   '--align-items': 'center',
   '--gap': 1.5,
@@ -125,10 +125,19 @@ export function Root({ children }: React.PropsWithChildren) {
 
 export function Controls() {
   const { hovered, focused, setHovered, setFocused } = useRequiredContext(Context)
-  const [controlsCn, controlsSx] = controls()
 
   return (
-    <div className={controlsCn} style={controlsSx} role="group" aria-label="Preview button states">
+    <div
+      {...css({
+        '--display': 'flex',
+        '--align-self': 'center',
+        '--justify-self': 'end',
+        '--font-size': 'var(--font-size_description)',
+        '--gap': 5,
+      })}
+      role="group"
+      aria-label="Preview button states"
+    >
       <Switch.Root style={{ '--min-height': '2rem' }}>
         <Switch.Input checked={hovered} onChange={(e) => setHovered(e.target.checked)} />
         Hover
@@ -141,31 +150,21 @@ export function Controls() {
   )
 }
 
-const controls = css.compose({
-  '--display': 'flex',
-  '--align-self': 'center',
-  '--justify-self': 'end',
-  '--font-size': 'var(--font-size_description)',
-  '--gap': 5,
-})
-
 export function Panels({ children }: React.PropsWithChildren) {
-  const [panelsCn, panelsSx] = panels()
-
   return (
-    <div className={panelsCn} style={panelsSx}>
+    <div
+      {...css({
+        '--display': 'grid',
+        '--grid-column': '1 / -1',
+        '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
+        '--tablet_grid-template-columns': '100%',
+        '--gap': 5.5,
+      })}
+    >
       {children}
     </div>
   )
 }
-
-const panels = css.compose({
-  '--display': 'grid',
-  '--grid-column': '1 / -1',
-  '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-  '--tablet_grid-template-columns': '100%',
-  '--gap': 5.5,
-})
 
 export function Plain() {
   return (
