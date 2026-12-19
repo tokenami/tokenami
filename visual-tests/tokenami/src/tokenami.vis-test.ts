@@ -18,6 +18,9 @@ test.describe('Tokenami Visual Regression Tests', () => {
     const before = await button.evaluate((el) => getComputedStyle(el).backgroundColor);
     await button.hover();
     await expect(button).not.toHaveCSS('background-color', before);
+    // The later zero border overrides border-block-end. WebKit previously
+    // restored a 3px currentColor border when the missing longhand rolled back.
+    await expect(button).toHaveCSS('border-bottom-width', '0px');
     // Percy renders a new document without the local browser's pointer.
     const colors = await button.evaluate((el) => {
       const { color, backgroundColor } = getComputedStyle(el);
