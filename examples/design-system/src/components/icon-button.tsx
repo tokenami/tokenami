@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Icon } from './icon';
-import { css, type TokenamiStyle, type Variants } from '@/css';
-import { VisuallyHidden } from '@/components/visually-hidden';
+import { css, type TokenamiStyle, type Variants } from '../css';
+import { VisuallyHidden } from './visually-hidden';
 
 /* -------------------------------------------------------------------------------------------------
  * IconButton

@@ -2,10 +2,10 @@
 
 import * as React from 'react';
 import { Slot } from '@radix-ui/react-slot';
-import { css, type TokenamiStyle } from '@/css';
-import { Icon } from '@/components/icon';
-import { IconButton } from '@/components/icon-button';
-import * as Slider from '@/components/slider';
+import { css, type TokenamiStyle } from '../css';
+import { Icon } from './icon';
+import { IconButton } from './icon-button';
+import * as Slider from './slider';
 
 /* -------------------------------------------------------------------------------------------------
  * AudioPlayer

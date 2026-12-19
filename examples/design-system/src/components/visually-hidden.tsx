@@ -1,4 +1,4 @@
-import { css } from '@/css';
+import { css } from '../css';
 
 export function VisuallyHidden({
   as: Tag = 'span',
