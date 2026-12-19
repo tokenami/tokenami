@@ -170,11 +170,11 @@ const runtime: Runtime = ((globalThis as any)[runtimeKey] ??= {
 const { cache, components } = runtime;
 
 export function createCss<K extends ClassProp = 'className'>(
-  config: Pick<Tokenami.Config, 'aliases'>,
+  config: Pick<Tokenami.Config, 'aliases'> | null,
   options?: Options<K>
 ) {
   const classProp = options?.classProp ?? 'className';
-  const aliases = 'aliases' in config ? config.aliases : runtime.aliases;
+  const aliases = config && 'aliases' in config ? config.aliases : runtime.aliases;
   const escape = options?.escapeSpecialChars ?? runtime.escapeSpecialChars;
   if (aliases !== runtime.aliases || escape !== runtime.escapeSpecialChars) {
     runtime.aliases = aliases;

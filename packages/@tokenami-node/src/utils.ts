@@ -48,7 +48,13 @@ function getConfigAtPath(
     }
   })();
 
-  return mergedConfigs(config.default ?? config);
+  const exported = config.default ?? config;
+  if (typeof exported !== 'function') {
+    throw new TypeError(
+      `Expected ${path} to export a function returning the Tokenami config. Use () => createConfig(...).`
+    );
+  }
+  return exported();
 }
 
 /* -------------------------------------------------------------------------------------------------

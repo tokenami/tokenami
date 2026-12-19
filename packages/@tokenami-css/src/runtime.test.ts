@@ -70,6 +70,14 @@ it('updates warm variant, include, shorthand and override results, including ret
   expect(outer(selected, { style: override })[1]).toBe(sx(override));
 });
 
+it('preserves shared aliases when configuring utility options with null', () => {
+  createCss({ aliases: { pad: ['padding'] } });
+  const css = createCss(null, { classProp: 'class' });
+  const result = css({ '--pad': '1rem' } as any);
+  expect(result.style).toEqual({ '--padding': '1rem' });
+  expect(result.class).toBeTruthy();
+});
+
 it('updates escaping even when the same alias map and already rendered selectors are reused', () => {
   const config = { aliases: { ink: ['color'] } } satisfies { aliases: Aliases };
   const ds = createCss(config, { escapeSpecialChars: true });
