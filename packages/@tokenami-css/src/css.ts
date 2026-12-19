@@ -1,6 +1,8 @@
 import type { TokenamiProperties } from 'tokenami';
 import * as Tokenami from '@tokenami/config';
 
+declare const __DEV__: boolean;
+
 // Apps and design systems can load separate builds. Keep the shared Runtime
 // and Entry field names unmangled and bump this key if their shapes diverge.
 const runtimeKey = Symbol.for('@tokenami/css.v5');
@@ -179,7 +181,7 @@ function resolveAliases(incoming: Tokenami.Aliases | undefined) {
     return current;
   }
 
-  if (process.env.NODE_ENV !== 'production') {
+  if (__DEV__) {
     const missing = names.find((key) => !Object.hasOwn(incoming, key));
     if (missing !== undefined) {
       const added = keys.find((key) => !Object.hasOwn(current, key));
@@ -346,10 +348,7 @@ export function createCss<K extends ClassProp = 'className'>(
   function compose<T>(input: Input<T>): Composition<T, K> {
     const { variants, includes = [], ...defaults } = input;
     // Wrappers omit the extracted defaults needed for overrides.
-    if (
-      process.env.NODE_ENV !== 'production' &&
-      includes.some((item) => typeof item === 'function' && !components.has(item))
-    ) {
+    if (__DEV__ && includes.some((item) => typeof item === 'function' && !components.has(item))) {
       throw new TypeError(
         'Use a direct css.compose result from a compatible @tokenami/css version in includes.'
       );

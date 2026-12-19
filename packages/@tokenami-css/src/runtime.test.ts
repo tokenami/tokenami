@@ -3,7 +3,7 @@ import type { Aliases } from '@tokenami/config';
 import { createCss, css } from './css';
 
 afterEach(() => {
-  vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   createCss({ aliases: undefined }, { escapeSpecialChars: true });
 });
 
@@ -80,7 +80,6 @@ const incompatibleAliases: Aliases[] = [
 it.each(incompatibleAliases)(
   'rejects incompatible alias names in development without replacing the active map (%j)',
   (aliases) => {
-    vi.stubEnv('NODE_ENV', 'development');
     const app = createCss({ aliases: { px: ['padding-left'], ink: ['color'] } });
     expect(() => createCss({ aliases })).toThrow(/Incompatible aliases.*tone/);
     expect(app({ '--ink': 'red' } as {}).style).toEqual({ '--color': 'red' });
@@ -88,7 +87,7 @@ it.each(incompatibleAliases)(
 );
 
 it('keeps last-call behaviour for incompatible aliases in production', () => {
-  vi.stubEnv('NODE_ENV', 'production');
+  vi.stubGlobal('__DEV__', false);
   const app = createCss({ aliases: { px: ['padding-left'], ink: ['color'] } });
   createCss({ aliases: { tone: ['color'] } });
   expect(app({ '--tone': 'red' } as {}).style).toEqual({ '--color': 'red' });
@@ -161,7 +160,6 @@ it('retires both generations and leaves outputs already handed to the caller alo
 });
 
 it('rejects unregistered function includes at definition time in development', () => {
-  vi.stubEnv('NODE_ENV', 'development');
   const base = css.compose({ '--display': 'block' });
   const wrapped = () => base();
   expect(() => css.compose({ includes: [wrapped] })).toThrow(
@@ -170,7 +168,7 @@ it('rejects unregistered function includes at definition time in development', (
 });
 
 it('skips the function include check in production', () => {
-  vi.stubEnv('NODE_ENV', 'production');
+  vi.stubGlobal('__DEV__', false);
   const base = css.compose({ '--display': 'block' });
   expect(() => css.compose({ includes: [() => base()] })).not.toThrow();
 });

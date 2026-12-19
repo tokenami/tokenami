@@ -10,13 +10,13 @@ export default defineConfig([
   {
     ...shared,
     entry: ['./src/index.ts'],
-    define: { 'process.env.NODE_ENV': '"production"' },
+    define: { __DEV__: 'false' },
     clean: ['!index.dev.*'],
     dts: true,
   },
   {
     ...shared,
     entry: { 'index.dev': './src/index.ts' },
-    define: { 'process.env.NODE_ENV': '"development"' },
+    define: { __DEV__: 'true' },
   },
 ]);
