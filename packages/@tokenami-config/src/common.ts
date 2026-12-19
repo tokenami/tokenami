@@ -160,25 +160,13 @@ function getTokenPropertyName(property: TokenProperty) {
  * getTokenPropertySplit
  * -----------------------------------------------------------------------------------------------*/
 
-function getSelectorBounds(name: string) {
-  const start = name.indexOf('{');
-  if (start === -1) return;
-  return { start, end: name.indexOf('}', start + 1) };
-}
-
 // Keep underscores inside an arbitrary selector together.
+const SELECTOR_PROPERTY = /^(?:([^_{]+)_)?(\{[^}]*\})_(.*)$/s;
 function splitPropertyName(name: string) {
-  const bounds = getSelectorBounds(name);
-  if (!bounds || bounds.end === -1) return name.split('_');
-
-  const { start, end } = bounds;
-  // Only skip delimiters that are present, including while typing.
-  if (name[end + 1] !== '_') return name.split('_');
-  if (start && (start === 1 || name.indexOf('_') !== start - 1)) return name.split('_');
-
-  const selector = name.slice(start, end + 1);
-  const property = name.slice(end + 2);
-  return start ? [name.slice(0, start - 1), selector, property] : [selector, property];
+  const match = SELECTOR_PROPERTY.exec(name);
+  if (!match) return name.split('_');
+  const [, prefix, selector, property] = match;
+  return prefix ? [prefix, selector!, property!] : [selector!, property!];
 }
 
 // Check the shape of a property without parsing or consulting the user's config.
@@ -331,12 +319,8 @@ function decodeSelector(selector: string) {
 const specialCharsRegex = /\\?[&#.:;>~*[\]=,"'()+{}]/g;
 
 function parseProperty<T extends TokenProperty>(str: T) {
-  const bounds = getSelectorBounds(str);
-  if (bounds) {
-    const { start, end } = bounds;
-    if (end === -1) return str;
-    const selector = str.slice(start + 1, end);
-    return (str.slice(0, start) + encodeSelector(selector) + str.slice(end + 1)) as T;
+  if (hasArbitrarySelector(str)) {
+    return str.replace(/\{([^{}]*)\}/, (_, selector) => encodeSelector(selector)) as T;
   }
   return str.replace(specialCharsRegex, (match) => (match.length > 1 ? match : '\\' + match)) as T;
 }
