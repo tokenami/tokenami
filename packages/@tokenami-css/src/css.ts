@@ -323,6 +323,18 @@ export function createCss<K extends ClassProp = 'className'>(
 
   function compose<T>(input: Input<T>): Composition<T, K> {
     const { variants, includes = [], ...defaults } = input;
+    // Keep the browser guard separate so bundlers can drop the entire check in production.
+    if (typeof process !== 'undefined') {
+      // Wrappers omit the extracted defaults needed for overrides.
+      if (
+        process.env.NODE_ENV !== 'production' &&
+        includes.some((item) => typeof item === 'function' && !components.has(item))
+      ) {
+        throw new TypeError(
+          'Use a direct css.compose result from a compatible @tokenami/css version in includes.'
+        );
+      }
+    }
     const hasVariants = Object.keys(variants ?? {}).length;
     // Match the CLI once per definition. The resolver uses the defaults to
     // mask overridden longhands without putting the values back inline.
@@ -340,15 +352,8 @@ export function createCss<K extends ClassProp = 'className'>(
       const node = selected ? selections.walk(selected, true) : selections;
       if (!node.result) {
         const inputs: TokenamiOverride[] = includes.map((item) => {
-          if (typeof item !== 'function') return refresh(item.style);
-          const include = components.get(item);
-          // A public tuple omits the extracted defaults needed for merging overrides.
-          if (!include) {
-            throw new TypeError(
-              'Use a direct css.compose result from a compatible @tokenami/css version in includes.'
-            );
-          }
-          return include(selected).style;
+          if (typeof item === 'function') return components.get(item)!(selected).style;
+          return refresh(item.style);
         });
         if (base) inputs.push(defaults);
         for (const key in selected) {
