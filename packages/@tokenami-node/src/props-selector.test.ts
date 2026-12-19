@@ -241,6 +241,26 @@ it.each([true, false])(
   }
 );
 
+it('orders published shorthands and app longhands in separate layers of the app sheet', () => {
+  const library = new TokenStore(config);
+  library.updateFile('library.ts', "css.compose({ '--padding': '12px' })");
+  const published = generate({
+    config,
+    tokens: library.getTokens(),
+    output: 'library.css',
+    minify: true,
+  });
+  const app = new TokenStore(config);
+  app.updateFile('library.css', published);
+  app.updateFile('app.ts', "css({ '--padding-top': 'initial' })");
+
+  const sheet = createSheet({ config, tokens: app.getTokens() });
+  const layers = sheet.split(/@layer l\d+ \{/);
+  expect(layers[1]).toContain('padding: var(--padding, revert-layer)');
+  expect(layers[2]).toContain('padding-top: var(--padding-top, revert-layer)');
+  expect(sheet).toContain('--padding: 12px;');
+});
+
 it('recovers utilities from a stylesheet without a component layer', () => {
   const store = new TokenStore(config);
   const published = compile("css({'--padding':'5px'})");
