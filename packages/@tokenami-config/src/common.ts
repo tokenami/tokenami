@@ -160,11 +160,17 @@ function getTokenPropertyName(property: TokenProperty) {
  * getTokenPropertySplit
  * -----------------------------------------------------------------------------------------------*/
 
+function getSelectorBounds(name: string) {
+  const start = name.indexOf('{');
+  if (start === -1) return;
+  return { start, end: name.indexOf('}', start + 1) };
+}
+
 // Keep underscores inside an arbitrary selector together.
 function splitPropertyName(name: string) {
-  const start = name.indexOf('{');
-  if (start === -1) return name.split('_');
-  const end = name.indexOf('}', start + 1);
+  const bounds = getSelectorBounds(name);
+  if (!bounds) return name.split('_');
+  const { start, end } = bounds;
   if (end === -1 || name[end + 1] !== '_') return name.split('_');
 
   const selector = name.slice(start, end + 1);
@@ -326,9 +332,9 @@ function decodeSelector(selector: string) {
 const specialCharsRegex = /\\?[&#.:;>~*[\]=,"'()+{}]/g;
 
 function parseProperty<T extends TokenProperty>(str: T) {
-  if (hasArbitrarySelector(str)) {
-    const start = str.indexOf('{');
-    const end = str.indexOf('}', start + 1);
+  const bounds = getSelectorBounds(str);
+  if (bounds) {
+    const { start, end } = bounds;
     if (end === -1) return str;
     const selector = str.slice(start + 1, end);
     return (str.slice(0, start) + encodeSelector(selector) + str.slice(end + 1)) as T;
