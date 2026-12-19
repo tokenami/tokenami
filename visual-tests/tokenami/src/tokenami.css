@@ -232,7 +232,7 @@
     --weight_medium: 500;
   }
 
-  :root, :root :where(.tblo, .thc8y, .tipoe, .tk-1xxebsz, .tk-1xxebsz > :where(p)) {
+  :root, :root :where(.t-1xxebsz, .t-1xxebsz > :where(p), .tblo, .thc8y, .tipoe) {
     --gradient_to-b: linear-gradient(to bottom in var(--_color-space, srgb), var(--_gradient-from) var(--_gradient-from-stop, ), var(---via, var(--_gradient-to) var(--_gradient-to-stop, )));
     ---via: var(--_gradient-via) var(--_gradient-via-stop, ), var(--_gradient-to);
   }
@@ -343,15 +343,15 @@
 
 @layer tk {
   @layer l0 {
-    .t449, .tk-1c5dgkz {
+    .t449, .t-1c5dgkz {
       color: var(--color, revert-layer);
     }
 
-    .t9sp, .tk-1c5dgkz {
+    .t9sp, .t-1c5dgkz {
       border-radius: var(--border-radius, revert-layer);
     }
 
-    .t0cb, .tk-1c5dgkz {
+    .t0cb, .t-1c5dgkz {
       transition: var(--transition, revert-layer);
     }
 
@@ -375,7 +375,7 @@
       z-index: var(--z-index, revert-layer);
     }
 
-    .t9lr, .tk-hl1ope, .tk-1fyl5iw, .tk-1n12hvy, .tk-b3dq2s {
+    .t9lr, .t-hl1ope, .t-1fyl5iw, .t-1n12hvy, .t-b3dq2s {
       padding: var(--padding, revert-layer);
     }
 
@@ -387,7 +387,7 @@
       background: var(--background, revert-layer);
     }
 
-    .tblo, .tk-1xxebsz {
+    .tblo, .t-1xxebsz {
       --_gradient-from: var(--gradient-from, revert-layer);
     }
 
@@ -399,11 +399,11 @@
       overflow: var(--overflow, revert-layer);
     }
 
-    .t5t0, .tk-erz9s7 {
+    .t5t0, .t-erz9s7 {
       border: var(--border, revert-layer);
     }
 
-    .tk-rychtn {
+    .t-rychtn {
       object-fit: var(--object-fit, revert-layer);
     }
   }
@@ -417,7 +417,7 @@
       font-weight: var(--font-weight, revert-layer);
     }
 
-    .tuhj, .tk-1c5dgkz {
+    .tuhj, .t-1c5dgkz {
       background-color: var(--background-color, revert-layer);
     }
 
@@ -449,7 +449,7 @@
       line-height: var(--line-height, revert-layer);
     }
 
-    .t5cv, .tk-troag1 {
+    .t5cv, .t-troag1 {
       font-size: var(--font-size, revert-layer);
     }
 
@@ -473,11 +473,11 @@
   }
 
   @layer l3 {
-    .tghi, .tk-1c5dgkz {
+    .tghi, .t-1c5dgkz {
       inline-size: var(--inline-size, revert-layer);
     }
 
-    .toj6, .tk-1c5dgkz, .tk-qh8o6z, .tk-1ik23pe {
+    .toj6, .t-1c5dgkz, .t-qh8o6z, .t-1ik23pe {
       block-size: var(--block-size, revert-layer);
     }
   }
@@ -487,7 +487,7 @@
       padding-inline: var(--padding-inline, revert-layer);
     }
 
-    .tg8v, .tk-i982rj {
+    .tg8v, .t-i982rj {
       padding-block: var(--padding-block, revert-layer);
     }
 
@@ -505,11 +505,11 @@
   }
 
   @layer l5 {
-    .tngf, .tk-1c5dgkz {
+    .tngf, .t-1c5dgkz {
       border-block-end: var(--border-block-end, revert-layer);
     }
 
-    .t6rs, .tk-i982rj {
+    .t6rs, .t-i982rj {
       padding-block-start: var(--padding-block-start, revert-layer);
     }
 
@@ -525,17 +525,17 @@
       margin-block-start: var(--margin-block-start, revert-layer);
     }
 
-    .t29m, .tk-1n12hvy, .tk-b3dq2s {
+    .t29m, .t-1n12hvy, .t-b3dq2s {
       padding-inline-start: var(--padding-inline-start, revert-layer);
     }
   }
 
   @layer l6 {
-    .tk5n, .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn {
+    .tk5n, .t-1c5dgkz, .t-erz9s7, .t-rychtn {
       border-block-color: var(--border-block-color, revert-layer);
     }
 
-    .tmbg, .tk-1c5dgkz, .tk-erz9s7, .tk-rychtn {
+    .tmbg, .t-1c5dgkz, .t-erz9s7, .t-rychtn {
       border-inline-color: var(--border-inline-color, revert-layer);
     }
 
@@ -598,7 +598,7 @@
 
   @layer l11 {
     @media (width >= 48rem) {
-      .tk-4gdkwi {
+      .t-4gdkwi {
         padding-inline: var(--md_padding-inline, revert-layer);
       }
 
@@ -610,14 +610,14 @@
 
   @layer l12 {
     @media (width >= 48rem) {
-      .tk-4gdkwi {
+      .t-4gdkwi {
         padding-inline-start: var(--md_padding-inline-start, revert-layer);
       }
     }
   }
 
   @layer l13 {
-    :is(.tb9767m, .tk-1c5dgkz):where(:focus:hover) {
+    :is(.tb9767m, .t-1c5dgkz):where(:focus:hover) {
       background-color: var(--\{\&\;focus\;hover\}_background-color, revert-layer);
     }
   }
@@ -628,7 +628,7 @@
         color: var(--hover_color, revert-layer);
       }
 
-      :is(.t0vkp, .tk-1c5dgkz):where(:not(:disabled):hover) {
+      :is(.t0vkp, .t-1c5dgkz):where(:not(:disabled):hover) {
         animation: var(--hover_animation, revert-layer);
       }
     }
@@ -636,7 +636,7 @@
 
   @layer l15 {
     @media (hover: hover) and (pointer: fine) {
-      :is(.t1rsv, .tk-1c5dgkz):where(:not(:disabled):hover) {
+      :is(.t1rsv, .t-1c5dgkz):where(:not(:disabled):hover) {
         background-color: var(--hover_background-color, revert-layer);
       }
     }
@@ -644,7 +644,7 @@
 
   @layer l16 {
     @media (hover: hover) and (pointer: fine) {
-      .tk-qh8o6z:where(:not(:disabled):hover) {
+      .t-qh8o6z:where(:not(:disabled):hover) {
         block-size: var(--hover_block-size, revert-layer);
       }
     }
@@ -703,7 +703,7 @@
       border-radius: var(--child-p_border-radius, revert-layer);
     }
 
-    .tk-1xxebsz > :where(p) {
+    .t-1xxebsz > :where(p) {
       --_gradient-to: var(--child-p_gradient-to, revert-layer);
     }
   }
@@ -742,7 +742,7 @@
 }
 
 @layer tkc {
-  .tk-1c5dgkz {
+  .t-1c5dgkz {
     --background-color: var(--color_violet9);
     --color: var(--color_white);
     --border-block-end: var(--line_px);
@@ -757,59 +757,59 @@
     --\{\&\;focus\;hover\}_background-color: red;
   }
 
-  .tk-erz9s7 {
+  .t-erz9s7 {
     --border: var(--line_8);
     --border-block-color: var(--color_red10);
     --border-inline-color: var(--color_red10);
   }
 
-  .tk-rychtn {
+  .t-rychtn {
     --object-fit: cover;
     --border-block-color: var(--color_iris10);
     --border-inline-color: var(--color_iris10);
   }
 
-  .tk-qh8o6z {
+  .t-qh8o6z {
     --block-size: 10px;
     --hover_block-size: 20px;
   }
 
-  .tk-1ik23pe {
+  .t-1ik23pe {
     --block-size: inherit;
   }
 
-  .tk-hl1ope, .tk-1n12hvy, .tk-b3dq2s {
+  .t-hl1ope, .t-1n12hvy, .t-b3dq2s {
     --padding: 20px;
   }
 
-  .tk-1fyl5iw {
+  .t-1fyl5iw {
     --padding: initial;
   }
 
-  .tk-1n12hvy {
+  .t-1n12hvy {
     --padding-inline-start: initial;
   }
 
-  .tk-b3dq2s {
+  .t-b3dq2s {
     --padding-inline-start: inherit;
   }
 
-  .tk-i982rj {
+  .t-i982rj {
     --padding-block: 3px;
     --padding-block-start: 2px;
   }
 
-  .tk-4gdkwi {
+  .t-4gdkwi {
     --md_padding-inline: 3px;
     --md_padding-inline-start: 2px;
   }
 
-  .tk-1xxebsz {
+  .t-1xxebsz {
     --gradient-from: red;
     --child-p_gradient-to: blue;
   }
 
-  .tk-troag1 {
+  .t-troag1 {
     --font-size: 15px;
   }
 }
