@@ -209,10 +209,15 @@ function getValidProperties(config: Tokenami.Config): Set<string> {
  * findTokens
  * -----------------------------------------------------------------------------------------------*/
 
+// Only quoted selectors containing a JS escape need the TypeScript scanner.
+const ESCAPED_SELECTOR = /["'`]--(?:[\w-]+_)?\{[^{}\\]*(?:\}[\w-]*)?\\/;
+const TOKEN_WITH_ESCAPE = ESCAPED_SELECTOR.source + '|' + CSS_VARIABLE_REGEX.source;
+
 function* findTokens(content: string) {
-  // Read quoted selector keys as JS literals so escaped quotes and backslashes
-  // have the same meaning here as at runtime.
-  const pattern = new RegExp(/["'`]--(?:[\w-]+_)?\{/.source + '|' + CSS_VARIABLE_REGEX.source, 'g');
+  const pattern = new RegExp(
+    content.includes('\\') ? TOKEN_WITH_ESCAPE : CSS_VARIABLE_REGEX.source,
+    'g'
+  );
   let scanner: ts.Scanner | undefined;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(content))) {
@@ -220,6 +225,7 @@ function* findTokens(content: string) {
       yield Tokenami.stringifyProperty(match[0]);
       continue;
     }
+
     scanner ??= ts.createScanner(
       ts.ScriptTarget.Latest,
       false,
@@ -228,18 +234,17 @@ function* findTokens(content: string) {
     );
     scanner.setTextPos(match.index);
     const kind = scanner.scan();
+    const key = scanner.getTokenValue();
     if (
-      kind === ts.SyntaxKind.StringLiteral ||
-      kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral
+      (kind === ts.SyntaxKind.StringLiteral ||
+        kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral) &&
+      /^--(?:[\w-]+_)?\{[^{}]+\}_[\w-]+$/.test(key)
     ) {
-      const key = scanner.getTokenValue();
-      if (/^--(?:[\w-]+_)?\{[^{}]+\}_[\w-]+$/.test(key)) {
-        yield key;
-        pattern.lastIndex = scanner.getTextPos();
-        continue;
-      }
+      yield key;
+      pattern.lastIndex = scanner.getTextPos();
+    } else {
+      pattern.lastIndex = match.index + 1;
     }
-    pattern.lastIndex = match.index + 1;
   }
 }
 
