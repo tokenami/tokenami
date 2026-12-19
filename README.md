@@ -678,7 +678,7 @@ function PreviewButton(props) {
 
 At the same breakpoint, the more specific arbitrary selector wins. For example, `&:hover:focus` overrides `&:hover`. Ties go to the selector that sorts last, so `&:hover` overrides `&:focus`.
 
-Named selectors take priority over arbitrary selectors at the same breakpoint. Tokenami wraps their conditions in `:where()` so the selector defined later in your config wins regardless of complexity.
+Named selectors take priority over arbitrary selectors at the same breakpoint. Their specificity follows your config order regardless of complexity.
 
 For example, the [official design system](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-ds/src/config.ts) uses a `hover` selector that only applies with fine pointers and skips disabled elements:
 
