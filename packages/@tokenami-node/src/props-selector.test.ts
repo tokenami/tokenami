@@ -296,6 +296,57 @@ it('keeps first-seen property order when multiple files use the same conditions'
   expect(createSheet({ tokens: store.getTokens(), config: app })).toBe(first);
 });
 
+it('extracts configured compose names alongside css.compose and matches the whole name', () => {
+  const store = new TokenStore({
+    ...config,
+    composeFunctions: ['tokenami\\.compose', 'ui\\.button[A-Z]\\w*', 'styled'],
+  });
+  store.updateFile(
+    'component.tsx',
+    `
+    css.compose({ '--display': 'grid' })
+    tokenami.compose({ '--color': 'red' })
+    ui.buttonPrimary({ '--padding': 2 } satisfies Styles)
+    styled({ '--opacity': 1 })
+    other.styled({ '--left': 1 })
+    tokenamiXcompose({ '--top': 2 })
+    styledExtra({ '--right': 3 })
+  `
+  );
+  const { composeBlocks, utilities } = store.getTokens();
+  expect(Object.values(composeBlocks)).toEqual([
+    { '--display': 'grid' },
+    { '--color': 'red' },
+    { '--padding': 2 },
+    { '--opacity': 1 },
+  ]);
+  expect(utilities).toEqual(expect.arrayContaining(['--left', '--top', '--right']));
+});
+
+it('picks up standalone aliases after config changes in scripts and template bindings', () => {
+  const store = new TokenStore(config);
+  const code = "styled({ '--color': 'red' })";
+  store.updateFile('button.ts', code);
+  expect(store.getTokens().composeBlocks).toEqual({});
+  store.updateConfig({ ...config, composeFunctions: ['styled'] });
+  store.updateFile('button.ts', code);
+  store.updateFile(
+    'App.vue',
+    `<template><div :class="styled({ '--margin': 2 })()[0]" /></template>`
+  );
+  expect(Object.values(store.getTokens().composeBlocks)).toEqual([
+    { '--color': 'red' },
+    { '--margin': 2 },
+  ]);
+  expect(store.getTokens().utilities).toEqual([]);
+});
+
+it('identifies invalid compose function patterns in the config', () => {
+  expect(() => new TokenStore({ ...config, composeFunctions: ['styled', '['] })).toThrow(
+    'Invalid composeFunctions[1]'
+  );
+});
+
 it('scans raw Vue script blocks and multiline template bindings', () => {
   const store = new TokenStore(config);
   store.updateFile(

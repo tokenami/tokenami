@@ -6,6 +6,7 @@ import ts from 'typescript/lib/tsserverlibrary.js';
 import * as pathe from 'pathe';
 import * as sheet from './sheet';
 import * as utils from './utils';
+import { ComposeMatcher } from './compose-matcher';
 
 type Writeable<T> = { -readonly [P in keyof T]: T[P] };
 type ComposeBlock = Record<string, string | number>;
@@ -29,13 +30,16 @@ const HMR_COMPOSE_BLOCK_HISTORY_LIMIT = 3;
 
 class TokenStore {
   #config: Tokenami.Config;
+  #compose: ComposeMatcher;
   #tokensByFile = new Map<string, FileTokens>();
 
   constructor(config: Tokenami.Config) {
+    this.#compose = new ComposeMatcher(config.composeFunctions);
     this.#config = config;
   }
 
   updateConfig(config: Tokenami.Config) {
+    this.#compose = new ComposeMatcher(config.composeFunctions);
     this.#config = config;
   }
 
@@ -44,7 +48,7 @@ class TokenStore {
   }
 
   updateFile(filePath: string, content: string, options?: { mode?: 'hmr' | 'build' }) {
-    const tokens = scanFileContent(filePath, content, this.#config.theme);
+    const tokens = scanFileContent(filePath, content, this.#config.theme, this.#compose);
     const fileTokens = this.#tokensByFile.get(filePath);
     const isHmr = options?.mode === 'hmr';
     const prevComposeBlocks = isHmr && fileTokens ? this.#mergePrevComposeBlocks(fileTokens) : [];
@@ -100,7 +104,8 @@ class TokenStore {
 function scanFileContent(
   file: string,
   content: string,
-  theme: Tokenami.Config['theme']
+  theme: Tokenami.Config['theme'],
+  compose: ComposeMatcher
 ): UsedTokens {
   const counts = new Map<string, number>();
   for (const key of utils.findTokens(content)) counts.set(key, (counts.get(key) ?? 0) + 1);
@@ -124,10 +129,11 @@ function scanFileContent(
       publishedUtilities,
       composeBlocks: blocks,
     };
-  } else if (content.includes('compose')) {
+  } else if (compose.mayContainCall(content)) {
     const scan = (source: string, kind?: ts.ScriptKind) =>
-      Object.assign(composeBlocks, findComposeBlocks(source, counts, kind));
-    if (!/\.[cm]?[jt]sx?$/i.test(file) && /^\s*(?:<|---)/.test(content)) scanMarkup(content, scan);
+      Object.assign(composeBlocks, findComposeBlocks(source, counts, compose, kind));
+    if (!/\.[cm]?[jt]sx?$/i.test(file) && /^\s*(?:<|---)/.test(content))
+      scanMarkup(content, compose, scan);
     else scan(content);
   }
   const utilities = tokens.properties.filter((key) => counts.get(key)! > 0);
@@ -138,7 +144,11 @@ function scanFileContent(
 // bindings as text. The token scan still finds the keys, but without the
 // compose call we cannot reproduce the component class or its default values.
 // Isolate just the code regions and let TypeScript parse the expressions.
-function scanMarkup(source: string, scan: (code: string, kind?: ts.ScriptKind) => void) {
+function scanMarkup(
+  source: string,
+  compose: ComposeMatcher,
+  scan: (code: string, kind?: ts.ScriptKind) => void
+) {
   const boundary = /<!--|<(script|style)(?=[\s/>])|(?<![=<>!])=\s*(["'])/gi;
   const opening = /^\s*---[ \t]*\r?\n/.exec(source);
   if (opening) {
@@ -155,7 +165,7 @@ function scanMarkup(source: string, scan: (code: string, kind?: ts.ScriptKind) =
   let start = boundary.lastIndex;
   function scanUntil(end: number) {
     const markup = source.slice(start, end);
-    if (markup.includes('compose')) scan(markup);
+    if (compose.mayContainCall(markup)) scan(markup);
   }
 
   let match: RegExpExecArray | null;
@@ -166,7 +176,7 @@ function scanMarkup(source: string, scan: (code: string, kind?: ts.ScriptKind) =
       if (end < 0) break;
       const value = source.slice(boundary.lastIndex, end);
       boundary.lastIndex = end + 1;
-      if (!value.includes('compose')) continue;
+      if (!compose.mayContainCall(value)) continue;
       scanUntil(match.index);
       const code = value
         .replace(/&(?:quot|#34|#x22);/g, '"')
@@ -229,6 +239,7 @@ async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<Use
 function findComposeBlocks(
   content: string,
   counts: Map<string, number>,
+  compose: ComposeMatcher,
   scriptKind = ts.ScriptKind.TSX
 ): ComposeBlocks {
   const sourceFile = ts.createSourceFile(
@@ -241,23 +252,13 @@ function findComposeBlocks(
   let result: ComposeBlocks = {};
 
   function visit(node: ts.Node) {
-    if (ts.isObjectLiteralExpression(node)) {
-      // Ignore TypeScript wrappers around a static component definition.
-      let arg: ts.Node = node;
-      while (
-        ts.isAsExpression(arg.parent) ||
-        ts.isParenthesizedExpression(arg.parent) ||
-        ts.isSatisfiesExpression(arg.parent)
-      )
-        arg = arg.parent;
-      if (isComposeCall(arg.parent) && arg.parent.arguments[0] === arg) {
-        // Only the base is extracted. Continue visiting variant objects below.
-        const styles = getComposeBlockStyles(node);
-        if (styles) {
-          // A key used only in extracted defaults needs no utility selector.
-          for (const key in styles) counts.set(key, (counts.get(key) ?? 0) - 1);
-          result[`.${Tokenami.generateClassName(styles)}`] = styles;
-        }
+    const definition = compose.getStyles(node);
+    if (definition) {
+      const styles = getComposeBlockStyles(definition);
+      if (styles) {
+        // A key used only in extracted defaults needs no utility selector.
+        for (const key in styles) counts.set(key, (counts.get(key) ?? 0) - 1);
+        result[`.${Tokenami.generateClassName(styles)}`] = styles;
       }
     }
 
@@ -266,17 +267,6 @@ function findComposeBlocks(
 
   visit(sourceFile);
   return result;
-}
-
-function isComposeCall(node: ts.Node): node is ts.CallExpression {
-  if (!ts.isCallExpression(node)) return false;
-  if (!ts.isPropertyAccessExpression(node.expression)) return false;
-
-  return (
-    ts.isIdentifier(node.expression.expression) &&
-    node.expression.expression.text === 'css' &&
-    node.expression.name.text === 'compose'
-  );
 }
 
 function getComposeBlockStyles(node: ts.ObjectLiteralExpression): ComposeBlock | undefined {

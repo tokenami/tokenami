@@ -45,6 +45,8 @@ interface Config<
 > {
   include: string[];
   exclude?: string[];
+  /** Additional regex patterns matching the full name of a css.compose alias. */
+  composeFunctions?: readonly string[];
   strict?: boolean;
   grid?: string;
   globalStyles?: Record<string, CSS.Properties>;

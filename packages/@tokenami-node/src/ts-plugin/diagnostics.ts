@@ -3,6 +3,7 @@ import * as TokenamiConfig from '@tokenami/config';
 import * as pathe from 'pathe';
 import { getPropertyName, getReferenceTheme } from './common';
 import * as tokenami from '../utils';
+import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
 import { Logger } from './logger';
 
@@ -23,6 +24,7 @@ type ConfigReferenceDiagnostic = {
 
 class TokenamiDiagnostics {
   #config: TokenamiConfig.Config;
+  #compose: ComposeMatcher;
   #configPath?: string;
   #configDiagnostics: ConfigReferenceDiagnostic[];
 
@@ -30,6 +32,13 @@ class TokenamiDiagnostics {
     this.#config = config;
     this.#configPath = context.configPath;
     this.#configDiagnostics = getConfigReferenceDiagnostics(config);
+    this.#compose = new ComposeMatcher(config.composeFunctions, (index, messageText) => {
+      this.#configDiagnostics.push({
+        path: ['composeFunctions', String(index)],
+        code: ERROR_CODES.INVALID_VALUE,
+        messageText,
+      });
+    });
     context.logger?.log('Setting up diagnostics');
   }
 
@@ -44,7 +53,7 @@ class TokenamiDiagnostics {
     const diagnostics: ts.Diagnostic[] = [];
 
     if (sourceFile) {
-      if (this.#configDiagnostics) {
+      if (this.#configDiagnostics.length) {
         const configDiagnostics = this.#validateConfig(sourceFile, this.#configDiagnostics);
         if (configDiagnostics) diagnostics.push(...configDiagnostics);
       }
@@ -67,12 +76,13 @@ class TokenamiDiagnostics {
     if (this.#configPath && !this.isConfigFile(sourceFile)) return;
 
     const config = getCreateConfigObject(sourceFile);
-    if (!config) return;
+    if (!config && !this.#configPath) return;
 
-    const initializers = getConfigInitializerMap(config);
+    const initializers = config && getConfigInitializerMap(config);
     const diagnostics = configDiagnostics.map((diagnostic) => {
       const pathKey = getConfigPathLabel(diagnostic.path);
-      const initializer = initializers.get(pathKey) ?? config;
+      const initializer =
+        initializers?.get(pathKey) ?? config ?? sourceFile.getFirstToken() ?? sourceFile;
 
       return {
         file: sourceFile,
@@ -91,17 +101,8 @@ class TokenamiDiagnostics {
     const isDiagnosticPrevented = this.#shouldSuppressDiagnosticForNode(node, sourceFile);
     if (isDiagnosticPrevented) return;
 
-    if (
-      ts.isCallExpression(node) &&
-      ts.isPropertyAccessExpression(node.expression) &&
-      ts.isIdentifier(node.expression.expression) &&
-      node.expression.expression.text === 'css' &&
-      node.expression.name.text === 'compose' &&
-      node.arguments[0] &&
-      ts.isObjectLiteralExpression(node.arguments[0])
-    ) {
-      return this.#validateComposeConfig(node.arguments[0], sourceFile);
-    }
+    const styles = this.#compose.getStyles(node);
+    if (styles) return this.#validateComposeConfig(styles, sourceFile);
 
     if (ts.isPropertyAssignment(node)) {
       const nodeProperty = ts.isStringLiteral(node.name) ? node.name.text : null;

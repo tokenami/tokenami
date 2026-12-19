@@ -42,6 +42,7 @@ function createPluginTestContext(code = '', relativePath = 'test.tsx', config = 
   const diagnostics = new TokenamiDiagnostics(config);
 
   return {
+    semanticDiagnostics: () => plugin.getSemanticDiagnostics(fileName),
     diagnostics(input: string) {
       const sourceFile = createSourceFile(input);
       return diagnostics.getSemanticDiagnostics(sourceFile);
@@ -241,6 +242,51 @@ describe('ts plugin', () => {
       const { start, length } = entry.replacementSpan!;
       return code.slice(0, start) + entry.insertText + code.slice(start + length);
     }
+
+    it('marks invalid compose patterns without disabling completions or valid aliases', () => {
+      const source = `
+        createConfig({
+          composeFunctions: ['ui.[a-z', 'styled', '('],
+          theme: { color: { keyword: 'pur' } },
+        });
+        styled({ '--color': dynamic });
+      `;
+      const plugin = createPluginTestContext(source, configPath, {
+        ...config,
+        composeFunctions: ['ui.[a-z', 'styled', '('],
+      });
+
+      expect(plugin.semanticDiagnostics()).toMatchObject([
+        {
+          start: source.indexOf("'ui.[a-z'"),
+          length: "'ui.[a-z'".length,
+          messageText: expect.stringContaining('Invalid composeFunctions[0]'),
+        },
+        {
+          start: source.indexOf("'('"),
+          length: "'('".length,
+          messageText: expect.stringContaining('Invalid composeFunctions[2]'),
+        },
+        { start: source.indexOf('dynamic'), code: 2790 },
+      ]);
+      expect(plugin.completionsAfter("keyword: 'pur")).toContainEqual(
+        expect.objectContaining({ name: 'var(--color_purple11)' })
+      );
+    });
+
+    it('reports an invalid pattern even when the config omits createConfig', () => {
+      const plugin = createPluginTestContext(
+        "module.exports = () => ({ composeFunctions: ['['] })",
+        configPath,
+        {
+          ...config,
+          composeFunctions: ['['],
+        }
+      );
+      expect(plugin.semanticDiagnostics()).toMatchObject([
+        { messageText: expect.stringContaining('Invalid composeFunctions[0]') },
+      ]);
+    });
 
     it('replaces a bare fragment or a partially written variable without duplicating quotes or parentheses', () => {
       const value = 'var(--color_purple11)';
@@ -946,6 +992,24 @@ describe('ts plugin', () => {
     });
 
     describe('css.compose validation', () => {
+      it('checks configured compose functions and ignores unrelated calls', () => {
+        const diagnostics = getDiagnosticsWithConfig(
+          `
+            tokenami.compose({ '--color': dynamic })
+            styled({ ...styles } as const)
+            css.compose({ '--padding': dynamic })
+            other.styled({ '--color': dynamic })
+            ui.button({ '--color': 'red' })
+          `,
+          { ...testConfig, composeFunctions: ['tokenami\\.compose', 'styled', 'ui\\.button'] }
+        );
+        expect(diagnostics.map((d) => d.file?.text.slice(d.start!, d.start! + d.length!))).toEqual([
+          'dynamic',
+          '...styles',
+          'dynamic',
+        ]);
+      });
+
       it('errors on spread assignments in compose', () => {
         const diagnostics = ctx.diagnostics(`
           const base = { '--color': 'red' };

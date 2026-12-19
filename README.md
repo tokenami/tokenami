@@ -47,6 +47,7 @@
   - [Property aliases](#user-content-property-aliases)
   - [Theming properties](#user-content-theming-properties)
   - [Custom properties](#user-content-custom-properties)
+  - [Custom compose functions](#user-content-custom-compose-functions)
 - [TypeScript integration](#user-content-typescript-integration)
   - [Utility types](#user-content-utility-types)
   - [CI setup](#user-content-ci-setup)
@@ -813,6 +814,17 @@ Override a gradient color at a particular callsite:
 
 ```tsx
 <Banner style={{ '--gradient-from': 'var(--color_secondary)' }} />
+```
+
+### Custom compose functions
+
+If you alias `css.compose`, register the alias in `composeFunctions` so Tokenami can extract its styles. Each regex matches the full function name.
+
+```ts
+export default () => createConfig({
+  // ...
+  composeFunctions: ['styled', 'tokenami\\.compose'],
+});
 ```
 
 ## TypeScript integration
