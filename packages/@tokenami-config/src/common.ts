@@ -162,10 +162,18 @@ function getTokenPropertyName(property: TokenProperty) {
 
 // Only the outer braces delimit the selector. Attribute values can contain braces too.
 function splitPropertyName(name: string) {
-  const parts = name.match(/^(?:([^_{]+)_)?(\{.*\})_(.*)$/);
-  if (!parts) return name.split('_');
-  const [, responsive, selector, alias] = parts;
-  return responsive ? [responsive, selector!, alias!] : [selector!, alias!];
+  const start = name.indexOf('{');
+  if (start === -1) return name.split('_');
+  const end = name.lastIndexOf('}_');
+  if (end <= start) return name.split('_');
+
+  const selector = name.slice(start, end + 1);
+  const alias = name.slice(end + 2);
+  if (start === 0) return [selector, alias];
+  if (start > 1 && name.indexOf('_') === start - 1) {
+    return [name.slice(0, start - 1), selector, alias];
+  }
+  return name.split('_');
 }
 
 // Check the shape of a property without parsing or consulting the user's config.

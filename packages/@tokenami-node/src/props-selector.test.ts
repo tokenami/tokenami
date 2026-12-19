@@ -7,6 +7,7 @@ import {
   parseProperty,
   propertyClass,
   resetClass,
+  splitPropertyName,
   stringifyProperty,
   type Config,
 } from '@tokenami/config';
@@ -717,6 +718,14 @@ it.each([
   expect(sheet).toContain('.' + propertyClass(encoded));
   expect(sheet).toContain('var(' + encoded + ',');
   expect(sheet).toContain(selector);
+});
+
+it('splits at the outer selector boundary even with repeated delimiters in an attribute', () => {
+  const selector = '{&[data-label="' + '}_a'.repeat(10000) + '"]}';
+  expect(splitPropertyName(selector + '_color')).toEqual([selector, 'color']);
+  expect(splitPropertyName('md_' + selector + '_')).toEqual(['md', selector, '']);
+  expect(splitPropertyName('md_{&:hover')).toEqual(['md', '{&:hover']);
+  expect(splitPropertyName('md_hover_color')).toEqual(['md', 'hover', 'color']);
 });
 
 it('leaves similarly named selectors alone', () => {
