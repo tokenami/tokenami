@@ -1,5 +1,8 @@
 import designSystemConfig from '@tokenami/ds';
 import { createConfig } from '@tokenami/css';
+import { aliases } from './aliases';
+
+export { aliases };
 
 export default createConfig({
   ...designSystemConfig,
@@ -44,10 +47,7 @@ export default createConfig({
     'group-hover': ['@media (hover: hover) and (pointer: fine)', '.group:hover &'],
     'webkit-scrollbar': ['&::-webkit-scrollbar'],
   },
-  aliases: {
-    ...designSystemConfig.aliases,
-    'scrollbar-width': ['-ms-overflow-style'],
-  },
+  aliases,
   properties: {
     ...designSystemConfig.properties,
     '-ms-overflow-style': [],

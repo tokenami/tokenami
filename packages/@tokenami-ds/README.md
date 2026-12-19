@@ -22,7 +22,16 @@ export default createConfig({
 });
 ```
 
-The design system includes custom aliases for common properties, such as `--p` for `padding` and `--px` for `padding-left` and `padding-right`. Please follow the [aliases guide](https://github.com/tokenami/tokenami?tab=readme-ov-file#aliases) on [configuring the `css` utility](https://github.com/tokenami/tokenami?tab=readme-ov-file#configure-utility) to ensure the aliases merge correctly across component boundaries.
+Import the aliases separately to use shortcuts like `--p` and `--px` without bundling the theme in your app.
+
+```ts
+import { aliases } from '@tokenami/ds';
+import { createCss } from '@tokenami/css';
+
+export const css = createCss({ aliases });
+```
+
+If you add your own aliases, share the merged map between `createConfig` and `createCss` as in the [Next.js example](../../examples/nextjs/.tokenami/aliases.ts).
 
 ## Theme selector
 

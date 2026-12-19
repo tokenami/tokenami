@@ -669,7 +669,7 @@ function PreviewButton(props) {
 Tokenami wraps selector conditions in `:where()` so **selector complexity does not increase specificity**.
 When multiple selectors set the same property, the one defined later in your config wins.
 
-For example, the [official design system](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-ds/src/index.ts) uses a `hover` selector that only applies with fine pointers and skips disabled elements:
+For example, the [official design system](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-ds/src/config.ts) uses a `hover` selector that only applies with fine pointers and skips disabled elements:
 
 ```ts
 hover: ['@media (hover: hover) and (pointer: fine)', '&:not(:disabled):hover'],
