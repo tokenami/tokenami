@@ -61,7 +61,7 @@ function run() {
   cli
     .command('check')
     .option('-c, --config [path]', 'Path to a custom config file')
-    .action((_, flags) => {
+    .action((flags) => {
       const projectConfig = getProjectConfig(cwd);
 
       if (!projectConfig) {
@@ -84,7 +84,7 @@ function run() {
         options: parsedConfig.options,
       });
 
-      const configPath = utils.getConfigPath(cwd, flags?.config, projectConfig.type);
+      const configPath = utils.getConfigPath(cwd, flags.config, projectConfig.type);
       const config: Writeable<Tokenami.Config> = utils.getConfigAtPath(configPath);
       const plugin = new TokenamiDiagnostics(config, { configPath });
       const formatHost: ts.FormatDiagnosticsHost = {
@@ -96,7 +96,7 @@ function run() {
         const diagnostics = plugin.getSemanticDiagnostics(sourceFile);
         if (diagnostics.length > 0) {
           console.log(ts.formatDiagnosticsWithColorAndContext(diagnostics, formatHost));
-          process.exit(1);
+          process.exitCode = 1;
         }
       };
 
@@ -111,8 +111,6 @@ function run() {
         if (pathe.normalize(sourceFile.fileName) === pathe.normalize(configPath)) continue;
         reportDiagnostics(sourceFile);
       }
-
-      process.exit(0);
     });
 
   cli
