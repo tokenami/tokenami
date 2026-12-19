@@ -605,10 +605,6 @@ const measurement = css.compose({
 
 const editorSource = css.compose({
   '--padding': 'var(--space_demo-code-inset)',
-  '--background': 'var(--gradient_none)',
-  '--border': 'var(--border_none)',
-  '--border-radius': 'var(--radius_square)',
-  '--min-height': '0',
   '--desktop_padding': 'var(--space_demo-code-inset-desktop)',
   '--tablet_padding': 'var(--space_demo-alias-code-inset-stack)',
   '--small-phone_padding-inline': 'var(--space_demo-compact-inset)',
@@ -690,7 +686,7 @@ function Gradient() {
         file="progress"
         config={
           <Code.Root className={editorSourceCn} style={editorSourceSx}>
-            <ConfigCode hasTheme>
+            <ConfigCode>
               <Code.Token kind="property">customProperties</Code.Token>
               {': {\n'}
               {stops.map((k) => (
@@ -1031,7 +1027,7 @@ function FluidConfig() {
 
   return (
     <Code.Root className={editorSourceCn} style={editorSourceSx}>
-      <ConfigCode hasTheme>
+      <ConfigCode>
         <Code.Token kind="property">{'customProperties'}</Code.Token>
         {': {\n    '}
         <Code.Token kind="key">{"'fluid-text-size-min'"}</Code.Token>

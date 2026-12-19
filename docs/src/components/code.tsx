@@ -84,6 +84,7 @@ export function Token({ kind, ...props }: SpanProps & { kind: TokenKind }) {
 const syntaxToken = css.compose({
   variants: {
     kind: {
+      comment: { '--color': 'var(--color_muted)' },
       keyword: { '--color': 'var(--color_keyword)' },
       string: { '--color': 'var(--color_string)' },
       property: { '--color': 'var(--color_prop)' },

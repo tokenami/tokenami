@@ -331,13 +331,8 @@ const codePanel = css.compose({ '--position': 'relative', '--background': 'var(-
 const buttonSource = css.compose({
   '--padding-block': 5,
   '--padding-inline': 6.5,
-  '--background': 'var(--color_clear)',
-  '--border': 'var(--border_none)',
-  '--border-radius': 'var(--radius_square)',
-  '--min-height': '0',
   '--text-wrap': 'nowrap',
   '--overflow-x': 'auto',
-  '--tablet_min-height': 'auto',
   '--tablet_padding-block': 4,
   '--tablet_padding-inline': 4,
   variants: {

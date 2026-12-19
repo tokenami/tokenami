@@ -116,7 +116,7 @@ export function Editor() {
 
 const editor = css.compose({
   '--border-right': 'var(--border_panel)',
-  '--background': 'var(--color_panel)',
+  '--background': 'var(--color_code)',
   '--tablet_border': 'var(--border_none)',
   '--tablet_border-bottom': 'var(--border_demo-divider)',
 })
@@ -159,7 +159,6 @@ const fileIcon = css.compose({
 
 const sourcePane = css.compose({
   '--padding': 'var(--space_demo-keyboard-body-inset)',
-  '--background': 'var(--color_panel)',
   '--compact_padding-block': 6.25,
   '--compact_padding-inline': 4,
   '--tablet_padding-block': 5.5,
@@ -170,12 +169,6 @@ const sourcePane = css.compose({
 
 const selectorSource = css.compose({
   variants: { example: { true: { '--min-height': '6.8em' } } },
-  '--padding-block': 0,
-  '--padding-inline': 0,
-  '--background': 'var(--gradient_none)',
-  '--border': 'var(--border_none)',
-  '--border-radius': 'var(--radius_lg)',
-  '--min-height': '0',
   '--tablet_padding-block': 3.5,
   '--tablet_padding-inline': 3.5,
   '--tablet_min-height': 'auto',

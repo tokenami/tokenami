@@ -43,54 +43,6 @@ export function Compilation() {
             <dt className={sourceCn} style={sourceSx}>
               <Code.Root>
                 <Code.Token kind="keyword">const</Code.Token>{' '}
-                <Code.Token kind="variable">button</Code.Token>
-                {' = '}
-                <Code.Token kind="call">css.compose</Code.Token>
-                {'({\n  '}
-                <Code.Token kind="key">'--display'</Code.Token>
-                {': '}
-                <Code.Token kind="string" {...value}>
-                  'inline-flex'
-                </Code.Token>
-                {',\n  '}
-                <Code.Token kind="key">'--align-items'</Code.Token>
-                {': '}
-                <Code.Token kind="string" {...value}>
-                  'center'
-                </Code.Token>
-                {',\n  '}
-                <Code.Token kind="key">'--padding'</Code.Token>
-                {': '}
-                <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
-                  4
-                </Code.Token>
-                {',\n  '}
-                <Code.Token kind="key">'--hover_background'</Code.Token>
-                {': '}
-                <Code.Token kind="string" {...value}>
-                  'var(--color_coral)'
-                </Code.Token>
-                {',\n})'}
-              </Code.Root>
-            </dt>
-            <dd className={resultCn} style={resultSx}>
-              <h3 className={labelCn} style={labelSx}>
-                Component classes that keep your{' '}
-                <em className={emphasisCn} style={emphasisSx}>
-                  markup
-                </em>{' '}
-                lean
-              </h3>
-              <p className={descriptionCn} style={descriptionSx}>
-                Use <Code.Inline>css.compose()</Code.Inline> for component styles. Every instance of
-                that component shares the same CSS class.
-              </p>
-            </dd>
-          </div>
-          <div className={rowCn} style={rowSx}>
-            <dt className={sourceCn} style={sourceSx}>
-              <Code.Root>
-                <Code.Token kind="keyword">const</Code.Token>{' '}
                 <Code.Token kind="variable">tight</Code.Token>
                 {' = '}
                 <Code.Token kind="call">css</Code.Token>
@@ -138,6 +90,54 @@ export function Compilation() {
               </p>
             </dd>
           </div>
+          <div className={rowCn} style={rowSx}>
+            <dt className={sourceCn} style={sourceSx}>
+              <Code.Root>
+                <Code.Token kind="keyword">const</Code.Token>{' '}
+                <Code.Token kind="variable">button</Code.Token>
+                {' = '}
+                <Code.Token kind="call">css.compose</Code.Token>
+                {'({\n  '}
+                <Code.Token kind="key">'--display'</Code.Token>
+                {': '}
+                <Code.Token kind="string" {...value}>
+                  'inline-flex'
+                </Code.Token>
+                {',\n  '}
+                <Code.Token kind="key">'--align-items'</Code.Token>
+                {': '}
+                <Code.Token kind="string" {...value}>
+                  'center'
+                </Code.Token>
+                {',\n  '}
+                <Code.Token kind="key">'--padding'</Code.Token>
+                {': '}
+                <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
+                  4
+                </Code.Token>
+                {',\n  '}
+                <Code.Token kind="key">'--hover_background'</Code.Token>
+                {': '}
+                <Code.Token kind="string" {...value}>
+                  'var(--color_coral)'
+                </Code.Token>
+                {',\n})'}
+              </Code.Root>
+            </dt>
+            <dd className={resultCn} style={resultSx}>
+              <h3 className={labelCn} style={labelSx}>
+                Component classes that keep your{' '}
+                <em className={emphasisCn} style={emphasisSx}>
+                  markup
+                </em>{' '}
+                lean
+              </h3>
+              <p className={descriptionCn} style={descriptionSx}>
+                Use <Code.Inline>css.compose()</Code.Inline> for component styles. Every instance of
+                that component shares the same CSS class.
+              </p>
+            </dd>
+          </div>
         </dl>
       </Panel>
     </Demo.Root>
@@ -155,7 +155,6 @@ const columns = css.compose({
 const heading = css.compose({
   '--padding-block': 4.5,
   '--padding-inline': 7,
-  '--tablet_padding-inline': 4,
 })
 
 const rows = css.compose({ '--display': 'grid', '--grid-auto-rows': '1fr', '--margin': '0' })
