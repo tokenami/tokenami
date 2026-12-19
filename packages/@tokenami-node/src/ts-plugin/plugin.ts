@@ -348,6 +348,8 @@ class TokenamiPlugin {
 
 function updateEnvFile(configPath: string) {
   const envFilePath = tokenami.getTypeDefsPath(configPath);
+  if (!ts.sys.fileExists(envFilePath)) return;
+
   const envFileContent = ts.sys.readFile(envFilePath, 'utf-8');
 
   if (!envFileContent) throw new Error('Cannot read tokenami.env.d.ts file');
