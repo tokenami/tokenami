@@ -346,8 +346,13 @@ function stringifyProperty<T extends string>(property: T) {
   return property
     .replace(/\\/g, '')
     .replace(
-      /^(--(?:[\w-]+_)?)_a((?:[a-zA-Z0-9]|-[\da-f]{4})+)(?=_)/,
-      (_, prefix, selector: string) => prefix + '{' + decodeSelector(selector) + '}'
+      /^(--(?:[a-zA-Z0-9][a-zA-Z0-9-]*_)?)_a((?:[a-zA-Z0-9]|-[\da-f]{4})+)(?=_[\w-]+$)/,
+      (match, prefix, encoded: string) => {
+        const selector = decodeSelector(encoded);
+        return selector.includes('&') || selector.startsWith('@')
+          ? prefix + '{' + selector + '}'
+          : match;
+      }
     ) as T;
 }
 

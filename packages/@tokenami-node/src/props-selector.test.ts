@@ -690,6 +690,8 @@ it('keeps condition hashes separate from base IDs and other conditions', () => {
 it.each([
   '--{&:hover}_color',
   '--md_{&_em}_color',
+  '--2xl-wide_{.parent_&}_color',
+  '--{@media_(hover:hover)}_color',
   '--{&[data-label="a;b"]:hover}_color',
   '--{&.foo\\:bar}_color',
   '--{&[data-id="a-b"]:has(>span.🌸)}_color',
@@ -728,8 +730,19 @@ it('splits at the outer selector boundary even with repeated delimiters in an at
   expect(splitPropertyName('md_hover_color')).toEqual(['md', 'hover', 'color']);
 });
 
-it('leaves similarly named selectors alone', () => {
-  expect(stringifyProperty('--md_a-0026_color')).toBe('--md_a-0026_color');
+it.each([
+  '---my__app_x',
+  '---my__a-0026_color',
+  '--md_a-0026_color',
+  '--md__app_x',
+  '--_apple_color',
+  '--foo_bar__a-0026_color',
+  '--_a-0026-zzzz_color',
+])('leaves %s intact when scanning source', (key) => {
+  const source = new TokenStore(config);
+  source.updateFile('app.tsx', `css({ '${key}': 'red' })`);
+  expect(source.getTokens().properties).toContain(key);
+  expect(stringifyProperty(key)).toBe(key);
 });
 
 it.each([true, false])('reimports encoded arbitrary conditions (minify=%s)', (minify) => {
