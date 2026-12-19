@@ -548,7 +548,9 @@ export default createConfig({
 });
 ```
 
-Projects that consume a Tokenami design system do not need to be using Tokenami themselves though. If they're not using Tokenami, they can reference their stylesheet _after_ the design system stylesheet and their styles will override accordingly.
+Import only the app’s generated stylesheet. Tokenami scans the design system CSS in `include` and builds one set of cascade layers for both. Loading two independently generated Tokenami stylesheets can cause their layers to clash.
+
+If the app doesn’t use Tokenami, load the design system stylesheet first, then the app’s CSS.
 
 ### Global styles
 

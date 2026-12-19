@@ -118,7 +118,12 @@ function createSheet(params: CreateSheetParams): string {
           // Resetting there cuts off the parent's value. Omitting the reset
           // also styles the next span down. Check the key on the source only,
           // inside :where() so collisions never change selector priority.
-          target += `:where([style*=${JSON.stringify(key + ':')}])`;
+          // WebKit can serialize CSSOM names without the escapes used in
+          // server markup. Stop at the colon so value whitespace is irrelevant.
+          const literal = key.replaceAll('\\', '');
+          const names = literal === key ? [key] : [key, literal];
+          const guards = names.map((name) => `[style*=${JSON.stringify(name + ':')}]`);
+          target += `:where(${guards.join(',')})`;
         } else {
           resets.push(`${key}: initial;`);
         }

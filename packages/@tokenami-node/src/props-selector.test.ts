@@ -1,7 +1,14 @@
 import { supportedProperties } from './supports';
 import { generate } from './generate';
 import { expect, it } from 'vitest';
-import { generateClassName, hash, propertyClass, resetClass, type Config } from '@tokenami/config';
+import {
+  generateClassName,
+  hash,
+  parseProperty,
+  propertyClass,
+  resetClass,
+  type Config,
+} from '@tokenami/config';
 import { TokenStore } from './core';
 import { createSheet } from './sheet';
 
@@ -233,6 +240,26 @@ it.each([true, false])(
     expect(sheet).toContain('--display: block;');
   }
 );
+
+it('orders published shorthands and app longhands in separate layers of the app sheet', () => {
+  const library = new TokenStore(config);
+  library.updateFile('library.ts', "css.compose({ '--padding': '12px' })");
+  const published = generate({
+    config,
+    tokens: library.getTokens(),
+    output: 'library.css',
+    minify: true,
+  });
+  const app = new TokenStore(config);
+  app.updateFile('library.css', published);
+  app.updateFile('app.ts', "css({ '--padding-top': 'initial' })");
+
+  const sheet = createSheet({ config, tokens: app.getTokens() });
+  const layers = sheet.split(/@layer l\d+ \{/);
+  expect(layers[1]).toContain('padding: var(--padding, revert-layer)');
+  expect(layers[2]).toContain('padding-top: var(--padding-top, revert-layer)');
+  expect(sheet).toContain('--padding: 12px;');
+});
 
 it('recovers utilities from a stylesheet without a component layer', () => {
   const store = new TokenStore(config);
@@ -538,6 +565,19 @@ it.each([
     expect(sheet.includes(`${a}: initial;`)).toBe(!descendant);
     expect(sheet).toContain(`${b}: initial;`);
     expect(sheet).not.toContain(`[style*="${b}:"]`);
+  }
+});
+
+it('matches both escaped and literal names for colliding arbitrary child selectors', () => {
+  // The hash reads the low byte of each character, so these keys share an ID.
+  const a = '--{&>span.ā}_color';
+  const b = '--{&>span.ȁ}_color';
+  const id = propertyClass(a);
+  expect(propertyClass(b)).toBe(id);
+  const sheet = compile(`css({ '${a}': 'red', '${b}': 'blue' })`);
+  for (const key of [a, b]) {
+    const escaped = JSON.stringify(parseProperty(key) + ':');
+    expect(sheet).toContain(`.${id}:where([style*=${escaped}],[style*="${key}:"])`);
   }
 });
 
