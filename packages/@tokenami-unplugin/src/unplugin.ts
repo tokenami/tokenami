@@ -1,6 +1,7 @@
 import type * as Tokenami from '@tokenami/config';
 import { findUsedTokens, generateSheet, TokenStore, type UsedTokens, utils } from '@tokenami/node';
 import * as fs from 'node:fs';
+import { isDeepStrictEqual } from 'node:util';
 import * as pathe from 'pathe';
 import { createUnplugin } from 'unplugin';
 import { createFilter, normalizePath, type ResolveFn, type ViteDevServer } from 'vite';
@@ -31,7 +32,7 @@ interface TokenamiUnpluginOptions {
 }
 
 const tokenami = /* #__PURE__ */ createUnplugin<TokenamiUnpluginOptions | undefined, false>(
-  (opts = {}) => {
+  (opts = {}, meta) => {
     const cwd = pathe.resolve(opts.cwd ?? process.cwd());
     const output = opts.output ?? 'tokenami.css';
     const outputPath = pathe.resolve(cwd, output);
@@ -132,10 +133,18 @@ const tokenami = /* #__PURE__ */ createUnplugin<TokenamiUnpluginOptions | undefi
 
       transform(code, id) {
         const file = getFileFromId(id);
-        if (!file || !shouldScanFile(file)) return null;
+        if (!file) return null;
+        if (shouldScanFile(file)) updateFile(file, code);
+        if (meta.framework !== 'vite' || command !== 'serve' || id !== configPath) return null;
 
-        updateFile(file, code);
-        return null;
+        // A replacement app config may intentionally drop aliases. Clear the previous
+        // map before its importers call createCss again, even across an HMR boundary.
+        return `${code}
+import { createCss as __tokenamiCreateCss } from '@tokenami/css';
+if (import.meta.hot) {
+  if (import.meta.hot.data.tokenamiLoaded) __tokenamiCreateCss({ aliases: undefined });
+  import.meta.hot.data.tokenamiLoaded = true;
+}`;
       },
 
       async watchChange(id, change) {
@@ -153,6 +162,7 @@ const tokenami = /* #__PURE__ */ createUnplugin<TokenamiUnpluginOptions | undefi
 
         async handleHotUpdate(ctx) {
           if (ctx.file === configPath) {
+            const previousAliases = config.aliases;
             config = utils.getConfigAtPath(configPath, { cache: false });
             store.updateConfig(config);
             sourceFilter = createSourceFilter(cwd, config);
@@ -163,6 +173,9 @@ const tokenami = /* #__PURE__ */ createUnplugin<TokenamiUnpluginOptions | undefi
             }
 
             const modules = await invalidateStylesheetModules(ctx.server);
+            if (!isDeepStrictEqual(previousAliases, config.aliases) && ctx.modules.length) {
+              return [...ctx.modules, ...modules];
+            }
             if (modules.length) return modules;
 
             ctx.server.ws.send({ type: 'full-reload' });

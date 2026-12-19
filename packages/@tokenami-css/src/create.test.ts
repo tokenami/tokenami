@@ -1,4 +1,4 @@
-import { describe, beforeEach, it, expect } from 'vitest';
+import { describe, afterEach, beforeEach, it, expect } from 'vitest';
 import { createCss } from './css';
 import { hasStyles, hasSomeStyles } from './test-utils';
 
@@ -18,6 +18,10 @@ interface TestContext {
 }
 
 describe('css returned from createCss', () => {
+  afterEach(() => {
+    createCss({ aliases: undefined });
+  });
+
   it('uses each expanded property multiplier for mixed aliases and variants', () => {
     const css = createCss({ aliases: { mixed: ['padding', 'z-index'] } });
     expect(css({ '--hover_mixed': 4 } as any).style).toEqual({

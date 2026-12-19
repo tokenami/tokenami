@@ -3,6 +3,7 @@ import type { Aliases } from '@tokenami/config';
 import { createCss, css } from './css';
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   createCss({ aliases: undefined }, { escapeSpecialChars: true });
 });
 
@@ -35,11 +36,63 @@ it('uses the final app map across copies, including the default export and previ
     '--padding-left',
     'calc(5 * var(--padding-left__calc, 1))'
   );
-  app.createCss({ aliases: {} });
+  app.createCss({ aliases: undefined });
   expect(library(input).style).toEqual({
     '--pad': 'calc(2 * var(--pad__calc, 1))',
     '--tone': 'red',
   });
+});
+
+it.each(['app first', 'library first'])(
+  'keeps the composed aliases across copies (%s)',
+  async (order) => {
+    vi.resetModules();
+    const library = await vi.importActual<typeof import('./css')>('./css');
+    const appConfig = {
+      aliases: { px: ['padding-left', 'padding-right'], ink: ['color'] },
+    } satisfies { aliases: Aliases };
+    const libraryConfig = { aliases: { px: ['padding-left'] } } satisfies {
+      aliases: Aliases;
+    };
+    const input = { '--px': '4px', '--ink': 'red' } as {};
+    const first = order === 'app first' ? createCss(appConfig) : library.createCss(libraryConfig);
+    const warm = first(input);
+    const second = order === 'app first' ? library.createCss(libraryConfig) : createCss(appConfig);
+    const expected = { '--padding-left': '4px', '--padding-right': '4px', '--color': 'red' };
+    expect(first(input).style).toEqual(expected);
+    expect(second(input).style).toEqual(expected);
+    if (order === 'app first') expect(first(input)).toBe(warm);
+    expect(library.createCss({ aliases: {} })(input).style).toEqual(expected);
+  }
+);
+
+it('keeps app-only aliases when a library lists targets in a different order', () => {
+  const app = createCss({ aliases: { px: ['padding-left', 'padding-right'], ink: ['color'] } });
+  createCss({ aliases: { px: ['padding-right', 'padding-left'] } });
+  expect(app({ '--ink': 'red' } as {}).style).toEqual({ '--color': 'red' });
+});
+
+const incompatibleAliases: Aliases[] = [
+  { tone: ['color'] },
+  { px: ['padding-left'], tone: ['color'] },
+  { px: ['padding-left'], tone: ['color'], py: ['padding-top'] },
+];
+it.each(incompatibleAliases)(
+  'rejects incompatible alias names in development without replacing the active map (%j)',
+  (aliases) => {
+    const app = createCss({ aliases: { px: ['padding-left'], ink: ['color'] } });
+    expect(() => createCss({ aliases })).toThrow(
+      /Include both "(px|ink)" and "tone" in your aliases\./
+    );
+    expect(app({ '--ink': 'red' } as {}).style).toEqual({ '--color': 'red' });
+  }
+);
+
+it('keeps last-call behaviour for incompatible aliases in production', () => {
+  vi.stubGlobal('__DEV__', false);
+  const app = createCss({ aliases: { px: ['padding-left'], ink: ['color'] } });
+  createCss({ aliases: { tone: ['color'] } });
+  expect(app({ '--tone': 'red' } as {}).style).toEqual({ '--color': 'red' });
 });
 
 it('updates warm variant, include, shorthand and override results, including retained functions', () => {
@@ -112,8 +165,14 @@ it('rejects unregistered function includes at definition time in development', (
   const base = css.compose({ '--display': 'block' });
   const wrapped = () => base();
   expect(() => css.compose({ includes: [wrapped] })).toThrow(
-    /direct css\.compose.*compatible @tokenami\/css/
+    'Pass the result of css.compose directly to includes.'
   );
+});
+
+it('skips the function include check in production', () => {
+  vi.stubGlobal('__DEV__', false);
+  const base = css.compose({ '--display': 'block' });
+  expect(() => css.compose({ includes: [() => base()] })).not.toThrow();
 });
 
 it('resolves utility includes with the app config across copies, even before first use', async () => {

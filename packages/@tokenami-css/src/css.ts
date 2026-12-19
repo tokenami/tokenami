@@ -1,6 +1,8 @@
 import type { TokenamiProperties } from 'tokenami';
 import * as Tokenami from '@tokenami/config';
 
+declare const __DEV__: boolean;
+
 // Apps and design systems can load separate builds. Keep the shared Runtime
 // and Entry field names unmangled and bump this key if their shapes diverge.
 const runtimeKey = Symbol.for('@tokenami/css.v5');
@@ -169,12 +171,32 @@ const runtime: Runtime = ((globalThis as any)[runtimeKey] ??= {
 });
 const { cache, components } = runtime;
 
+// A lazy library can supply a subset of the aliases the app already composed.
+function resolveAliases(incoming: Tokenami.Aliases | undefined) {
+  const current = runtime.aliases;
+  if (!current || !incoming || incoming === current) return incoming;
+  const keys = Object.keys(incoming);
+  const names = Object.keys(current);
+  if (keys.length < names.length && keys.every((key) => Object.hasOwn(current, key))) {
+    return current;
+  }
+
+  if (__DEV__) {
+    const missing = names.find((key) => !Object.hasOwn(incoming, key));
+    if (missing !== undefined) {
+      const added = keys.find((key) => !Object.hasOwn(current, key));
+      throw new Error(`Include both "${missing}" and "${added}" in your aliases.`);
+    }
+  }
+  return incoming;
+}
+
 export function createCss<K extends ClassProp = 'className'>(
   config: Pick<Tokenami.Config, 'aliases'> | null,
   options?: Options<K>
 ) {
   const classProp = options?.classProp ?? 'className';
-  const aliases = config && 'aliases' in config ? config.aliases : runtime.aliases;
+  const aliases = config && 'aliases' in config ? resolveAliases(config.aliases) : runtime.aliases;
   const escape = options?.escapeSpecialChars ?? runtime.escapeSpecialChars;
   if (aliases !== runtime.aliases || escape !== runtime.escapeSpecialChars) {
     runtime.aliases = aliases;
@@ -323,17 +345,9 @@ export function createCss<K extends ClassProp = 'className'>(
 
   function compose<T>(input: Input<T>): Composition<T, K> {
     const { variants, includes = [], ...defaults } = input;
-    // Keep the browser guard separate so bundlers can drop the entire check in production.
-    if (typeof process !== 'undefined') {
-      // Wrappers omit the extracted defaults needed for overrides.
-      if (
-        process.env.NODE_ENV !== 'production' &&
-        includes.some((item) => typeof item === 'function' && !components.has(item))
-      ) {
-        throw new TypeError(
-          'Use a direct css.compose result from a compatible @tokenami/css version in includes.'
-        );
-      }
+    // Wrappers omit the extracted defaults needed for overrides.
+    if (__DEV__ && includes.some((item) => typeof item === 'function' && !components.has(item))) {
+      throw new TypeError('Pass the result of css.compose directly to includes.');
     }
     const hasVariants = Object.keys(variants ?? {}).length;
     // Match the CLI once per definition. The resolver uses the defaults to

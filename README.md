@@ -542,12 +542,18 @@ Follow [the `@tokenami/ds` docs](https://github.com/tokenami/tokenami/blob/main/
 
 Export your config function as the default export and your aliases as a named export. Publish them alongside your generated stylesheet. If the consuming project also uses Tokenami, they should include your design system in their config:
 
-```tsx
-import dsConfig from '@acme/design-system';
-import { createConfig } from '@tokenami/css';
+```ts
+import dsConfig, { aliases as dsAliases } from '@acme/design-system';
+import { createConfig, type Aliases } from '@tokenami/css';
+
+export const aliases = {
+  ...dsAliases,
+  gutter: ['column-gap'],
+} satisfies Aliases;
 
 export default () => createConfig({
   ...dsConfig(),
+  aliases,
   include: ['./app/**/*.{ts,tsx}', 'node_modules/@acme/design-system/tokenami.css'],
 });
 ```
