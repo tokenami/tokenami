@@ -329,20 +329,16 @@ function parseProperty<T extends TokenProperty>(str: T) {
  * stringifyProperty
  * -----------------------------------------------------------------------------------------------*/
 
+// Published variable names use --[variant_]_a<encoded selector>_<property>.
+const ENCODED_SELECTOR =
+  /^(--(?:[a-zA-Z0-9][a-zA-Z0-9-]*_)?)_a((?:[a-zA-Z0-9]|-[\da-f]{4})+)(?=_[\w-]+$)/;
+
 function stringifyProperty<T extends string>(property: T) {
   if (hasArbitrarySelector(property)) return property;
-  // Published stylesheets carry the selector in the variable name.
-  return property
-    .replace(/\\/g, '')
-    .replace(
-      /^(--(?:[a-zA-Z0-9][a-zA-Z0-9-]*_)?)_a((?:[a-zA-Z0-9]|-[\da-f]{4})+)(?=_[\w-]+$)/,
-      (match, prefix, encoded: string) => {
-        const selector = decodeSelector(encoded);
-        return selector.includes('&') || selector.startsWith('@')
-          ? prefix + '{' + selector + '}'
-          : match;
-      }
-    ) as T;
+  return property.replace(/\\/g, '').replace(ENCODED_SELECTOR, (match, prefix, encoded: string) => {
+    const selector = decodeSelector(encoded);
+    return selector.includes('&') || selector.startsWith('@') ? `${prefix}{${selector}}` : match;
+  }) as T;
 }
 
 /* -------------------------------------------------------------------------------------------------
