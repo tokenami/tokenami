@@ -245,7 +245,12 @@ export function createCss<K extends ClassProp = 'className'>(
         let value = style[key];
         let properties = getProperties(key);
         if (!properties) {
-          result[key] = value;
+          // The stylesheet supplies the first default. Keep conflicts inline
+          // because include order can differ from stylesheet order.
+          if (source === style && Tokenami.isCustomVariable(key) && composed![key] === undefined) {
+            delete result[key];
+            composed![key] = value;
+          } else result[key] = value;
           continue;
         }
         for (let [property, baseProperty, overrides, id] of properties) {
@@ -258,7 +263,7 @@ export function createCss<K extends ClassProp = 'className'>(
           }
           if (
             (source === style || source?.[key] !== undefined) &&
-            composed?.[property] === undefined
+            composed![property] === undefined
           ) {
             // An earlier inline include would otherwise beat this extracted default.
             if (property in result) delete result[property];
