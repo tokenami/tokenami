@@ -44,6 +44,7 @@ export default createConfig({
       'edge-coral': coral(0.4),
       'control-hover': '#89a4bf',
       'overlay-hover': palette.white(0.533),
+      'headline-code': palette.white(0.04),
 
       // Demos
       'demo-angle': 'oklch(77.92% 0.1341 40.39)',
@@ -75,11 +76,11 @@ export default createConfig({
       hero: 'min(4.83vw, 4.375rem)',
       'hero-phone': 'min(10.6vw,3rem)',
       relative: '1em',
-      'inline-code': '.78em',
+      'inline-code': '.72em',
       'inline-token': '.92em',
       code: 'clamp(0.8125rem,1.12vw,1rem)',
       caption: 'clamp(0.9375rem,1.2vw,1.0625rem)',
-      intro: 'clamp(1rem,1.45vw,1.375rem)',
+      intro: 'clamp(1.125rem,1.6vw,1.5rem)',
       description: 'clamp(1.0625rem,1.45vw,1.25rem)',
       title: 'clamp(2.125rem,3.8vw,3.375rem)',
 
@@ -184,12 +185,12 @@ export default createConfig({
     },
     border: {
       install: '0.0625rem solid oklch(38.78% 0.0138 274.57)',
+      divider: '0.0625rem solid color-mix(in srgb, var(--color_paper) 21%, transparent)',
+      action: `0.0625rem solid ${palette.white(0.329)}`,
       swatch: '0.0625rem solid oklch(91.35% 0.0516 53.75)',
       hover: '0.0625rem solid var(--color_hover)',
-      action: `0.0625rem solid ${palette.white(0.329)}`,
       none: 'none',
       panel: '0.0625rem solid var(--color_line)',
-      divider: '0.0625rem solid color-mix(in srgb, var(--color_paper) 21%, transparent)',
       focus: '0.125rem solid var(--color_paper)',
 
       // Demos
@@ -201,7 +202,8 @@ export default createConfig({
       'demo-control': '0.0625rem solid oklch(50.22% 0.0471 257.53)',
     },
     gradient: {
-      'footer-glow': 'radial-gradient(ellipse 31% var(--space_footer-garden) at 54% 90%, #ff80462b, #ff794618 46%, transparent)',
+      'footer-glow':
+        'radial-gradient(ellipse 31% var(--space_footer-garden) at 54% 90%, #ff80462b, #ff794618 46%, transparent)',
       none: 'none',
       folded: 'linear-gradient(135deg,var(--mix-bg-color) 73%,var(--mix-bg_shade) 73%)',
       garden: 'url(/paper-garden.svg)',

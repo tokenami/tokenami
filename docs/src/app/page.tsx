@@ -93,8 +93,6 @@ function Navigation() {
   const [navigationCn, navigationSx] = navigation()
   const [navLinkCn, navLinkSx] = navLink()
   const [navDividerCn, navDividerSx] = navDivider()
-  const [githubMarkCn, githubMarkSx] = githubMark()
-  const [githubLabelCn, githubLabelSx] = githubLabel()
 
   return (
     <nav className={navigationCn} style={navigationSx} aria-label="Main">
@@ -110,15 +108,7 @@ function Navigation() {
         target="_blank"
         rel="noopener"
       >
-        <svg className={githubMarkCn} style={githubMarkSx} viewBox="0 0 24 24" aria-hidden="true">
-          <path
-            fill="#fff5e8"
-            d="M12 0A12 12 0 0 0 8.2 23.4Q9 23.6 9 22.8V20C5.6 20.7 5 18.4 5 18.4Q4.4 17 3.4 16.6Q3 16 4 16Q5.3 16 6.2 17.5Q7.2 19 9 18.2Q9 17.2 9.9 16.6C5.8 16 4 14.3 4 10.7Q4 8.6 5.6 7Q5 5.6 5.8 3.8Q7 3.5 9.3 5.1Q12 4.4 14.7 5.1Q17 3.5 18.2 3.8Q19 5.6 18.4 7Q20 8.6 20 10.7C20 14.3 18.2 16 14.1 16.6Q15 17.4 15 19V22.8Q15 23.6 15.8 23.4A12 12 0 0 0 12 0"
-          />
-        </svg>
-        <span className={githubLabelCn} style={githubLabelSx}>
-          GitHub <ExternalArrow />
-        </span>
+        <GitHubMark />
       </a>
     </nav>
   )
@@ -153,14 +143,19 @@ const navDivider = css.compose({
   '--border-left': 'var(--border_divider)',
 })
 
-const githubMark = css.compose({ '--width': '1.5rem', '--height': 'auto' })
+function GitHubMark() {
+  const [githubMarkCn, githubMarkSx] = githubMark()
+  return (
+    <svg className={githubMarkCn} style={githubMarkSx} viewBox="0 0 24 24" aria-hidden="true">
+      <path
+        fill="currentColor"
+        d="M12 0A12 12 0 0 0 8.2 23.4Q9 23.6 9 22.8V20C5.6 20.7 5 18.4 5 18.4Q4.4 17 3.4 16.6Q3 16 4 16Q5.3 16 6.2 17.5Q7.2 19 9 18.2Q9 17.2 9.9 16.6C5.8 16 4 14.3 4 10.7Q4 8.6 5.6 7Q5 5.6 5.8 3.8Q7 3.5 9.3 5.1Q12 4.4 14.7 5.1Q17 3.5 18.2 3.8Q19 5.6 18.4 7Q20 8.6 20 10.7C20 14.3 18.2 16 14.1 16.6Q15 17.4 15 19V22.8Q15 23.6 15.8 23.4A12 12 0 0 0 12 0"
+      />
+    </svg>
+  )
+}
 
-const githubLabel = css.compose({
-  '--display': 'inline-flex',
-  '--align-items': 'center',
-  '--gap': 2.5,
-  '--phone_display': 'none',
-})
+const githubMark = css.compose({ '--width': '1.5rem', '--height': 'auto' })
 
 export default function Home() {
   const [mainCn, mainSx] = main()
@@ -175,7 +170,9 @@ export default function Home() {
   const [contentCn, contentSx] = content()
   const [footerCn, footerSx] = footer()
   const [footerLinkCn, footerLinkSx] = footerLink()
-  const [endClass, endStyle] = footerLink({ style: { '--justify-self': 'end' } })
+  const [endClass, endStyle] = footerLink({
+    style: { '--color': 'var(--color_paper)', '--justify-self': 'end' },
+  })
 
   return (
     <>
@@ -319,10 +316,13 @@ export default function Home() {
             </div>
             <a
               className={endClass}
-              href="https://github.com/tokenami/tokenami#installation"
+              href="https://github.com/tokenami/tokenami"
+              target="_blank"
+              rel="noopener"
               style={endStyle}
             >
-              Get started with Tokenami <ExternalArrow />
+              <GitHubMark />
+              GitHub <ExternalArrow />
             </a>
           </div>
         </div>

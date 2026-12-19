@@ -73,21 +73,23 @@ const headline = css.compose({
 
 const headlineCode = css.compose({
   '--display': 'inline-block',
-  '--letter-spacing': 'var(--tracking_tight)',
+  '--letter-spacing': 'var(--tracking_title)',
   '--margin-inline': '.4em',
   '--position': 'relative',
-  '--top': '-.12em',
+  '--top': 'calc(-.12em - 1px)',
   '--before_content': "''",
   '--before_position': 'absolute',
   '--before_inset': '-.08em -.3em -.03em',
-  '--before_border': 'var(--border_panel)',
+  '--before_background-color': 'var(--color_headline-code)',
+  '--before_border-radius': 'var(--radius_xs)',
+  '--phone_before_border-radius': 'var(--radius_2xs)',
   '--before_pointer-events': 'none',
   '--font-size': 'var(--font-size_inline-code)',
   '--font-weight': 'var(--weight_semibold)',
-  '--color': 'var(--color_syntax)',
+  '--color': 'inherit',
   '--white-space': 'nowrap',
   '--phone_display': 'block',
-  '--phone_top': '0',
+  '--phone_top': '-1px',
   '--phone_width': 'max-content',
   '--phone_margin-inline': 'auto',
 })
@@ -107,13 +109,12 @@ const variable = css.compose({
 
 const summary = css.compose({
   '--margin': '0',
-  '--margin-top': 3,
+  '--margin-top': 5,
   '--font-size': 'var(--font-size_intro)',
   '--letter-spacing': 'var(--tracking_copy)',
   '--color': 'var(--color_dim)',
   '--text-wrap': 'balance',
   '--tablet_max-width': '28em',
-  '--phone_font-size': 'var(--font-size_base)',
 })
 
 export function Actions() {
@@ -143,18 +144,6 @@ export function Actions() {
 
   return (
     <div className={actionsCn} style={actionsSx}>
-      <a
-        className={actionClass}
-        style={actionStyle}
-        href="https://github.com/tokenami/tokenami#installation"
-        target="_blank"
-        rel="noopener"
-      >
-        Get started
-        <svg className={arrowCn} style={arrowSx} viewBox="0 0 22 18" aria-hidden="true">
-          <path d="M1 9h20m-8 -8 8 8 -8 8" stroke="currentColor" fill="none" strokeWidth="1.8" />
-        </svg>
-      </a>
       <div className={installCn} style={installSx}>
         <button
           onClick={copy}
@@ -163,6 +152,16 @@ export function Actions() {
           type="button"
           aria-label="Copy both install commands for tokenami and @tokenami/css"
         >
+          <span
+            aria-hidden="true"
+            {...css({
+              '--color': 'var(--color_muted)',
+              '--font-family': 'var(--font_mono)',
+              '--user-select': 'none',
+            })}
+          >
+            $
+          </span>
           <Code.Inline className={commandTextCn} style={commandTextSx}>
             {command}
           </Code.Inline>
@@ -183,13 +182,25 @@ export function Actions() {
           Copied
         </output>
       </div>
+      <a
+        className={actionClass}
+        style={actionStyle}
+        href="https://github.com/tokenami/tokenami#installation"
+        target="_blank"
+        rel="noopener"
+      >
+        Get started
+        <svg className={arrowCn} style={arrowSx} viewBox="0 0 22 18" aria-hidden="true">
+          <path d="M1 9h20m-8 -8 8 8 -8 8" stroke="currentColor" fill="none" strokeWidth="1.8" />
+        </svg>
+      </a>
     </div>
   )
 }
 
 const actions = css.compose({
   '--gap': 3.5,
-  '--margin-top': 6,
+  '--margin-top': 8,
   '--flex-wrap': 'wrap',
   '--display': 'flex',
   '--align-items': 'center',
@@ -208,7 +219,7 @@ const copyButton = css.compose({
   '--tablet_text-align': 'center',
   '--tablet_padding-inline': 3,
   '--tablet_gap': 3,
-  '--padding-inline': 4,
+  '--padding-inline': 5,
   '--gap': 4,
   '--color': 'var(--color_paper)',
   '--text-align': 'left',
