@@ -540,17 +540,25 @@ Follow [the `@tokenami/ds` docs](https://github.com/tokenami/tokenami/blob/main/
 
 ### Building your own system
 
-Export your config function as the default export and your aliases as a named export. Publish them alongside your generated stylesheet. If the consuming project also uses Tokenami, they should include your design system in their config:
+Export your config function as the default export and your aliases as a named export. Publish them alongside your generated stylesheet. In a Tokenami app, extend the design system’s aliases and pass the combined map to [`createCss`](#user-content-createcss).
 
-```tsx
-import dsConfig from '@acme/design-system';
-import { createConfig } from '@tokenami/css';
+```ts
+import dsConfig, { aliases as dsAliases } from '@acme/design-system';
+import { createConfig, type Aliases } from '@tokenami/css';
+
+export const aliases = {
+  ...dsAliases,
+  gutter: ['column-gap'],
+} satisfies Aliases;
 
 export default () => createConfig({
   ...dsConfig(),
+  aliases,
   include: ['./app/**/*.{ts,tsx}', 'node_modules/@acme/design-system/tokenami.css'],
 });
 ```
+
+When one alias map includes every mapping in the other, Tokenami keeps the larger map regardless of import order. Each alias must target the same properties in the same order. If the maps conflict or each has unique aliases, the last `createCss` call that supplies aliases wins. To clear all aliases, use `createCss({ aliases: undefined })`. An empty map is a subset.
 
 Import only the app’s generated stylesheet. Tokenami scans the design system CSS in `include` and builds one set of cascade layers for both. If the app doesn’t use Tokenami, load the design system stylesheet first, then the app’s CSS.
 

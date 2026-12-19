@@ -2,8 +2,9 @@ import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { build as viteBuild } from 'vite';
+import { build as viteBuild, transformWithEsbuild } from 'vite';
 import * as tokenami from './index';
 
 const timeout = 60_000;
@@ -215,6 +216,49 @@ describe('@tokenami/unplugin', () => {
     }
   });
 
+  it('resets aliases only when Vite re-evaluates the app config in development', async () => {
+    const fixture = await createFixture();
+    try {
+      const plugin = createTestPlugin({ cwd: fixture.root, output: fixture.output });
+      const code = await readFile(fixture.configPath, 'utf8');
+      const configure = (command: 'serve' | 'build') =>
+        plugin.configResolved({
+          command,
+          build: { minify: false },
+          createResolver: () => async () => undefined,
+        });
+
+      await configure('build');
+      expect(await plugin.transform(code, fixture.configPath)).toBeNull();
+      await configure('serve');
+      expect(await plugin.transform(code, fixture.entry)).toBeNull();
+      expect(await plugin.transform(code, fixture.configPath + '?raw')).toBeNull();
+      const transformed = await plugin.transform(code, fixture.configPath);
+      if (!transformed) throw new Error('Missing config transform');
+
+      // Reuse Vite's hot data across fresh evaluations of the transformed module.
+      const result = await transformWithEsbuild(transformed, fixture.configPath, {
+        format: 'cjs',
+        define: { 'import.meta.hot': 'hot' },
+      });
+      const calls: unknown[] = [];
+      const hot = { data: {} };
+      const evaluate = () =>
+        runInNewContext(result.code, {
+          module: { exports: {} },
+          hot,
+          require: () => ({ createCss: (config: unknown) => calls.push(config) }),
+        });
+      evaluate();
+      expect(calls).toEqual([]);
+      evaluate();
+      expect(calls).toHaveLength(1);
+      expect(calls[0]).toHaveProperty('aliases', undefined);
+    } finally {
+      await fixture.remove();
+    }
+  });
+
   it('updates generated CSS during Tokenami config hot updates', async () => {
     const fixture = await createFixture({ importStyles: true });
 
@@ -233,40 +277,51 @@ describe('@tokenami/unplugin', () => {
 
       expect(await readFile(fixture.stylesheet, 'utf8')).toContain('--color_red: red');
 
+      const configModule = { id: fixture.configPath };
       const cssModule = { id: fixture.stylesheet };
       const invalidated: unknown[] = [];
       const reloads: unknown[] = [];
       const config = await readFile(fixture.configPath, 'utf8');
       await writeFile(fixture.configPath, config.replace("'#f00'", "'#123456'"));
 
-      const modules = await plugin.handleHotUpdate({
-        file: fixture.configPath,
-        read: async () => readFile(fixture.configPath, 'utf8'),
-        modules: [],
-        server: {
-          moduleGraph: {
-            getModulesByFile(file: string) {
-              return file === fixture.stylesheet ? new Set([cssModule]) : undefined;
+      const update = () =>
+        plugin.handleHotUpdate({
+          file: fixture.configPath,
+          read: async () => readFile(fixture.configPath, 'utf8'),
+          modules: [configModule],
+          server: {
+            moduleGraph: {
+              getModulesByFile(file: string) {
+                return file === fixture.stylesheet ? new Set([cssModule]) : undefined;
+              },
+              getModuleById(id: string) {
+                return id === fixture.stylesheet ? cssModule : undefined;
+              },
+              invalidateModule(module: unknown) {
+                invalidated.push(module);
+              },
             },
-            getModuleById(id: string) {
-              return id === fixture.stylesheet ? cssModule : undefined;
-            },
-            invalidateModule(module: unknown) {
-              invalidated.push(module);
+            ws: {
+              send(message: unknown) {
+                reloads.push(message);
+              },
             },
           },
-          ws: {
-            send(message: unknown) {
-              reloads.push(message);
-            },
-          },
-        },
-      });
+        });
 
-      expect(modules).toEqual([cssModule]);
+      expect(await update()).toEqual([cssModule]);
       expect(invalidated).toEqual([cssModule]);
       expect(reloads).toEqual([]);
       expect(await readFile(fixture.stylesheet, 'utf8')).toContain('--color_red: #123456');
+
+      for (const aliases of [{ ink: ['color'], pad: ['padding'] }, { pad: ['padding'] }, {}]) {
+        await writeFile(
+          fixture.configPath,
+          config.replace('include:', `aliases: ${JSON.stringify(aliases)}, include:`)
+        );
+        expect(await update()).toEqual([configModule, cssModule]);
+      }
+      expect(reloads).toEqual([]);
     } finally {
       await fixture.remove();
     }
@@ -665,7 +720,7 @@ interface TestPlugin {
   config: (config: Record<string, any>, env: { command: 'build'; mode: string }) => unknown;
   configResolved: (config: TestResolvedConfig) => Promise<void> | void;
   handleHotUpdate: (ctx: TestHmrContext) => Promise<unknown[] | void> | unknown[] | void;
-  transform: (code: string, id: string) => Promise<null> | null;
+  transform: (code: string, id: string) => Promise<string | null> | string | null;
   watchChange: (
     id: string,
     change: { event: 'create' | 'update' | 'delete' }
@@ -679,7 +734,7 @@ interface TestBuildContext {
 
 interface TestResolvedConfig {
   build: { minify: boolean };
-  command: 'serve';
+  command: 'serve' | 'build';
   createResolver: () => (id: string) => Promise<string | undefined>;
 }
 

@@ -169,12 +169,25 @@ const runtime: Runtime = ((globalThis as any)[runtimeKey] ??= {
 });
 const { cache, components } = runtime;
 
+// A lazy library can supply a subset of the aliases the app already composed.
+// Separate builds may have different arrays for the same ordered targets.
+function resolveAliases(incoming: Tokenami.Aliases | undefined) {
+  const current = runtime.aliases;
+  if (!current || !incoming || incoming === current) return incoming;
+  const isSubset = Object.entries(incoming).every(([key, targets]) => {
+    const existing = current[key];
+    if (existing?.length !== targets.length) return false;
+    return targets.every((target, i) => existing[i] === target);
+  });
+  return isSubset ? current : incoming;
+}
+
 export function createCss<K extends ClassProp = 'className'>(
   config: Pick<Tokenami.Config, 'aliases'> | null,
   options?: Options<K>
 ) {
   const classProp = options?.classProp ?? 'className';
-  const aliases = config && 'aliases' in config ? config.aliases : runtime.aliases;
+  const aliases = config && 'aliases' in config ? resolveAliases(config.aliases) : runtime.aliases;
   const escape = options?.escapeSpecialChars ?? runtime.escapeSpecialChars;
   if (aliases !== runtime.aliases || escape !== runtime.escapeSpecialChars) {
     runtime.aliases = aliases;
