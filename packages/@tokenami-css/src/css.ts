@@ -340,15 +340,8 @@ export function createCss<K extends ClassProp = 'className'>(
       const node = selected ? selections.walk(selected, true) : selections;
       if (!node.result) {
         const inputs: TokenamiOverride[] = includes.map((item) => {
-          if (typeof item !== 'function') return refresh(item.style);
-          const include = components.get(item);
-          // A public tuple omits the extracted defaults needed for merging overrides.
-          if (!include) {
-            throw new TypeError(
-              'Use a direct css.compose result from a compatible @tokenami/css version in includes.'
-            );
-          }
-          return include(selected).style;
+          if (typeof item === 'function') return components.get(item)!(selected).style;
+          return refresh(item.style);
         });
         if (base) inputs.push(defaults);
         for (const key in selected) {
