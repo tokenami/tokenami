@@ -548,9 +548,7 @@ export default createConfig({
 });
 ```
 
-Import only the app’s generated stylesheet. Tokenami scans the design system CSS in `include` and builds one set of cascade layers for both. Loading two independently generated Tokenami stylesheets can cause their layers to clash.
-
-If the app doesn’t use Tokenami, load the design system stylesheet first, then the app’s CSS.
+Import only the app’s generated stylesheet. Tokenami scans the design system CSS in `include` and builds one set of cascade layers for both. If the app doesn’t use Tokenami, load the design system stylesheet first, then the app’s CSS.
 
 ### Global styles
 
