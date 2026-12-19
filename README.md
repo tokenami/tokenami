@@ -867,8 +867,6 @@ function Dot({ fill = ink }: { fill?: TokenValue<'color'> }) {
 }
 ```
 
-TypeScript checks both the constant and the values passed to `fill`. A misspelling like `var(--color_salte-700)` produces a type error.
-
 ### CI setup
 
 Tokenami uses widened types during development for better performance. When you run `tsc` in the command line, it uses these widened types and won't show Tokenami type errors.
