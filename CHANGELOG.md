@@ -1,3 +1,39 @@
+# v0.0.104 (Sat Dec 19 2026)
+
+### Release Notes
+
+#### Redesign css() and css.compose() for utility classes and merged component styles (breaking change) ([#533](https://github.com/tokenami/tokenami/pull/533))
+
+**breaking change** — spread `css()` onto the element, e.g. `<div {...css(styles)} />`. replace the `cn` and `sx` helpers with `const [className, style] = button(props)` or `button({ size }, props)` for variants. apply both values after spreading props. upgrade `@tokenami/css` and rebuild your stylesheet with the matching CLI or Vite plugin.
+
+**Migrating with AI**
+
+> Migrate this project to the latest Tokenami API. Read the [updated README](https://github.com/tokenami/tokenami/blob/main/README.md) first. Replace `style={css(...)}` with `{...css(...)}` on native elements. Update `css.compose()` consumers to use the returned `[className, style]` tuple, passing props directly to the composed function. Preserve existing styles, variants, overrides and class names. Keep `css()` for one-off styles and `css.compose()` for reusable components. Regenerate the stylesheet, run typechecks and tests, and verify that the UI remains visually unchanged.
+
+---
+
+#### 💥 Breaking Change
+
+- Redesign css() and css.compose() for utility classes and merged component styles (breaking change) [#533](https://github.com/tokenami/tokenami/pull/533) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🐛 Bug Fix
+
+- Avoid duplicate inline custom variables in css.compose() [#538](https://github.com/tokenami/tokenami/pull/538) ([@jjenzz](https://github.com/jjenzz))
+
+#### 📝 Documentation
+
+- Redesign the docs homepage and update interactive CSS examples [#537](https://github.com/tokenami/tokenami/pull/537) ([@jjenzz](https://github.com/jjenzz))
+- Prevent inconsistent text sizing on iOS in the docs [#536](https://github.com/tokenami/tokenami/pull/536) ([@jjenzz](https://github.com/jjenzz))
+- Correct the Preact logo tooltip on the homepage [#535](https://github.com/tokenami/tokenami/pull/535) ([@jjenzz](https://github.com/jjenzz))
+- Unify homepage code typography [#534](https://github.com/tokenami/tokenami/pull/534) ([@jjenzz](https://github.com/jjenzz))
+- Use css.compose for docs components and refine the hero [#532](https://github.com/tokenami/tokenami/pull/532) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.103 (Tue Dec 15 2026)
 
 ### Release Notes
