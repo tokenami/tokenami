@@ -367,7 +367,7 @@ export default () => createConfig({
 });
 ```
 
-You can then use a one-off value like `20px` for padding.
+You can then use a one-off value like `20px` for padding, but TypeScript will no longer flag arbitrary values on configured properties for you or your coding agents.
 
 ```tsx
 <div {...css({ '--padding': '20px' })} />
