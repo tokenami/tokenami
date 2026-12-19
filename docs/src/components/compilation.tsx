@@ -92,7 +92,6 @@ function Example({
   title: React.ReactNode
   children: React.ReactNode
 }) {
-  const [snippetClassName] = snippet()
   const [labelClassName] = label()
   return (
     <div
@@ -110,15 +109,14 @@ function Example({
           '--padding-block': 6,
           '--padding-inline': 7,
           '--background': 'var(--color_code)',
-          '--color': 'var(--color_syntax)',
           '--tablet_padding-inline': 4,
           '--smallPhone_padding-inline': 3,
           '--tablet_padding-block': 4,
         })}
       >
-        <Code.Inline className={snippetClassName}>
+        <Code.Root>
           <Code.Source>{code}</Code.Source>
-        </Code.Inline>
+        </Code.Root>
       </dt>
       <dd
         {...css({
@@ -144,15 +142,6 @@ function Example({
     </div>
   )
 }
-
-const snippet = css.compose({
-  '--font-size': 'var(--font-size_base)',
-  '--line-height': 'var(--leading_relaxed)',
-  '--white-space': 'pre-wrap',
-  '--overflow-wrap': 'anywhere',
-  '--compact_font-size': 'var(--font-size_sm)',
-  '--phone_font-size': 'var(--font-size_xs)',
-})
 
 const label = css.compose({
   '--letter-spacing': 'var(--tracking_copy)',

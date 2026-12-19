@@ -221,7 +221,7 @@ const tabIcon = css.compose({
 })
 
 const tabPanel = css.compose({
-  '--font-size': 'var(--font-size_demoMobileSnippet)',
+  '--font-size': 'var(--font-size_code)',
   '--line-height': 'var(--leading_relaxed)',
   '--height': 'calc(8lh + max(3.5rem, 4em) + 3.25rem)',
   '--overflow': 'auto',
@@ -495,7 +495,7 @@ function Fluid() {
         </div>
       </div>
       <Editor file="type" name="Heading.tsx" config={<FluidConfig />}>
-        <FluidSource>
+        <EditorSource>
           {'<'}
           <Code.Token kind="tag">h2</Code.Token>
           {' {...'}
@@ -536,7 +536,7 @@ function Fluid() {
           {',\n})}>\n  Crane folding\n</'}
           <Code.Token kind="tag">h2</Code.Token>
           {'>'}
-        </FluidSource>
+        </EditorSource>
       </Editor>
     </Panel>
   )
@@ -591,24 +591,20 @@ const description = css.compose({
   '--smallCard_letter-spacing': 'var(--tracking_button)',
 })
 
-function FluidSource({ children }: { children: React.ReactNode }) {
-  const [className] = fluidSource()
+function EditorSource({ children }: { children: React.ReactNode }) {
+  const [className] = editorSource()
   return <Code.Root className={className}>{children}</Code.Root>
 }
 
-const fluidSource = css.compose({
-  '--font-size': 'var(--font-size_demoMobileSnippet)',
+const editorSource = css.compose({
   '--padding': 'var(--space_demoCodeInset)',
   '--background': 'var(--gradient_none)',
   '--border': 'var(--border_none)',
   '--border-radius': 'var(--radius_square)',
   '--min-height': '0',
-  '--line-height': 'var(--leading_relaxed)',
-  '--desktop_font-size': 'var(--font-size_demoSnippet)',
   '--desktop_padding': 'var(--space_demoCodeInsetDesktop)',
   '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
   '--smallPhone_padding-inline': 'var(--space_demoCompactInset)',
-  '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
 })
 
 function Boat() {
@@ -687,7 +683,7 @@ function Boat() {
         name="Boat.tsx"
         file="boat"
         config={
-          <BoatSource>
+          <EditorSource>
             <ConfigCode hasTheme>
               <Code.Token kind="property">customProperties</Code.Token>
               {': {\n'}
@@ -738,10 +734,10 @@ function Boat() {
               <Code.Token kind="string">'gradient'</Code.Token>
               {'] }'}
             </ConfigCode>
-          </BoatSource>
+          </EditorSource>
         }
       >
-        <BoatSource>
+        <EditorSource>
           {'<'}
           <Code.Token kind="tag">div</Code.Token>
           {' {...'}
@@ -780,7 +776,7 @@ function Boat() {
             </Fragment>
           ))}
           {'})} />'}
-        </BoatSource>
+        </EditorSource>
       </Editor>
     </Panel>
   )
@@ -799,28 +795,6 @@ const configHighlight = css.compose({
   '--padding-inline': 2.25,
   '--margin': '0 -0.5625rem',
   '--border-radius': 'var(--radius_demoChange)',
-})
-
-function BoatSource({ children }: { children: React.ReactNode }) {
-  const [className] = boatSource()
-  return <Code.Root className={className}>{children}</Code.Root>
-}
-
-const boatSource = css.compose({
-  '--padding': 'var(--space_demoCodeInset)',
-  '--background': 'var(--gradient_none)',
-  '--border': 'var(--border_none)',
-  '--border-radius': 'var(--radius_square)',
-  '--min-height': '0',
-  '--line-height': 'var(--leading_relaxed)',
-  '--font-size': 'var(--font-size_demoSnippet)',
-  '--desktop_padding': 'var(--space_demoCodeInsetDesktop)',
-  '--compact_font-size': 'var(--font-size_demoFluidCode)',
-  '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
-  '--tablet_font-size': 'var(--font-size_demoMobileGradient)',
-  '--smallPhone_padding-inline': 'var(--space_demoCompactInset)',
-  '--smallPhone_font-size': 'var(--font-size_demoNarrowGradient)',
-  '--smallPhone_line-height': 'var(--leading_normal)',
 })
 
 const Context = createContext<{
@@ -1011,7 +985,7 @@ function Divider() {
 export { Properties as Root, Fluid, Divider, Boat }
 function FluidConfig() {
   return (
-    <FluidSource>
+    <EditorSource>
       <ConfigCode hasTheme>
         <Code.Token kind="property">{'customProperties'}</Code.Token>
         {': {\n    '}
@@ -1056,6 +1030,6 @@ function FluidConfig() {
         </Code.Token>
         {',\n    },\n  },'}
       </ConfigCode>
-    </FluidSource>
+    </EditorSource>
   )
 }

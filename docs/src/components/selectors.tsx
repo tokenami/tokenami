@@ -200,12 +200,9 @@ const selectorSource = css.compose({
   '--border': 'var(--border_none)',
   '--border-radius': 'var(--radius_lg)',
   '--min-height': '0',
-  '--line-height': 'var(--leading_relaxed)',
-  '--font-size': 'var(--font-size_code)',
   '--tablet_padding-block': 3.5,
   '--tablet_padding-inline': 3.5,
   '--tablet_min-height': 'auto',
-  '--smallPhone_font-size': 'var(--font-size_xs)',
 })
 
 export function Preview() {

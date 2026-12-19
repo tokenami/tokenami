@@ -217,9 +217,9 @@ function HeroIntro() {
                 '--font-size': 'var(--font-size_sm)',
                 '--white-space': 'nowrap',
                 '--compact_font-size': 'var(--font-size_xs)',
-                '--phone_font-family': 'var(--font_sans)',
-                '--phone_font-size': 'var(--font-size_command)',
-                '--phone_letter-spacing': 'var(--tracking_copy)',
+                '--phone_font-size': 'var(--font-size_code)',
+                '--phone_white-space': 'normal',
+                '--phone_text-wrap': 'balance',
               }}
             >
               {command}
@@ -385,18 +385,10 @@ function HeroPalette() {
           )
         })}
       </div>
-      <Code.Inline
-        style={{
-          '--font-family': 'var(--font_sans)',
-          '--font-size': 'var(--font-size_sm)',
-          '--color': 'var(--color_syntax)',
-          '--phone_font-size': 'var(--font-size_xs)',
-        }}
-        aria-live="polite"
-      >
+      <Code.Root aria-live="polite">
         --hover_background-color: var(--color_
         <span {...css({ '--display': 'inline-block', '--width': '3.75em' })}>{ink})</span>
-      </Code.Inline>
+      </Code.Root>
     </div>
   )
 }

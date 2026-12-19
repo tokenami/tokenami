@@ -280,7 +280,6 @@ const sourceBlock = css.compose({
   '--counter-reset': 'ln',
   '--motion_animation': 'revealCode .24s ease-out',
   '--phone_padding-block': 4,
-  '--phone_font-size': 'var(--font-size_demoCompactCode)',
 })
 
 function CodeLine(props: React.ComponentProps<typeof Code.Line>) {

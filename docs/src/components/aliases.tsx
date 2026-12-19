@@ -112,10 +112,7 @@ function AliasEditor() {
           '--border': 'var(--border_none)',
           '--border-radius': 'var(--radius_square)',
           '--min-height': 'auto',
-          '--line-height': 'var(--leading_relaxed)',
-          '--font-size': 'var(--font-size_demoStudio)',
           '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
-          '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
           '--tinyCard_min-height': 'calc(4lh + 2.3125rem)',
         }}
         aria-label="Tokenami alias configuration"
@@ -185,10 +182,7 @@ function AliasEditor() {
           '--border': 'var(--border_none)',
           '--border-radius': 'var(--radius_square)',
           '--min-height': 'auto',
-          '--line-height': 'var(--leading_relaxed)',
-          '--font-size': 'var(--font-size_demoStudio)',
           '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
-          '--smallPhone_font-size': 'var(--font-size_demoMobileFluid)',
         }}
         aria-label="Lesson component"
       >

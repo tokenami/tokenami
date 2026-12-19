@@ -327,16 +327,12 @@ const buttonSource = css.compose({
   '--background': 'var(--color_clear)',
   '--border': 'var(--border_none)',
   '--border-radius': 'var(--radius_square)',
-  '--font-size': 'var(--font-size_demoCode)',
   '--min-height': '0',
   '--text-wrap': 'nowrap',
-  '--line-height': 'var(--leading_normal)',
   '--overflow-x': 'auto',
   '--tablet_min-height': 'auto',
   '--tablet_padding-block': 4,
   '--tablet_padding-inline': 4,
-  '--tablet_font-size': 'var(--font-size_xs)',
-  '--smallPhone_line-height': 'var(--leading_snug)',
   variants: {
     collapsed: {
       true: {
