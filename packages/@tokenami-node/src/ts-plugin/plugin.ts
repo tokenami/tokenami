@@ -1,9 +1,11 @@
 import ts from 'typescript/lib/tsserverlibrary.js';
+import * as pathe from 'pathe';
 import * as culori from 'culori';
 import * as TokenamiConfig from '@tokenami/config';
 import * as tokenami from '../utils';
 import { isColorThemeEntry, isColorValue, replaceCssVarsWithFallback } from './common';
 import { LanguageServiceLogger } from './logger';
+import { FILE_NOT_FOUND } from './error-codes';
 import { TokenamiDiagnostics } from './diagnostics';
 import { TokenamiCompletions } from './completions';
 
@@ -91,7 +93,32 @@ class TokenamiPlugin {
     const original = this.#ctx.info.languageService.getSemanticDiagnostics(fileName);
     const sourceFile = this.#ctx.info.languageService.getProgram()?.getSourceFile(fileName);
     if (!sourceFile) return original;
-    return [...this.#diagnostics.getSemanticDiagnostics(sourceFile), ...original];
+    const diagnostics = this.#diagnostics.getSemanticDiagnostics(sourceFile);
+    if (
+      pathe.normalize(sourceFile.fileName) === pathe.normalize(this.#configPath) &&
+      !this.#ctx.ts.sys.fileExists(tokenami.getTypeDefsPath(this.#configPath))
+    ) {
+      const statement = sourceFile.statements.find(
+        (node) =>
+          ts.isExportAssignment(node) ||
+          (ts.isFunctionDeclaration(node) &&
+            ts
+              .getModifiers(node)
+              ?.some((modifier) => modifier.kind === ts.SyntaxKind.DefaultKeyword))
+      );
+      const target = statement?.getFirstToken(sourceFile) ?? sourceFile.getFirstToken();
+      diagnostics.push({
+        file: sourceFile,
+        start: target?.getStart(sourceFile) ?? 0,
+        length: target?.getWidth(sourceFile) ?? 0,
+        category: ts.DiagnosticCategory.Error,
+        code: FILE_NOT_FOUND,
+        source: 'Tokenami',
+        messageText:
+          "Missing 'tokenami.env.d.ts'. Restore it alongside this config to enable Tokenami project types.",
+      });
+    }
+    return [...diagnostics, ...original];
   }
 
   #reloadConfig() {
