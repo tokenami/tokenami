@@ -3,6 +3,16 @@ import * as React from 'react';
 import * as DS from '@tokenami/example-design-system';
 import { TokenamiStyle, css } from './css';
 
+const borderedButton = css.compose({
+  '--border-bottom': 'var(--line_px)',
+  '--border-color': 'var(--color_violet11)',
+});
+
+function BorderedButton(props: React.ComponentProps<typeof DS.Button.Root>) {
+  const [className, style] = borderedButton(props);
+  return <DS.Button.Root {...props} className={className} style={style} />;
+}
+
 export default function Index() {
   const [theme, setTheme] = React.useState<'light' | 'dark'>('light');
   const selectionRef = React.useRef<HTMLParagraphElement>(null);
@@ -169,7 +179,9 @@ export default function Index() {
       >
         Button
       </button>
-      <DS.Button.Root style={{ '--border-color': 'red' }}>Button</DS.Button.Root>
+      <BorderedButton data-testid="border-button" style={{ '--border-color': 'red' }}>
+        Button
+      </BorderedButton>
 
       <div {...css({ '--width': 100, '--background': 'var(--color_indigo10)', '--mt': 5 })}>
         <div {...css({ '--width': 'var(--size_half)', '--background': 'var(--color_indigo8)' })}>

@@ -306,6 +306,7 @@
     --color_sky8: #60b3d7;
     --color_sky9: #7ce2fe;
     --color_transparent: transparent;
+    --color_violet11: #6550b9;
     --color_white: #fff;
     --color_yellow8: #d5ae39;
     --color_yellow9: #ffea34;
@@ -346,6 +347,7 @@
       --color_red9: color(display-p3 .83 .329 .324);
       --color_sky8: color(display-p3 .457 .696 .829);
       --color_sky9: color(display-p3 .585 .877 .983);
+      --color_violet11: color(display-p3 .383 .317 .702);
       --color_white: color(display-p3 1 1 1);
       --color_yellow8: color(display-p3 .811 .689 .313);
       --color_yellow9: color(display-p3 1 .92 .22);
@@ -387,6 +389,7 @@
     --color_sky8: #197cae;
     --color_sky9: #7ce2fe;
     --color_transparent: transparent;
+    --color_violet11: #bba6ff;
     --color_white: #fff;
     --color_yellow8: #836a20;
     --color_yellow9: #ffea34;
@@ -427,6 +430,7 @@
       --color_red9: color(display-p3 .83 .329 .324);
       --color_sky8: color(display-p3 .232 .48 .665);
       --color_sky9: color(display-p3 .585 .877 .983);
+      --color_violet11: color(display-p3 .72 .65 1);
       --color_white: color(display-p3 1 1 1);
       --color_yellow8: color(display-p3 .497 .42 .182);
       --color_yellow9: color(display-p3 1 .92 .22);
@@ -705,12 +709,12 @@
       inset-block-start: var(--inset-block-start, revert-layer);
     }
 
-    .tldg {
-      margin-block-end: var(--margin-block-end, revert-layer);
+    .tngf, .t-bm5jwz {
+      border-block-end: var(--border-block-end, revert-layer);
     }
 
-    .tngf {
-      border-block-end: var(--border-block-end, revert-layer);
+    .tldg {
+      margin-block-end: var(--margin-block-end, revert-layer);
     }
 
     .t015 {
@@ -731,11 +735,11 @@
       border-inline-width: var(--border-inline-width, revert-layer);
     }
 
-    .tk5n, .t-erz9s7, .t-rychtn {
+    .tk5n, .t-bm5jwz, .t-erz9s7, .t-rychtn {
       border-block-color: var(--border-block-color, revert-layer);
     }
 
-    .tmbg, .t-erz9s7, .t-rychtn {
+    .tmbg, .t-bm5jwz, .t-erz9s7, .t-rychtn {
       border-inline-color: var(--border-inline-color, revert-layer);
     }
   }
@@ -1213,6 +1217,12 @@
 
   .t-1f4p69b {
     --grid-area: title;
+  }
+
+  .t-bm5jwz {
+    --border-block-end: var(--line_px);
+    --border-block-color: var(--color_violet11);
+    --border-inline-color: var(--color_violet11);
   }
 
   .t-erz9s7 {

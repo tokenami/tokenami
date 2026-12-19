@@ -9,6 +9,14 @@ test.describe('Tokenami Visual Regression Tests', () => {
     });
   });
 
+  test('design system button preserves the caller’s border colour override', async ({ page }) => {
+    await page.goto('/');
+    const button = page.getByTestId('border-button');
+    await expect(button).toHaveCSS('border-bottom-style', 'solid');
+    await expect(button).toHaveCSS('border-bottom-width', '1px');
+    await expect(button).toHaveCSS('border-bottom-color', 'rgb(255, 0, 0)');
+  });
+
   test('hover', async ({ page }) => {
     await page.goto('/');
     await page.addStyleTag({
