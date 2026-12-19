@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-170 0 1340 200">
+  <path d="M-89 106C-31 72 10 141 88 126S181 82 174 55C167 12 111 34 128 72S215 130 298 103S508 177 584 125"
+    stroke="oklch(81.51% 0.1103 43.38)" stroke-opacity=".72" fill="none"
+    vector-effect="non-scaling-stroke" stroke-width=".96"
+    stroke-linecap="round" stroke-dasharray="3.6 6"/>
+  <g transform="translate(596 112) rotate(43) scale(.72)">
+    <g id="wings">
+      <path fill="#ff8853" d="M-1 1-12-23-35-39-56-43-51-15-38-3-19 2Z"/>
+      <path fill="#ffe1a0" d="M-56-43-35-39-12-23-1 1Z"/>
+      <path fill="#ffb25f" d="M-56-43-12-23-1 1Z"/>
+      <path fill="#e94b32" d="M-51-15-1 1-19 2-38-3Z"/>
+      <path fill="#ff8650" d="M-1 1-25 5-37 17-31 34-17 38-6 26Z"/>
+      <path fill="#ffbf75" d="M-1 1-25 5-37 17Z"/>
+      <path fill="#e54732" d="M-1 1-31 34-17 38-6 26Z"/>
+      <path fill="#a42a35" d="M-1 1-17 38-6 26Z"/>
+      <path d="M0-10Q-3-24-12-31" fill="none" stroke="#ffbf75" stroke-width="1.5" stroke-linecap="round"/>
+    </g>
+    <use href="#wings" transform="scale(-1 1)"/>
+    <path fill="#ffbe72" d="M0-15-3-9 0 26 3-9Z"/>
+    <path fill="#ac392b" d="M0-15 0 26 3-9Z"/>
+  </g>
+</svg>

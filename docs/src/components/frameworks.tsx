@@ -4,11 +4,13 @@ import { useState, type ReactNode } from 'react'
 import { css, type TokenamiStyle } from '@/css'
 
 export function Frameworks({ children }: { children: ReactNode }) {
-  const [frameworkListCn] = frameworkList()
+  const [frameworkListCn, frameworkListSx] = frameworkList()
 
   return (
     <Tooltip.Provider delay={200}>
-      <div className={frameworkListCn}>{children}</div>
+      <div className={frameworkListCn} style={frameworkListSx}>
+        {children}
+      </div>
     </Tooltip.Provider>
   )
 }
@@ -27,10 +29,10 @@ type FrameworkProps = TokenamiStyle<{
   children: ReactNode
 }>
 
-export function Framework({ name, viewBox, children, style }: FrameworkProps) {
+export function Framework({ name, viewBox, children, ...props }: FrameworkProps) {
   const [openedBy, setOpenedBy] = useState<'press' | 'hoverOrFocus' | null>(null)
-  const [className, triggerStyle] = framework({ style })
-  const [tooltipCn] = tooltip()
+  const [className, style] = framework(props)
+  const [tooltipCn, tooltipSx] = tooltip()
 
   return (
     <Tooltip.Root
@@ -45,7 +47,7 @@ export function Framework({ name, viewBox, children, style }: FrameworkProps) {
         type="button"
         aria-label={name}
         className={className}
-        style={triggerStyle}
+        style={style}
         closeOnClick={false}
         onClick={() => setOpenedBy(openedBy ? null : 'press')}
       >
@@ -55,7 +57,7 @@ export function Framework({ name, viewBox, children, style }: FrameworkProps) {
       </Tooltip.Trigger>
       <Tooltip.Portal>
         <Tooltip.Positioner side="top" sideOffset={8} {...css({ '--z-index': 20 })}>
-          <Tooltip.Popup role="tooltip" className={tooltipCn}>
+          <Tooltip.Popup role="tooltip" className={tooltipCn} style={tooltipSx}>
             {name}
           </Tooltip.Popup>
         </Tooltip.Positioner>

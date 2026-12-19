@@ -28,7 +28,7 @@ export function Mention(props: TokenamiStyle<ComponentProps<'code'>>) {
 }
 
 const code = css.compose({
-  '--font-size': 'var(--font-size_inlineToken)',
+  '--font-size': 'var(--font-size_inline-token)',
   '--color': 'var(--color_peach)',
   '--white-space': 'nowrap',
 })
@@ -40,8 +40,8 @@ export function Highlight(props: TokenamiStyle<ComponentProps<'mark'>>) {
 
 const highlight = css.compose({
   '--color': 'var(--color_prop)',
-  '--background': 'var(--color_demoHighlight)',
-  '--border-radius': 'var(--radius_demoMeter)',
+  '--background': 'var(--color_demo-highlight)',
+  '--border-radius': 'var(--radius_demo-meter)',
 })
 
 type SpanProps = TokenamiStyle<ComponentProps<'span'>>
@@ -63,7 +63,7 @@ const line = css.compose({
   variants: {
     highlight: {
       current: {
-        '--background': 'var(--color_demoHighlight)',
+        '--background': 'var(--color_demo-highlight)',
         '--box-shadow': 'inset 0.1875rem 0 var(--color_prop)',
       },
       previous: {

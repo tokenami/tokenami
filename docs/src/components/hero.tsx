@@ -16,34 +16,107 @@ export const InkContext = createContext<{
 
 export function Hero({ children }: { children: ReactNode }) {
   const [ink, setInk] = useState<Ink>('amber')
-  const [heroCn] = hero()
+  const [heroCn, heroSx] = hero()
 
   return (
     <InkContext.Provider value={{ ink, setInk }}>
-      {' '}
-      <div className={heroCn}>{children}</div>
+      <div className={heroCn} style={heroSx}>
+        {children}
+      </div>
     </InkContext.Provider>
   )
 }
 
 const hero = css.compose({
-  '--display': 'grid',
+  '--display': 'flex',
+  '--flex-direction': 'column',
   '--align-items': 'center',
-  '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-  '--grid-template-areas': '"intro art" ". palette"',
+  '--text-align': 'center',
   '--padding': 'var(--space_hero)',
-  '--row-gap': 1,
-  '--tablet_grid-template-columns': 'minmax(0,1fr)',
-  '--tablet_grid-template-areas': '"intro" "art" "palette"',
-  '--tablet_justify-items': 'center',
-  '--tablet_row-gap': 0,
-  '--tablet_padding-top': 9,
-  '--tablet_padding-bottom': 11,
-  '--phone_padding-top': 6,
-  '--phone_padding-bottom': 9,
+  '--phone_padding-top': 8,
+  '--phone_padding-bottom': 10,
 })
 
 function HeroIntro() {
+  const { ink } = useRequiredContext(InkContext)
+  const [variableCn, variableSx] = variable({ ink })
+  const [headlineCn, headlineSx] = headline()
+  const [headlineCodeCn, headlineCodeSx] = headlineCode()
+  const [summaryCn, summarySx] = summary()
+  return (
+    <>
+      <h1 className={headlineCn} style={headlineSx}>
+        What if{' '}
+        <Code.Inline className={headlineCodeCn} style={headlineCodeSx}>
+          hover:bg-
+          <span className={variableCn} style={variableSx}>
+            {'${color}'}
+          </span>
+        </Code.Inline>{' '}
+        just worked?
+      </h1>
+      <p className={summaryCn} style={summarySx}>
+        Utility‑first CSS for dynamic UIs, built for type‑safe design systems.
+      </p>
+    </>
+  )
+}
+
+const headline = css.compose({
+  '--font-size': 'var(--font-size_hero)',
+  '--letter-spacing': 'var(--tracking_tight)',
+  '--font-weight': 'var(--weight_medium)',
+  '--line-height': 'var(--leading_tight)',
+  '--margin': '0',
+  '--phone_font-size': 'var(--font-size_hero-phone)',
+})
+
+const headlineCode = css.compose({
+  '--display': 'inline-block',
+  '--letter-spacing': 'var(--tracking_tight)',
+  '--margin-inline': '.4em',
+  '--position': 'relative',
+  '--top': '-.12em',
+  '--before_content': "''",
+  '--before_position': 'absolute',
+  '--before_inset': '-.08em -.3em -.03em',
+  '--before_border': 'var(--border_panel)',
+  '--before_pointer-events': 'none',
+  '--font-size': 'var(--font-size_inline-code)',
+  '--font-weight': 'var(--weight_semibold)',
+  '--color': 'var(--color_syntax)',
+  '--white-space': 'nowrap',
+  '--phone_display': 'block',
+  '--phone_top': '0',
+  '--phone_width': 'max-content',
+  '--phone_margin-inline': 'auto',
+})
+
+const variable = css.compose({
+  '--motion_transition': 'color .2s',
+  '--font-size': 'var(--font-size_relative)',
+  '--phone_font-size': 'var(--font-size_relative)',
+  variants: {
+    ink: {
+      amber: { '--color': 'var(--color_amber)' },
+      mint: { '--color': 'var(--color_mint)' },
+      iris: { '--color': 'var(--color_iris)' },
+    },
+  },
+})
+
+const summary = css.compose({
+  '--margin': '0',
+  '--margin-top': 3,
+  '--font-size': 'var(--font-size_intro)',
+  '--letter-spacing': 'var(--tracking_copy)',
+  '--color': 'var(--color_dim)',
+  '--text-wrap': 'balance',
+  '--tablet_max-width': '28em',
+  '--phone_font-size': 'var(--font-size_base)',
+})
+
+export function Actions() {
   const [actionClass, actionStyle] = action()
   const [copied, setCopied] = useState(false)
   useEffect(() => {
@@ -60,133 +133,70 @@ function HeroIntro() {
       window.prompt('Copy both install commands', command)
     }
   }
-  const [introCn] = intro()
-  const [headlineCn] = headline()
-  const [headlineCodeCn] = headlineCode()
-  const [summaryCn] = summary()
-  const [actionsCn] = actions()
-  const [arrowCn] = arrow()
-  const [installCn] = install()
-  const [copyButtonCn] = copyButton()
-  const [commandTextCn] = commandText()
-  const [copyIconCn] = copyIcon()
-  const [feedbackCn] = feedback()
+  const [actionsCn, actionsSx] = actions()
+  const [arrowCn, arrowSx] = arrow()
+  const [installCn, installSx] = install()
+  const [copyButtonCn, copyButtonSx] = copyButton()
+  const [commandTextCn, commandTextSx] = commandText()
+  const [copyIconCn, copyIconSx] = copyIcon()
+  const [feedbackCn, feedbackSx] = feedback()
 
   return (
-    <div className={introCn}>
-      <h1 className={headlineCn}>
-        What if <Code.Inline className={headlineCodeCn}>{'hover:bg-${color}'}</Code.Inline> just
-        worked?
-      </h1>
-      <p className={summaryCn}>
-        Utility-first CSS for dynamic UIs. Built for type-safe design systems, and powered by
-        intent-driven compilation.
-      </p>
-      <div className={actionsCn}>
-        <a
-          className={actionClass}
-          style={actionStyle}
-          href="https://github.com/tokenami/tokenami#installation"
-          target="_blank"
-          rel="noopener"
+    <div className={actionsCn} style={actionsSx}>
+      <a
+        className={actionClass}
+        style={actionStyle}
+        href="https://github.com/tokenami/tokenami#installation"
+        target="_blank"
+        rel="noopener"
+      >
+        Get started
+        <svg className={arrowCn} style={arrowSx} viewBox="0 0 22 18" aria-hidden="true">
+          <path d="M1 9h20m-8 -8 8 8 -8 8" stroke="currentColor" fill="none" strokeWidth="1.8" />
+        </svg>
+      </a>
+      <div className={installCn} style={installSx}>
+        <button
+          onClick={copy}
+          className={copyButtonCn}
+          style={copyButtonSx}
+          type="button"
+          aria-label="Copy both install commands for tokenami and @tokenami/css"
         >
-          Get started
-          <svg className={arrowCn} viewBox="0 0 22 18" aria-hidden="true">
-            <path d="M1 9h20m-8 -8 8 8 -8 8" stroke="currentColor" fill="none" strokeWidth="1.8" />
-          </svg>
-        </a>
-        <div className={installCn}>
-          <button
-            onClick={copy}
-            className={copyButtonCn}
-            type="button"
-            aria-label="Copy both install commands for tokenami and @tokenami/css"
+          <Code.Inline className={commandTextCn} style={commandTextSx}>
+            {command}
+          </Code.Inline>
+          <svg
+            className={copyIconCn}
+            style={copyIconSx}
+            aria-hidden="true"
+            viewBox="0 0 21 22"
+            stroke="currentColor"
+            fill="none"
+            strokeWidth="1.4"
           >
-            <Code.Inline className={commandTextCn}>{command}</Code.Inline>
-            <svg
-              className={copyIconCn}
-              aria-hidden="true"
-              viewBox="0 0 21 22"
-              stroke="currentColor"
-              fill="none"
-              strokeWidth="1.4"
-            >
-              <rect x="6" y="6" width="13" height="14" rx="2" />
-              <path d="M3 16H2a1 1 0 0 1-1-1V3q0-2 2-2h9q2 0 2 2v1" />
-            </svg>
-          </button>
-          <output className={feedbackCn} hidden={!copied}>
-            Copied
-          </output>
-        </div>
+            <rect x="6" y="6" width="13" height="14" rx="2" />
+            <path d="M3 16H2a1 1 0 0 1-1-1V3q0-2 2-2h9q2 0 2 2v1" />
+          </svg>
+        </button>
+        <output className={feedbackCn} style={feedbackSx} hidden={!copied}>
+          Copied
+        </output>
       </div>
     </div>
   )
 }
 
-const intro = css.compose({
-  '--grid-area': 'intro',
-  '--container-type': 'inline-size',
-  '--min-width': '0rem',
-  '--padding-bottom': 'var(--space_introBottom)',
-  '--tablet_width': 'min(100%,37.5rem)',
-  '--tablet_padding-bottom': 0,
-  '--tablet_text-align': 'center',
-})
-
-const headline = css.compose({
-  '--font-size': 'var(--font-size_hero)',
-  '--letter-spacing': 'var(--tracking_tight)',
-  '--font-weight': 'var(--weight_medium)',
-  '--line-height': 'var(--leading_none)',
-  '--margin': '0 0 0 -.042em',
-  '--tablet_margin-left': '0',
-})
-
-const headlineCode = css.compose({
-  '--letter-spacing': 'var(--tracking_tight)',
-  '--display': 'block',
-  '--width': 'max-content',
-  '--tablet_margin-inline': 'auto',
-  '--position': 'relative',
-  '--before_content': "''",
-  '--before_position': 'absolute',
-  '--before_inset': '0 -.3em .05em -.3em',
-  '--before_border': 'var(--border_panel)',
-  '--before_pointer-events': 'none',
-  '--font-size': 'var(--font-size_inlineCode)',
-  '--font-weight': 'var(--weight_semibold)',
-  '--line-height': 'var(--leading_normal)',
-  '--color': 'var(--color_peach)',
-  '--white-space': 'nowrap',
-})
-
-const summary = css.compose({
-  '--margin': '0',
-  '--margin-top': 'var(--space_descriptionTop)',
-  '--font-size': 'var(--font-size_intro)',
-  '--letter-spacing': 'var(--tracking_copy)',
-  '--color': 'var(--color_dim)',
-  '--text-wrap': 'balance',
-  '--max-width': '23em',
-  '--tablet_margin-top': 5,
-  '--tablet_margin-inline': 'auto',
-  '--tablet_font-size': 'var(--font-size_introTablet)',
-  '--phone_margin-top': 4,
-  '--phone_font-size': 'var(--font-size_base)',
-})
-
 const actions = css.compose({
   '--gap': 3.5,
-  '--margin-top': 'var(--space_preview)',
+  '--margin-top': 6,
   '--flex-wrap': 'wrap',
   '--display': 'flex',
   '--align-items': 'center',
   '--compact_gap': 2.5,
-  '--tablet_margin-top': 6.5,
+  '--position': 'relative',
   '--tablet_justify-content': 'center',
   '--phone_gap': 2.25,
-  '--phone_margin-top': 5.5,
   '--phone_flex-direction': 'column',
 })
 
@@ -196,6 +206,8 @@ const install = css.compose({ '--position': 'relative', '--phone_width': '100%' 
 
 const copyButton = css.compose({
   '--tablet_text-align': 'center',
+  '--tablet_padding-inline': 3,
+  '--tablet_gap': 3,
   '--padding-inline': 4,
   '--gap': 4,
   '--color': 'var(--color_paper)',
@@ -209,11 +221,10 @@ const copyButton = css.compose({
   '--phone_width': '100%',
   '--phone_padding-inline': 2.5,
   '--phone_gap': 2.5,
-  '--height': '3.75rem',
+  '--height': '3.25rem',
   '--justify-content': 'center',
   '--border-radius': 'var(--radius_lg)',
-  '--hover_background-color': 'var(--color_tile)',
-  '--phone_height': '3.25rem',
+  '--hover_bg': 'var(--color_tile)',
   '--phone_border-radius': 'var(--radius_sm)',
 })
 
@@ -221,6 +232,7 @@ const commandText = css.compose({
   '--font-size': 'var(--font-size_sm)',
   '--white-space': 'nowrap',
   '--compact_font-size': 'var(--font-size_xs)',
+  '--tablet_font-size': 'var(--font-size_xs)',
   '--phone_font-size': 'var(--font-size_code)',
   '--phone_white-space': 'normal',
   '--phone_text-wrap': 'balance',
@@ -254,7 +266,7 @@ const action = css.compose({
   '--background-color': 'var(--color_coral)',
   '--background-image': 'var(--gradient_sheen)',
   '--color': 'var(--color_ink)',
-  '--height': '3.75rem',
+  '--height': '3.25rem',
   '--justify-content': 'center',
   '--border-radius': 'var(--radius_lg)',
   '--border': 'var(--border_action)',
@@ -267,8 +279,10 @@ const action = css.compose({
   '--hover_filter': 'brightness(1.07)',
   '--compact_padding-inline': 4.25,
   '--compact_gap': 3,
+  '--tablet_padding-inline': 4,
+  '--tablet_gap': 3,
+  '--tablet_font-size': 'var(--font-size_base)',
   '--compact_font-size': 'var(--font-size_base)',
-  '--phone_height': '3.25rem',
   '--phone_border-radius': 'var(--radius_sm)',
   '--phone_font-size': 'var(--font-size_sm)',
   '--phone_padding-inline': 3,
@@ -278,18 +292,20 @@ const action = css.compose({
 
 function HeroPalette() {
   const { ink, setInk } = useRequiredContext(InkContext)
-  const [paletteGroupCn] = paletteGroup()
-  const [optionsCn] = options()
-  const [paletteButtonCn] = paletteButton()
+  const [variableCn, variableSx] = variable({ ink })
+  const [paletteGroupCn, paletteGroupSx] = paletteGroup()
+  const [optionsCn, optionsSx] = options()
+  const [paletteButtonCn, paletteButtonSx] = paletteButton()
 
   return (
-    <div className={paletteGroupCn}>
-      <div className={optionsCn} role="group" aria-label="Butterfly hover colour">
+    <div className={paletteGroupCn} style={paletteGroupSx}>
+      <div className={optionsCn} style={optionsSx} role="group" aria-label="Butterfly hover colour">
         {palette.map((key) => {
           const [cn, sx] = swatch({ ink: key })
           return (
             <button
               className={paletteButtonCn}
+              style={paletteButtonSx}
               key={key}
               aria-label={key}
               {...pressedProps(key === ink)}
@@ -303,12 +319,16 @@ function HeroPalette() {
       <Code.Root
         aria-live="polite"
         style={{
+          '--min-width': 'min(30ch, 100%)',
           '--white-space': 'normal',
-          '--smallPhone_white-space': 'pre',
           '--text-align': 'center',
         }}
       >
-        --hover_background-color:{'\n'}var(--color_{ink})
+        --hover_bg: var(
+        <span className={variableCn} style={variableSx}>
+          --color_{ink}
+        </span>
+        )
       </Code.Root>
     </div>
   )
@@ -316,11 +336,13 @@ function HeroPalette() {
 
 const paletteGroup = css.compose({
   '--display': 'flex',
+  '--width': '100%',
   '--align-items': 'center',
-  '--grid-area': 'palette',
-  '--flex-direction': 'column',
-  '--gap': 1,
-  '--tablet_margin-top': 2.5,
+  '--position': 'relative',
+  '--flex-wrap': 'wrap',
+  '--justify-content': 'center',
+  '--column-gap': 3,
+  '--row-gap': 1,
 })
 
 const options = css.compose({ '--display': 'flex', '--align-items': 'center' })
@@ -329,7 +351,8 @@ const paletteButton = css.compose({
   '--color': 'var(--color_paper)',
   '--width': '2.75rem',
   '--height': '2.75rem',
-  '--border-radius': 'var(--radius_swatchButton)',
+  '--border-radius': 'var(--radius_swatch-button)',
+  '--focus_outline-offset': '-0.1875rem',
   '--display': 'grid',
   '--place-items': 'center',
 })
@@ -342,12 +365,12 @@ const swatch = css.compose({
   '--height': '1.5rem',
   '--border-radius': 'var(--radius_2xs)',
   '--background-image': 'var(--gradient_folded)',
-  '--pressedRing_content': "''",
-  '--pressedRing_position': 'absolute',
-  '--pressedRing_width': 'calc(100% + 0.5rem)',
-  '--pressedRing_height': 'calc(100% + 0.5rem)',
-  '--pressedRing_border-radius': 'var(--radius_swatchRing)',
-  '--pressedRing_border': 'var(--border_swatch)',
+  '--pressed-ring_content': "''",
+  '--pressed-ring_position': 'absolute',
+  '--pressed-ring_width': 'calc(100% + 0.5rem)',
+  '--pressed-ring_height': 'calc(100% + 0.5rem)',
+  '--pressed-ring_border-radius': 'var(--radius_swatch-ring)',
+  '--pressed-ring_border': 'var(--border_swatch)',
   variants: {
     ink: {
       amber: { '--mix-bg-color': 'var(--color_amber)', '--mix-bg-percent': 21 },

@@ -2,28 +2,25 @@
 import { useState } from 'react'
 import { InkContext } from '@/components/hero'
 import { useRequiredContext } from '@/components/use-required-context'
-import { css } from '@tokenami/css'
+import { css } from '@/css'
 
 export function Butterfly() {
   const { ink: hoverInk } = useRequiredContext(InkContext)
   const [hovered, setHovered] = useState(false)
   const ink = hovered ? hoverInk : 'coral'
+  const [artworkCn, artworkSx] = artwork()
+  const [trailCn, trailSx] = trail()
+  const [captionCn, captionSx] = caption()
+  const [pointerCn, pointerSx] = pointer()
+  const [touchCn, touchSx] = touch()
+  const [sharedCn, sharedSx] = shared()
 
   return (
     <svg
-      {...css({
-        '--motionStops_transition': 'stop-color .3s',
-        '--tablet_margin': '1.625rem auto 0',
-        '--tablet_transform': 'translateX(.5%)',
-        '--grid-area': 'art',
-        '--width': '100%',
-        '--tablet_width': 'min(100%,31.25rem)',
-        '--height': 'auto',
-        '--overflow': 'visible',
-        '--pointer-events': 'none',
-        '--user-select': 'none',
-        '--position': 'relative',
-      })}
+      data-butterfly=""
+      onContextMenu={(event) => event.preventDefault()}
+      className={artworkCn}
+      style={artworkSx}
       viewBox="720 149 624 624"
       width="624"
       height="624"
@@ -83,51 +80,51 @@ export function Butterfly() {
           <path d="M0 30a15 15 0 0 1 30 0" stroke="#fff7d4" strokeWidth=".9" fill="none" />
         </pattern>
         <linearGradient id="g6" gradientUnits="userSpaceOnUse" x1="158" y1="209" x2="91" y2="1">
-          <stop offset="0.0" stopColor={pigments['ff8653'][ink]} stopOpacity="1" />
-          <stop offset="0.3333333333333333" stopColor={pigments['ff4c2d'][ink]} stopOpacity="1" />
-          <stop offset="0.6666666666666666" stopColor={pigments['83182a'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['210e21'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['ff8653'][ink]} />
+          <stop offset="0.3333333333333333" stopColor={pigments['ff4c2d'][ink]} />
+          <stop offset="0.6666666666666666" stopColor={pigments['83182a'][ink]} />
+          <stop offset="1.0" stopColor={pigments['210e21'][ink]} />
         </linearGradient>
         <linearGradient id="g7" gradientUnits="userSpaceOnUse" x1="100" y1="130" x2="166" y2="76">
-          <stop offset="0.0" stopColor={pigments['f34225'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['fc6c3b'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ffbb6c'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['f34225'][ink]} />
+          <stop offset="0.5" stopColor={pigments['fc6c3b'][ink]} />
+          <stop offset="1.0" stopColor={pigments['ffbb6c'][ink]} />
         </linearGradient>
         <linearGradient id="g8" gradientUnits="userSpaceOnUse" x1="30" y1="111" x2="92" y2="78">
-          <stop offset="0.0" stopColor={pigments['7d1526'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['c22e2b'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ff532b'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['7d1526'][ink]} />
+          <stop offset="0.5" stopColor={pigments['c22e2b'][ink]} />
+          <stop offset="1.0" stopColor={pigments['ff532b'][ink]} />
         </linearGradient>
         <linearGradient id="g9" gradientUnits="userSpaceOnUse" x1="156" y1="20" x2="120" y2="114">
-          <stop offset="0.0" stopColor={pigments['34102a'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['8a1225'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ff5732'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['34102a'][ink]} />
+          <stop offset="0.5" stopColor={pigments['8a1225'][ink]} />
+          <stop offset="1.0" stopColor={pigments['ff5732'][ink]} />
         </linearGradient>
         <linearGradient id="g10" gradientUnits="userSpaceOnUse" x1="143" y1="114" x2="177" y2="44">
-          <stop offset="0.0" stopColor={pigments['ff7746'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['bd281a'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['3a1021'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['ff7746'][ink]} />
+          <stop offset="0.5" stopColor={pigments['bd281a'][ink]} />
+          <stop offset="1.0" stopColor={pigments['3a1021'][ink]} />
         </linearGradient>
         <linearGradient id="g11" gradientUnits="userSpaceOnUse" x1="183" y1="127" x2="207" y2="165">
-          <stop offset="0.0" stopColor={pigments['ffe9be'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['f4a573'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['bd4746'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['ffe9be'][ink]} />
+          <stop offset="0.5" stopColor={pigments['f4a573'][ink]} />
+          <stop offset="1.0" stopColor={pigments['bd4746'][ink]} />
         </linearGradient>
         <linearGradient id="g12" gradientUnits="userSpaceOnUse" x1="78" y1="170" x2="99" y2="215">
-          <stop offset="0.0" stopColor={pigments['ffb084'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['fff1cc'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['ffb084'][ink]} />
+          <stop offset="1.0" stopColor={pigments['fff1cc'][ink]} />
         </linearGradient>
         <linearGradient id="g13" gradientUnits="userSpaceOnUse" x1="191" y1="54" x2="167" y2="-176">
-          <stop offset="0.0" stopColor={pigments['751426'][ink]} stopOpacity="1" />
-          <stop offset="0.3333333333333333" stopColor={pigments['f33922'][ink]} stopOpacity="1" />
-          <stop offset="0.6666666666666666" stopColor={pigments['ff7643'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ffb868'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['751426'][ink]} />
+          <stop offset="0.3333333333333333" stopColor={pigments['f33922'][ink]} />
+          <stop offset="0.6666666666666666" stopColor={pigments['ff7643'][ink]} />
+          <stop offset="1.0" stopColor={pigments['ffb868'][ink]} />
         </linearGradient>
         <linearGradient id="g14" gradientUnits="userSpaceOnUse" x1="66" y1="-141" x2="135" y2="-58">
-          <stop offset="0.0" stopColor={pigments['fff6db'][ink]} stopOpacity="1" />
-          <stop offset="0.3333333333333333" stopColor={pigments['ffdc9b'][ink]} stopOpacity="1" />
-          <stop offset="0.6666666666666666" stopColor={pigments['fb8660'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['d42b22'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['fff6db'][ink]} />
+          <stop offset="0.3333333333333333" stopColor={pigments['ffdc9b'][ink]} />
+          <stop offset="0.6666666666666666" stopColor={pigments['fb8660'][ink]} />
+          <stop offset="1.0" stopColor={pigments['d42b22'][ink]} />
         </linearGradient>
         <linearGradient
           id="g15"
@@ -137,15 +134,15 @@ export function Butterfly() {
           x2="180"
           y2="-93"
         >
-          <stop offset="0.0" stopColor={pigments['ff8857'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['fc3f25'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['a10f26'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['ff8857'][ink]} />
+          <stop offset="0.5" stopColor={pigments['fc3f25'][ink]} />
+          <stop offset="1.0" stopColor={pigments['a10f26'][ink]} />
         </linearGradient>
         <linearGradient id="g16" gradientUnits="userSpaceOnUse" x1="112" y1="-88" x2="159" y2="2">
-          <stop offset="0.0" stopColor={pigments['ffbd78'][ink]} stopOpacity="1" />
-          <stop offset="0.3333333333333333" stopColor={pigments['ff6737'][ink]} stopOpacity="1" />
-          <stop offset="0.6666666666666666" stopColor={pigments['fa3b22'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['b62025'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['ffbd78'][ink]} />
+          <stop offset="0.3333333333333333" stopColor={pigments['ff6737'][ink]} />
+          <stop offset="0.6666666666666666" stopColor={pigments['fa3b22'][ink]} />
+          <stop offset="1.0" stopColor={pigments['b62025'][ink]} />
         </linearGradient>
         <linearGradient
           id="g17"
@@ -155,19 +152,19 @@ export function Butterfly() {
           x2="181"
           y2="-97"
         >
-          <stop offset="0.0" stopColor={pigments['fff3cb'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['ffab67'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['f25932'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['fff3cb'][ink]} />
+          <stop offset="0.5" stopColor={pigments['ffab67'][ink]} />
+          <stop offset="1.0" stopColor={pigments['f25932'][ink]} />
         </linearGradient>
         <linearGradient id="g18" gradientUnits="userSpaceOnUse" x1="128" y1="-3" x2="143" y2="57">
-          <stop offset="0.0" stopColor={pigments['f64625'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['b91d25'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['5b122a'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['f64625'][ink]} />
+          <stop offset="0.5" stopColor={pigments['b91d25'][ink]} />
+          <stop offset="1.0" stopColor={pigments['5b122a'][ink]} />
         </linearGradient>
         <linearGradient id="g19" gradientUnits="userSpaceOnUse" x1="133" y1="-8" x2="137" y2="33">
-          <stop offset="0.0" stopColor={pigments['ff9865'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['ff4f29'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['e82524'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['ff9865'][ink]} />
+          <stop offset="0.5" stopColor={pigments['ff4f29'][ink]} />
+          <stop offset="1.0" stopColor={pigments['e82524'][ink]} />
         </linearGradient>
         <linearGradient
           id="g20"
@@ -177,9 +174,9 @@ export function Butterfly() {
           x2="284"
           y2="-62"
         >
-          <stop offset="0.0" stopColor={pigments['ffefc4'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['fff3da'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['edb782'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['ffefc4'][ink]} />
+          <stop offset="0.5" stopColor={pigments['fff3da'][ink]} />
+          <stop offset="1.0" stopColor={pigments['edb782'][ink]} />
         </linearGradient>
         <linearGradient
           id="g21"
@@ -189,274 +186,177 @@ export function Butterfly() {
           x2="242"
           y2="-115"
         >
-          <stop offset="0.0" stopColor={pigments['e78249'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ffce8d'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['e78249'][ink]} />
+          <stop offset="1.0" stopColor={pigments['ffce8d'][ink]} />
         </linearGradient>
         <linearGradient id="g22" gradientUnits="userSpaceOnUse" x1="259" y1="-37" x2="232" y2="16">
-          <stop offset="0.0" stopColor={pigments['fff1c5'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['eed2ac'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['c96c53'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['fff1c5'][ink]} />
+          <stop offset="0.5" stopColor={pigments['eed2ac'][ink]} />
+          <stop offset="1.0" stopColor={pigments['c96c53'][ink]} />
         </linearGradient>
         <linearGradient id="g23" gradientUnits="userSpaceOnUse" x1="16" y1="-69" x2="45" y2="-61">
-          <stop offset="0.0" stopColor={pigments['fee4a7'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['e54423'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['701426'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['fee4a7'][ink]} />
+          <stop offset="0.5" stopColor={pigments['e54423'][ink]} />
+          <stop offset="1.0" stopColor={pigments['701426'][ink]} />
         </linearGradient>
         <clipPath id="paper24">
           <path d="M0 32L51 -136L273 -214L291 -42L195 83L207 75L218 142L132 216L47 176Z" />
         </clipPath>
-        <linearGradient id="g25" gradientUnits="userSpaceOnUse" x1="158" y1="209" x2="91" y2="1">
-          <stop offset="0.0" stopColor={pigments['ff8653'][ink]} stopOpacity="1" />
-          <stop offset="0.3333333333333333" stopColor={pigments['ff4c2d'][ink]} stopOpacity="1" />
-          <stop offset="0.6666666666666666" stopColor={pigments['83182a'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['210e21'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g26" gradientUnits="userSpaceOnUse" x1="100" y1="130" x2="166" y2="76">
-          <stop offset="0.0" stopColor={pigments['f34225'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['fc6c3b'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ffbb6c'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g27" gradientUnits="userSpaceOnUse" x1="30" y1="111" x2="92" y2="78">
-          <stop offset="0.0" stopColor={pigments['7d1526'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['c22e2b'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ff532b'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g28" gradientUnits="userSpaceOnUse" x1="156" y1="20" x2="120" y2="114">
-          <stop offset="0.0" stopColor={pigments['34102a'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['8a1225'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ff5732'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g29" gradientUnits="userSpaceOnUse" x1="143" y1="114" x2="177" y2="44">
-          <stop offset="0.0" stopColor={pigments['ff7746'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['bd281a'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['3a1021'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g30" gradientUnits="userSpaceOnUse" x1="183" y1="127" x2="207" y2="165">
-          <stop offset="0.0" stopColor={pigments['ffe9be'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['f4a573'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['bd4746'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g31" gradientUnits="userSpaceOnUse" x1="78" y1="170" x2="99" y2="215">
-          <stop offset="0.0" stopColor={pigments['ffb084'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['fff1cc'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g32" gradientUnits="userSpaceOnUse" x1="191" y1="54" x2="167" y2="-176">
-          <stop offset="0.0" stopColor={pigments['751426'][ink]} stopOpacity="1" />
-          <stop offset="0.3333333333333333" stopColor={pigments['f33922'][ink]} stopOpacity="1" />
-          <stop offset="0.6666666666666666" stopColor={pigments['ff7643'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ffb868'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g33" gradientUnits="userSpaceOnUse" x1="66" y1="-141" x2="135" y2="-58">
-          <stop offset="0.0" stopColor={pigments['fff6db'][ink]} stopOpacity="1" />
-          <stop offset="0.3333333333333333" stopColor={pigments['ffdc9b'][ink]} stopOpacity="1" />
-          <stop offset="0.6666666666666666" stopColor={pigments['fb8660'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['d42b22'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient
-          id="g34"
-          gradientUnits="userSpaceOnUse"
-          x1="147"
-          y1="-144"
-          x2="180"
-          y2="-93"
-        >
-          <stop offset="0.0" stopColor={pigments['ff8857'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['fc3f25'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['a10f26'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g35" gradientUnits="userSpaceOnUse" x1="112" y1="-88" x2="159" y2="2">
-          <stop offset="0.0" stopColor={pigments['ffbd78'][ink]} stopOpacity="1" />
-          <stop offset="0.3333333333333333" stopColor={pigments['ff6737'][ink]} stopOpacity="1" />
-          <stop offset="0.6666666666666666" stopColor={pigments['fa3b22'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['b62025'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient
-          id="g36"
-          gradientUnits="userSpaceOnUse"
-          x1="160"
-          y1="-127"
-          x2="181"
-          y2="-97"
-        >
-          <stop offset="0.0" stopColor={pigments['fff3cb'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['ffab67'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['f25932'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g37" gradientUnits="userSpaceOnUse" x1="128" y1="-3" x2="143" y2="57">
-          <stop offset="0.0" stopColor={pigments['f64625'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['b91d25'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['5b122a'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g38" gradientUnits="userSpaceOnUse" x1="133" y1="-8" x2="137" y2="33">
-          <stop offset="0.0" stopColor={pigments['ff9865'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['ff4f29'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['e82524'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient
-          id="g39"
-          gradientUnits="userSpaceOnUse"
-          x1="244"
-          y1="-157"
-          x2="284"
-          y2="-62"
-        >
-          <stop offset="0.0" stopColor={pigments['ffefc4'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['fff3da'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['edb782'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient
-          id="g40"
-          gradientUnits="userSpaceOnUse"
-          x1="218"
-          y1="-129"
-          x2="242"
-          y2="-115"
-        >
-          <stop offset="0.0" stopColor={pigments['e78249'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ffce8d'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g41" gradientUnits="userSpaceOnUse" x1="259" y1="-37" x2="232" y2="16">
-          <stop offset="0.0" stopColor={pigments['fff1c5'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['eed2ac'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['c96c53'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <linearGradient id="g42" gradientUnits="userSpaceOnUse" x1="16" y1="-69" x2="45" y2="-61">
-          <stop offset="0.0" stopColor={pigments['fee4a7'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['e54423'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['701426'][ink]} stopOpacity="1" />
-        </linearGradient>
-        <clipPath id="paper43">
-          <path d="M0 32L51 -136L273 -214L291 -42L195 83L207 75L218 142L132 216L47 176Z" />
-        </clipPath>
+        <g id="butterfly-wing">
+          <path d="M0 -14L181 22L218 142L132 216L47 176Z" fill="url(#g6)" />
+          <path d="M0 -14L218 142L132 216Z" fill="url(#g7)" />
+          <path d="M0 -14L132 216L47 176Z" fill="url(#g8)" />
+          <path d="M0 -14L181 22L218 142Z" fill="url(#g9)" />
+          <path d="M0 -14L218 142L196 71Z" fill="url(#g10)" />
+          <path d="M132 216L186 119L218 142Z" fill="url(#g11)" />
+          <path d="M132 216L105 169L47 176Z" fill="url(#g12)" />
+          <path
+            d="M47 176L132 216L218 142L0 -14L132 216"
+            stroke="#ffe7bf"
+            opacity="0.7"
+            fill="none"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M0 -14L196 71"
+            stroke="#ffe7bf"
+            opacity="0.38"
+            fill="none"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path d="M0 32L51 -136L273 -214L291 -42L195 83Z" fill="url(#g13)" />
+          <path d="M0 32L51 -136L273 -214Z" fill="url(#g14)" />
+          <path d="M0 32L112 -119L273 -214Z" fill="url(#g15)" />
+          <path d="M0 32L273 -214L291 -42Z" fill="url(#g16)" />
+          <path d="M0 32L273 -214L278 -158Z" fill="url(#g17)" />
+          <path d="M0 32L291 -42L195 83Z" fill="url(#g18)" />
+          <path d="M0 32L291 -42L234 31Z" fill="url(#g19)" />
+          <path d="M273 -214L291 -42L200 -81Z" fill="url(#g20)" />
+          <path d="M273 -214L226 -97L200 -81Z" fill="url(#g21)" />
+          <path d="M291 -42L234 31L194 -18Z" fill="url(#g22)" />
+          <path
+            d="M0 32L51 -136L273 -214L291 -42L195 83"
+            stroke="#ffe7bf"
+            opacity="0.94"
+            fill="none"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M273 -214L0 32L291 -42"
+            stroke="#ffe7bf"
+            opacity="0.84"
+            fill="none"
+            strokeWidth="1.65"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M0 32L234 31"
+            stroke="#ffe7bf"
+            opacity="0.4"
+            fill="none"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M200 -81L291 -42L194 -18"
+            stroke="#ffe7bf"
+            opacity="0.54"
+            fill="none"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <path
+            d="M0 32L112 -119L273 -214Z M24 39L132 216L47 176Z"
+            fill="url(#waves)"
+            opacity=".24"
+          />
+          <path d="M0 32L51 -136L26 -33L0 84Z" fill="url(#g23)" />
+          <path
+            d="M0 32L51 -136"
+            stroke="#ffe7bf"
+            opacity="0.66"
+            fill="none"
+            strokeWidth="1.25"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <g clipPath="url(#paper24)">
+            <rect
+              className={sharedCn}
+              style={sharedSx}
+              x="-1"
+              y="-215"
+              width="294"
+              height="432"
+              filter="url(#pulp)"
+              opacity=".081"
+            />
+          </g>
+        </g>
         <linearGradient id="g44" gradientUnits="userSpaceOnUse" x1="-15" y1="3" x2="15" y2="2">
-          <stop offset="0.0" stopColor={pigments['ffb259'][ink]} stopOpacity="1" />
-          <stop offset="0.3333333333333333" stopColor={pigments['a52423'][ink]} stopOpacity="1" />
-          <stop offset="0.6666666666666666" stopColor={pigments['36101a'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ee4a25'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['ffb259'][ink]} />
+          <stop offset="0.3333333333333333" stopColor={pigments['a52423'][ink]} />
+          <stop offset="0.6666666666666666" stopColor={pigments['36101a'][ink]} />
+          <stop offset="1.0" stopColor={pigments['ee4a25'][ink]} />
         </linearGradient>
         <linearGradient id="g45" gradientUnits="userSpaceOnUse" x1="-13" y1="27" x2="0" y2="27">
-          <stop offset="0.0" stopColor={pigments['ffab60'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['fe5b34'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['ef3523'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['ffab60'][ink]} />
+          <stop offset="0.5" stopColor={pigments['fe5b34'][ink]} />
+          <stop offset="1.0" stopColor={pigments['ef3523'][ink]} />
         </linearGradient>
         <linearGradient id="g46" gradientUnits="userSpaceOnUse" x1="-11" y1="-41" x2="9" y2="-14">
-          <stop offset="0.0" stopColor={pigments['fff0c9'][ink]} stopOpacity="1" />
-          <stop offset="0.5" stopColor={pigments['ffac5f'][ink]} stopOpacity="1" />
-          <stop offset="1.0" stopColor={pigments['f24625'][ink]} stopOpacity="1" />
+          <stop offset="0.0" stopColor={pigments['fff0c9'][ink]} />
+          <stop offset="0.5" stopColor={pigments['ffac5f'][ink]} />
+          <stop offset="1.0" stopColor={pigments['f24625'][ink]} />
         </linearGradient>
       </defs>
       <ellipse transform="translate(1053 437) scale(568 493)" rx="1" ry="1" fill="url(#g2)" />
       <ellipse transform="translate(1065 461) scale(385 322)" rx="1" ry="1" fill="url(#g3)" />
+      <g className={trailCn} style={trailSx} aria-hidden="true">
+        <path
+          id="flight-trail"
+          d="M320 458C447 552 613 431 547 402C482 375 471 621 804 492"
+          stroke="var(--color_peach)"
+          strokeLinecap="round"
+          strokeDasharray="6 10"
+          strokeWidth="1.6"
+          fill="none"
+          opacity=".72"
+        />
+        <text dy="38" fill="var(--color_peach)" fontSize="25" fontFamily="var(--font_mono)">
+          <textPath href="#flight-trail" startOffset="79%" textAnchor="middle">
+            <tspan className={pointerCn} style={pointerSx}>
+              Hover my wings
+            </tspan>
+            <tspan className={touchCn} style={touchSx}>
+              Press &amp; hold
+            </tspan>
+          </textPath>
+        </text>
+      </g>
+      <g className={captionCn} style={captionSx} aria-hidden="true">
+        <path id="wing-caption" d="M719 537Q770 722 953 752" fill="none" />
+        <text fill="var(--color_peach)" fontSize="29" fontFamily="var(--font_mono)">
+          <textPath href="#wing-caption" startOffset="57%" textAnchor="middle">
+            <tspan className={pointerCn} style={pointerSx}>
+              Hover my wings
+            </tspan>
+            <tspan className={touchCn} style={touchSx}>
+              Press &amp; hold
+            </tspan>
+          </textPath>
+        </text>
+      </g>
       <g>
-        <g>
-          <circle
-            cx="1051"
-            cy="461"
-            r="278"
-            stroke="#efc298"
-            strokeWidth=".9"
-            opacity="0.22"
-            fill="none"
-          />
-          <circle
-            cx="1051"
-            cy="461"
-            r="286"
-            stroke="#efc298"
-            strokeWidth=".9"
-            opacity="0.07"
-            fill="none"
-          />
-          <circle
-            cx="1051"
-            cy="461"
-            r="210"
-            stroke="#efc298"
-            strokeWidth=".9"
-            opacity="0.2"
-            fill="none"
-          />
-          <path
-            d="M1324.0 461.0h10m-5 -5v10"
-            stroke="#f9cdab"
-            opacity="0.8"
-            fill="none"
-            strokeWidth="1"
-          />
-          <circle cx="1319.527379708361" cy="532.9516945385008" r="1.2" fill="#d09d7d" />
-          <circle cx="1291.755062252074" cy="600.0" r="1.2" fill="#d09d7d" />
-          <path
-            d="M1242.5756851698602 657.5756851698602h10m-5 -5v10"
-            stroke="#f9cdab"
-            opacity="0.8"
-            fill="none"
-            strokeWidth="1"
-          />
-          <circle cx="1190.0" cy="701.7550622520739" r="1.2" fill="#d09d7d" />
-          <circle cx="1122.9516945385008" cy="729.527379708361" r="1.2" fill="#d09d7d" />
-          <path
-            d="M1046.0 739.0h10m-5 -5v10"
-            stroke="#f9cdab"
-            opacity="0.8"
-            fill="none"
-            strokeWidth="1"
-          />
-          <circle cx="979.0483054614992" cy="729.527379708361" r="1.2" fill="#d09d7d" />
-          <circle cx="912.0" cy="701.7550622520739" r="1.2" fill="#d09d7d" />
-          <path
-            d="M849.4243148301398 657.5756851698602h10m-5 -5v10"
-            stroke="#f9cdab"
-            opacity="0.8"
-            fill="none"
-            strokeWidth="1"
-          />
-          <circle cx="810.2449377479261" cy="600.0" r="1.2" fill="#d09d7d" />
-          <circle cx="782.472620291639" cy="532.9516945385009" r="1.2" fill="#d09d7d" />
-          <path
-            d="M768.0 461.00000000000006h10m-5 -5v10"
-            stroke="#f9cdab"
-            opacity="0.8"
-            fill="none"
-            strokeWidth="1"
-          />
-          <circle cx="782.472620291639" cy="389.04830546149924" r="1.2" fill="#d09d7d" />
-          <circle cx="810.2449377479261" cy="322.0" r="1.2" fill="#d09d7d" />
-          <path
-            d="M849.4243148301398 264.4243148301398h10m-5 -5v10"
-            stroke="#f9cdab"
-            opacity="0.8"
-            fill="none"
-            strokeWidth="1"
-          />
-          <circle cx="911.9999999999999" cy="220.24493774792614" r="1.2" fill="#d09d7d" />
-          <circle cx="979.0483054614992" cy="192.47262029163903" r="1.2" fill="#d09d7d" />
-          <path
-            d="M1046.0 183.0h10m-5 -5v10"
-            stroke="#f9cdab"
-            opacity="0.8"
-            fill="none"
-            strokeWidth="1"
-          />
-          <circle cx="1122.9516945385008" cy="192.47262029163898" r="1.2" fill="#d09d7d" />
-          <circle cx="1190.0" cy="220.24493774792606" r="1.2" fill="#d09d7d" />
-          <path
-            d="M1242.5756851698602 264.42431483013974h10m-5 -5v10"
-            stroke="#f9cdab"
-            opacity="0.8"
-            fill="none"
-            strokeWidth="1"
-          />
-          <circle cx="1291.755062252074" cy="321.9999999999999" r="1.2" fill="#d09d7d" />
-          <circle cx="1319.527379708361" cy="389.04830546149924" r="1.2" fill="#d09d7d" />
-          <path
-            d="M1051 152V770 M738 461H1362 M807 217L1295 705 M807 705L1295 217"
-            stroke="#d4a480"
-            opacity="0.23"
-            fill="none"
-            strokeWidth="0.95"
-            strokeDasharray="3 6"
-          />
-        </g>
         <ellipse transform="translate(1056 705) scale(242 56)" rx="1" ry="1" fill="url(#g4)" />
         <g
           transform="translate(1051 461) rotate(-16) scale(.97)"
@@ -465,190 +365,9 @@ export function Butterfly() {
           onPointerEnter={() => setHovered(true)}
           onPointerLeave={() => setHovered(false)}
           onPointerCancel={() => setHovered(false)}
-          {...css({ '--pointer-events': 'auto' })}
         >
-          <g transform="scale(-1.02 .98) skewX(-3)">
-            <path d="M0 -14L181 22L218 142L132 216L47 176Z" fill="url(#g6)" />
-            <path d="M0 -14L218 142L132 216Z" fill="url(#g7)" />
-            <path d="M0 -14L132 216L47 176Z" fill="url(#g8)" />
-            <path d="M0 -14L181 22L218 142Z" fill="url(#g9)" />
-            <path d="M0 -14L218 142L196 71Z" fill="url(#g10)" />
-            <path d="M132 216L186 119L218 142Z" fill="url(#g11)" />
-            <path d="M132 216L105 169L47 176Z" fill="url(#g12)" />
-            <path
-              d="M47 176L132 216L218 142L0 -14L132 216"
-              stroke="#ffe7bf"
-              opacity="0.7"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M0 -14L196 71"
-              stroke="#ffe7bf"
-              opacity="0.38"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path d="M0 32L51 -136L273 -214L291 -42L195 83Z" fill="url(#g13)" />
-            <path d="M0 32L51 -136L273 -214Z" fill="url(#g14)" />
-            <path d="M0 32L112 -119L273 -214Z" fill="url(#g15)" />
-            <path d="M0 32L273 -214L291 -42Z" fill="url(#g16)" />
-            <path d="M0 32L273 -214L278 -158Z" fill="url(#g17)" />
-            <path d="M0 32L291 -42L195 83Z" fill="url(#g18)" />
-            <path d="M0 32L291 -42L234 31Z" fill="url(#g19)" />
-            <path d="M273 -214L291 -42L200 -81Z" fill="url(#g20)" />
-            <path d="M273 -214L226 -97L200 -81Z" fill="url(#g21)" />
-            <path d="M291 -42L234 31L194 -18Z" fill="url(#g22)" />
-            <path
-              d="M0 32L51 -136L273 -214L291 -42L195 83"
-              stroke="#ffe7bf"
-              opacity="0.94"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M273 -214L0 32L291 -42"
-              stroke="#ffe7bf"
-              opacity="0.84"
-              fill="none"
-              strokeWidth="1.65"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M0 32L234 31"
-              stroke="#ffe7bf"
-              opacity="0.4"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M200 -81L291 -42L194 -18"
-              stroke="#ffe7bf"
-              opacity="0.54"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M0 32L112 -119L273 -214Z M24 39L132 216L47 176Z"
-              fill="url(#waves)"
-              opacity=".24"
-            />
-            <path d="M0 32L51 -136L26 -33L0 84Z" fill="url(#g23)" />
-            <path
-              d="M0 32L51 -136"
-              stroke="#ffe7bf"
-              opacity="0.66"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <g clipPath="url(#paper24)">
-              <PaperTexture />
-            </g>
-          </g>
-          <g transform="scale(.94 1.04) skewY(-4)">
-            <path d="M0 -14L181 22L218 142L132 216L47 176Z" fill="url(#g25)" />
-            <path d="M0 -14L218 142L132 216Z" fill="url(#g26)" />
-            <path d="M0 -14L132 216L47 176Z" fill="url(#g27)" />
-            <path d="M0 -14L181 22L218 142Z" fill="url(#g28)" />
-            <path d="M0 -14L218 142L196 71Z" fill="url(#g29)" />
-            <path d="M132 216L186 119L218 142Z" fill="url(#g30)" />
-            <path d="M132 216L105 169L47 176Z" fill="url(#g31)" />
-            <path
-              d="M47 176L132 216L218 142L0 -14L132 216"
-              stroke="#ffe7bf"
-              opacity="0.7"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M0 -14L196 71"
-              stroke="#ffe7bf"
-              opacity="0.38"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path d="M0 32L51 -136L273 -214L291 -42L195 83Z" fill="url(#g32)" />
-            <path d="M0 32L51 -136L273 -214Z" fill="url(#g33)" />
-            <path d="M0 32L112 -119L273 -214Z" fill="url(#g34)" />
-            <path d="M0 32L273 -214L291 -42Z" fill="url(#g35)" />
-            <path d="M0 32L273 -214L278 -158Z" fill="url(#g36)" />
-            <path d="M0 32L291 -42L195 83Z" fill="url(#g37)" />
-            <path d="M0 32L291 -42L234 31Z" fill="url(#g38)" />
-            <path d="M273 -214L291 -42L200 -81Z" fill="url(#g39)" />
-            <path d="M273 -214L226 -97L200 -81Z" fill="url(#g40)" />
-            <path d="M291 -42L234 31L194 -18Z" fill="url(#g41)" />
-            <path
-              d="M0 32L51 -136L273 -214L291 -42L195 83"
-              stroke="#ffe7bf"
-              opacity="0.94"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M273 -214L0 32L291 -42"
-              stroke="#ffe7bf"
-              opacity="0.84"
-              fill="none"
-              strokeWidth="1.65"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M0 32L234 31"
-              stroke="#ffe7bf"
-              opacity="0.4"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M200 -81L291 -42L194 -18"
-              stroke="#ffe7bf"
-              opacity="0.54"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <path
-              d="M0 32L112 -119L273 -214Z M24 39L132 216L47 176Z"
-              fill="url(#waves)"
-              opacity=".24"
-            />
-            <path d="M0 32L51 -136L26 -33L0 84Z" fill="url(#g42)" />
-            <path
-              d="M0 32L51 -136"
-              stroke="#ffe7bf"
-              opacity="0.66"
-              fill="none"
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            />
-            <g clipPath="url(#paper43)">
-              <PaperTexture />
-            </g>
-          </g>
+          <use href="#butterfly-wing" transform="scale(-1.02 .98) skewX(-3)" />
+          <use href="#butterfly-wing" transform="scale(.94 1.04) skewY(-4)" />
           <path d="M0 -50Q-12 -105 -43 -124Q-10 -108 2 -50Z" fill="#ffcb92" />
           <path d="M1 -47Q6 -108 28 -137Q9 -107 3 -44Z" fill="#ffcc97" />
           <circle cx="-43" cy="-124" r="2.6" fill="#ffcd99" />
@@ -671,19 +390,24 @@ export function Butterfly() {
   )
 }
 
-function PaperTexture() {
-  return (
-    <rect
-      {...css({ '--mix-blend-mode': 'overlay' })}
-      x="-1"
-      y="-215"
-      width="294"
-      height="432"
-      filter="url(#pulp)"
-      opacity=".081"
-    />
-  )
-}
+const artwork = css.compose({
+  '--user-select': 'none',
+  '--motion-stops_transition': 'stop-color .3s',
+  '--width': 'clamp(18rem, min(27vw,100svh - 29rem), 25rem)',
+  '--phone_width': 'min(68vw,19rem)',
+  '--margin-block': '2rem 0',
+  '--phone_margin-top': 6,
+  '--height': 'auto',
+  '--overflow': 'visible',
+  '--position': 'relative',
+})
+
+const trail = css.compose({ '--tablet_display': 'none' })
+const caption = css.compose({ '--display': 'none', '--tablet_display': 'inline' })
+const pointer = css.compose({ '--touch_display': 'none' })
+const touch = css.compose({ '--display': 'none', '--touch_display': 'inline' })
+
+const shared = css.compose({ '--mix-blend-mode': 'overlay' })
 
 const pigments = {
   ff8653: { coral: '#ff8653', amber: '#ffc753', mint: '#7cd6cf', iris: '#6763ef' },
