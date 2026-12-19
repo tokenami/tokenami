@@ -1,7 +1,7 @@
 import { type Config } from './config';
 
 // MurmurHash2 with the seed and low-byte encoding used by @emotion/hash.
-// Keep class names identical between published stylesheets and newer runtimes.
+// The CLI and runtime must hash the same input identically.
 const multiply = (word: number) => Math.imul(word, 0x5bd1e995);
 
 function hashNumber(input: string) {
@@ -277,7 +277,7 @@ function resetClass(key: string) {
 
 function generateClassName(properties: Record<string, any>) {
   const entries = Object.entries(properties).sort(([keyA], [keyB]) => keyA.localeCompare(keyB));
-  return 'tk-' + hash(String(entries));
+  return 't-' + hash(String(entries));
 }
 
 /* -------------------------------------------------------------------------------------------------
