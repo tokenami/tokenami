@@ -5,7 +5,6 @@ import * as utils from './utils';
 import { propsSelector, targetsAnotherElement } from './props-selector';
 import * as Supports from './supports';
 
-const DEFAULT_SELECTOR = '[style]';
 const CUSTOM_PROP_PREFIX = '--_';
 
 const LAYERS = {
@@ -295,19 +294,11 @@ class Sheet {
           let input = variable;
           if (Object.hasOwn(customProperties, name)) {
             input = CUSTOM_PROP_PREFIX + name;
-          } else if (
-            (Tokenami.isCustomVariable(variable) ||
-              !Tokenami.TokenValue.safeParse(`var(${variable})`).success) &&
-            !value.includes(variable + ':')
-          ) {
-            // A font token can read --font-weight directly from a utility or
-            // component. Raw variables like ---tint have no inline class.
-            // Helpers declared inside this same token (e.g. ---via) share its scope.
+          } else if (Supports.supportedProperties.has(name as Tokenami.CSSProperty)) {
+            // Font tokens can read --font-weight directly from a utility or component.
+            // Raw variables like ---focus-ring resolve at the theme boundary.
             for (const selector of this.activations.get(variable) ?? []) {
               this.addThemeInput(input, selector);
-            }
-            if (!Supports.supportedProperties.has(name as Tokenami.CSSProperty)) {
-              this.addThemeInput(input, DEFAULT_SELECTOR);
             }
           }
           const keys = dependents.get(input) ?? new Set<string>();

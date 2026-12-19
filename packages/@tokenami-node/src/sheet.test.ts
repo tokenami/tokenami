@@ -225,7 +225,7 @@ describe('sheet', () => {
     expect(sheet).not.toContain('[style]');
   });
 
-  it('keeps inline and composed sources of unregistered variables', () => {
+  it('keeps theme tokens that read raw variables at the theme boundary', () => {
     const sheet = createSheet({
       config: { ...testConfig, theme: { color: { mixed: 'var(---tint, red)' } } },
       tokens: {
@@ -236,7 +236,10 @@ describe('sheet', () => {
       },
     });
 
-    expect(sheet).toContain(':root :where(.card,[style])');
+    expect(sheet).toMatch(/:root\s*{\s*--color_mixed:\s*var\(---tint, red\)/);
+    expect(sheet).toContain('.card { ---tint: red; }');
+    expect(sheet).not.toContain('[style]');
+    expect(sheet).not.toContain(':root :where(');
   });
 
   it('keeps inherited component variables distinct from the parent hover variable', () => {
