@@ -274,7 +274,7 @@ function findConfigReferences(input: string) {
   const references: ConfigReference[] = [];
 
   for (const value of tokenami.findTokens(input)) {
-    if (value.startsWith('---')) continue;
+    if (TokenamiConfig.isCustomVariable(value)) continue;
 
     const tokenValue = TokenamiConfig.TokenValue.safeParse(`var(${value})`);
     if (tokenValue.success) {

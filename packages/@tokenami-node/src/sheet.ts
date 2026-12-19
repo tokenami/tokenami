@@ -387,7 +387,7 @@ function parseComposeBlocks(composeBlocks: ComposeBlocks, config: Tokenami.Confi
 
     for (let [key, value, propertyConfig] of aliasProperties) {
       // Custom variables are literal CSS, including numbers and names ending in aliases.
-      if (key.startsWith('---')) {
+      if (Tokenami.isCustomVariable(key)) {
         styles[key] = String(value);
         continue;
       }

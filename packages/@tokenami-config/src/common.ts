@@ -164,6 +164,7 @@ function getTokenPropertyName(property: TokenProperty) {
 const splitPropertyName = (name: string) => name.split(/_(?![^{}]*})/);
 
 // Check the shape of a property without parsing or consulting the user's config.
+const isCustomVariable = (property: string) => property.startsWith('---');
 const hasArbitrarySelector = (property: string) => property.includes('{');
 const hasVariants = (property: string) => property.includes('_');
 
@@ -405,6 +406,7 @@ export {
   stringifyProperty,
   getTokenPropertyName,
   splitPropertyName,
+  isCustomVariable,
   hasArbitrarySelector,
   hasVariants,
   getTokenPropertySplit,
