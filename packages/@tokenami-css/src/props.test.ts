@@ -344,6 +344,15 @@ it('resolves aliases inside responsive arbitrary selectors', () => {
   expect(css.compose({})(props)).toEqual([props.className, props.style]);
 });
 
+it('uses the same utility IDs for an expanded alias and its forwarded encoded keys', () => {
+  const css = createCss({ aliases: { px: ['padding-left', 'padding-right'] } });
+  const props = css({ '--{&.foo\\:bar}_px': '4px' } as {});
+  const left = '--{&.foo\\:bar}_padding-left';
+  const right = '--{&.foo\\:bar}_padding-right';
+  expect(props.className).toBe([propertyClass(left), propertyClass(right)].join(' '));
+  expect(css({ [parseProperty(left)]: '4px', [parseProperty(right)]: '4px' } as {})).toEqual(props);
+});
+
 it('lets extracted defaults replace inline includes before variants and caller overrides', () => {
   const css = createCss({});
   const red = css({ '--color': 'red', '--display': 'flex' } as {});

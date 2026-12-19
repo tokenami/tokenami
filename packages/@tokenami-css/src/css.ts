@@ -39,13 +39,14 @@ function getProperties(key: string): ParsedProperty[] | null {
     const alias = key.slice(2).split('_').pop()!;
     const prefix = key.slice(0, -alias.length);
     properties = (runtime.aliases?.[alias] || [alias]).map<ParsedProperty>((name) => {
-      const property = Tokenami.parseProperty((prefix + name) as Tokenami.TokenProperty);
+      const original = (prefix + name) as Tokenami.TokenProperty;
+      const property = Tokenami.parseProperty(original);
       const scope = property.slice(0, -name.length);
       return [
         property,
         prefix === '--' ? property : Tokenami.parseProperty(`--${name}`),
         getLonghands(name).map((key) => (scope + key) as Tokenami.TokenProperty),
-        Tokenami.propertyClass(property),
+        Tokenami.propertyClass(original),
       ];
     });
   }
