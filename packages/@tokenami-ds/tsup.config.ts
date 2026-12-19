@@ -10,8 +10,7 @@ export default defineConfig([
     dts: true,
   },
   {
-    // require('@tokenami/ds') returns the config itself, which already includes aliases.
-    entry: { index: './src/config.ts' },
+    entry: { index: './src/commonjs.ts' },
     format: ['cjs'],
     splitting: true,
     cjsInterop: true,

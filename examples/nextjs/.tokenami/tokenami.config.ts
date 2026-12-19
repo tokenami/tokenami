@@ -1,18 +1,19 @@
-import designSystemConfig, { aliases as designSystemAliases } from '@tokenami/ds';
+import dsConfig, { aliases as dsAliases } from '@tokenami/ds';
 import { createConfig, type Aliases } from '@tokenami/css';
 
 export const aliases = {
-  ...designSystemAliases,
+  ...dsAliases,
   'scrollbar-width': ['-ms-overflow-style'],
 } satisfies Aliases;
 
 export default function config() {
+  const designSystem = dsConfig();
   return createConfig({
-    ...designSystemConfig,
+    ...designSystem,
     globalStyles: {
-      ...designSystemConfig.globalStyles,
+      ...designSystem.globalStyles,
       ':root': {
-        ...designSystemConfig.globalStyles[':root'],
+        ...designSystem.globalStyles[':root'],
         ['---focus-ring' as string]: '2px solid white',
         ['---focus-ring-offset' as string]: '-2px',
       },
@@ -23,21 +24,21 @@ export default function config() {
     },
     include: ['./src/**/*.{ts,tsx}'],
     theme: {
-      ...designSystemConfig.theme,
+      ...designSystem.theme,
       root: {
-        ...designSystemConfig.theme.root,
+        ...designSystem.theme.root,
         line: {
-          ...designSystemConfig.theme.root.line,
+          ...designSystem.theme.root.line,
           ring: 'var(---focus-ring)',
         },
         offset: {
-          ...designSystemConfig.theme.root.offset,
+          ...designSystem.theme.root.offset,
           ring: 'var(---focus-ring-offset)',
         },
       },
     },
     selectors: {
-      ...designSystemConfig.selectors,
+      ...designSystem.selectors,
       hover: [
         '@media (hover: hover) and (pointer: fine)',
         '&:not(:disabled):hover, &:not(:disabled):focus-visible',
@@ -52,7 +53,7 @@ export default function config() {
     },
     aliases,
     properties: {
-      ...designSystemConfig.properties,
+      ...designSystem.properties,
       '-ms-overflow-style': [],
     },
   });

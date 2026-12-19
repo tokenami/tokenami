@@ -537,14 +537,14 @@ Follow [the `@tokenami/ds` docs](https://github.com/tokenami/tokenami/blob/main/
 
 ### Building your own system
 
-Create a shared Tokenami config + stylesheet package, and publish it for projects to consume. If the consuming project also uses Tokenami, they should include your design system in their config:
+Export your config function as the default export and your aliases as a named export. Publish them alongside your generated stylesheet. If the consuming project also uses Tokenami, they should include your design system in their config:
 
 ```tsx
-import designSystemConfig from '@acme/design-system';
+import dsConfig from '@acme/design-system';
 import { createConfig } from '@tokenami/css';
 
 export default () => createConfig({
-  ...designSystemConfig,
+  ...dsConfig(),
   include: ['./app/**/*.{ts,tsx}', 'node_modules/@acme/design-system/tokenami.css'],
 });
 ```

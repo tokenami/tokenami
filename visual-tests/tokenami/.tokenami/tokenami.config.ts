@@ -1,9 +1,10 @@
-import designSystem from '@tokenami/example-design-system';
+import dsConfig from '@tokenami/example-design-system';
 import { createConfig } from '@tokenami/css';
 
-export const aliases = designSystem.aliases;
+export { aliases } from '@tokenami/example-design-system';
 
 export default function config() {
+  const designSystem = dsConfig();
   return createConfig({
     ...designSystem,
     include: [

@@ -10,14 +10,14 @@ Install using your package manager of choice:
 npm install @tokenami/ds
 ```
 
-Then include the design system config in your `tokenami.config.js` file:
+Call `dsConfig()` inside your `tokenami.config.js` function to inherit the design system defaults:
 
 ```tsx
-import designSystemConfig from '@tokenami/ds';
+import dsConfig from '@tokenami/ds';
 import { createConfig } from '@tokenami/css';
 
 export default () => createConfig({
-  ...designSystemConfig,
+  ...dsConfig(),
   include: ['./app/**/*.{ts,tsx}'],
 });
 ```
