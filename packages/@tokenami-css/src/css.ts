@@ -31,10 +31,8 @@ type ParsedProperty = [
 
 type CreateCssOptions = {
   /**
-   * When using arbitrary values, Tokenami will escape special characters. Some frameworks
-   * automatically escape so this would result in double-escaping. In that case, switch this
-   * off to hand over to your framework. It configures every Tokenami css instance in the
-   * current runtime.
+   * Controls legacy escaping for non-selector keys. Arbitrary selectors always
+   * use the same CSS-safe encoding on the server and client.
    *
    * @default true
    */

@@ -27,7 +27,7 @@
 - [Core concepts](#user-content-core-concepts)
   - [Theming](#user-content-theming)
   - [Grid values](#user-content-grid-values)
-  - [Arbitrary selectors](#user-content-arbitrary-selectors)
+  - [Named selectors](#user-content-named-selectors)
   - [Arbitrary values](#user-content-arbitrary-values)
 - [Styling](#user-content-styling)
   - [Components](#user-content-components)
@@ -43,7 +43,7 @@
   - [Breakpoints](#user-content-breakpoints)
   - [Animation](#user-content-animation)
 - [Advanced usage](#user-content-advanced-usage)
-  - [Named selectors](#user-content-named-selectors)
+  - [Arbitrary selectors](#user-content-arbitrary-selectors)
   - [Property aliases](#user-content-property-aliases)
   - [Theming properties](#user-content-theming-properties)
   - [Custom properties](#user-content-custom-properties)
@@ -106,19 +106,7 @@ export default defineConfig({
 });
 ```
 
-#### 5. Configure the `css` utility
-
-Vite handles special character escaping for style attributes, so prevent Tokenami from double-escaping, and then use your configured `css` utility instead of importing from `@tokenami/css`:
-
-```ts
-import { createCss } from '@tokenami/css';
-
-export const css = createCss(null, { escapeSpecialChars: false });
-```
-
-If you use [property aliases](#user-content-property-aliases), pass `{ aliases }` as the first argument.
-
-#### 6. Import the generated stylesheet
+#### 5. Import the generated stylesheet
 
 Import the configured `output` stylesheet in your app root:
 
@@ -332,27 +320,38 @@ export default () => createConfig({
 });
 ```
 
-### Arbitrary selectors
+### Named selectors
 
-Use arbitrary selectors for one-off callsite overrides:
+Prefer named selectors for a predictable cascade. Define them in your config and use `&` for the current element. Tokenami includes [common selectors](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-node/stubs/tokenami.config.ts#L38) to get you started.
 
-```tsx
-<Card
-  style={{
-    '--{&:hover}_color': 'var(--color_primary)',
-    '--{&:has(:focus)}_border-color': 'var(--color_highlight)',
-    '--{&[data-state=open]}_border-color': 'var(--color_primary)',
-    // use underscore for spaces in your selector
-    '--{&_p}_color': 'var(--color_primary)',
-  }}
-/>
+```ts
+export default () => createConfig({
+  selectors: {
+    'parent-hover': '.parent:hover > &',
+    hover: ['@media (hover: hover) and (pointer: fine)', '&:not(:disabled):hover'],
+    focus: '&:focus',
+  },
+});
 ```
 
-They can be used to style the **current element, and its descendants** only.
+Prefix the property with the selector name and an underscore.
 
-Arbitrary selectors are intended for one-off local selectors. They have lower priority than
-[named selectors](#user-content-named-selectors). If ordering matters, promote the selector to
-your config.
+```tsx
+<button
+  {...css({
+    '--focus_color': 'var(--color_primary)',
+    '--hover_color': 'var(--color_neutral-800)',
+  })}
+>
+  Preview
+</button>
+```
+
+#### Selector specificity
+
+Named selectors take priority over arbitrary selectors at the same breakpoint. Their specificity follows your config order regardless of complexity.
+
+Here, `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
 
 ### Arbitrary values
 
@@ -516,12 +515,6 @@ If your framework uses `class` instead of `className`, set `classProp` to `class
 export const css = createCss({ aliases }, { classProp: 'class' });
 ```
 
-With Vite, set `escapeSpecialChars` to `false` to avoid double escaping.
-
-```ts
-export const css = createCss({ aliases }, { escapeSpecialChars: false });
-```
-
 ## Design systems
 
 Tokenami eases the friction of creating portable design systems, whether you're building your own or using our official one.
@@ -639,75 +632,15 @@ const notification = css.compose({
 
 Tokenami has some advanced features that can help you build more powerful design systems.
 
-### Named selectors
+### Arbitrary selectors
 
-Named selectors let you give complex selectors simple names and controls their override order.
-Some [common selectors](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-node/stubs/tokenami.config.ts#L38)
-are included, but you can configure your own. Use the ampersand (`&`) to mark where the current
-element's selector should be injected:
-
-```ts
-export default () => createConfig({
-  selectors: {
-    'parent-hover': '.parent:hover > &',
-    // Nested selectors work too
-    hover: ['@media (hover: hover) and (pointer: fine)', '&:hover'],
-  },
-});
-```
-
-Using the named selectors:
+Use arbitrary selectors as an escape hatch for one-off styles on the current element or its descendants. Use `&` for the current element and `_` for a space.
 
 ```tsx
-const previewButton = css.compose({
-  '--parent-hover_color': 'var(--color_primary)',
-});
-
-function PreviewButton(props) {
-  const [className, style] = previewButton(props);
-  return <button {...props} className={className} style={style} />;
-}
-
-<div className="parent">
-  <img src="..." alt="" />
-  <PreviewButton>Preview</PreviewButton>
-</div>;
+<article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
 ```
 
-#### Selector specificity
-
-At the same breakpoint, the more specific arbitrary selector wins. For example, `&:hover:focus` overrides `&:hover`. Ties go to the selector that sorts last, so `&:hover` overrides `&:focus`.
-
-Named selectors take priority over arbitrary selectors at the same breakpoint. Their specificity follows your config order regardless of complexity.
-
-For example, the [official design system](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-ds/src/config.ts) uses a `hover` selector that only applies with fine pointers and skips disabled elements:
-
-```ts
-hover: ['@media (hover: hover) and (pointer: fine)', '&:not(:disabled):hover'],
-```
-
-That level of guard-railing would often push you toward higher-specificity CSS in other systems and make things harder for teams to maintain over time. In Tokenami it does not.
-
-What matters when multiple selectors match at once is the **order you define selectors in your config**. Selectors defined later override those that come before.
-
-```ts
-export default () => createConfig({
-  selectors: {
-    hover: '&:not(:disabled):hover',
-    focus: '&:focus',
-  },
-});
-```
-
-```tsx
-const button = css.compose({
-  '--color': 'var(--color_neutral-700)',
-  '--focus_color': 'var(--color_primary)',
-  '--hover_color': 'var(--color_neutral-800)',
-});
-```
-
-With `focus` listed after `hover` in config, `--focus_color` overrides `--hover_color` when the element is both hovered and focused.
+At the same breakpoint, the more specific arbitrary selector wins. For example, `&:hover:focus` overrides `&:hover`. Ties go to the selector that sorts last, so `&:hover` overrides `&:focus`. If you need a different order, use [named selectors](#user-content-named-selectors).
 
 ### Property aliases
 

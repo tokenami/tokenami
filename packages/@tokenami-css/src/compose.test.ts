@@ -245,7 +245,7 @@ describe('css compose', () => {
     });
   });
 
-  it('should use the app escape configuration for an existing library composition', () => {
+  it('should keep selector encoding stable for an existing library composition', () => {
     const localCss = createCss({}, { escapeSpecialChars: true });
     const component = localCss.compose({
       variants: {
@@ -257,7 +257,7 @@ describe('css compose', () => {
     const style = () => component({ active: true })[1];
 
     createCss({}, { escapeSpecialChars: false });
-    expect(style()).toEqual({ '--{&;hover}_color': 'red' });
+    expect(style()).toEqual({ '--_a-0026-003ahover_color': 'red' });
 
     createCss({}, { escapeSpecialChars: true });
   });

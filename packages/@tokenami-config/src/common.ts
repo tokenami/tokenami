@@ -305,6 +305,19 @@ function parseProperty<T extends TokenProperty>(
   str: T,
   options?: { escapeSpecialChars?: boolean }
 ) {
+  // CSS text and CSSOM setProperty must use the same identifier. Reserve an empty
+  // variant before "a" to distinguish encoded selectors from named ones.
+  if (str.includes('{')) {
+    return str.replace(
+      /\{([^{}]*)\}/g,
+      (_, selector: string) =>
+        '_a' +
+        selector.replace(
+          /[^a-zA-Z0-9]/g,
+          (char) => '-' + char.charCodeAt(0).toString(16).padStart(4, '0')
+        )
+    ) as T;
+  }
   const noColon = str.replace(/:/g, ';');
   if (options?.escapeSpecialChars === false) return noColon as T;
   return noColon.replace(escapeSpecialCharsRegex, (match) =>
@@ -319,7 +332,18 @@ function parseProperty<T extends TokenProperty>(
  * -----------------------------------------------------------------------------------------------*/
 
 function stringifyProperty<T extends string>(property: T) {
-  return property.replace(/\\/g, '').replace(/;/g, ':') as T;
+  // Published stylesheets carry the selector in the variable name.
+  return property
+    .replace(/\\/g, '')
+    .replace(/;/g, ':')
+    .replace(
+      /^(--(?:[\w-]+_)?)_a((?:[a-zA-Z0-9]|-[\da-f]{4})+)(?=_)/,
+      (_, prefix, selector: string) =>
+        prefix +
+        '{' +
+        selector.replace(/-([\da-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16))) +
+        '}'
+    ) as T;
 }
 
 /* -------------------------------------------------------------------------------------------------

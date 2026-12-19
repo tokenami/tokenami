@@ -63,23 +63,21 @@ describe('css utility', () => {
     expect(localCss({ '--padding': 'inherit' }).style).toBe(inherited);
   });
 
-  it('should use the app escape configuration for an existing library instance', () => {
+  it('should keep selector encoding stable for an existing library instance', () => {
     const designSystemCss = createCss({}, { escapeSpecialChars: true });
     createCss({}, { escapeSpecialChars: false });
 
     expect(designSystemCss({ '--{&:hover}_color': 'red' } as any).style).toEqual({
-      '--{&;hover}_color': 'red',
+      '--_a-0026-003ahover_color': 'red',
     });
 
     createCss({}, { escapeSpecialChars: true });
   });
 
-  it.each([
-    [true, '--\\{\\&\\;hover\\}_padding'],
-    [false, '--{&;hover}_padding'],
-  ] as const)(
+  it.each([true, false])(
     'should inherit arbitrary-selector calc values with escaping %s',
-    (escapeSpecialChars, property) => {
+    (escapeSpecialChars) => {
+      const property = '--_a-0026-003ahover_padding';
       const localCss = createCss({}, { escapeSpecialChars });
 
       try {
