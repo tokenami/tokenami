@@ -30,9 +30,15 @@ class TokenamiDiagnostics {
 
   constructor(config: TokenamiConfig.Config, context: TokenamiDiagnosticContext = {}) {
     this.#config = config;
-    this.#compose = new ComposeMatcher(config.composeFunctions);
     this.#configPath = context.configPath;
     this.#configDiagnostics = getConfigReferenceDiagnostics(config);
+    this.#compose = new ComposeMatcher(config.composeFunctions, (index, messageText) => {
+      this.#configDiagnostics.push({
+        path: ['composeFunctions', String(index)],
+        code: ERROR_CODES.INVALID_VALUE,
+        messageText,
+      });
+    });
     context.logger?.log('Setting up diagnostics');
   }
 
@@ -47,7 +53,7 @@ class TokenamiDiagnostics {
     const diagnostics: ts.Diagnostic[] = [];
 
     if (sourceFile) {
-      if (this.#configDiagnostics) {
+      if (this.#configDiagnostics.length) {
         const configDiagnostics = this.#validateConfig(sourceFile, this.#configDiagnostics);
         if (configDiagnostics) diagnostics.push(...configDiagnostics);
       }
@@ -70,12 +76,13 @@ class TokenamiDiagnostics {
     if (this.#configPath && !this.isConfigFile(sourceFile)) return;
 
     const config = getCreateConfigObject(sourceFile);
-    if (!config) return;
+    if (!config && !this.#configPath) return;
 
-    const initializers = getConfigInitializerMap(config);
+    const initializers = config && getConfigInitializerMap(config);
     const diagnostics = configDiagnostics.map((diagnostic) => {
       const pathKey = getConfigPathLabel(diagnostic.path);
-      const initializer = initializers.get(pathKey) ?? config;
+      const initializer =
+        initializers?.get(pathKey) ?? config ?? sourceFile.getFirstToken() ?? sourceFile;
 
       return {
         file: sourceFile,

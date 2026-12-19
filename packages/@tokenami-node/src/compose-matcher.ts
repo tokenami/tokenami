@@ -1,16 +1,21 @@
 import ts from 'typescript/lib/tsserverlibrary.js';
 
 export class ComposeMatcher {
-  #patterns: RegExp[];
+  #patterns: RegExp[] = [];
 
-  constructor(patterns: readonly string[] = []) {
-    this.#patterns = patterns.map((pattern, index) => {
+  constructor(
+    patterns: readonly string[] = [],
+    onInvalid?: (index: number, message: string) => void
+  ) {
+    for (const [index, pattern] of patterns.entries()) {
       try {
-        return new RegExp(`^(?:${pattern})$`);
+        this.#patterns.push(new RegExp(`^(?:${pattern})$`));
       } catch (error) {
-        throw new Error(`Invalid composeFunctions[${index}]: ${error}`);
+        const message = `Invalid composeFunctions[${index}]: ${error}`;
+        if (!onInvalid) throw new Error(message);
+        onInvalid(index, message);
       }
-    });
+    }
   }
 
   // Avoid parsing files without compose calls in the default configuration.
