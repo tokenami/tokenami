@@ -51,7 +51,7 @@ function createSheet(params: CreateSheetParams): string {
   const rules: string[] = [];
   const properties = new Map<string, { name: string; prop: PropertyConfig; priority: number }>();
   const utilityKeys = new Map<string, Set<string>>();
-  const activations = new Map<string, string[]>();
+  const activations = sheet.activations;
 
   function selectorsFor(key: string) {
     let targets = activations.get(key);
@@ -172,8 +172,12 @@ function createSheet(params: CreateSheetParams): string {
         let rule = `${property}: ${value};`;
         for (const selector of group) {
           // Theme values resolve on the originating element before inheritance.
-          const target = propsSelector(selector, targets);
-          rule = `${prop.isCustom ? removePseudoElementSelector(target) : target} { ${rule} }`;
+          let target = propsSelector(selector, targets);
+          if (prop.isCustom && !target.startsWith('@')) {
+            target = removePseudoElementSelector(target);
+            sheet.addThemeInput(property, target);
+          }
+          rule = `${target} { ${rule} }`;
         }
         declarations.push(rule);
       };
@@ -198,12 +202,12 @@ function createSheet(params: CreateSheetParams): string {
  * Sheet
  * -----------------------------------------------------------------------------------------------*/
 
-const CUSTOM_PROP_REGEX = /\(--[^-][\w-]+/g;
-
 class Sheet {
   config: Tokenami.Config;
   tokenValues: Tokenami.TokenValue[];
   resets: string[] = [];
+  activations = new Map<string, string[]>();
+  #themeInputs = new Map<string, Set<string>>();
   gridProperties = new Set<Tokenami.TokenProperty>();
 
   constructor(tokenValues: Tokenami.TokenValue[], config: Tokenami.Config) {
@@ -211,17 +215,23 @@ class Sheet {
     this.config = config;
   }
 
+  addThemeInput(property: string, selector: string) {
+    const targets = this.#themeInputs.get(property) ?? new Set<string>();
+    for (const target of parseSelectorList(selector)) targets.add(target);
+    this.#themeInputs.set(property, targets);
+  }
+
   #generateGlobalStyles() {
     if (!this.config.globalStyles) return '';
     return `@layer global { ${stringify(this.config.globalStyles)} }`;
   }
 
-  #generateTokenamiResets(themeTokenSelectors: string) {
+  #generateTokenamiResets() {
     return `
       @layer tkb {
         ${this.resets.join('')}
         ${this.#generateKeyframeRules()}
-        ${this.#generateThemeTokens(themeTokenSelectors)}
+        ${this.#generateThemeTokens()}
       }
     `;
   }
@@ -241,28 +251,103 @@ class Sheet {
     return rules.join(' ');
   }
 
-  #generateThemeTokens(styleSelector: string) {
-    const theme = utils.getThemeFromConfig(this.config.theme);
-    const rootSelector = this.config.themeSelector('root');
-    const gridStyles = this.#getGridStyles();
-    const rootStyles = this.#getThemeStyles(styleSelector, rootSelector, theme.root);
-    const themeToModes: Record<string, string[]> = {};
-    const modeEntries = Object.entries(theme.modes || {});
-
-    // working around this for now https://github.com/parcel-bundler/lightningcss/issues/841
-    for (const [mode, theme] of modeEntries) {
-      const themeKey = JSON.stringify(theme);
-      if (themeKey in themeToModes) themeToModes[themeKey]!.push(mode);
-      else themeToModes[themeKey] = [mode];
+  #generateThemeTokens() {
+    const { root, modes } = utils.getThemeFromConfig(this.config.theme);
+    // Group identical modes before emitting CSS (lightningcss issue 841).
+    const groups = new Map<string, { theme: Tokenami.Theme; selectors: Tokenami.Selector[] }>();
+    for (const [mode, theme] of Object.entries(modes)) {
+      const key = JSON.stringify(theme);
+      const group = groups.get(key) ?? { theme, selectors: [] };
+      group.selectors.push(this.config.themeSelector(mode));
+      groups.set(key, group);
     }
 
-    const modeStyles = Object.entries(themeToModes).map(([theme, modes]) => {
-      const selector = modes.map(this.config.themeSelector).join(', ');
-      return this.#getThemeStyles(styleSelector, selector, JSON.parse(theme));
+    const themes = [
+      { theme: root, selectors: [this.config.themeSelector('root')] },
+      ...groups.values(),
+    ];
+    const values = utils.getUsedThemeValues(
+      this.tokenValues,
+      themes.map(({ theme }) => theme)
+    );
+    const scopes = this.#getThemeScopes(values);
+    const styles = [this.#getGridStyles()];
+    themes.forEach(({ selectors }, index) => {
+      const tokens = values[index]!;
+      if (selectors.every((selector) => typeof selector === 'string')) {
+        styles.push(this.#getThemeStyles(selectors.join(', '), tokens, scopes));
+      } else {
+        for (const selector of selectors) {
+          styles.push(this.#getThemeStyles(selector, tokens, scopes));
+        }
+      }
     });
+    return styles.join(' ');
+  }
 
-    const themeTokens = [gridStyles, rootStyles, modeStyles.join(' ')];
-    return themeTokens.join(' ');
+  #getThemeScopes(values: Record<string, string>[]) {
+    const { customProperties = {} } = this.config;
+    const dependents = new Map<string, Set<string>>();
+    for (const tokens of values) {
+      for (const [key, value] of Object.entries(tokens)) {
+        tokens[key] = value.replace(utils.THEME_REFERENCE, (_, variable: string) => {
+          const name = variable.slice(2);
+          let input = variable;
+          if (Object.hasOwn(customProperties, name)) {
+            input = CUSTOM_PROP_PREFIX + name;
+          } else if (
+            (Tokenami.isCustomVariable(variable) ||
+              !Tokenami.TokenValue.safeParse(`var(${variable})`).success) &&
+            !value.includes(variable + ':')
+          ) {
+            // A font token can read --font-weight directly from a utility or
+            // component. Raw variables like ---tint have no inline class.
+            // Helpers declared inside this same token (e.g. ---via) share its scope.
+            for (const selector of this.activations.get(variable) ?? []) {
+              this.addThemeInput(input, selector);
+            }
+            if (!Supports.supportedProperties.has(name as Tokenami.CSSProperty)) {
+              this.addThemeInput(input, DEFAULT_SELECTOR);
+            }
+          }
+          const keys = dependents.get(input) ?? new Set<string>();
+          keys.add(key);
+          dependents.set(input, keys);
+          return `var(${input}`;
+        });
+      }
+    }
+
+    // CSS resolves var() before inheritance. Follow dependencies transitively
+    // and use the same targets across modes so a static mode override can
+    // replace a dynamic root token there too. The Set also bounds cycles.
+    function affected(properties: Iterable<string>) {
+      const keys = new Set(properties);
+      for (const key of keys) {
+        for (const dependent of dependents.get(key) ?? []) keys.add(dependent);
+      }
+      return keys;
+    }
+
+    const scopes = new Map<string, Set<string>>();
+    for (const [input, targets] of this.#themeInputs) {
+      for (const key of affected([input])) {
+        if (key === input) continue;
+        const scope = scopes.get(key) ?? new Set<string>();
+        for (const target of targets) scope.add(target);
+        scopes.set(key, scope);
+      }
+    }
+
+    // Redeclare inherited expressions when a mode changes their inputs.
+    const [root, ...modes] = values;
+    for (const tokens of modes) {
+      for (const key of affected(Object.keys(tokens))) {
+        const inherited = root![key];
+        if (inherited !== undefined) tokens[key] ??= inherited;
+      }
+    }
+    return scopes;
   }
 
   #getGridStyles() {
@@ -276,75 +361,32 @@ class Sheet {
     return declarations.length ? `${rootSelector} { ${declarations.join(' ')} }` : '';
   }
 
-  #getThemeStyles(styleSelector: string, selector: string | string[], theme: Tokenami.Theme) {
-    const themeValues = utils.getThemeValuesByTokenValues(this.tokenValues, theme);
-    const customPropertyThemeValues = this.#getCustomPropertyThemeValues(themeValues);
-    const customPropertyThemeKeys = Object.keys(customPropertyThemeValues);
-    const selectors = [selector].flat();
-    const elementSelector = selectors.at(-1)!;
-    const parentSelectors = selectors.slice(0, -1);
-    const elementThemeStyles = customPropertyThemeKeys.length
-      ? this.#getScopedThemeStyles(styleSelector, elementSelector, customPropertyThemeValues)
-      : '';
-
-    for (const customKey of customPropertyThemeKeys) {
-      delete themeValues[customKey];
-    }
-
-    const themeStyles = selectors.reduceRight(
-      (declaration, selector) => `${selector} { ${declaration} }`,
-      stringify(themeValues)
-    );
-
-    const customPropertyThemeStyles = parentSelectors.reduceRight(
-      (declaration, selector) => `${selector} { ${declaration} }`,
-      elementThemeStyles
-    );
-
-    return themeStyles + ' ' + customPropertyThemeStyles;
-  }
-
-  #getCustomPropertyThemeValues(themeValues: { [key: string]: string }) {
-    const entries = Object.entries(themeValues).flatMap(([key, value]) => {
-      const valueWithCustomPrefixes = this.#getPrefixedCustomPropertyValues(value);
-      return valueWithCustomPrefixes ? [[key, valueWithCustomPrefixes] as const] : [];
-    });
-    return Object.fromEntries(entries);
-  }
-
-  #getPrefixedCustomPropertyValues(themeValue: string) {
-    const variables = themeValue.match(CUSTOM_PROP_REGEX);
-    if (!variables) return null;
-
-    return themeValue.replace(CUSTOM_PROP_REGEX, (m) => {
-      const match = m.replace('(', '');
-      const tokenProperty = Tokenami.TokenProperty.safeParse(match);
-      if (!tokenProperty.success) return m;
-
-      const parts = Tokenami.getTokenPropertySplit(tokenProperty.output);
-      const isCustom = Boolean(this.config.customProperties?.[parts.alias]);
-      if (!isCustom) return m;
-
-      const tokenPrefix = Tokenami.tokenProperty('');
-      const customPrefixTokenValue = tokenProperty.output.replace(tokenPrefix, CUSTOM_PROP_PREFIX);
-      return '(' + customPrefixTokenValue;
-    });
-  }
-
-  #getScopedThemeStyles(
-    styleSelector: string,
-    selector: string,
-    themeValues: Record<string, string>
+  #getThemeStyles(
+    selector: Tokenami.Selector,
+    values: Record<string, string>,
+    scopes: Map<string, Set<string>>
   ) {
-    const themeStyles = selector.split(',').map((selector) => {
-      selector = selector.trim();
-      return `${selector}, ${selector} :where(${styleSelector}) { ${stringify(themeValues)} }`;
+    const selectors = [selector].flat();
+    const element = selectors.pop()!;
+    const groups = new Map<string, Record<string, string>>();
+    for (const [key, value] of Object.entries(values)) {
+      const targets = scopes.get(key);
+      const scope = targets ? [...targets].sort().join(',') : '';
+      const group = groups.get(scope) ?? {};
+      group[key] = value;
+      groups.set(scope, group);
+    }
+    const rules = Array.from(groups, ([scope, tokens]) => {
+      const targets = [element];
+      if (scope) {
+        for (const part of parseSelectorList(element)) targets.push(`${part} :where(${scope})`);
+      }
+      return `${targets.join(', ')} { ${stringify(tokens)} }`;
     });
-    return themeStyles.join(' ');
+    return selectors.reduceRight((body, parent) => `${parent} { ${body} }`, rules.join(' '));
   }
 
   render(rules: string[], composeBlocks: ComposeBlocks) {
-    const themeTokenSelectors = [DEFAULT_SELECTOR, ...Object.keys(composeBlocks)].join(', ');
     const selectors = new Map<string, string[]>();
     for (const [selector, styles] of Object.entries(composeBlocks)) {
       for (const [key, value] of Object.entries(styles)) {
@@ -370,7 +412,7 @@ class Sheet {
     );
     return `
       ${this.#generateGlobalStyles()}
-      ${this.#generateTokenamiResets(themeTokenSelectors)}
+      ${this.#generateTokenamiResets()}
       @layer tk { ${rules.join(' ')} }
       ${variables.length ? `@layer ${LAYERS.COMPONENTS} { ${variables.join(' ')} }` : ''}
     `;

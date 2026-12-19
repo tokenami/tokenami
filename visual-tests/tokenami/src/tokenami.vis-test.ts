@@ -87,6 +87,18 @@ test('rolls back logical defaults in the same responsive condition', async ({ pa
   await expect(el).toHaveCSS('padding-left', '0px');
 });
 
+test('gradients resolve where their inputs change, including on an unstyled child', async ({
+  page,
+}) => {
+  await page.goto('/?cascade');
+  const target = page.getByTestId('nested-gradient');
+  await expect(target).toHaveCSS('background-image', /linear-gradient.*255, 0, 0.*0, 0, 255/);
+  await page
+    .getByTestId('gradient-source')
+    .evaluate((el) => el.style.setProperty('--gradient-from', 'lime'));
+  await expect(target).toHaveCSS('background-image', /linear-gradient.*0, 255, 0.*0, 0, 255/);
+});
+
 test('pseudo-elements resolve gradients from their originating element', async ({ page }) => {
   await page.goto('/');
   const image = await page

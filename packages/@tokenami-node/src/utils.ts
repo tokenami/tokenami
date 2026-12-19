@@ -76,40 +76,37 @@ function getTypeDefsPath(configPath: string) {
  * -----------------------------------------------------------------------------------------------*/
 
 function getThemeValuesByTokenValues(tokenValues: Tokenami.TokenValue[], theme: Tokenami.Theme) {
-  const entries = getThemeValueByTokenValueEntries(tokenValues, theme);
-  return Object.fromEntries(entries);
+  return getUsedThemeValues(tokenValues, [theme])[0]!;
 }
 
-/* -------------------------------------------------------------------------------------------------
- * getThemeValueByTokenValueEntries
- * -----------------------------------------------------------------------------------------------*/
+// Follow references across mode boundaries. A root gradient can reference a
+// colour defined only in a mode, or a mode can reference a root token.
+function getUsedThemeValues(tokenValues: Tokenami.TokenValue[], themes: Tokenami.Theme[]) {
+  const values = themes.map(() => ({} as Record<string, string>));
+  const seen = new Set<string>();
 
-function getThemeValueByTokenValueEntries(
-  tokenValues: Tokenami.TokenValue[],
-  theme: Tokenami.Theme
-): [string, string][] {
-  // make entries a deterministic order instead of usage order
-  const sorted = [...tokenValues].sort();
-  return sorted.flatMap((tokenValue) => {
-    const parts = Tokenami.getTokenValueParts(tokenValue);
-    const value = theme[parts.themeKey]?.[parts.token];
-    if (value == null) return [];
-    const valueString = String(value);
-    const tokenValues = findTokenValuesInThemeValue(valueString);
-    const themeValuesEntries = getThemeValueByTokenValueEntries(tokenValues, theme);
-    return [[parts.property, valueString], ...themeValuesEntries];
-  });
+  function visit(token: Tokenami.TokenValue) {
+    const { property, themeKey, token: name } = Tokenami.getTokenValueParts(token);
+    if (seen.has(property)) return;
+    seen.add(property);
+    themes.forEach((theme, index) => {
+      const value = theme[themeKey]?.[name];
+      if (value == null) return;
+      const text = String(value);
+      values[index]![property] = text;
+      for (const [, variable] of text.matchAll(THEME_REFERENCE)) {
+        const reference = Tokenami.TokenValue.safeParse(`var(${variable})`);
+        if (reference.success) visit(reference.output);
+      }
+    });
+  }
+
+  for (const token of [...tokenValues].sort()) visit(token);
+  return values;
 }
 
-/* -------------------------------------------------------------------------------------------------
- * findTokenValuesInThemeValue
- * -----------------------------------------------------------------------------------------------*/
-
-function findTokenValuesInThemeValue(themeValue: string) {
-  const cssVariables = themeValue.match(/var\([\w-_]+\)/g) || [];
-  const tokenValues = cssVariables.filter((v) => Tokenami.TokenValue.safeParse(v).success);
-  return tokenValues as Tokenami.TokenValue[];
-}
+// Match the first argument, including var() calls nested in a fallback.
+const THEME_REFERENCE = /var\(\s*(--[\w-]+)/g;
 
 /* -------------------------------------------------------------------------------------------------
  * getThemeFromConfig
@@ -238,6 +235,8 @@ export {
   generateTypeDefs,
   getValidProperties,
   getThemeValuesByTokenValues,
+  getUsedThemeValues,
+  THEME_REFERENCE,
   getThemeFromConfig,
   getThemeValuesByThemeMode,
   findTokens,
