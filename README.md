@@ -356,19 +356,21 @@ your config.
 
 ### Arbitrary values
 
-You can use one-off inline CSS values anywhere you need to step outside your theme.
+`tokenami init` sets `strict: true` by default. For each property in your `properties` config, TypeScript allows only the tokens or grid values you’ve configured for it and CSS global keywords. Unconfigured properties still accept native CSS values.
 
-```tsx
-<div {...css({ '--padding': '20px' })} />
-```
-
-If you want TypeScript to prevent arbitrary values for properties configured in your design system, enable strict mode:
+To allow arbitrary values on configured properties, set `strict` to `false` in your Tokenami config.
 
 ```ts
 export default () => createConfig({
-  strict: true,
+  strict: false,
   // ...
 });
+```
+
+You can then use a one-off value like `20px` for padding.
+
+```tsx
+<div {...css({ '--padding': '20px' })} />
 ```
 
 ## Styling
