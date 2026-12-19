@@ -174,10 +174,29 @@ function resolveAliases(incoming: Tokenami.Aliases | undefined) {
   const current = runtime.aliases;
   if (!current || !incoming || incoming === current) return incoming;
   const keys = Object.keys(incoming);
-  return keys.length < Object.keys(current).length &&
-    keys.every((key) => Object.hasOwn(current, key))
-    ? current
-    : incoming;
+  const names = Object.keys(current);
+  if (keys.length < names.length && keys.every((key) => Object.hasOwn(current, key))) {
+    return current;
+  }
+
+  // Bundlers replace NODE_ENV even in browsers without a process global.
+  let error;
+  try {
+    if (process.env.NODE_ENV !== 'production') {
+      const missing = names.find((key) => !Object.hasOwn(incoming, key));
+      if (missing !== undefined) {
+        const added = keys.find((key) => !Object.hasOwn(current, key));
+        error = new Error(
+          `[Tokenami] Incompatible aliases. Combine "${missing}" and "${added}" in the same alias map before calling createCss().`
+        );
+      }
+    }
+  } catch {
+    // Unbundled browsers have no NODE_ENV.
+    return incoming;
+  }
+  if (error) throw error;
+  return incoming;
 }
 
 export function createCss<K extends ClassProp = 'className'>(

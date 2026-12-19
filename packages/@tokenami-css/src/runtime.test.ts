@@ -3,6 +3,7 @@ import type { Aliases } from '@tokenami/config';
 import { createCss, css } from './css';
 
 afterEach(() => {
+  vi.unstubAllEnvs();
   createCss({ aliases: undefined }, { escapeSpecialChars: true });
 });
 
@@ -71,7 +72,23 @@ it('keeps app-only aliases when a library lists targets in a different order', (
   expect(app({ '--ink': 'red' } as {}).style).toEqual({ '--color': 'red' });
 });
 
-it('accepts a smaller map when it introduces a new alias name', () => {
+const incompatibleAliases: Aliases[] = [
+  { tone: ['color'] },
+  { px: ['padding-left'], tone: ['color'] },
+  { px: ['padding-left'], tone: ['color'], py: ['padding-top'] },
+];
+it.each(incompatibleAliases)(
+  'rejects incompatible alias names in development without replacing the active map (%j)',
+  (aliases) => {
+    vi.stubEnv('NODE_ENV', 'development');
+    const app = createCss({ aliases: { px: ['padding-left'], ink: ['color'] } });
+    expect(() => createCss({ aliases })).toThrow(/Incompatible aliases.*tone/);
+    expect(app({ '--ink': 'red' } as {}).style).toEqual({ '--color': 'red' });
+  }
+);
+
+it('keeps last-call behaviour for incompatible aliases in production', () => {
+  vi.stubEnv('NODE_ENV', 'production');
   const app = createCss({ aliases: { px: ['padding-left'], ink: ['color'] } });
   createCss({ aliases: { tone: ['color'] } });
   expect(app({ '--tone': 'red' } as {}).style).toEqual({ '--color': 'red' });
