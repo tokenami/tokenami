@@ -540,7 +540,7 @@ Follow [the `@tokenami/ds` docs](https://github.com/tokenami/tokenami/blob/main/
 
 ### Building your own system
 
-Export your config function as the default export and your aliases as a named export. Publish them alongside your generated stylesheet. In a Tokenami app, extend the design system’s aliases and pass the combined map to [`createCss`](#user-content-createcss).
+Export your config function as the default export and your aliases as a named export. Publish them alongside your generated stylesheet. If the consuming project also uses Tokenami, they should include your design system in their config:
 
 ```ts
 import dsConfig, { aliases as dsAliases } from '@acme/design-system';
