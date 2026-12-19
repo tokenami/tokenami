@@ -5,14 +5,15 @@ import * as Switch from './switch'
 import { ConfigCode } from './config-code'
 import { createContext, useRef, useState } from 'react'
 import { useRequiredContext } from './use-required-context'
-import { css } from '@/css'
+import { color, css, type TokenValue } from '@/css'
 import { Panel } from './panel'
 
 const folds = [
-  { name: 'Fox', accent: 'var(--color_peach)' },
-  { name: 'Boat', accent: 'var(--color_mint)' },
+  { name: 'Fox', accent: color.peach },
+  { name: 'Boat', accent: color.mint },
   { name: 'Crane', accent: 'var(--color_demo-crane)' },
-] as const
+] as const satisfies readonly { name: string; accent: TokenValue<'color'> }[]
+
 const Context = createContext<[boolean, React.Dispatch<React.SetStateAction<boolean>>] | null>(null)
 export function Root({ children }: React.PropsWithChildren) {
   const state = useState(true)
@@ -61,7 +62,7 @@ export function Editor() {
               height="20"
               viewBox="0 0 22 20"
               fill="none"
-              stroke="var(--color_coral)"
+              stroke={color.coral}
               strokeWidth="1.7"
               aria-hidden="true"
             >
@@ -117,7 +118,7 @@ export function Editor() {
           <Code.Token kind="string">{"'--hover_background'"}</Code.Token>
           {': accent,\n  '}
           <Code.Token kind="string">{"'--hover_color'"}</Code.Token>
-          {": 'var(--color_night)',\n})"}
+          {`: '${color.night}',\n})`}
         </Code.Root>
       </div>
     </div>

@@ -1,6 +1,6 @@
 import * as Code from './code'
 import * as Demo from './demo'
-import { css } from '@/css'
+import { color, css } from '@/css'
 import { Panel } from './panel'
 
 export function Compilation() {
@@ -145,7 +145,7 @@ export function Compilation() {
                     '--display': 'inline-block',
                   })}
                 >
-                  'var(--color_coral)'
+                  {`'${color.coral}'`}
                 </Code.Token>
                 {',\n})'}
               </Code.Root>

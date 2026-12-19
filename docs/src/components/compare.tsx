@@ -1,10 +1,9 @@
 'use client'
 import * as Code from './code'
 import * as Demo from './demo'
-import type { TokenValue } from '@/css'
 import { createContext, use, useState } from 'react'
 import { pressedProps } from './pressed-props'
-import { css } from '@/css'
+import { color, css } from '@/css'
 
 const Context = createContext(false)
 export function Root({ children }: React.PropsWithChildren) {
@@ -59,12 +58,9 @@ export function Root({ children }: React.PropsWithChildren) {
               viewBox="69 36 68 135"
               aria-hidden="true"
             >
+              <path fill={color.peach} d="M102.75 70h33.4v33.4h-33.4Z" />
               <path
-                fill={'var(--color_peach)' satisfies TokenValue<'color'>}
-                d="M102.75 70h33.4v33.4h-33.4Z"
-              />
-              <path
-                fill={'var(--color_coral)' satisfies TokenValue<'color'>}
+                fill={color.coral}
                 d="M69.35 36.6h33.4v66.8L69.35 70ZM69.35 103.4h33.4a33.4 33.4 0 0 0 33.4 33.4v33.4a66.8 66.8 0 0 1-66.8-66.8Z"
               />
             </svg>

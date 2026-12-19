@@ -1,5 +1,5 @@
 import { Garden } from '@/art/garden'
-import { css, type TokenValue } from '@/css'
+import { color, css } from '@/css'
 import { Butterfly } from '@/art/butterfly'
 import { Framework, Frameworks } from '@/components/frameworks'
 import * as Hero from '@/components/hero'
@@ -32,12 +32,12 @@ function Logo() {
           width="33.4"
           height="33.4"
           rx="0"
-          fill={'var(--color_peach)' satisfies TokenValue<'color'>}
+          fill={color.peach}
           stroke="none"
         />
         <path
           d="M69.35 36.6h33.4v66.8L69.35 70ZM69.35 103.4h33.4a33.4 33.4 0 0 0 33.4 33.4v33.4a66.8 66.8 0 0 1-66.8-66.8Z"
-          fill={'var(--color_coral)' satisfies TokenValue<'color'>}
+          fill={color.coral}
         />
       </svg>
       <span className={betaBadgeCn} style={betaBadgeSx}>
@@ -303,35 +303,35 @@ export default function Home() {
                   <g
                     transform="translate(214 799)"
                     fill="none"
-                    stroke="var(--color_subtle)"
+                    stroke={color.subtle}
                     strokeWidth="1.55"
                   >
                     <ellipse rx="16.5" ry="6.25" transform="rotate(0)" />
                     <ellipse rx="16.5" ry="6.25" transform="rotate(60)" />
                     <ellipse rx="16.5" ry="6.25" transform="rotate(120)" />
                   </g>
-                  <circle cx="214" cy="799" r="3" fill="var(--color_subtle)" />
+                  <circle cx="214" cy="799" r="3" fill={color.subtle} />
                 </Framework>
                 <Framework name="Vue" viewBox="257 780 39 39">
                   <polygon
                     points="260,786 267,786 276,802 285,786 292,786 276,814"
-                    fill="var(--color_subtle)"
+                    fill={color.subtle}
                     opacity="1"
                   />
                   <polygon
                     points="267,786 272,786 276,793 280,786 285,786 276,802"
-                    fill="var(--color_slate10)"
+                    fill={color.slate10}
                     opacity="1"
                   />
                 </Framework>
                 <Framework name="Preact" viewBox="317 780 39 39">
                   <g transform="translate(336 799)">
-                    <path d="M0 -17L15 -8.5V8.5L0 17 -15 8.5V-8.5Z" fill="var(--color_subtle)" />
+                    <path d="M0 -17L15 -8.5V8.5L0 17 -15 8.5V-8.5Z" fill={color.subtle} />
                     <ellipse
                       rx="12"
                       ry="4.6"
                       fill="none"
-                      stroke="var(--color_night)"
+                      stroke={color.night}
                       strokeWidth="1.35"
                       transform="rotate(40)"
                     />
@@ -339,30 +339,30 @@ export default function Home() {
                       rx="12"
                       ry="4.6"
                       fill="none"
-                      stroke="var(--color_night)"
+                      stroke={color.night}
                       strokeWidth="1.35"
                       transform="rotate(-40)"
                     />
-                    <circle cx="0" cy="0" r="2" fill="var(--color_night)" />
+                    <circle cx="0" cy="0" r="2" fill={color.night} />
                   </g>
                 </Framework>
                 <Framework name="Solid" viewBox="377 780 39 39">
                   <g transform="translate(396 799)">
-                    <path d="M-16 -3L-8 -14Q1 -18 16 -10L9 3Z" fill="var(--color_slate10)" />
-                    <path d="M-16 -3Q-11 -14 11 -3L8 3Z" fill="var(--color_subtle)" />
-                    <path d="M-16 9L-9 -2 16 4 8 15Q-2 18 -16 9Z" fill="var(--color_subtle)" />
-                    <path d="M-9 -2Q1 -6 16 4Q10 14 -9 -2Z" fill="var(--color_slate10)" />
+                    <path d="M-16 -3L-8 -14Q1 -18 16 -10L9 3Z" fill={color.slate10} />
+                    <path d="M-16 -3Q-11 -14 11 -3L8 3Z" fill={color.subtle} />
+                    <path d="M-16 9L-9 -2 16 4 8 15Q-2 18 -16 9Z" fill={color.subtle} />
+                    <path d="M-9 -2Q1 -6 16 4Q10 14 -9 -2Z" fill={color.slate10} />
                   </g>
                 </Framework>
                 <Framework name="Qwik" viewBox="437 780 39 39">
                   <polygon
                     points="448,785 464,785 473,799 466,808 471,817 460,813 447,813 439,799"
-                    fill="var(--color_subtle)"
+                    fill={color.subtle}
                     opacity="1"
                   />
                   <polygon
                     points="448,785 463,800 458,800 470,816 451,798 456,798"
-                    fill="var(--color_night)"
+                    fill={color.night}
                     opacity="1"
                   />
                 </Framework>

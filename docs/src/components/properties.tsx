@@ -399,6 +399,9 @@ const resetButton = css.compose({
 const defaultMin = '2xl'
 const defaultMax = '6xl'
 
+const fluidTextSize =
+  'var(--fluid-text-size-clamp_sm-lg)' satisfies TokenValue<'fluid-text-size-clamp'>
+
 function Fluid() {
   const { width, split, setSplit } = useRequiredContext(Context)
   const [min, setMin] = useState<Size>(defaultMin)
@@ -490,7 +493,7 @@ function Fluid() {
           <Code.Token kind="key">'--font-size'</Code.Token>
           {':\n  '}
           <span {...css({ '--tiny-card_display': 'none' })}>{'  '}</span>
-          <Code.Token kind="string">'var(--fluid-text-size-clamp_sm-lg)'</Code.Token>
+          <Code.Token kind="string">{`'${fluidTextSize}'`}</Code.Token>
           {',\n  '}
           <Code.Token kind="key">'--fluid-text-size-min'</Code.Token>
           {':\n    '}
@@ -600,6 +603,8 @@ const measurement = css.compose({
 const editorSource = css.compose({
   '--padding': 'var(--space_demo-code-inset)',
 })
+
+const radialBackground = 'var(--gradient_radial)' satisfies TokenValue<'gradient'>
 
 function Gradient() {
   const [palette, setPalette] = useState(defaults)
@@ -741,7 +746,7 @@ function Gradient() {
           >
             {' '}
           </span>
-          <Code.Token kind="string">'var(--gradient_radial)'</Code.Token>
+          <Code.Token kind="string">{`'${radialBackground}'`}</Code.Token>
           {',\n'}
           {stops.map((k) => (
             <Fragment key={k}>

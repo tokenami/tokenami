@@ -6,7 +6,7 @@ import { ConfigCode } from './config-code'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
-import { css, type TokenamiStyle } from '@/css'
+import { color, css, type TokenamiStyle } from '@/css'
 import { Panel } from './panel'
 
 function Menu({
@@ -171,9 +171,9 @@ export function Plain() {
     <Preview>
       <Code.Highlight>:not(:disabled)</Code.Highlight>
       {':hover {\n  background-color: '}
-      <Code.Token kind="string">{'var(--color_coral)'}</Code.Token>
+      <Code.Token kind="string">{color.coral}</Code.Token>
       {';\n}\n\n:focus {\n  background-color: '}
-      <Code.Token kind="string">{'var(--color_mint)'}</Code.Token>
+      <Code.Token kind="string">{color.mint}</Code.Token>
       {';\n}'}
     </Preview>
   )
@@ -306,11 +306,11 @@ export function Tokenami() {
         {'({\n  '}
         <Code.Token kind="key">{"'--hover_bg'"}</Code.Token>
         {': '}
-        <Code.Token kind="string">{"'var(--color_coral)'"}</Code.Token>
+        <Code.Token kind="string">{`'${color.coral}'`}</Code.Token>
         {',\n  '}
         <Code.Token kind="key">{"'--focus_bg'"}</Code.Token>
         {': '}
-        <Code.Token kind="string">{"'var(--color_mint)'"}</Code.Token>
+        <Code.Token kind="string">{`'${color.mint}'`}</Code.Token>
         {',\n})'}
       </Code.Inline>
     </Preview>
