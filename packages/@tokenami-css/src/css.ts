@@ -180,22 +180,20 @@ function resolveAliases(incoming: Tokenami.Aliases | undefined) {
   }
 
   // Bundlers replace NODE_ENV even in browsers without a process global.
-  let error;
   try {
     if (process.env.NODE_ENV !== 'production') {
       const missing = names.find((key) => !Object.hasOwn(incoming, key));
       if (missing !== undefined) {
         const added = keys.find((key) => !Object.hasOwn(current, key));
-        error = new Error(
+        throw new Error(
           `[Tokenami] Incompatible aliases. Combine "${missing}" and "${added}" in the same alias map before calling createCss().`
         );
       }
     }
-  } catch {
-    // Unbundled browsers have no NODE_ENV.
-    return incoming;
+  } catch (error) {
+    // Unbundled browsers may have no process global.
+    if (!(error instanceof ReferenceError)) throw error;
   }
-  if (error) throw error;
   return incoming;
 }
 
