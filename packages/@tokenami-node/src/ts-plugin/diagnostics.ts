@@ -3,6 +3,7 @@ import * as TokenamiConfig from '@tokenami/config';
 import * as pathe from 'pathe';
 import { getPropertyName, getReferenceTheme } from './common';
 import * as tokenami from '../utils';
+import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
 import { Logger } from './logger';
 
@@ -23,11 +24,13 @@ type ConfigReferenceDiagnostic = {
 
 class TokenamiDiagnostics {
   #config: TokenamiConfig.Config;
+  #compose: ComposeMatcher;
   #configPath?: string;
   #configDiagnostics: ConfigReferenceDiagnostic[];
 
   constructor(config: TokenamiConfig.Config, context: TokenamiDiagnosticContext = {}) {
     this.#config = config;
+    this.#compose = new ComposeMatcher(config.composeFunctions);
     this.#configPath = context.configPath;
     this.#configDiagnostics = getConfigReferenceDiagnostics(config);
     context.logger?.log('Setting up diagnostics');
@@ -91,17 +94,8 @@ class TokenamiDiagnostics {
     const isDiagnosticPrevented = this.#shouldSuppressDiagnosticForNode(node, sourceFile);
     if (isDiagnosticPrevented) return;
 
-    if (
-      ts.isCallExpression(node) &&
-      ts.isPropertyAccessExpression(node.expression) &&
-      ts.isIdentifier(node.expression.expression) &&
-      node.expression.expression.text === 'css' &&
-      node.expression.name.text === 'compose' &&
-      node.arguments[0] &&
-      ts.isObjectLiteralExpression(node.arguments[0])
-    ) {
-      return this.#validateComposeConfig(node.arguments[0], sourceFile);
-    }
+    const styles = this.#compose.getStyles(node);
+    if (styles) return this.#validateComposeConfig(styles, sourceFile);
 
     if (ts.isPropertyAssignment(node)) {
       const nodeProperty = ts.isStringLiteral(node.name) ? node.name.text : null;

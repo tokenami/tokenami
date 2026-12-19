@@ -946,6 +946,24 @@ describe('ts plugin', () => {
     });
 
     describe('css.compose validation', () => {
+      it('checks configured compose functions and ignores unrelated calls', () => {
+        const diagnostics = getDiagnosticsWithConfig(
+          `
+            tokenami.compose({ '--color': dynamic })
+            styled({ ...styles } as const)
+            css.compose({ '--padding': dynamic })
+            other.styled({ '--color': dynamic })
+            ui.button({ '--color': 'red' })
+          `,
+          { ...testConfig, composeFunctions: ['tokenami\\.compose', 'styled', 'ui\\.button'] }
+        );
+        expect(diagnostics.map((d) => d.file?.text.slice(d.start!, d.start! + d.length!))).toEqual([
+          'dynamic',
+          '...styles',
+          'dynamic',
+        ]);
+      });
+
       it('errors on spread assignments in compose', () => {
         const diagnostics = ctx.diagnostics(`
           const base = { '--color': 'red' };

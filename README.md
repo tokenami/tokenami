@@ -31,6 +31,7 @@
   - [Arbitrary values](#user-content-arbitrary-values)
 - [Styling](#user-content-styling)
   - [Components](#user-content-components)
+    - [Custom compose functions](#user-content-custom-compose-functions)
     - [Variants](#user-content-variants)
     - [Overrides](#user-content-overrides)
     - [Extending styles](#user-content-extending-styles)
@@ -390,6 +391,27 @@ function Button(props) {
   return <button {...props} className={className} style={style} />;
 }
 ```
+
+#### Custom compose functions
+
+Tokenami recognises `css.compose` by default. If you alias it, add the names you use to `composeFunctions` in your Tokenami config so the compiler, editor and `tokenami check` recognise the same calls.
+
+```ts
+export default () => createConfig({
+  // ...
+  composeFunctions: ['styled', 'tokenami\\.compose'],
+});
+```
+
+```ts
+import { css as tokenami } from '@tokenami/css';
+
+const styled = tokenami.compose;
+const button = styled({ '--display': 'inline-flex' });
+const card = tokenami.compose({ '--display': 'grid' });
+```
+
+Each string is a regular expression matched against the entire function name. For example, `'styled'` matches `styled()` only. Use `'ui\\.[a-z]+'` to match calls like `ui.button()` and `ui.card()`. Only register functions that pass the first argument to `css.compose` unchanged, since Tokenami extracts styles from that object without running the function.
 
 #### Variants
 
