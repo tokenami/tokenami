@@ -6,40 +6,25 @@ afterEach(() => {
   createCss({ aliases: undefined }, { escapeSpecialChars: true });
 });
 
-it('uses the final app map across copies, including the default export and previously parsed keys', async () => {
-  const dsConfig = { aliases: { pad: ['padding'], tone: ['color'] } } satisfies {
-    aliases: Aliases;
-  };
-  const library = createCss(dsConfig);
-  const input = { '--pad': 2, '--tone': 'red' } as any;
-  const first = library(input).style;
-  expect(first).toEqual({ '--padding': 'calc(2 * var(--padding__calc, 1))', '--color': 'red' });
-  expect(css(input).style).toEqual(first);
+it('applies app aliases to the default utility and existing includes', () => {
+  const input = { '--pad': '4px', '--tone': 'red' } as {};
+  const before = css(input);
+  const library = css.compose({ includes: [before] });
+  const aliases = { pad: ['padding'] } satisfies Aliases;
+  const app = createCss({ aliases: { ...aliases, tone: ['color'] } });
+  const expected = app({ '--padding': '4px', '--color': 'red' } as {});
+  expect(css(input)).toEqual(expected);
+  expect(library()).toEqual([expected.className, expected.style]);
+});
+
+it('isolates aliases between independently loaded apps', async () => {
+  const first = createCss({ aliases: { pad: ['padding'] } });
   vi.resetModules();
-  const app = await vi.importActual<typeof import('./css')>('./css');
-  expect(app.createCss).not.toBe(createCss);
-  expect(library(input).style).toBe(first);
-  const appCss = app.createCss({
-    ...dsConfig,
-    aliases: { ...dsConfig.aliases, pad: ['padding-left', 'padding-right'] },
-  });
-  const expected = {
-    '--padding-left': 'calc(2 * var(--padding-left__calc, 1))',
-    '--padding-right': 'calc(2 * var(--padding-right__calc, 1))',
-    '--color': 'red',
-  };
-  expect(library(input).style).toEqual(expected);
-  expect(css(input).style).toEqual(expected);
-  expect(appCss(input).style).toEqual(expected);
-  expect(library({ '--pad': 5 } as any).style).toHaveProperty(
-    '--padding-left',
-    'calc(5 * var(--padding-left__calc, 1))'
-  );
-  app.createCss({ aliases: {} });
-  expect(library(input).style).toEqual({
-    '--pad': 'calc(2 * var(--pad__calc, 1))',
-    '--tone': 'red',
-  });
+  const other = await vi.importActual<typeof import('./css')>('./css');
+  const second = other.createCss({ aliases: { pad: ['margin'] } });
+  const input = { '--pad': '4px' } as {};
+  expect(first(input).style).toEqual({ '--padding': '4px' });
+  expect(second(input).style).toEqual({ '--margin': '4px' });
 });
 
 it('updates warm variant, include, shorthand and override results, including retained functions', () => {
@@ -112,11 +97,11 @@ it('rejects unregistered function includes at definition time in development', (
   const base = css.compose({ '--display': 'block' });
   const wrapped = () => base();
   expect(() => css.compose({ includes: [wrapped] })).toThrow(
-    /direct css\.compose.*compatible @tokenami\/css/
+    /direct css\.compose.*same @tokenami\/css/
   );
 });
 
-it('resolves utility includes with the app config across copies, even before first use', async () => {
+it('resolves utility includes with the app config even before first use', () => {
   const ds = createCss({ aliases: { pad: ['padding'] } });
   const source = { '--pad': '4px' };
   const utility = ds(source as {}, { '--display': 'block' } as {});
@@ -125,15 +110,13 @@ it('resolves utility includes with the app config across copies, even before fir
   const cold = ds.compose({ includes: [utility] });
   const before = warm();
   source['--pad'] = '9px';
-  vi.resetModules();
-  const app = await vi.importActual<typeof import('./css')>('./css');
-  const css = app.createCss({ aliases: { pad: ['margin'] } });
+  createCss({ aliases: { pad: ['margin'] } });
   const expected = css({ '--pad': '4px' } as {}, { '--display': 'block' } as {});
   const expectedNested = css(expected.style, { '--gap': '1px' } as {});
   expect(warm()).toEqual([expected.className, expected.style]);
   expect(cold()).toEqual(warm());
   expect(nested()).toEqual([expectedNested.className, expectedNested.style]);
-  expect(app.css.compose({ includes: [warm] })()).toEqual(warm());
+  expect(css.compose({ includes: [warm] })()).toEqual(warm());
   expect(before[1]).toHaveProperty('--padding', '4px');
   expect(utility.style).toHaveProperty('--padding', '4px');
 });

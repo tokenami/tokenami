@@ -498,7 +498,7 @@ Use literal property names. Computed keys and object spreads inside style object
 
 ### createCss
 
-Pass only your [property aliases](#user-content-property-aliases) to `createCss`. To set utility options without changing existing aliases, pass `null` as the first argument.
+Configure [property aliases](#user-content-property-aliases) once in your app. Import this setup before rendering components in each entry point, including the server and client if you use SSR. The default `css` export and utilities created from the same `@tokenami/css` module share the app’s aliases.
 
 ```ts
 // css.ts
@@ -508,10 +508,10 @@ import { aliases } from '../.tokenami/tokenami.config';
 export const css = createCss({ aliases });
 ```
 
-If your framework uses `class` instead of `className`, set `classProp` to `class`.
+If your framework uses `class` instead of `className`, set `classProp` to `class`. Pass `null` as the first argument to keep the configured aliases.
 
 ```ts
-export const css = createCss({ aliases }, { classProp: 'class' });
+export const css = createCss(null, { classProp: 'class' });
 ```
 
 With Vite, set `escapeSpecialChars` to `false` to avoid double escaping.
@@ -538,14 +538,25 @@ Follow [the `@tokenami/ds` docs](https://github.com/tokenami/tokenami/blob/main/
 
 ### Building your own system
 
-Export your config function as the default export and your aliases as a named export. Publish them alongside your generated stylesheet. If the consuming project also uses Tokenami, they should include your design system in their config:
+Declare `@tokenami/css` as a peer dependency and keep it in `devDependencies` for local builds and tests. Mark it as external in your bundler so your components use the app’s copy. Set the peer range to the versions your design system supports.
 
-```tsx
-import dsConfig from '@acme/design-system';
-import { createConfig } from '@tokenami/css';
+Import `{ css }` from `@tokenami/css` in library components. Calling `createCss({ aliases })` in the library can overwrite the app’s aliases when a component loads. Configure standalone previews such as Storybook in their own entry point.
+
+Export your config and aliases alongside your generated stylesheet. In the consuming app, include every alias your components use and pass the combined map to [`createCss`](#user-content-createcss).
+
+```ts
+// .tokenami/tokenami.config.ts
+import dsConfig, { aliases as dsAliases } from '@acme/design-system/config';
+import { createConfig, type Aliases } from '@tokenami/css';
+
+export const aliases = {
+  ...dsAliases,
+  gutter: ['column-gap'],
+} satisfies Aliases;
 
 export default () => createConfig({
   ...dsConfig(),
+  aliases,
   include: ['./app/**/*.{ts,tsx}', 'node_modules/@acme/design-system/tokenami.css'],
 });
 ```

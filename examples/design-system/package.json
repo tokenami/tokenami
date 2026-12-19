@@ -40,6 +40,7 @@
     "preview": "vite build && vite preview",
     "icons:add": "pnpx @sly-cli/sly add remixicon",
     "icons:build": "icons build -i ./svg-icons -o ./src/components/icons --optimize",
+    "test": "node --test test/runtime.test.mjs",
     "typecheck": "tokenami check; tsc --noEmit"
   },
   "dependencies": {
@@ -47,13 +48,13 @@
     "@fontsource-variable/geist": "^5.2.9",
     "@fontsource-variable/geist-mono": "^5.2.8",
     "@radix-ui/react-slot": "^1.2.4",
-    "@tokenami/css": "workspace:*",
     "@tokenami/ds": "workspace:*"
   },
   "devDependencies": {
     "@sly-cli/sly": "^2.1.1",
     "@storylite/storylite": "^0.14.0",
     "@storylite/vite-plugin": "^0.14.0",
+    "@tokenami/css": "workspace:*",
     "@tokenami/unplugin": "workspace:*",
     "@vitejs/plugin-react": "^4.7.0",
     "svg-icons-cli": "^0.0.8",
@@ -63,6 +64,7 @@
     "vite": "^6.4.3"
   },
   "peerDependencies": {
+    "@tokenami/css": "workspace:*",
     "@types/react": "*",
     "@types/react-dom": "*",
     "react": "^16.8 || ^17.0 || ^18.0 || ^19.0",

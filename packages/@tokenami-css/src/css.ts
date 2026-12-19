@@ -1,9 +1,7 @@
 import type { TokenamiProperties } from 'tokenami';
 import * as Tokenami from '@tokenami/config';
 
-// Apps and design systems can load separate builds. Keep the shared Runtime
-// and Entry field names unmangled and bump this key if their shapes diverge.
-const runtimeKey = Symbol.for('@tokenami/css.v5');
+const argumentBoundary = Symbol();
 const cacheLimit = 750;
 
 // return type purposfully isn't `TokenamiProperties` bcos frameworks limit the `style`
@@ -154,20 +152,15 @@ type Entry = {
   composed?: TokenamiCSSResult;
   sources?: TokenamiOverride[];
 };
-type Runtime = RuntimeConfig & {
-  properties: Map<string, ParsedProperty[] | null>;
-  cache: WeakMap<object, Entry>;
-  components: WeakMap<object, (selected?: {}) => Props>;
-};
 
-// One config and forwarding protocol across copies in the app and design system.
-const runtime: Runtime = ((globalThis as any)[runtimeKey] ??= {
+// The app and its libraries import the same module. Replacing the property
+// map invalidates cached styles and selections when the app config changes.
+const runtime: RuntimeConfig & { properties: Map<string, ParsedProperty[] | null> } = {
   escapeSpecialChars: true,
   properties: new Map(),
-  cache: new WeakMap(),
-  components: new WeakMap(),
-});
-const { cache, components } = runtime;
+};
+const cache = new WeakMap<object, Entry>();
+const components = new WeakMap<object, (selected?: {}) => Props>();
 
 export function createCss<K extends ClassProp = 'className'>(
   config: Pick<Tokenami.Config, 'aliases'> | null,
@@ -179,7 +172,6 @@ export function createCss<K extends ClassProp = 'className'>(
   if (aliases !== runtime.aliases || escape !== runtime.escapeSpecialChars) {
     runtime.aliases = aliases;
     runtime.escapeSpecialChars = escape;
-    // Replacing the map invalidates cached styles and selections in every copy.
     runtime.properties = new Map();
   }
 
@@ -222,7 +214,7 @@ export function createCss<K extends ClassProp = 'className'>(
       if (!style) continue;
       // Preserve argument boundaries for replaying includes after a config change.
       const forwarded = cache.get(style);
-      if (forwarded || node !== root) node = node.step(runtimeKey, forwarded, write);
+      if (forwarded || node !== root) node = node.step(argumentBoundary, forwarded, write);
       // Still read public keys and values on every call, including fresh inline objects.
       node = node.walk(style, write);
     }
@@ -331,7 +323,7 @@ export function createCss<K extends ClassProp = 'className'>(
         includes.some((item) => typeof item === 'function' && !components.has(item))
       ) {
         throw new TypeError(
-          'Use a direct css.compose result from a compatible @tokenami/css version in includes.'
+          'Use a direct css.compose result from the same @tokenami/css instance in includes.'
         );
       }
     }

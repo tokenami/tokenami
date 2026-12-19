@@ -105,9 +105,6 @@ importers:
       '@radix-ui/react-slot':
         specifier: ^1.2.4
         version: 1.2.4(@types/react@19.1.13)(react@19.1.1)
-      '@tokenami/css':
-        specifier: workspace:*
-        version: link:../../packages/@tokenami-css
       '@tokenami/ds':
         specifier: workspace:*
         version: link:../../packages/@tokenami-ds
@@ -133,6 +130,9 @@ importers:
       '@storylite/vite-plugin':
         specifier: ^0.14.0
         version: 0.14.0(@types/node@25.9.3)(jiti@2.4.2)(lightningcss@1.29.1)(terser@5.48.0)(tsx@4.21.0)(yaml@2.9.0)
+      '@tokenami/css':
+        specifier: workspace:*
+        version: link:../../packages/@tokenami-css
       '@tokenami/unplugin':
         specifier: workspace:*
         version: link:../../packages/@tokenami-unplugin
