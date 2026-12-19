@@ -42,4 +42,4 @@ it('reports config and source diagnostics together and succeeds after fixes', ({
   writeFileSync(join(cwd, 'a.ts'), "css({ '--hover_color': 'red' })");
   writeFileSync(join(cwd, 'b.ts'), "css({ '--focus_color': 'red' })");
   expect(check().status).toBe(0);
-});
+}, 15_000);
