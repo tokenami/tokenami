@@ -2,99 +2,39 @@ name: release-discord
 
 on:
   release:
-    types: [published]
+    types: [published, edited]
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (leave blank for the latest release)
+        type: string
+      message_id:
+        description: Existing Discord message ID (only needed to link an older announcement)
+        type: string
+
+# Serialize updates to the release-to-message map without dropping pending releases.
+concurrency:
+  group: release-discord
+  queue: max
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   notify-discord:
+    if: github.event_name == 'workflow_dispatch' || !github.event.release.draft
     runs-on: ubuntu-latest
     steps:
-      - name: Get Latest Release Info
-        id: release_info
-        run: |
-          # Fetch latest release info using GitHub API
-          release_info=$(curl -s \
-            -H "Authorization: token ${{ secrets.GITHUB_TOKEN }}" \
-            "https://api.github.com/repos/${{ github.repository }}/releases/latest")
-
-          release_tag=$(echo "$release_info" | jq -r .tag_name)
-          release_name=$(echo "$release_info" | jq -r .name)
-          release_url=$(echo "$release_info" | jq -r .html_url)
-          release_body=$(echo "$release_info" | jq -r .body)
-
-          # For release event, use event data instead
-          if [ "${{ github.event_name }}" = "release" ]; then
-            release_tag="${{ github.event.release.tag_name }}"
-            release_name="${{ github.event.release.name }}"
-            release_url="${{ github.event.release.html_url }}"
-            release_body="${{ github.event.release.body }}"
-          fi
-
-          # Use delimiter syntax for multiline outputs
-          {
-            echo "release_name=$release_name"
-            echo "release_url=$release_url"
-            echo "release_tag=$release_tag"
-            echo "release_body<<EOF"
-            echo "$release_body"
-            echo "EOF"
-          } >> $GITHUB_OUTPUT
-
-      - name: Format Release Notes
-        id: format_notes
-        run: |
-          # Get release body and format headers
-          release_body=$(cat << 'EOF'
-          ${{ steps.release_info.outputs.release_body }}
-          EOF
-          )
-
-          # Format headers and normalize line endings
-          formatted_body=$(echo "$release_body" | \
-            sed -E 's/^### (.+)$/__**\1**__/g' | \
-            sed -E 's/^#### (.+)$/**\1**/g')
-
-          # Save formatted body to GITHUB_OUTPUT using heredoc syntax
-          {
-            echo "formatted_body<<EOF"
-            echo "$formatted_body"
-            echo "EOF"
-          } >> $GITHUB_OUTPUT
-
-      - name: Notify Discord
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          sparse-checkout: .github/scripts
+      - name: Sync Discord announcement
         env:
+          GH_TOKEN: ${{ github.token }}
           WEBHOOK_URL: ${{ secrets.DISCORD_RELEASE_WEBHOOK_URL }}
-        run: |
-          # Create the description with actual newlines
-          description=$(cat << 'ENDDESC'
-          **[${{ steps.release_info.outputs.release_name }}](${{ steps.release_info.outputs.release_url }})**
-
-          ${{ steps.format_notes.outputs.formatted_body }}
-
-          **[View release note on GitHub](${{ steps.release_info.outputs.release_url }})**
-          ENDDESC
-          )
-
-          # Use jq to create the payload and normalize line endings in the JSON string
-          payload=$(jq -n \
-            --arg desc "$description" \
-            '{
-              username: "tokenami",
-              avatar_url: "https://avatars.githubusercontent.com/u/140247736?s=400&u=db0a7326ac560800b4d6d78a18875d7c9f71311c&v=4",
-              embeds: [{
-                title: "🚀 New Release Published!",
-                description: ($desc | gsub("\\r\\n"; "\n") | gsub("\\r"; "")),
-                color: 16760358
-              }]
-            }')
-
-          # Debug: Print the payload
-          echo "Debug - Generated payload:"
-          echo "$payload" | jq '.'
-
-          curl -H "Content-Type: application/json" \
-            -d "$payload" \
-            "$WEBHOOK_URL"
+          RELEASE_ID: ${{ github.event.release.id }}
+          RELEASE_TAG: ${{ inputs.tag }}
+          MESSAGE_ID: ${{ inputs.message_id }}
+          RELEASE_ACTION: ${{ github.event.action }}
+        run: node .github/scripts/release-discord.mjs

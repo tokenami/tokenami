@@ -28,6 +28,7 @@ jobs:
     steps:
       - uses: actions/checkout@v3
       - uses: ./.github/actions/setup-repo
+      - run: node --test .github/scripts/release-discord.test.mjs
       - name: Install Playwright browsers
         working-directory: visual-tests/tokenami
         run: npx playwright install --with-deps
