@@ -210,8 +210,8 @@ function getValidProperties(config: Tokenami.Config): Set<string> {
  * -----------------------------------------------------------------------------------------------*/
 
 function* findTokens(content: string) {
-  // Read quoted selector keys as JS literals so escaped quotes, backslashes and
-  // braces in attributes have the same meaning here as at runtime.
+  // Read quoted selector keys as JS literals so escaped quotes and backslashes
+  // have the same meaning here as at runtime.
   const pattern = new RegExp(/["'`]--(?:[\w-]+_)?\{/.source + '|' + CSS_VARIABLE_REGEX.source, 'g');
   let scanner: ts.Scanner | undefined;
   let match: RegExpExecArray | null;
@@ -233,7 +233,7 @@ function* findTokens(content: string) {
       kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral
     ) {
       const key = scanner.getTokenValue();
-      if (/^--(?:[\w-]+_)?\{.+\}_[\w-]+$/.test(key)) {
+      if (/^--(?:[\w-]+_)?\{[^{}]+\}_[\w-]+$/.test(key)) {
         yield key;
         pattern.lastIndex = scanner.getTextPos();
         continue;

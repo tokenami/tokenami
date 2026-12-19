@@ -63,7 +63,7 @@ const GridValue = {
 type TokenProperty<P extends string = string> = `--${P}`;
 // will match css variable names that start with `--` and optionally include curly brackets
 // (for arbitrary values), while excluding those prefixed with `var(`
-const tokenPropertyRegex = /^--(?:[\w-]+_)?\{.+\}_[\w-]+$|(?<!var\()--(?:[^'":{}]+|{[^}]*})+/g;
+const tokenPropertyRegex = /(?<!var\()--(?:[^'":{}]+|{[^}]*})+/g;
 
 const TokenProperty = {
   safeParse: (input: unknown) => validate<TokenProperty>(tokenPropertyRegex, input),
@@ -160,12 +160,12 @@ function getTokenPropertyName(property: TokenProperty) {
  * getTokenPropertySplit
  * -----------------------------------------------------------------------------------------------*/
 
-// Only the outer braces delimit the selector. Attribute values can contain braces too.
+// Keep underscores inside an arbitrary selector together.
 function splitPropertyName(name: string) {
   const start = name.indexOf('{');
   if (start === -1) return name.split('_');
-  const end = name.lastIndexOf('}_');
-  if (end <= start) return name.split('_');
+  const end = name.indexOf('}', start + 1);
+  if (end === -1 || name[end + 1] !== '_') return name.split('_');
 
   const selector = name.slice(start, end + 1);
   const alias = name.slice(end + 2);
@@ -328,8 +328,8 @@ const specialCharsRegex = /\\?[&#.:;>~*[\]=,"'()+{}]/g;
 function parseProperty<T extends TokenProperty>(str: T) {
   if (hasArbitrarySelector(str)) {
     const start = str.indexOf('{');
-    const end = str.lastIndexOf('}');
-    if (end <= start) return str;
+    const end = str.indexOf('}', start + 1);
+    if (end === -1) return str;
     const selector = str.slice(start + 1, end);
     return (str.slice(0, start) + encodeSelector(selector) + str.slice(end + 1)) as T;
   }
