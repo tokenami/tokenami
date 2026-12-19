@@ -136,15 +136,16 @@ const tab = css.compose({
   '--background': 'var(--color_clear)',
   '--border': 'var(--border_none)',
   '--font-weight': 'var(--weight_medium)',
-  '--font-size': 'var(--font-size_demo-editor-tab)',
+  '--font-size': 'var(--font-size_demo-tab)',
   '--position': 'static',
   '--display': 'inline-flex',
   '--align-items': 'center',
   '--justify-content': 'center',
   '--color': 'var(--color_subtle)',
   '--text-decoration': 'none',
-  '--gap': 2.5,
+  '--gap': 'var(--space_demo-tab-gap)',
   '--padding': 'var(--space_demo-editor-tab-inset)',
+  '--min-height': '3.125rem',
   '--border-radius': 'var(--radius_square)',
   '--border-right': 'var(--border_panel)',
   '--white-space': 'nowrap',
@@ -155,22 +156,12 @@ const tab = css.compose({
   '--selected_box-shadow': 'inset 0 0.125rem var(--color_coral),0 0.0625rem var(--color_code)',
   '--focus_outline': 'var(--border_focus)',
   '--focus_outline-offset': '-0.1875rem',
-  '--desktop_padding': 'var(--space_demo-editor-tab-inset-desktop)',
-  '--desktop_height': '3.125rem',
-  '--desktop_gap': 'var(--space_demo-tab-gap)',
-  '--desktop_font-size': 'var(--font-size_demo-tab)',
-  '--small-phone_padding-block': 3.25,
-  '--small-phone_padding-inline': 2.75,
-  '--small-phone_gap': 1.5,
-  '--small-phone_font-size': 'var(--font-size_xs)',
 })
 
 const tabIcon = css.compose({
   variants: { selected: { true: { '--color': 'var(--color_peach)' } } },
-  '--desktop_font-size': 'var(--font-size_demo-tab)',
-  '--small-phone_font-size': 'var(--font-size_xs)',
   '--font-weight': 'var(--weight_semibold)',
-  '--font-size': 'var(--font-size_sm)',
+  '--font-size': 'var(--font-size_demo-tab)',
   '--font-family': 'var(--font_mono)',
   '--color': 'var(--color_muted)',
   '--small-card_display': 'none',
@@ -196,8 +187,7 @@ const editor = css.compose({
   '--overflow': 'hidden',
   '--min-width': '0',
   '--background-color': 'var(--color_code)',
-  '--align-self': 'start',
-  '--desktop_align-self': 'stretch',
+  '--align-self': 'stretch',
 })
 
 function Pick<T extends string>({
@@ -371,33 +361,27 @@ const resetButton = css.compose({
   '--background': 'var(--color_demo-reset)',
   '--border': 'var(--border_demo-overlay)',
   '--font-weight': 'var(--weight_medium)',
-  '--font-size': 'var(--font-size_sm)',
+  '--font-size': 'var(--font-size_demo-reset)',
   '--position': 'absolute',
   '--display': 'inline-flex',
   '--align-items': 'center',
   '--justify-content': 'center',
   '--color': 'var(--color_paper)',
   '--text-decoration': 'none',
-  '--gap': 1.75,
+  '--gap': 'var(--space_demo-reset-gap)',
   '--font-family': 'var(--font_sans)',
-  '--padding-block': 1.75,
-  '--padding-inline': 3,
+  '--padding-block': 1.5,
+  '--padding-inline': 'var(--space_demo-choice)',
   '--border-radius': 'var(--radius_md)',
   '--z-index': '1',
-  '--right': '0.875rem',
-  '--top': '0.875rem',
+  '--right': 'clamp(0.5625rem,2vw,0.875rem)',
+  '--top': 'clamp(0.5625rem,2vw,0.875rem)',
   '--box-shadow': '0 0.125rem 0.5rem var(--color_blackA3)',
   '--backdrop-filter': 'blur(0.625rem)',
   '--disabled_cursor': 'default',
   '--disabled_background': 'var(--color_demo-reset-muted)',
   '--hover_background': 'var(--color_panel)',
   '--hover_border-color': 'var(--color_overlay-hover)',
-  '--small-phone_top': '0.5625rem',
-  '--small-phone_right': '0.5625rem',
-  '--small-phone_font-size': 'var(--font-size_xs)',
-  '--small-phone_gap': 1.25,
-  '--small-phone_padding-block': 1.5,
-  '--small-phone_padding-inline': 2.25,
 })
 
 const defaultMin = '2xl'
@@ -438,14 +422,11 @@ function Fluid() {
     <Panel
       style={{
         '--display': 'grid',
-        '--grid-template-rows': 'auto auto auto',
+        '--grid-template-columns': 'minmax(0,1fr)',
         '--min-width': '0',
         '--desktop_grid-column': '1',
         '--desktop_grid-row': '1/4',
-        '--desktop_grid-template-columns': 'minmax(0,1fr)',
         '--desktop_grid-template-rows': 'subgrid',
-        '--desktop_row-gap': 0,
-        '--desktop_align-self': 'stretch',
       }}
       as="section"
       id="fluid"
@@ -538,9 +519,8 @@ function Fluid() {
 const demoHeader = css.compose({
   '--gap': 5.5,
   '--margin': '0',
+  '--container-type': 'inline-size',
   '--padding': 'var(--space_demo-header-inset)',
-  '--desktop_container-type': 'inline-size',
-  '--desktop_padding': 'var(--space_demo-header-inset-desktop)',
 })
 
 const demoTitle = css.compose({
@@ -584,30 +564,26 @@ const preview = css.compose({
 })
 
 const measurement = css.compose({
-  '--display': 'none',
-  '--desktop_display': 'block',
-  '--desktop_position': 'absolute',
-  '--desktop_top': '0.875rem',
-  '--desktop_left': '0.875rem',
-  '--desktop_border-radius': 'var(--radius_sm)',
-  '--desktop_padding-block': 2,
-  '--desktop_padding-inline': 2.75,
-  '--desktop_background': 'var(--color_demo-readout)',
-  '--desktop_border': 'var(--border_demo-overlay)',
-  '--desktop_color': 'var(--color_paper)',
+  '--tablet_display': 'none',
+  '--position': 'absolute',
+  '--top': '0.875rem',
+  '--left': '0.875rem',
+  '--border-radius': 'var(--radius_sm)',
+  '--padding-block': 2,
+  '--padding-inline': 2.75,
+  '--background': 'var(--color_demo-readout)',
+  '--border': 'var(--border_demo-overlay)',
+  '--color': 'var(--color_paper)',
   '--font-family': 'var(--font_mono)',
   '--font-size': 'var(--font-size_xs)',
   '--line-height': 'var(--leading_snug)',
-  '--desktop_opacity': '0',
-  '--desktop_resizing_opacity': '1',
-  '--desktop_pointer-events': 'none',
+  '--opacity': '0',
+  '--resizing_opacity': '1',
+  '--pointer-events': 'none',
 })
 
 const editorSource = css.compose({
   '--padding': 'var(--space_demo-code-inset)',
-  '--desktop_padding': 'var(--space_demo-code-inset-desktop)',
-  '--tablet_padding': 'var(--space_demo-alias-code-inset-stack)',
-  '--small-phone_padding-inline': 'var(--space_demo-compact-inset)',
 })
 
 function Gradient() {
@@ -638,14 +614,11 @@ function Gradient() {
     <Panel
       style={{
         '--display': 'grid',
-        '--grid-template-rows': 'auto auto auto',
+        '--grid-template-columns': 'minmax(0,1fr)',
         '--min-width': '0',
         '--desktop_grid-column': '3',
         '--desktop_grid-row': '1/4',
-        '--desktop_grid-template-columns': 'minmax(0,1fr)',
         '--desktop_grid-template-rows': 'subgrid',
-        '--desktop_row-gap': 0,
-        '--desktop_align-self': 'stretch',
       }}
       as="section"
       id="gradients"
@@ -882,18 +855,15 @@ export function Properties({ children }: { children: ReactNode }) {
 
 const panels = css.compose({
   '--display': 'grid',
-  '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-  '--gap': 5.5,
+  '--grid-template-columns': 'minmax(0,1fr)',
+  '--tablet_gap': 6,
   '--margin-top': 'var(--space_demo-cards)',
-  '--align-items': 'start',
+  '--align-items': 'stretch',
   '--position': 'relative',
   '--isolation': 'isolate',
   '--desktop_grid-template-rows': 'auto clamp(19rem,27.15vw,24.4375rem) auto',
-  '--desktop_gap': 0,
-  '--desktop_dragging_user-select': 'none',
-  '--desktop_dragging_cursor': 'col-resize',
-  '--tablet_grid-template-columns': '100%',
-  '--tablet_gap': 6,
+  '--dragging_user-select': 'none',
+  '--dragging_cursor': 'col-resize',
   '--tablet_max-width': '40rem',
   '--tablet_margin-inline': 'auto',
 })
@@ -981,44 +951,44 @@ function Divider() {
 }
 
 const divider = css.compose({
-  '--display': 'none',
-  '--desktop_grid-column': '2',
-  '--desktop_grid-row': '1/4',
-  '--desktop_align-self': 'stretch',
-  '--desktop_position': 'relative',
-  '--desktop_display': 'grid',
-  '--desktop_place-items': 'center',
-  '--desktop_cursor': 'col-resize',
-  '--desktop_touch-action': 'none',
-  '--desktop_user-select': 'none',
-  '--desktop_outline': 'var(--border_none)',
-  '--desktop_z-index': '2',
-  '--desktop_before_content': "''",
-  '--desktop_before_position': 'absolute',
-  '--desktop_before_inset': '0 auto',
-  '--desktop_before_width': '0.0625rem',
-  '--desktop_before_background': 'var(--gradient_demo-divider)',
-  '--desktop_handle_color': 'var(--color_night)',
-  '--desktop_handle_background': 'var(--color_coral)',
-  '--desktop_handle_border-color': 'var(--color_peach)',
+  '--display': 'grid',
+  '--tablet_display': 'none',
+  '--grid-column': '2',
+  '--grid-row': '1/4',
+  '--align-self': 'stretch',
+  '--position': 'relative',
+  '--place-items': 'center',
+  '--cursor': 'col-resize',
+  '--touch-action': 'none',
+  '--user-select': 'none',
+  '--outline': 'var(--border_none)',
+  '--z-index': '2',
+  '--before_content': "''",
+  '--before_position': 'absolute',
+  '--before_inset': '0 auto',
+  '--before_width': '0.0625rem',
+  '--before_background': 'var(--gradient_demo-divider)',
+  '--handle_color': 'var(--color_night)',
+  '--handle_background': 'var(--color_coral)',
+  '--handle_border-color': 'var(--color_peach)',
 })
 
 const grip = css.compose({
-  '--desktop_focus-handle_outline': 'var(--border_focus)',
-  '--desktop_focus-handle_outline-offset': '0.1875rem',
-  '--desktop_position': 'relative',
-  '--desktop_display': 'grid',
-  '--desktop_place-items': 'center',
-  '--desktop_width': '2rem',
-  '--desktop_height': '3rem',
-  '--desktop_border-radius': 'var(--radius_lg)',
-  '--desktop_border': 'var(--border_demo-control)',
-  '--desktop_color': 'var(--color_peach)',
-  '--desktop_background': 'var(--color_tile)',
-  '--desktop_box-shadow': '0 0.1875rem 0.75rem var(--color_blackA5)',
+  '--focus-handle_outline': 'var(--border_focus)',
+  '--focus-handle_outline-offset': '0.1875rem',
+  '--position': 'relative',
+  '--display': 'grid',
+  '--place-items': 'center',
+  '--width': '2rem',
+  '--height': '3rem',
+  '--border-radius': 'var(--radius_lg)',
+  '--border': 'var(--border_demo-control)',
+  '--color': 'var(--color_peach)',
+  '--background': 'var(--color_tile)',
+  '--box-shadow': '0 0.1875rem 0.75rem var(--color_blackA5)',
 })
 
-const gripIcon = css.compose({ '--desktop_width': '1.625rem', '--desktop_height': '1.625rem' })
+const gripIcon = css.compose({ '--width': '1.625rem', '--height': '1.625rem' })
 
 export { Properties as Root, Fluid, Divider, Gradient }
 function FluidConfig() {

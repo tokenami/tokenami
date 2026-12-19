@@ -103,9 +103,8 @@ export function Root({ children }: React.PropsWithChildren) {
         '--display': 'grid',
         '--grid-template-columns': 'minmax(0,1fr) auto',
         '--column-gap': 10,
-        '--row-gap': 9,
+        '--row-gap': 'var(--space_demo-heading-gap)',
         '--tablet_grid-template-columns': '100%',
-        '--tablet_row-gap': 5,
       }}
     >
       <header>
@@ -156,8 +155,7 @@ export function Panels({ children }: React.PropsWithChildren) {
       {...css({
         '--display': 'grid',
         '--grid-column': '1 / -1',
-        '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-        '--tablet_grid-template-columns': '100%',
+        '--grid-template-columns': 'repeat(auto-fit,minmax(min(100%,25.3125rem),1fr))',
         '--gap': 5.5,
       })}
     >
@@ -218,27 +216,27 @@ function Preview({ tokenami = false, children }: React.PropsWithChildren<{ token
 }
 
 const demoTitle = css.compose({
-  '--font-size': 'var(--font-size_2xl)',
-  '--phone_font-size': 'var(--font-size_lg)',
-  '--phone_gap': 2,
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_lg)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_2xl)',
   '--margin': '0',
   '--padding-block': 4.5,
-  '--padding-inline': 6.5,
+  '--padding-inline': 'var(--space_demo-inset)',
   '--letter-spacing': 'var(--tracking_snug)',
   '--font-weight': 'var(--weight_medium)',
   '--display': 'flex',
   '--align-items': 'center',
   '--flex-wrap': 'wrap',
   '--justify-content': 'space-between',
-  '--gap': 3,
-  '--tablet_padding-inline': 4.5,
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 2,
+  '--fluid-gap-max': 3,
 })
 
 const stage = css.compose({
   '--display': 'grid',
   '--place-items': 'center',
-  '--height': '13rem',
-  '--tablet_height': '10.5rem',
+  '--height': 'clamp(10.5rem,19vw,13rem)',
   '--border-top': 'var(--border_panel)',
   '--background': 'var(--gradient_demo-menu-sky)',
 })
@@ -252,13 +250,15 @@ const panel = css.compose({
 const caption = css.compose({
   '--letter-spacing': 'var(--tracking_normal)',
   '--font-weight': 'var(--weight_normal)',
-  '--phone_gap': 1.5,
   '--display': 'flex',
-  '--gap': 3,
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 1.5,
+  '--fluid-gap-max': 3,
   '--color': 'var(--color_muted)',
   '--font-family': 'var(--font_mono)',
-  '--font-size': 'var(--font-size_sm)',
-  '--phone_font-size': 'var(--font-size_xs)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_xs)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_sm)',
 })
 
 const sourceBlock = css.compose({
@@ -266,8 +266,6 @@ const sourceBlock = css.compose({
   '--background': 'var(--color_code)',
   '--border-top': 'var(--border_panel)',
   '--overflow-x': 'auto',
-  '--tablet_padding-block': 4.5,
-  '--tablet_padding-inline': 4.5,
 })
 
 export function Tokenami() {

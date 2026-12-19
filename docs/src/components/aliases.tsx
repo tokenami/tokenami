@@ -79,12 +79,10 @@ function AliasEditor() {
       >
         <Switch.Root
           style={{
-            '--font-size': 'var(--font-size_sm)',
+            '--font-size': 'var(--font-size_demo-option)',
+            '--gap': 1.5,
             '--font-weight': 'var(--weight_medium)',
             '--color': 'var(--color_dim)',
-            '--compact_font-size': 'var(--font-size_xs)',
-            '--small-phone_font-size': 'var(--font-size_xs)',
-            '--compact_gap': 1.5,
             '--tiny-card_gap': 1,
           }}
         >
@@ -139,7 +137,6 @@ function AliasEditor() {
           '--display': 'flex',
           '--align-items': 'center',
           '--gap': 3,
-          '--tablet_padding': 'var(--space_demo-file-inset-stack)',
         })}
       >
         <span className={lessonIconCn} style={lessonIconSx} aria-hidden="true">
@@ -178,11 +175,9 @@ function AliasEditor() {
 
 const fileIcon = css.compose({
   '--letter-spacing': 'var(--tracking_nav)',
-  '--compact_font-size': 'var(--font-size_sm)',
-  '--small-phone_font-size': 'var(--font-size_sm)',
   '--tiny-card_font-size': 'var(--font-size_xs)',
   '--font-family': 'var(--font_mono)',
-  '--font-size': 'var(--font-size_lg)',
+  '--font-size': 'var(--font-size_demo-file-icon)',
   '--font-weight': 'var(--weight_semibold)',
   '--color': 'var(--color_demo-angle)',
   '--small-phone_display': 'none',
@@ -190,7 +185,6 @@ const fileIcon = css.compose({
 
 const configSource = css.compose({
   '--padding': 'var(--space_demo-alias-code-inset)',
-  '--tablet_padding': 'var(--space_demo-alias-code-inset-stack)',
   '--tiny-card_min-height': 'calc(4lh + 2.3125rem)',
 })
 
@@ -203,7 +197,6 @@ const lessonIcon = css.compose({
 
 const lessonSource = css.compose({
   '--padding': 'var(--space_demo-alias-code-inset)',
-  '--tablet_padding': 'var(--space_demo-alias-code-inset-stack)',
 })
 
 function AliasPreview() {
@@ -266,8 +259,6 @@ function AliasPreview() {
       </Demo.Header>
       <div
         {...css({
-          '--padding-block': 11.5,
-          '--small-phone_padding-block': 7.5,
           '--display': 'flex',
           '--flex-direction': 'column',
           '--align-items': 'center',
@@ -275,7 +266,6 @@ function AliasPreview() {
           '--flex': 1,
           '--gap': 6.5,
           '--padding': 'var(--space_demo-canvas)',
-          '--tablet_padding': 'var(--space_demo-canvas-small)',
           '--background': 'var(--gradient_demo-sky)',
         })}
       >
@@ -303,12 +293,10 @@ function AliasPreview() {
             '--display': 'flex',
             '--align-items': 'center',
             '--justify-content': 'center',
-            '--gap': 3,
-            '--font-size': 'var(--font-size_base)',
+            '--gap': 'var(--space_demo-control-gap)',
+            '--font-size': 'var(--font-size_demo-control)',
             '--color': 'var(--color_dim)',
             '--flex-wrap': 'wrap',
-            '--small-phone_font-size': 'var(--font-size_sm)',
-            '--small-phone_gap': 2.25,
           })}
           aria-live="polite"
         >
@@ -326,7 +314,7 @@ function AliasPreview() {
 const languages = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
-  '--gap': 0.25,
+  '--gap': 1,
   '--padding-block': 0.75,
   '--padding-inline': 0.75,
   '--border': 'var(--border_panel)',
@@ -334,31 +322,24 @@ const languages = css.compose({
   '--background': 'var(--mix-bg_shade)',
   '--mix-bg-color': 'var(--color_night)',
   '--mix-bg-percent': 14,
-  '--compact_gap': 1.5,
-  '--tablet_gap': 1.75,
 })
 
 const languageButton = css.compose({
   '--letter-spacing': 'var(--tracking_nav)',
   '--font-weight': 'var(--weight_medium)',
-  '--font-size': 'var(--font-size_sm)',
+  '--font-size': 'var(--font-size_demo-option)',
   '--display': 'inline-flex',
   '--align-items': 'center',
   '--justify-content': 'center',
   '--color': 'var(--color_dim)',
   '--padding-block': 1.5,
-  '--padding-inline': 3.5,
+  '--padding-inline': 'var(--space_demo-choice)',
   '--border-radius': 'var(--radius_xs)',
-  '--min-width': '4.875rem',
+  '--min-width': 'clamp(3.75rem,6vw,4.875rem)',
   '--line-height': 'var(--leading_snug)',
   '--pressed_background': 'var(--color_soft)',
   '--pressed_color': 'var(--color_peach)',
   '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_edge-coral)',
-  '--small-phone_min-width': '3.75rem',
-  '--compact_min-width': '3.75rem',
-  '--compact_padding-block': 1.25,
-  '--compact_padding-inline': 2.25,
-  '--small-phone_font-size': 'var(--font-size_xs)',
   '--tiny-card_padding-inline': 1.75,
 })
 
@@ -396,8 +377,6 @@ const lesson = css.compose({
 const lessonTitle = css.compose({
   '--letter-spacing': 'var(--tracking_demo-lesson)',
   variants: { rtl: { true: { '--letter-spacing': 'var(--tracking_normal)' } } },
-  '--tablet_padding-block': 4.5,
-  '--tablet_padding-inline': 4.5,
   '--display': 'block',
   '--padding': 0,
   '--margin': '0',

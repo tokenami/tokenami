@@ -55,9 +55,9 @@ const logo = css.compose({
   '--font-weight': 'var(--weight_semibold)',
   '--display': 'flex',
   '--align-items': 'center',
-  '--phone_gap': 1.75,
-  '--font-size': 'var(--font-size_2xl)',
-  '--tablet_font-size': 'var(--font-size_lg)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_lg)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_2xl)',
 })
 
 const logoMark = css.compose({ '--width': '.66em', '--height': 'auto' })
@@ -72,7 +72,6 @@ const betaBadge = css.compose({
   '--mix-bg-percent': 75,
   '--color': 'var(--color_peach)',
   '--font-size': 'var(--font-size_xs)',
-  '--tablet_font-size': 'var(--font-size_xs)',
   '--font-weight': 'var(--weight_medium)',
   '--letter-spacing': 'var(--tracking_normal)',
 })
@@ -118,16 +117,15 @@ const navigation = css.compose({
   '--gap': 'var(--space_navigation)',
   '--display': 'flex',
   '--align-items': 'center',
-  '--phone_font-size': 'var(--font-size_sm)',
-  '--phone_gap': 3.5,
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_base)',
 })
 
 const navLink = css.compose({
   '--gap': 2.5,
-  '--padding-inline': 3.5,
-  '--margin-inline': '-0.875rem',
-  '--phone_padding-inline': 2,
-  '--phone_margin-inline': '-0.5rem',
+  '--padding-inline': 2,
+  '--margin-inline': '-0.5rem',
   '--min-height': '2.75rem',
   '--letter-spacing': 'var(--tracking_nav)',
   '--color': 'inherit',
@@ -199,7 +197,6 @@ export default function Home() {
             '--phone_before_background-size': '100% min(120vw, 35rem)',
             '--phone_before_background-position': 'center 54%',
             '--padding-block-start': 'var(--space_header)',
-            '--phone_padding-block-start': 'var(--space_phone-header)',
             '--isolation': 'isolate',
           })}
         >
@@ -288,8 +285,9 @@ export default function Home() {
                 '--white-space': 'nowrap',
                 '--tablet_width': '100%',
                 '--tablet_order': -1,
-                '--phone_font-size': 'var(--font-size_sm)',
-                '--phone_gap': 4,
+                '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+                '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+                '--fluid-text-size-max': 'var(--fluid-text-size_base)',
               })}
             >
               Works with
@@ -401,7 +399,6 @@ const siteHeader = css.compose({
   '--top': '0',
   '--z-index': 1,
   '--min-height': 'var(--space_header)',
-  '--phone_min-height': 'var(--space_phone-header)',
   '--justify-content': 'space-between',
   '--display': 'flex',
   '--align-items': 'center',
@@ -449,7 +446,6 @@ const footerLink = css.compose({
   '--gap': 2.25,
   '--padding-block': 2.75,
   '--padding-inline': 4.0,
-  '--compact_padding-inline': 2,
   '--border-radius': 'var(--radius_md)',
   '--hover_background': 'var(--color_hover)',
 })

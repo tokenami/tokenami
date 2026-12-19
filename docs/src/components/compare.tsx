@@ -110,16 +110,15 @@ const modeButton = css.compose({
   '--gap': 2.5,
   '--color': 'var(--color_paper)',
   '--position': 'static',
-  '--font-size': 'var(--font-size_base)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_base)',
   '--font-weight': 'var(--weight_medium)',
-  '--width': 'clamp(7.5rem,11.6vw,10.4375rem)',
-  '--height': '3.25rem',
+  '--width': 'min(33vw,clamp(8rem,11.6vw,10.4375rem))',
+  '--height': 'clamp(2.625rem,7vw,3.25rem)',
   '--pressed_background': 'var(--color_tile)',
   '--pressed_color': 'var(--color_dim)',
   '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_line)',
-  '--phone_width': '33vw',
-  '--phone_height': '2.625rem',
-  '--phone_font-size': 'var(--font-size_sm)',
 })
 
 const classIcon = css.compose({ '--font-size': 'var(--font-size_2xl)', '--margin': '0 0.375rem' })
@@ -258,8 +257,7 @@ const fileHeading = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
   '--margin': '0',
-  '--padding-block': 5,
-  '--padding-inline': 6.5,
+  '--padding': 'var(--space_demo-file-heading)',
   '--border-bottom': 'var(--border_panel)',
   '--font-size': 'var(--font-size_base)',
   '--font-weight': 'var(--weight_medium)',
@@ -269,8 +267,6 @@ const fileHeading = css.compose({
   '--before_font-size': 'var(--font-size_lg)',
   '--before_font-weight': 'var(--weight_semibold)',
   '--before_color': 'var(--color_demo-angle)',
-  '--phone_padding-block': 4,
-  '--phone_padding-inline': 4,
 })
 
 const modeLabel = css.compose({
@@ -285,7 +281,6 @@ const sourceBlock = css.compose({
   '--padding': 'var(--space_demo-comparison-code-inset)',
   '--counter-reset': 'ln',
   '--motion_animation': 'revealCode .24s ease-out',
-  '--phone_padding-block': 4,
 })
 
 const codeLine = css.compose({

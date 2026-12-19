@@ -59,14 +59,10 @@ export function Preview() {
         <div
           {...css({
             '--gap': 2.5,
+            '--flex-wrap': 'wrap',
+            '--justify-content': 'space-between',
             '--display': 'flex',
             '--align-items': 'center',
-            '--tablet_justify-content': 'space-between',
-            '--tablet_gap': 3,
-            '--tablet_flex-wrap': 'wrap',
-            '--phone_display': 'grid',
-            '--phone_grid-template-columns': '100%',
-            '--phone_gap': 2.5,
           })}
         >
           <div className={choiceGroupCn} style={choiceGroupSx} role="group" aria-label="Size">
@@ -121,9 +117,8 @@ export function Preview() {
           '--align-content': 'center',
           '--justify-items': 'center',
           '--gap': 5,
-          '--min-height': '13.875rem',
+          '--min-height': 'clamp(11.5rem,21vw,13.875rem)',
           '--background': 'var(--gradient_demo-button-sky)',
-          '--tablet_min-height': '11.5rem',
         })}
       >
         <Garden variant="fronds" />
@@ -140,16 +135,14 @@ const previewHeader = css.compose({
   '--justify-content': 'space-between',
   '--min-height': '3.75rem',
   '--padding-block': 3.5,
-  '--padding-inline': 6.5,
+  '--padding-inline': 'var(--space_demo-inset)',
   '--border-bottom': 'var(--border_panel)',
   '--font-weight': 'var(--weight_medium)',
   '--display': 'flex',
   '--align-items': 'center',
-  '--gap': 2.5,
-  '--tablet_padding-inline': 4,
+  '--gap': 4,
   '--tablet_flex-direction': 'column',
   '--tablet_align-items': 'stretch',
-  '--tablet_gap': 4,
 })
 
 const previewLabel = css.compose({
@@ -170,6 +163,7 @@ const choiceGroup = css.compose({
   '--gap': 2.5,
   '--display': 'flex',
   '--align-items': 'center',
+  '--phone_width': '100%',
   '--phone_display': 'grid',
   '--phone_grid-template-columns': '1fr 1.5fr 1.5fr',
 })
@@ -187,18 +181,14 @@ const choice = css.compose({
   '--text-decoration': 'none',
   '--gap': 2.25,
   '--padding-block': 1.5,
-  '--padding-inline': 3,
+  '--padding-inline': 'var(--space_demo-choice)',
   '--border-radius': 'var(--radius_xs)',
   '--min-width': '4.75rem',
-  '--first-choice_margin-left': '0.5rem',
-  '--phone_first-choice_margin-left': '0',
+  '--first-choice_margin-left': 'clamp(0rem,2vw - 0.8rem,0.5rem)',
   '--pressed_background': 'var(--color_soft)',
   '--pressed_border-color': 'var(--color_edge-coral)',
   '--pressed_color': 'var(--color_peach)',
   '--hover_background': 'var(--color_hover)',
-  '--phone_min-width': '0',
-  '--phone_padding-block': 1.5,
-  '--phone_padding-inline': 1.5,
 })
 
 export function VariantLine({ variant, children }: { variant?: string; children: ReactNode }) {
@@ -306,13 +296,12 @@ const fileHeader = css.compose({
   '--justify-content': 'space-between',
   '--min-height': '3.75rem',
   '--padding-block': 0,
-  '--padding-inline': 6.5,
+  '--padding-inline': 'var(--space_demo-inset)',
   '--border-bottom': 'var(--border_panel)',
   '--font-weight': 'var(--weight_medium)',
   '--display': 'flex',
   '--align-items': 'center',
   '--gap': 2.5,
-  '--tablet_padding-inline': 4,
 })
 
 const fileIcon = css.compose({
@@ -324,19 +313,18 @@ const fileIcon = css.compose({
 const codePanel = css.compose({ '--position': 'relative', '--background': 'var(--color_code)' })
 
 const buttonSource = css.compose({
-  '--padding-block': 5,
-  '--padding-inline': 6.5,
+  '--padding-block': 'var(--fluid-py-clamp_md-lg)',
+  '--fluid-py-min': 4,
+  '--fluid-py-max': 5,
+  '--padding-inline': 'var(--space_demo-inset)',
   '--text-wrap': 'nowrap',
   '--overflow-x': 'auto',
-  '--tablet_padding-block': 4,
-  '--tablet_padding-inline': 4,
   variants: {
     collapsed: {
       true: {
-        '--height': '10.375rem',
+        '--height': 'clamp(8.75rem,16vw,10.375rem)',
         '--overflow': 'hidden',
         '--mask-image': 'linear-gradient(black 30%,transparent 85%)',
-        '--tablet_height': '8.75rem',
       },
     },
   },

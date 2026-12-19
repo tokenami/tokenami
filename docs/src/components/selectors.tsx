@@ -85,12 +85,6 @@ export function Editor() {
       <div
         {...css({
           '--padding': 'var(--space_demo-keyboard-body-inset)',
-          '--compact_padding-block': 6.25,
-          '--compact_padding-inline': 4,
-          '--tablet_padding-block': 5.5,
-          '--tablet_padding-inline': 5.5,
-          '--small-phone_padding-block': 4.5,
-          '--small-phone_padding-inline': 3.25,
         })}
       >
         <Code.Root className={selectorSourceCn} style={selectorSourceSx}>
@@ -208,9 +202,6 @@ export function Preview() {
           '--padding': 'var(--space_demo-keyboard-surface-inset)',
           '--flex': '1',
           '--background': 'var(--gradient_demo-sky)',
-          '--compact_padding-block': 8,
-          '--compact_padding-inline': 5,
-          '--small-phone_padding-inline': 3.5,
         })}
       >
         <nav
@@ -281,9 +272,8 @@ const focusButton = css.compose({
   '--touch_display': 'inline-flex',
   '--align-items': 'center',
   '--gap': 2,
-  '--padding-inline': 3,
+  '--padding-inline': 'var(--space_demo-choice)',
   '--min-height': '2.5rem',
-  '--small-phone_padding-inline': 2,
   '--background': 'var(--color_tile)',
   '--hover_background': 'var(--color_hover)',
   '--border': 'var(--border_panel)',
@@ -291,9 +281,7 @@ const focusButton = css.compose({
 })
 
 const keyCap = css.compose({
-  '--compact_font-size': 'var(--font-size_sm)',
-  '--small-phone_font-size': 'var(--font-size_sm)',
-  '--font-size': 'var(--font-size_xs)',
+  '--font-size': 'var(--font-size_demo-option)',
   '--border': 'var(--border_demo-control)',
   '--border-radius': 'var(--radius_2xs)',
   '--padding-inline': 1.5,
@@ -305,8 +293,9 @@ const link = css.compose({
   '--align-items': 'center',
   '--flex-direction': 'column',
   '--justify-content': 'center',
-  '--gap': 3,
-  '--phone_gap': 1.5,
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 1.5,
+  '--fluid-gap-max': 3,
   '--background': 'var(--color_tile)',
   '--color': 'var(--color_paper)',
   '--border-radius': 'var(--radius_xl)',
@@ -329,14 +318,16 @@ const linkLabel = css.compose({
   '--color': 'var(--color_current)',
   '--display': 'flex',
   '--align-items': 'center',
-  '--gap': 1.75,
-  '--phone_gap': 1,
-  '--phone_font-size': 'var(--font-size_xs)',
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 1,
+  '--fluid-gap-max': 1.75,
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_xs)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_lg)',
 })
 
 const downloadIcon = css.compose({
   '--color': 'var(--color_current)',
-  '--width': '1rem',
+  '--width': 'min(1rem,1em)',
   '--height': '1rem',
-  '--phone_width': '0.75rem',
 })
