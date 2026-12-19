@@ -149,3 +149,18 @@ test('utility-styled text inherits the root sans-serif font', async ({ page }) =
     await expect(text).toHaveCSS('font-family', family);
   }
 });
+
+test('mobile quote keeps its figure margins and padding on every side', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/');
+  const quote = page.getByTestId('selection');
+  const figure = page.locator('figure').filter({ has: quote });
+
+  // WebKit used to drop three margins and both padding axes on this figure.
+  for (const side of ['top', 'right', 'bottom', 'left']) {
+    await expect(figure).toHaveCSS(`margin-${side}`, '40px');
+    await expect(figure).toHaveCSS(`padding-${side}`, '32px');
+  }
+  // Check the space available for the quote independently of font metrics.
+  await expect(quote).toHaveCSS('width', '231px');
+});
