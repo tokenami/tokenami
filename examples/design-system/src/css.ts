@@ -1,5 +1,5 @@
 import { createCss } from '@tokenami/css';
-import config from '../.tokenami/tokenami.config';
+import { aliases } from '@tokenami/ds';
 
 export type * from '@tokenami/css';
-export const css = createCss(config, { escapeSpecialChars: false });
+export const css = createCss({ aliases }, { escapeSpecialChars: false });

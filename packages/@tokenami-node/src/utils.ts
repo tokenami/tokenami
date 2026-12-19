@@ -48,7 +48,8 @@ function getConfigAtPath(
     }
   })();
 
-  return mergedConfigs(config.default ?? config);
+  const exported = config.default ?? config;
+  return mergedConfigs(typeof exported === 'function' ? exported() : exported);
 }
 
 /* -------------------------------------------------------------------------------------------------

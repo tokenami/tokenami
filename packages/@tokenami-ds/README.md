@@ -22,7 +22,7 @@ export default createConfig({
 });
 ```
 
-Import the aliases separately to use shortcuts like `--p` and `--px` without bundling the theme in your app.
+Import the aliases separately to use shortcuts like `--p` and `--px`.
 
 ```ts
 import { aliases } from '@tokenami/ds';
@@ -31,7 +31,7 @@ import { createCss } from '@tokenami/css';
 export const css = createCss({ aliases });
 ```
 
-If you add your own aliases, share the merged map between `createConfig` and `createCss` as in the [Next.js example](../../examples/nextjs/.tokenami/aliases.ts).
+If you add your own aliases, share the merged map between `createConfig` and `createCss` as in the [Next.js example](../../examples/nextjs/.tokenami/tokenami.config.ts).
 
 ## Theme selector
 
