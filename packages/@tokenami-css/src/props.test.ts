@@ -348,3 +348,31 @@ it.each([true, false])(
     expect(css.compose({})(props)).toEqual([props.className, props.style]);
   }
 );
+
+it('lets extracted defaults replace inline includes before variants and caller overrides', () => {
+  const css = createCss({});
+  const red = css({ '--color': 'red', '--display': 'flex' } as {});
+  const button = css.compose({
+    includes: [red],
+    '--color': 'blue',
+    variants: { active: { true: { '--color': 'green' } as {} } },
+  } as { variants: { active: { true: {} } } });
+  const defaults = button();
+  expect(defaults[0]).toContain(generateClassName({ '--color': 'blue' }));
+  expect(defaults[1]).toEqual({ '--display': 'flex' });
+  expect(button({ active: true })[1]).toHaveProperty('--color', 'green');
+  expect(button({ active: true }, { style: { '--color': 'pink' } as {} })[1]).toHaveProperty(
+    '--color',
+    'pink'
+  );
+  expect(button()).toBe(defaults);
+  expect(red.style).toHaveProperty('--color', 'red');
+});
+
+it('respects include order across utility and component aliases', () => {
+  const css = createCss({ aliases: { tone: ['color'] } });
+  const red = css({ '--tone': 'red' } as {});
+  const blue = css.compose({ '--color': 'blue' } as {});
+  expect(css.compose({ includes: [red, blue] })()).toEqual(blue());
+  expect(css.compose({ includes: [blue, red] })()[1]).toEqual({ '--color': 'red' });
+});

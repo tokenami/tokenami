@@ -260,6 +260,8 @@ export function createCss<K extends ClassProp = 'className'>(
             (source === style || source?.[key] !== undefined) &&
             composed?.[property] === undefined
           ) {
+            // An earlier inline include would otherwise beat this extracted default.
+            if (property in result) delete result[property];
             composed![property] = value;
           } else {
             result[property] = Tokenami.parseValue(value, baseProperty);
