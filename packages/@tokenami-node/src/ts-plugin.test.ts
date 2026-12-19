@@ -1,8 +1,8 @@
-import { mkdtempSync, mkdirSync, writeFileSync } from 'fs';
+import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import type { Config } from '@tokenami/config';
 import { TokenamiDiagnostics } from './ts-plugin/diagnostics';
@@ -224,6 +224,76 @@ describe('ts plugin', () => {
     expect(ctx.quickInfoDocs('plain =')).not.toContain('#ff0000');
     expect(ctx.quickInfoDocs('css({')).toContain('#ff0000');
     expect(ctx.quickInfoDocs('compose({')).toContain('#ff0000');
+  });
+
+  it('reports only the missing env file until tokenami.env.d.ts is restored', ({ onTestFinished }) => {
+    const cwd = mkdtempSync(join(tmpdir(), 'tokenami-ts-plugin-'));
+    onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
+    const configPath = join(cwd, 'tokenami.config.ts');
+    const refreshDiagnostics = vi.fn();
+    const watcher = vi.spyOn(ts.sys, 'watchFile').mockReturnValue({ close() {} });
+    onTestFinished(() => watcher.mockRestore());
+
+    function saveConfig(token: string) {
+      const code = `
+        const createConfig = (config) => config;
+        export default () => createConfig({
+          include: [],
+          theme: { color: { sky1: 'blue', code: 'var(--color_${token})' } },
+        });
+      `;
+      writeFileSync(configPath, code);
+      return ts.createSourceFile(configPath, code, ts.ScriptTarget.Latest, true);
+    }
+
+    let sourceFile = saveConfig('sky1');
+    const getCompletionsAtPosition = vi.fn();
+    const plugin = createTSPlugin({ typescript: ts }).create({
+      languageService: {
+        getCompletionsAtPosition,
+        getSemanticDiagnostics: () => [],
+        getProgram: () => ({ getSourceFile: () => sourceFile }),
+      },
+      config: { configPath: './tokenami.config.ts' },
+      project: {
+        getCurrentDirectory: () => cwd,
+        projectService: { logger: { info: () => {} } },
+        refreshDiagnostics,
+      },
+    } as unknown as ts.server.PluginCreateInfo);
+    const envPath = join(cwd, 'tokenami.env.d.ts');
+    const missingEnv = {
+      category: ts.DiagnosticCategory.Error,
+      messageText: expect.stringContaining('tokenami.env.d.ts'),
+      start: sourceFile.text.indexOf('export default'),
+      length: 'export'.length,
+    };
+    expect(plugin.getSemanticDiagnostics(configPath)).toMatchObject([missingEnv]);
+
+    plugin.getCompletionsAtPosition(configPath, 0, undefined);
+    expect(getCompletionsAtPosition).toHaveBeenCalledWith(configPath, 0, undefined);
+
+    const configChanged = watcher.mock.calls.find(([path]) => path === configPath)![1];
+    sourceFile = saveConfig('sky99');
+    configChanged(configPath, ts.FileWatcherEventKind.Changed);
+    expect(plugin.getSemanticDiagnostics(configPath)).toMatchObject([missingEnv]);
+
+    const [, envChanged, interval] = watcher.mock.calls.find(([path]) => path === envPath)!;
+    expect(interval).toBeGreaterThan(0);
+    writeFileSync(envPath, "import config from './tokenami.config.js';");
+    envChanged(envPath, ts.FileWatcherEventKind.Created);
+    expect(plugin.getSemanticDiagnostics(configPath)).toMatchObject([
+      { messageText: expect.stringContaining('color.sky99') },
+    ]);
+
+    sourceFile = saveConfig('sky1');
+    configChanged(configPath, ts.FileWatcherEventKind.Changed);
+    expect(plugin.getSemanticDiagnostics(configPath)).toEqual([]);
+
+    rmSync(envPath);
+    envChanged(envPath, ts.FileWatcherEventKind.Deleted);
+    expect(plugin.getSemanticDiagnostics(configPath)).toMatchObject([missingEnv]);
+    expect(refreshDiagnostics).toHaveBeenCalled();
   });
 
   describe('diagnostics', () => {
