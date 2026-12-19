@@ -133,11 +133,18 @@ function run() {
       config.include = flags.files || config.include;
       if (!config.include.length) log.error('Provide a glob pattern to include files');
 
-      async function regenerateStylesheet(file: string, config: Tokenami.Config) {
+      async function regenerateStylesheet(file?: string) {
         const generateTime = startTimer();
         const tokens = await findUsedTokens(cwd, config);
-        generateStyles({ tokens, cwd, out: flags.output, config, minify, targets });
-        log.debug(`Generated styles from ${file} in ${generateTime()}ms.`);
+        generateStyles({
+          tokens,
+          cwd,
+          out: flags.output,
+          config,
+          minify,
+          targets,
+        });
+        if (file) log.debug(`Generated styles from ${file} in ${generateTime()}ms.`);
       }
 
       if (flags.watch) {
@@ -145,13 +152,13 @@ function run() {
         const tokenWatcher = watch(cwd, config.include, config.exclude);
         log.debug(`Watching for changes to ${config.include}.`);
 
-        tokenWatcher.on('all', (_, file) => regenerateStylesheet(file, config));
+        tokenWatcher.on('all', (_, file) => regenerateStylesheet(file));
 
         configWatcher.on('all', async (_, file) => {
           try {
             config = utils.getConfigAtPath(configPath, { cache: false });
             config.include = flags.files || config.include;
-            regenerateStylesheet(file, config);
+            regenerateStylesheet(file);
           } catch (e) {
             log.debug(`Skipped change to ${file} with ${e}`);
           }
@@ -163,8 +170,7 @@ function run() {
         });
       }
 
-      const tokens = await findUsedTokens(cwd, config);
-      generateStyles({ tokens, cwd, out: flags.output, config, minify, targets });
+      await regenerateStylesheet();
       log.debug(`Ready in ${startTime()}ms.`);
     });
 

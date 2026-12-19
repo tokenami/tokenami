@@ -6,24 +6,24 @@
 
 - Use `css.compose()` for every reusable styled component, including individual parts of compound components. Place each declaration at module scope immediately below the component that uses it. Tokenami extracts the base styles into a class shared by instances.
 - Prefer the `variants` API for recurring choices such as size, tone, kind and boolean states. In React, define one component and pass the choice as a prop. Avoid factories that return a component per variant.
-- For a one-off layout on a native element, use `style={css({ '--display': 'grid', '--gap': 4 })}`. Different gap values share one stylesheet rule, `gap: var(--gap)`.
-- For a one-off override on a component typed with `TokenamiStyle`, pass the style object directly, e.g. `<Button style={{ '--padding-inline': 6 }} />`. The component resolves it with `sx(style)`.
+- For a one-off layout on a native element, use `{...css({ '--display': 'grid', '--gap': 4 })}`. Different gap values share one stylesheet rule, `gap: var(--gap)`.
+- For a one-off override on a component typed with `TokenamiStyle`, pass the style object directly, e.g. `<Button style={{ '--padding-inline': 6 }} />`. When a component defines variants, pass them first and the remaining props second. Use `button({}, props)` to keep the defaults. With no variants, use `button(props)`. Destructure `[className, style]` and set both attributes after spreading the component’s props.
 - Read the project's Tokenami config before choosing values. Reuse its tokens, grid, aliases, selectors and breakpoints. Where a property is themed, use a configured token. For example, use a border preset for the entire border shorthand.
-- Keep property names statically discoverable. For dynamic values, vary the value of a literal property such as `'--hover_color': accent`.
+- Merge styles with separate arguments to `css(base, override)`. Use literal property names and avoid object spreads and computed keys in style objects. For dynamic values, vary the value of a literal property such as `'--hover_color': accent`.
 
 ## React example
 
-This example assumes the project has grid spacing enabled. Use the project's configured CSS helper if it provides one.
+This site enables grid spacing and uses `@/css`, its configured helper from `@tokenami/css`. React uses the default `className` key. Set `classProp: 'class'` in the second argument to `createCss` for frameworks that use `class`.
 
 ```tsx
 import type { ComponentProps } from 'react'
-import { css, type TokenamiStyle, type Variants } from '@tokenami/css'
+import { css, type TokenamiStyle, type Variants } from '@/css'
 
 type ButtonProps = TokenamiStyle<ComponentProps<'button'>> & Variants<typeof button>
 
-export function Button({ size = 'sm', className, style, ...props }: ButtonProps) {
-  const [cn, sx] = button({ size })
-  return <button type="button" {...props} className={cn(className)} style={sx(style)} />
+export function Button({ size = 'sm', ...props }: ButtonProps) {
+  const [className, style] = button({ size }, props)
+  return <button type="button" {...props} className={className} style={style} />
 }
 
 const button = css.compose({

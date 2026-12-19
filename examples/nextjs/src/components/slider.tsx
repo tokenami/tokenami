@@ -6,10 +6,14 @@ import { css, type TokenamiStyle } from '@/css';
  * Slider
  * -----------------------------------------------------------------------------------------------*/
 
-interface SliderProps extends TokenamiStyle<React.ComponentProps<typeof SliderPrimitive.Root>> {}
+interface SliderProps
+  extends TokenamiStyle<Omit<React.ComponentProps<typeof SliderPrimitive.Root>, 'className'>> {
+  className?: string;
+}
 
 const Slider = (props: SliderProps) => {
-  return <SliderPrimitive.Root {...props} style={css(props.style)} />;
+  const [className, style] = slider(props);
+  return <SliderPrimitive.Root {...props} className={className} style={style} />;
 };
 
 /* -------------------------------------------------------------------------------------------------
@@ -22,9 +26,8 @@ interface SliderControlProps
 }
 
 const SliderControl = (props: SliderControlProps) => {
-  const [cn, sx] = sliderControl();
-  const { className, style, ...rest } = props;
-  return <SliderPrimitive.Control {...rest} className={cn(className)} style={sx(style)} />;
+  const [className, style] = sliderControl(props);
+  return <SliderPrimitive.Control {...props} className={className} style={style} />;
 };
 
 /* -------------------------------------------------------------------------------------------------
@@ -37,9 +40,8 @@ interface SliderTrackProps
 }
 
 const SliderTrack = (props: SliderTrackProps) => {
-  const [cn, sx] = sliderTrack();
-  const { className, style, ...rest } = props;
-  return <SliderPrimitive.Track {...rest} className={cn(className)} style={sx(style)} />;
+  const [className, style] = sliderTrack(props);
+  return <SliderPrimitive.Track {...props} className={className} style={style} />;
 };
 
 /* -------------------------------------------------------------------------------------------------
@@ -52,9 +54,8 @@ interface SliderIndicatorProps
 }
 
 const SliderIndicator = (props: SliderIndicatorProps) => {
-  const [cn, sx] = sliderIndicator();
-  const { className, style, ...rest } = props;
-  return <SliderPrimitive.Indicator {...rest} className={cn(className)} style={sx(style)} />;
+  const [className, style] = sliderIndicator(props);
+  return <SliderPrimitive.Indicator {...props} className={className} style={style} />;
 };
 
 /* -------------------------------------------------------------------------------------------------
@@ -67,12 +68,13 @@ interface SliderThumbProps
 }
 
 const SliderThumb = (props: SliderThumbProps) => {
-  const [cn, sx] = sliderThumb();
-  const { className, style, ...rest } = props;
-  return <SliderPrimitive.Thumb {...rest} className={cn(className)} style={sx(style)} />;
+  const [className, style] = sliderThumb(props);
+  return <SliderPrimitive.Thumb {...props} className={className} style={style} />;
 };
 
 /* ---------------------------------------------------------------------------------------------- */
+
+const slider = css.compose({});
 
 const sliderControl = css.compose({
   '--display': 'flex',

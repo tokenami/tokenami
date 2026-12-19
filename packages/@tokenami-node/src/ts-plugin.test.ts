@@ -162,6 +162,18 @@ function getTypeDiagnostics(input: string, config = '') {
 }
 
 describe('ts plugin', () => {
+  it.each(['hover', 'md_hover', '{&_a:hover}', 'md_{&_a:hover}'])(
+    'preserves the %s variant when completing a property',
+    (variant) => {
+      const completions = new TokenamiCompletions(testConfig, {
+        logger: { log: () => {}, error: () => {} },
+      });
+      const result = completions.propertySearch(`--${variant}_col`);
+      expect(result[`--${variant}_color`]).toBeDefined();
+      expect(result['--color']).toBeUndefined();
+    }
+  );
+
   it('sorts token value completions by theme config order', () => {
     const completions = new TokenamiCompletions(
       {

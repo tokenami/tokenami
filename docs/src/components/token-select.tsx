@@ -6,9 +6,9 @@ type PartProps<P> = TokenamiStyle<Omit<P, 'style' | 'className'> & { className?:
 
 export const Root = Select.Root
 
-export function Trigger({ className, style, ...props }: PartProps<Select.Trigger.Props>) {
-  const [cn, sx] = trigger()
-  return <Select.Trigger {...props} className={cn(className)} style={sx(style)} />
+export function Trigger(props: PartProps<Select.Trigger.Props>) {
+  const [className, style] = trigger(props)
+  return <Select.Trigger {...props} className={className} style={style} />
 }
 
 const trigger = css.compose({
@@ -25,7 +25,6 @@ const trigger = css.compose({
   '--background': 'var(--color_demoPicker)',
   '--border': 'var(--border_demoControl)',
   '--font-weight': 'var(--weight_semibold)',
-  '--font-size': 'inherit',
   '--justify-content': 'center',
   '--color': 'var(--color_paper)',
   '--text-decoration': 'none',
@@ -45,16 +44,16 @@ const trigger = css.compose({
   '--position': 'relative',
 })
 
-export function Positioner({ className, style, ...props }: PartProps<Select.Positioner.Props>) {
-  const [cn, sx] = positioner()
+export function Positioner(props: PartProps<Select.Positioner.Props>) {
+  const [className, style] = positioner(props)
   return (
     <Select.Portal>
       <Select.Positioner
         alignItemWithTrigger={false}
         sideOffset={6}
         {...props}
-        className={cn(className)}
-        style={sx(style)}
+        className={className}
+        style={style}
       />
     </Select.Portal>
   )
@@ -62,11 +61,11 @@ export function Positioner({ className, style, ...props }: PartProps<Select.Posi
 
 const positioner = css.compose({ '--isolation': 'isolate' })
 
-export function Popup({ children, className, style, ...props }: PartProps<Select.Popup.Props>) {
-  const [cn, sx] = popup()
+export function Popup({ children, ...props }: PartProps<Select.Popup.Props>) {
+  const [className, style] = popup(props)
   return (
     <Positioner style={{ '--z-index': 20 }}>
-      <Select.Popup {...props} className={cn(className)} style={sx(style)}>
+      <Select.Popup {...props} className={className} style={style}>
         <Select.List>{children}</Select.List>
       </Select.Popup>
     </Positioner>
@@ -88,10 +87,10 @@ const popup = css.compose({
   '--overflow': 'auto',
 })
 
-export function Item({ children, className, style, ...props }: PartProps<Select.Item.Props>) {
-  const [cn, sx] = item()
+export function Item({ children, ...props }: PartProps<Select.Item.Props>) {
+  const [className, style] = item(props)
   return (
-    <Select.Item {...props} className={cn(className)} style={sx(style)}>
+    <Select.Item {...props} className={className} style={style}>
       <Select.ItemText>{children}</Select.ItemText>
       <Select.ItemIndicator>✓</Select.ItemIndicator>
     </Select.Item>

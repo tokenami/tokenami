@@ -12,7 +12,7 @@ import * as TitleCard from '@/components/title-card';
 import * as Button from '@/components/button';
 import * as ButtonGroup from '@/components/button-group';
 import * as AudioPlayer from '@/components/audio-player';
-import * as cssUtil from '@/css/utils';
+import { VisuallyHidden } from '@/components/visually-hidden';
 
 import './tokenami.css';
 
@@ -32,19 +32,28 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  const [bodyCn] = body();
-  const [headerCn] = header();
-  const [contentCn] = content();
-  const [footerCn] = footer();
-
+  const [bodyClassName, bodyStyle] = body({
+    className: `${geistSans.variable} ${geistMono.variable}`,
+  });
+  const [headerClassName] = header();
+  const [libraryHeaderClassName] = libraryHeader();
+  const [mainClassName] = main();
+  const [footerClassName] = footer();
   return (
     <html lang="en" data-theme="dark">
-      <body className={bodyCn(`${geistSans.variable} ${geistMono.variable}`)}>
-        <header className={headerCn()}>
+      <body className={bodyClassName} style={bodyStyle}>
+        <header className={headerClassName}>
           <Search />
         </header>
 
-        <div className={contentCn()}>
+        <div
+          {...css({
+            '--flex': 'var(--flex_auto)',
+            '--display': 'flex',
+            '--min-height': 0,
+            '--gap': 1.5,
+          })}
+        >
           <Frame
             asChild
             style={{
@@ -54,16 +63,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             }}
           >
             <aside>
-              <header
-                style={css({
-                  '--p': 2,
-                  '--display': 'flex',
-                  '--flex-direction': 'column',
-                  '--gap': 4,
-                })}
-              >
+              <header className={libraryHeaderClassName}>
                 <div
-                  style={css({
+                  {...css({
                     '--display': 'flex',
                     '--align-content': 'center',
                     '--justify-content': 'space-between',
@@ -93,7 +95,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 </ButtonGroup.Root>
 
                 <div
-                  style={css({
+                  {...css({
                     '--display': 'flex',
                     '--gap': 1,
                     '--overflow-x': 'auto',
@@ -124,11 +126,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             </aside>
           </Frame>
 
-          <main style={css({ '--flex': 'var(--flex_1)', '--min-width': 0 })}>{children}</main>
+          <main className={mainClassName}>{children}</main>
         </div>
 
         <AudioPlayer.Root asChild>
-          <footer className={footerCn()}>
+          <footer className={footerClassName}>
             <TitleCard.Root>
               <TitleCard.Graphic color="crimson" />
               <TitleCard.Title variant={6}>Flip</TitleCard.Title>
@@ -173,9 +175,9 @@ const LibraryCard = ({ title, type, author, color }: LibraryCardProps) => {
       </TitleCard.Title>
       <TitleCard.Description asChild style={{ '--display': 'flex', '--gap': 1 }}>
         <dl>
-          <dt className={cssUtil.srOnly()}>Type</dt>
+          <VisuallyHidden as="dt">Type</VisuallyHidden>
           <dd>{type}</dd>
-          <dt className={cssUtil.srOnly()}>Author</dt>
+          <VisuallyHidden as="dt">Author</VisuallyHidden>
           <dd>{author}</dd>
         </dl>
       </TitleCard.Description>
@@ -202,12 +204,14 @@ const header = css.compose({
   '--place-content': 'center',
 });
 
-const content = css.compose({
-  '--flex': 'var(--flex_auto)',
+const libraryHeader = css.compose({
+  '--p': 2,
   '--display': 'flex',
-  '--min-height': 0,
-  '--gap': 1.5,
+  '--flex-direction': 'column',
+  '--gap': 4,
 });
+
+const main = css.compose({ '--flex': 'var(--flex_1)', '--min-width': 0 });
 
 const footer = css.compose({
   '--display': 'flex',

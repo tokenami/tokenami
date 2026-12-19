@@ -10,7 +10,17 @@ export default defineConfig({
   },
   projects: [
     { name: 'chrome', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+        // Headless Firefox on Linux can report no pointer. The design system
+        // gates :hover on (pointer: fine) and (hover: hover).
+        launchOptions: {
+          firefoxUserPrefs: { 'ui.primaryPointerCapabilities': 2 | 4 },
+        },
+      },
+    },
     { name: 'safari', use: { ...devices['Desktop Safari'] } },
   ],
   webServer: {

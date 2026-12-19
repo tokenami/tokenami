@@ -1,6 +1,5 @@
-import type { TokenValue } from '@tokenami/css'
 import { Guide } from '@/art/guide'
-import { css } from '@/css'
+import { css, type TokenamiStyle, type TokenValue } from '@/css'
 import { Butterfly } from '@/art/butterfly'
 import * as Hero from '@/components/hero'
 import * as Compare from '@/components/compare'
@@ -13,13 +12,26 @@ import * as Specificity from '@/components/specificity'
 import * as Selectors from '@/components/selectors'
 
 function Logo() {
-  const [logoCn] = logo()
-  const [logoMarkCn] = logoMark()
-  const [betaBadgeCn] = betaBadge()
-
   return (
-    <div className={logoCn()}>
-      <svg className={logoMarkCn()} aria-hidden="true" viewBox="69 36 68 135">
+    <div
+      {...css({
+        '--gap': 2,
+        '--min-height': '2.75rem',
+        '--letter-spacing': 'var(--tracking_compact)',
+        '--line-height': 'var(--leading_tight)',
+        '--font-weight': 'var(--weight_semibold)',
+        '--display': 'flex',
+        '--align-items': 'center',
+        '--phone_gap': 1.75,
+        '--font-size': 'var(--font-size_2xl)',
+        '--tablet_font-size': 'var(--font-size_lg)',
+      })}
+    >
+      <svg
+        {...css({ '--width': '.66em', '--height': 'auto' })}
+        aria-hidden="true"
+        viewBox="69 36 68 135"
+      >
         <rect
           x="102.75"
           y="70"
@@ -35,94 +47,95 @@ function Logo() {
         />
       </svg>
       Tokenami
-      <span className={betaBadgeCn()}>beta</span>
+      <span
+        {...css({
+          '--margin-inline-start': '0.25rem',
+          '--padding-block': 0.75,
+          '--padding-inline': 1.5,
+          '--border-radius': 'var(--radius_2xs)',
+          '--background-color': 'var(--mix-bg_shade)',
+          '--mix-bg-color': 'var(--color_peach)',
+          '--mix-bg-percent': 66,
+          '--color': 'var(--color_peach)',
+          '--font-size': 'var(--font-size_xs)',
+          '--tablet_font-size': 'var(--font-size_xs)',
+          '--font-weight': 'var(--weight_medium)',
+          '--letter-spacing': 'var(--tracking_normal)',
+        })}
+      >
+        beta
+      </span>
     </div>
   )
 }
 
-const logo = css.compose({
-  '--gap': 2,
-  '--min-height': '2.75rem',
-  '--letter-spacing': 'var(--tracking_compact)',
-  '--line-height': 'var(--leading_tight)',
-  '--font-weight': 'var(--weight_semibold)',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--phone_gap': 1.75,
-  '--font-size': 'var(--font-size_2xl)',
-  '--tablet_font-size': 'var(--font-size_lg)',
-})
-
-const logoMark = css.compose({ '--width': '.66em', '--height': 'auto' })
-
-const betaBadge = css.compose({
-  '--margin-inline-start': '0.25rem',
-  '--padding-block': 0.75,
-  '--padding-inline': 1.5,
-  '--border-radius': 'var(--radius_2xs)',
-  '--background-color': 'var(--mix-bg_shade)',
-  '--mix-bg-color': 'var(--color_peach)',
-  '--mix-bg-percent': 66,
-  '--color': 'var(--color_peach)',
-  '--font-size': 'var(--font-size_xs)',
-  '--tablet_font-size': 'var(--font-size_xs)',
-  '--font-weight': 'var(--weight_medium)',
-  '--letter-spacing': 'var(--tracking_normal)',
-})
-
 function ExternalArrow() {
-  const [externalArrowCn] = externalArrow()
-
   return (
-    <svg className={externalArrowCn()} viewBox="0 0 14 14" aria-hidden="true">
+    <svg
+      {...css({ '--width': '0.8125rem', '--height': 'auto' })}
+      viewBox="0 0 14 14"
+      aria-hidden="true"
+    >
       <path d="M2 12 12 2M3 2h9v9" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
   )
 }
 
-const externalArrow = css.compose({ '--width': '0.8125rem', '--height': 'auto' })
-
 function Navigation() {
-  const [navigationCn] = navigation()
-  const [navLinkCn] = navLink()
-  const [navDividerCn] = navDivider()
-  const [githubMarkCn] = githubMark()
-  const [githubLabelCn] = githubLabel()
-
   return (
-    <nav className={navigationCn()} aria-label="Main">
-      <a className={navLinkCn()} href="#compilation">
-        Examples
-      </a>
-      <span className={navDividerCn()} aria-hidden="true"></span>
-      <a
-        className={navLinkCn()}
+    <nav
+      {...css({
+        '--gap': 'var(--space_navigation)',
+        '--display': 'flex',
+        '--align-items': 'center',
+        '--phone_font-size': 'var(--font-size_sm)',
+        '--phone_gap': 3.5,
+      })}
+      aria-label="Main"
+    >
+      <NavLink href="#compilation">Examples</NavLink>
+      <span
+        {...css({
+          '--height': '1.4375rem',
+          '--border-left': 'var(--border_divider)',
+        })}
+        aria-hidden="true"
+      ></span>
+      <NavLink
         aria-label="GitHub"
         href="https://github.com/tokenami/tokenami"
         target="_blank"
         rel="noopener"
       >
-        <svg className={githubMarkCn()} viewBox="0 0 24 24" aria-hidden="true">
+        <svg
+          {...css({ '--width': '1.5rem', '--height': 'auto' })}
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+        >
           <path
             fill="#fff5e8"
             d="M12 0A12 12 0 0 0 8.2 23.4Q9 23.6 9 22.8V20C5.6 20.7 5 18.4 5 18.4Q4.4 17 3.4 16.6Q3 16 4 16Q5.3 16 6.2 17.5Q7.2 19 9 18.2Q9 17.2 9.9 16.6C5.8 16 4 14.3 4 10.7Q4 8.6 5.6 7Q5 5.6 5.8 3.8Q7 3.5 9.3 5.1Q12 4.4 14.7 5.1Q17 3.5 18.2 3.8Q19 5.6 18.4 7Q20 8.6 20 10.7C20 14.3 18.2 16 14.1 16.6Q15 17.4 15 19V22.8Q15 23.6 15.8 23.4A12 12 0 0 0 12 0"
           />
         </svg>
-        <span className={githubLabelCn()}>
+        <span
+          {...css({
+            '--display': 'inline-flex',
+            '--align-items': 'center',
+            '--gap': 2.5,
+            '--phone_display': 'none',
+          })}
+        >
           GitHub <ExternalArrow />
         </span>
-      </a>
+      </NavLink>
     </nav>
   )
 }
 
-const navigation = css.compose({
-  '--gap': 'var(--space_navigation)',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--phone_font-size': 'var(--font-size_sm)',
-  '--phone_gap': 3.5,
-})
+function NavLink(props: TokenamiStyle<React.ComponentProps<'a'>>) {
+  const [className, style] = navLink(props)
+  return <a {...props} className={className} style={style} />
+}
 
 const navLink = css.compose({
   '--gap': 2.5,
@@ -136,43 +149,46 @@ const navLink = css.compose({
   '--hover_color': 'var(--color_peach)',
 })
 
-const navDivider = css.compose({
-  '--height': '1.4375rem',
-  '--border-left': 'var(--border_divider)',
-})
-
-const githubMark = css.compose({ '--width': '1.5rem', '--height': 'auto' })
-
-const githubLabel = css.compose({
-  '--display': 'inline-flex',
-  '--align-items': 'center',
-  '--gap': 2.5,
-  '--phone_display': 'none',
-})
-
 export default function Home() {
-  const [siteHeaderCn] = siteHeader()
-  const [mainCn] = main()
-  const [heroBackgroundCn] = heroBackground()
-  const [heroContentCn] = heroContent()
-  const [partnersCn] = partners()
-  const [contentCn] = content()
-  const [footerCn] = footer()
-  const [footerLinkCn] = footerLink()
-
+  const [siteHeaderClassName] = siteHeader()
+  const [mainClassName] = main()
+  const [footerClassName] = footer()
   return (
     <>
-      <header className={siteHeaderCn(heroContentCn())}>
+      <HeroContent as="header" className={siteHeaderClassName}>
         <Logo />
         <Navigation />
-      </header>
-      <main className={mainCn()}>
-        <div className={heroBackgroundCn()}>
-          <div className={heroContentCn()}>
+      </HeroContent>
+      <main className={mainClassName}>
+        <div
+          {...css({
+            '--background-image': 'var(--gradient_hero)',
+            '--padding-block-start': 'var(--space_header)',
+            '--phone_padding-block-start': 'var(--space_phoneHeader)',
+            '--isolation': 'isolate',
+            '--overflow': 'clip',
+          })}
+        >
+          <HeroContent>
             <Hero.Root>
               <Hero.Intro />
               <Butterfly />
-              <div className={partnersCn()}>
+              <div
+                {...css({
+                  '--display': 'flex',
+                  '--align-items': 'center',
+                  '--grid-area': 'frameworks',
+                  '--color': 'var(--color_muted)',
+                  '--gap': 'var(--space_logos)',
+                  '--white-space': 'nowrap',
+                  '--tablet_justify-content': 'center',
+                  '--tablet_width': '100%',
+                  '--tablet_margin-top': 9,
+                  '--phone_font-size': 'var(--font-size_sm)',
+                  '--phone_gap': 4,
+                  '--phone_margin-top': 6.5,
+                })}
+              >
                 Works with
                 <Hero.Frameworks>
                   <Hero.Framework name="React" viewBox="195 780 39 39">
@@ -246,9 +262,9 @@ export default function Home() {
               </div>
               <Hero.Palette />
             </Hero.Root>
-          </div>
+          </HeroContent>
         </div>
-        <div className={contentCn()}>
+        <PageContent>
           <Compilation />
           <Compare.Root
             guide={<Guide style={{ '--left': '-1rem', '--width': 'max(26rem,62cqi)' }} />}
@@ -280,18 +296,16 @@ export default function Home() {
               <Specificity.Tokenami />
             </Specificity.Panels>
           </Specificity.Root>
-        </div>
+        </PageContent>
       </main>
-      <footer className={contentCn()}>
-        <div className={footerCn()}>
-          <a className={footerLinkCn()} href="#top">
-            ↑ &nbsp; Back to top
-          </a>
-          <a className={footerLinkCn()} href="https://github.com/tokenami/tokenami#installation">
+      <PageContent as="footer">
+        <div className={footerClassName}>
+          <FooterLink href="#top">↑ &nbsp; Back to top</FooterLink>
+          <FooterLink href="https://github.com/tokenami/tokenami#installation">
             Get started with Tokenami <ExternalArrow />
-          </a>
+          </FooterLink>
         </div>
-      </footer>
+      </PageContent>
     </>
   )
 }
@@ -311,13 +325,13 @@ const siteHeader = css.compose({
 
 const main = css.compose({ '--isolation': 'isolate', '--overflow-x': 'clip' })
 
-const heroBackground = css.compose({
-  '--background-image': 'var(--gradient_hero)',
-  '--padding-block-start': 'var(--space_header)',
-  '--phone_padding-block-start': 'var(--space_phoneHeader)',
-  '--isolation': 'isolate',
-  '--overflow': 'clip',
-})
+function HeroContent({
+  as: Tag = 'div',
+  ...props
+}: TokenamiStyle<React.ComponentProps<'div'>> & { as?: 'div' | 'header' }) {
+  const [className, style] = heroContent(props)
+  return <Tag {...props} className={className} style={style} />
+}
 
 const heroContent = css.compose({
   '--color': 'var(--color_paper)',
@@ -326,20 +340,13 @@ const heroContent = css.compose({
   '--phone_width': '90%',
 })
 
-const partners = css.compose({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--grid-area': 'frameworks',
-  '--color': 'var(--color_muted)',
-  '--gap': 'var(--space_logos)',
-  '--white-space': 'nowrap',
-  '--tablet_justify-content': 'center',
-  '--tablet_width': '100%',
-  '--tablet_margin-top': 9,
-  '--phone_font-size': 'var(--font-size_sm)',
-  '--phone_gap': 4,
-  '--phone_margin-top': 6.5,
-})
+function PageContent({
+  as: Tag = 'div',
+  ...props
+}: TokenamiStyle<React.ComponentProps<'div'>> & { as?: 'div' | 'footer' }) {
+  const [className, style] = content(props)
+  return <Tag {...props} className={className} style={style} />
+}
 
 const content = css.compose({
   '--color': 'var(--color_paper)',
@@ -359,6 +366,11 @@ const footer = css.compose({
   '--padding-bottom': 10,
   '--color': 'var(--color_dim)',
 })
+
+function FooterLink(props: TokenamiStyle<React.ComponentProps<'a'>>) {
+  const [className, style] = footerLink(props)
+  return <a {...props} className={className} style={style} />
+}
 
 const footerLink = css.compose({
   '--position': 'static',

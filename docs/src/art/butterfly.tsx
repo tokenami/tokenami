@@ -8,13 +8,22 @@ export function Butterfly() {
   const { ink: hoverInk } = useRequiredContext(InkContext)
   const [hovered, setHovered] = useState(false)
   const ink = hovered ? hoverInk : 'coral'
-  const [artworkCn] = artwork()
-  const [wingsCn] = wings()
-  const [sharedCn] = shared()
 
   return (
     <svg
-      className={artworkCn()}
+      {...css({
+        '--motionStops_transition': 'stop-color .3s',
+        '--tablet_margin': '1.625rem auto 0',
+        '--tablet_transform': 'translateX(.5%)',
+        '--grid-area': 'art',
+        '--width': '100%',
+        '--tablet_width': 'min(100%,31.25rem)',
+        '--height': 'auto',
+        '--overflow': 'visible',
+        '--pointer-events': 'none',
+        '--user-select': 'none',
+        '--position': 'relative',
+      })}
       viewBox="720 149 624 624"
       width="624"
       height="624"
@@ -456,7 +465,7 @@ export function Butterfly() {
           onPointerEnter={() => setHovered(true)}
           onPointerLeave={() => setHovered(false)}
           onPointerCancel={() => setHovered(false)}
-          className={wingsCn()}
+          {...css({ '--pointer-events': 'auto' })}
         >
           <g transform="scale(-1.02 .98) skewX(-3)">
             <path d="M0 -14L181 22L218 142L132 216L47 176Z" fill="url(#g6)" />
@@ -546,15 +555,7 @@ export function Butterfly() {
               strokeLinejoin="round"
             />
             <g clipPath="url(#paper24)">
-              <rect
-                className={sharedCn()}
-                x="-1"
-                y="-215"
-                width="294"
-                height="432"
-                filter="url(#pulp)"
-                opacity=".081"
-              />
+              <PaperTexture />
             </g>
           </g>
           <g transform="scale(.94 1.04) skewY(-4)">
@@ -645,15 +646,7 @@ export function Butterfly() {
               strokeLinejoin="round"
             />
             <g clipPath="url(#paper43)">
-              <rect
-                className={sharedCn()}
-                x="-1"
-                y="-215"
-                width="294"
-                height="432"
-                filter="url(#pulp)"
-                opacity=".081"
-              />
+              <PaperTexture />
             </g>
           </g>
           <path d="M0 -50Q-12 -105 -43 -124Q-10 -108 2 -50Z" fill="#ffcb92" />
@@ -678,23 +671,19 @@ export function Butterfly() {
   )
 }
 
-const artwork = css.compose({
-  '--motionStops_transition': 'stop-color .3s',
-  '--tablet_margin': '1.625rem auto 0',
-  '--tablet_transform': 'translateX(.5%)',
-  '--grid-area': 'art',
-  '--width': '100%',
-  '--tablet_width': 'min(100%,31.25rem)',
-  '--height': 'auto',
-  '--overflow': 'visible',
-  '--pointer-events': 'none',
-  '--user-select': 'none',
-  '--position': 'relative',
-})
-
-const wings = css.compose({ '--pointer-events': 'auto' })
-
-const shared = css.compose({ '--mix-blend-mode': 'overlay' })
+function PaperTexture() {
+  return (
+    <rect
+      {...css({ '--mix-blend-mode': 'overlay' })}
+      x="-1"
+      y="-215"
+      width="294"
+      height="432"
+      filter="url(#pulp)"
+      opacity=".081"
+    />
+  )
+}
 
 const pigments = {
   ff8653: { coral: '#ff8653', amber: '#ffc753', mint: '#7cd6cf', iris: '#6763ef' },

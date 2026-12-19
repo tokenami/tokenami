@@ -14,8 +14,8 @@ interface TitleCardProps extends TokenamiStyle<React.ComponentProps<'div'>> {
 
 const TitleCard = ({ asChild = false, ...props }: TitleCardProps) => {
   const Comp = asChild ? Slot : 'div';
-  const [cn, sx] = titleCard();
-  return <Comp {...props} className={cn(props.className)} style={sx(props.style)} />;
+  const [className, style] = titleCard(props);
+  return <Comp {...props} className={className} style={style} />;
 };
 
 TitleCard.displayName = 'TitleCard';
@@ -27,8 +27,8 @@ TitleCard.displayName = 'TitleCard';
 interface TitleCardGraphicProps extends React.ComponentProps<typeof Cover> {}
 
 const TitleCardGraphic = (props: TitleCardGraphicProps) => {
-  const [cn, sx] = titleCardGraphic();
-  return <Cover {...props} className={cn(props.className)} style={sx(props.style)} />;
+  const [className, style] = titleCardGraphic(props);
+  return <Cover {...props} className={className} style={style} />;
 };
 
 TitleCardGraphic.displayName = 'TitleCardGraphic';
@@ -43,16 +43,8 @@ interface TitleCardTitleProps extends Omit<HeadingProps, 'level'> {
 }
 
 const TitleCardTitle = (props: TitleCardTitleProps) => {
-  const [cn, sx] = titleCardTitle();
-  return (
-    <Heading
-      level={3}
-      variant={5}
-      {...props}
-      className={cn(props.className)}
-      style={sx(props.style)}
-    />
-  );
+  const [className, style] = titleCardTitle(props);
+  return <Heading level={3} variant={5} {...props} className={className} style={style} />;
 };
 
 TitleCardTitle.displayName = 'TitleCardTitle';
@@ -67,8 +59,8 @@ interface TitleCardDescriptionProps extends TokenamiStyle<React.ComponentProps<'
 
 const TitleCardDescription = ({ asChild = false, ...props }: TitleCardDescriptionProps) => {
   const Comp = asChild ? Slot : 'p';
-  const [cn, sx] = titleCardDescription();
-  return <Comp {...props} className={cn(props.className)} style={sx(props.style)} />;
+  const [className, style] = titleCardDescription(props);
+  return <Comp {...props} className={className} style={style} />;
 };
 
 TitleCardDescription.displayName = 'TitleCardDescription';

@@ -11,8 +11,8 @@ interface ButtonProps
     Variants<typeof button> {}
 
 const Button = (props: ButtonProps) => {
-  const [cn, sx] = button();
-  return <button {...props} className={cn(props.className)} style={sx(props.style)} />;
+  const [className, style] = button(props);
+  return <button {...props} className={className} style={style} />;
 };
 
 Button.displayName = 'Button';
@@ -26,8 +26,8 @@ interface ButtonIconProps
     Variants<typeof buttonIcon> {}
 
 const ButtonIcon = (props: ButtonIconProps) => {
-  const [cn, sx] = buttonIcon();
-  return <Icon size="md" {...props} className={cn(props.className)} style={sx(props.style)} />;
+  const [className, style] = buttonIcon(props);
+  return <Icon size="md" {...props} className={className} style={style} />;
 };
 
 /* ---------------------------------------------------------------------------------------------- */

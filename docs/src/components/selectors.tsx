@@ -45,21 +45,24 @@ export function Root({ children, guide }: React.PropsWithChildren<{ guide: React
 
 export function Editor() {
   const [group, setGroup] = useRequiredContext(Context)
-  const [editorCn] = editor()
-  const [fileHeadingCn] = fileHeading()
-  const [fileLabelCn] = fileLabel()
-  const [fileIconCn] = fileIcon()
-  const [sourcePaneCn] = sourcePane()
-  const [selectorSourceCn] = selectorSource()
-  const [separatorCn] = separator()
-  const [linkSourceCn, linkSourceSx] = selectorSource({ example: true })
 
   return (
-    <div className={editorCn()}>
-      <div className={fileHeadingCn()}>
-        <div className={fileLabelCn()}>
+    <div
+      {...css({
+        '--border-right': 'var(--border_panel)',
+        '--background': 'var(--color_panel)',
+        '--tablet_border': 'var(--border_none)',
+        '--tablet_border-bottom': 'var(--border_demoDivider)',
+      })}
+    >
+      <FileHeading>
+        <FileLabel>
           <svg
-            className={fileIconCn()}
+            {...css({
+              '--width': '1.375rem',
+              '--height': '1.25rem',
+              '--smallPhone_display': 'none',
+            })}
             width="22"
             height="20"
             viewBox="0 0 22 20"
@@ -71,7 +74,7 @@ export function Editor() {
             <path d="M6 5 1 10l5 5M16 5l5 5-5 5M13 2 9 18" />
           </svg>
           tokenami.config.ts
-        </div>
+        </FileLabel>
         <Switch.Root
           style={{
             '--font-size': 'var(--font-size_sm)',
@@ -82,9 +85,20 @@ export function Editor() {
           <Switch.Input checked={group} onChange={(e) => setGroup(e.target.checked)} />
           Include focus
         </Switch.Root>
-      </div>
-      <div className={sourcePaneCn()}>
-        <Code.Root className={selectorSourceCn()}>
+      </FileHeading>
+      <div
+        {...css({
+          '--padding': 'var(--space_demoKeyboardBodyInset)',
+          '--background': 'var(--color_panel)',
+          '--compact_padding-block': 6.25,
+          '--compact_padding-inline': 4,
+          '--tablet_padding-block': 5.5,
+          '--tablet_padding-inline': 5.5,
+          '--smallPhone_padding-block': 4.5,
+          '--smallPhone_padding-inline': 3.25,
+        })}
+      >
+        <SelectorSource>
           <ConfigCode>
             <Code.Token kind="property" style={focusTextStyle}>
               {'selectors'}
@@ -97,9 +111,22 @@ export function Editor() {
             </Code.Token>
             {',\n  }'}
           </ConfigCode>
-        </Code.Root>
-        <div className={separatorCn()}>DownloadLink.tsx</div>
-        <Code.Root className={linkSourceCn()} style={linkSourceSx()}>
+        </SelectorSource>
+        <div
+          {...css({
+            '--font-size': 'var(--font-size_sm)',
+            '--color': 'var(--color_subtle)',
+            '--border-top': 'var(--border_panel)',
+            '--padding': 'var(--space_demoUsageLabelInset)',
+            '--margin-top': 7,
+          })}
+        >
+          DownloadLink.tsx
+        </div>
+        <SelectorSource example>
+          {'<'}
+          <Code.Token kind="tag">a</Code.Token> <Code.Token kind="property">href</Code.Token>
+          {'={url} {...'}
           <Code.Token kind="property" style={focusTextStyle}>
             {'css'}
           </Code.Token>
@@ -107,19 +134,19 @@ export function Editor() {
           <Code.Token kind="string">{"'--hover_background'"}</Code.Token>
           {': accent,\n  '}
           <Code.Token kind="string">{"'--hover_color'"}</Code.Token>
-          {": 'var(--color_night)',\n})"}
-        </Code.Root>
+          {": 'var(--color_night)',\n})}>\n  Download\n</"}
+          <Code.Token kind="tag">a</Code.Token>
+          {'>'}
+        </SelectorSource>
       </div>
     </div>
   )
 }
 
-const editor = css.compose({
-  '--border-right': 'var(--border_panel)',
-  '--background': 'var(--color_panel)',
-  '--tablet_border': 'var(--border_none)',
-  '--tablet_border-bottom': 'var(--border_demoDivider)',
-})
+function FileHeading({ children }: { children: React.ReactNode }) {
+  const [className] = fileHeading()
+  return <div className={className}>{children}</div>
+}
 
 const fileHeading = css.compose({
   '--padding-block': 3.25,
@@ -144,6 +171,11 @@ const fileHeading = css.compose({
   '--smallPhone_padding-inline': 3,
 })
 
+function FileLabel({ children }: { children: React.ReactNode }) {
+  const [className] = fileLabel()
+  return <div className={className}>{children}</div>
+}
+
 const fileLabel = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
@@ -151,22 +183,14 @@ const fileLabel = css.compose({
   '--smallPhone_gap': 1.5,
 })
 
-const fileIcon = css.compose({
-  '--width': '1.375rem',
-  '--height': '1.25rem',
-  '--smallPhone_display': 'none',
-})
-
-const sourcePane = css.compose({
-  '--padding': 'var(--space_demoKeyboardBodyInset)',
-  '--background': 'var(--color_panel)',
-  '--compact_padding-block': 6.25,
-  '--compact_padding-inline': 4,
-  '--tablet_padding-block': 5.5,
-  '--tablet_padding-inline': 5.5,
-  '--smallPhone_padding-block': 4.5,
-  '--smallPhone_padding-inline': 3.25,
-})
+function SelectorSource({ example, children }: React.PropsWithChildren<{ example?: boolean }>) {
+  const [className, style] = selectorSource({ example })
+  return (
+    <Code.Root className={className} style={style}>
+      {children}
+    </Code.Root>
+  )
+}
 
 const selectorSource = css.compose({
   variants: { example: { true: { '--min-height': '6.8em' } } },
@@ -181,19 +205,14 @@ const selectorSource = css.compose({
   '--tablet_min-height': 'auto',
 })
 
-const separator = css.compose({
-  '--font-size': 'var(--font-size_sm)',
-  '--color': 'var(--color_subtle)',
-  '--border-top': 'var(--border_panel)',
-  '--padding': 'var(--space_demoUsageLabelInset)',
-  '--margin-top': 7,
-})
-
 export function Preview() {
   const [group] = useRequiredContext(Context)
   const [focused, setFocused] = useState<string | null>(null)
   const links = useRef<HTMLElement>(null)
   const nextIndex = useRef(0)
+  const [origamiClassName] = origami()
+  const [linkLabelClassName] = linkLabel()
+  const [downloadIconClassName] = downloadIcon()
 
   function focusNextLink() {
     const link = links.current?.querySelectorAll('a')[nextIndex.current]
@@ -204,139 +223,125 @@ export function Preview() {
     nextIndex.current = (nextIndex.current + 1) % folds.length
   }
 
-  const [previewPaneCn] = previewPane()
-  const [fileHeadingCn] = fileHeading()
-  const [fileLabelCn] = fileLabel()
-  const [liveDotCn] = liveDot()
-  const [focusButtonCn] = focusButton()
-  const [keyCapCn] = keyCap()
-  const [canvasCn] = canvas()
-  const [linkListCn] = linkList()
-  const [linkCn] = link()
-  const [origamiCn] = origami()
-  const [linkLabelCn] = linkLabel()
-  const [downloadIconCn] = downloadIcon()
-
   return (
-    <div className={previewPaneCn()}>
-      <div className={fileHeadingCn()}>
-        <div className={fileLabelCn()}>
-          <i className={liveDotCn()}></i>
+    <div {...css({ '--display': 'flex', '--flex-direction': 'column' })}>
+      <FileHeading>
+        <FileLabel>
+          <i
+            {...css({
+              '--height': '0.5rem',
+              '--width': '0.5rem',
+              '--border-radius': 'var(--radius_round)',
+              '--background': 'var(--color_mint)',
+            })}
+          ></i>
           Live preview
-        </div>
+        </FileLabel>
         <button
           type="button"
           aria-label="Next link (Tab)"
           aria-controls="origami-links"
           onClick={focusNextLink}
-          className={focusButtonCn()}
+          {...css({
+            '--display': 'none',
+            '--tablet_display': 'inline-flex',
+            '--touch_display': 'inline-flex',
+            '--align-items': 'center',
+            '--gap': 2,
+            '--padding-inline': 3,
+            '--min-height': '2.5rem',
+            '--smallPhone_padding-inline': 2,
+            '--background': 'var(--color_tile)',
+            '--hover_background': 'var(--color_hover)',
+            '--border': 'var(--border_panel)',
+            '--color': 'var(--color_paper)',
+          })}
         >
           Next
-          <kbd className={keyCapCn()}>Tab ⇥</kbd>
+          <kbd
+            {...css({
+              '--compact_font-size': 'var(--font-size_sm)',
+              '--smallPhone_font-size': 'var(--font-size_sm)',
+              '--font-size': 'var(--font-size_xs)',
+              '--border': 'var(--border_demoControl)',
+              '--border-radius': 'var(--radius_2xs)',
+              '--padding-inline': 1.5,
+              '--padding-block': 0.75,
+            })}
+          >
+            Tab ⇥
+          </kbd>
         </button>
-      </div>
-      <div className={canvasCn()}>
+      </FileHeading>
+      <div
+        {...css({
+          '--display': 'flex',
+          '--flex-direction': 'column',
+          '--justify-content': 'center',
+          '--align-items': 'center',
+          '--padding': 'var(--space_demoKeyboardSurfaceInset)',
+          '--flex': '1',
+          '--background': 'var(--gradient_demoDots)',
+          '--compact_padding-block': 8,
+          '--compact_padding-inline': 5,
+          '--smallPhone_padding-inline': 3.5,
+        })}
+      >
         <nav
           ref={links}
           id="origami-links"
           aria-label="Origami demo links"
-          className={linkListCn()}
+          {...css({
+            '--width': 'min(100%,32.5rem)',
+            '--display': 'grid',
+            '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
+            '--gap': 'var(--space_demoDownloads)',
+          })}
         >
-          {folds.map(({ name, accent }) => (
-            <a
-              key={name}
-              href="#"
-              onClick={(event) => event.preventDefault()}
-              data-focus={focused === name ? '' : undefined}
-              onFocus={(e) => setFocused(e.currentTarget.matches(':focus-visible') ? name : null)}
-              onBlur={() => setFocused(null)}
-              className={linkCn()}
-              style={css(
-                group
-                  ? {
-                      '--interactive_background': accent,
-                      '--keyboard_background': accent,
-                      '--keyboard_color': 'var(--color_night)',
-                      '--interactive_color': 'var(--color_night)',
-                    }
-                  : { '--hover_background': accent, '--hover_color': 'var(--color_night)' },
-              )}
-            >
-              <img alt="" src={'/' + name.toLowerCase() + '.svg'} className={origamiCn()} />
-              <span className={linkLabelCn()}>
-                {name}
-                <svg
-                  viewBox="0 0 16 16"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.5"
-                  aria-hidden="true"
-                  className={downloadIconCn()}
-                >
-                  <path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3" />
-                </svg>
-              </span>
-            </a>
-          ))}
+          {folds.map(({ name, accent }) => {
+            const [linkClassName, linkStyle] = link({
+              style: group
+                ? {
+                    '--interactive_background': accent,
+                    '--keyboard_background': accent,
+                    '--keyboard_color': 'var(--color_night)',
+                    '--interactive_color': 'var(--color_night)',
+                  }
+                : { '--hover_background': accent, '--hover_color': 'var(--color_night)' },
+            })
+            return (
+              <a
+                key={name}
+                href="#"
+                onClick={(event) => event.preventDefault()}
+                data-focus={focused === name ? '' : undefined}
+                onFocus={(e) => setFocused(e.currentTarget.matches(':focus-visible') ? name : null)}
+                onBlur={() => setFocused(null)}
+                className={linkClassName}
+                style={linkStyle}
+              >
+                <img alt="" src={'/' + name.toLowerCase() + '.svg'} className={origamiClassName} />
+                <span className={linkLabelClassName}>
+                  {name}
+                  <svg
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.5"
+                    aria-hidden="true"
+                    className={downloadIconClassName}
+                  >
+                    <path d="M8 1v9m-4-4 4 4 4-4M2 11v3h12v-3" />
+                  </svg>
+                </span>
+              </a>
+            )
+          })}
         </nav>
       </div>
     </div>
   )
 }
-
-const previewPane = css.compose({ '--display': 'flex', '--flex-direction': 'column' })
-
-const liveDot = css.compose({
-  '--height': '0.5rem',
-  '--width': '0.5rem',
-  '--border-radius': 'var(--radius_round)',
-  '--background': 'var(--color_mint)',
-})
-
-const focusButton = css.compose({
-  '--display': 'none',
-  '--tablet_display': 'inline-flex',
-  '--touch_display': 'inline-flex',
-  '--align-items': 'center',
-  '--gap': 2,
-  '--padding-inline': 3,
-  '--min-height': '2.5rem',
-  '--smallPhone_padding-inline': 2,
-  '--background': 'var(--color_tile)',
-  '--hover_background': 'var(--color_hover)',
-  '--border': 'var(--border_panel)',
-  '--color': 'var(--color_paper)',
-})
-
-const keyCap = css.compose({
-  '--compact_font-size': 'var(--font-size_sm)',
-  '--smallPhone_font-size': 'var(--font-size_sm)',
-  '--font-size': 'var(--font-size_xs)',
-  '--border': 'var(--border_demoControl)',
-  '--border-radius': 'var(--radius_2xs)',
-  '--padding-inline': 1.5,
-  '--padding-block': 0.75,
-})
-
-const canvas = css.compose({
-  '--display': 'flex',
-  '--flex-direction': 'column',
-  '--justify-content': 'center',
-  '--align-items': 'center',
-  '--padding': 'var(--space_demoKeyboardSurfaceInset)',
-  '--flex': '1',
-  '--background': 'var(--gradient_demoDots)',
-  '--compact_padding-block': 8,
-  '--compact_padding-inline': 5,
-  '--smallPhone_padding-inline': 3.5,
-})
-
-const linkList = css.compose({
-  '--width': 'min(100%,32.5rem)',
-  '--display': 'grid',
-  '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
-  '--gap': 'var(--space_demoDownloads)',
-})
 
 const link = css.compose({
   '--display': 'flex',
@@ -378,4 +383,4 @@ const downloadIcon = css.compose({
   '--phone_width': '0.75rem',
 })
 
-const focusTextStyle = css({ '--color': 'var(--color_demoCrane)' })
+const focusTextStyle = { '--color': 'var(--color_demoCrane)' } as const

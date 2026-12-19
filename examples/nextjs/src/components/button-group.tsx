@@ -7,8 +7,8 @@ import { css, type TokenamiStyle } from '@/css';
  * -----------------------------------------------------------------------------------------------*/
 
 const ButtonGroup = (props: TokenamiStyle<React.ComponentProps<'div'>>) => {
-  const [cn, sx] = buttonGroup();
-  return <div {...props} className={cn(props.className)} style={sx(props.style)} />;
+  const [className, style] = buttonGroup(props);
+  return <div {...props} className={className} style={style} />;
 };
 
 const buttonGroup = css.compose({

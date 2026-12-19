@@ -87,7 +87,7 @@ describe('@tokenami/unplugin', () => {
         const cssFile = await findCssFile(fixture.dist, '.acme-button');
         const css = await readCssFile(fixture.dist, cssFile);
 
-        expect(css).toContain('.acme-button,[style]{color:var(--color, revert-layer)}');
+        expect(css).toMatch(/\.t[\w-]{3},\.acme-button\{color:var\(--color, revert-layer\)\}/);
         expect(css).toContain('.acme-button{--color: var(--color_blue)}');
       } finally {
         await fixture.remove();
@@ -178,7 +178,7 @@ describe('@tokenami/unplugin', () => {
 
       const updatedEntry = [
         'import "./style.css";',
-        'document.body.innerHTML = \'<button style="--color: var(--color_red); --background-color: var(--color_blue); --padding: var(--space_sm); --margin: var(--space_sm)">Button</button>\';',
+        'export const styles = { "--color": "var(--color_red)", "--background-color": "var(--color_blue)", "--padding": "var(--space_sm)", "--margin": "var(--space_sm)" };',
         'export {};',
       ].join('\n');
 
@@ -599,7 +599,7 @@ async function createFixture(
     entry,
     [
       options.importStyles ? `import ${JSON.stringify(options.styleImport ?? './style.css')};` : '',
-      'document.body.innerHTML = \'<button style="--color: var(--color_red); --background-color: var(--color_blue); --padding: var(--space_sm)">Button</button>\';',
+      'export const styles = { "--color": "var(--color_red)", "--background-color": "var(--color_blue)", "--padding": "var(--space_sm)" };',
       'export {};',
     ]
       .filter(Boolean)

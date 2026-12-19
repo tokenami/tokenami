@@ -27,8 +27,8 @@ const AudioPlayer = ({ asChild = false, ...props }: AudioPlayerProps) => {
 interface AudioPlayerPlayerProps extends TokenamiStyle<React.ComponentProps<'div'>> {}
 
 const AudioPlayerPlayer = (props: AudioPlayerPlayerProps) => {
-  const [cn, sx] = audioPlayerPlayer();
-  return <div {...props} className={cn(props.className)} style={sx(props.style)} />;
+  const [className, style] = audioPlayerPlayer(props);
+  return <div {...props} className={className} style={style} />;
 };
 
 /* -------------------------------------------------------------------------------------------------
@@ -39,10 +39,10 @@ interface AudioPlayerControlsProps extends TokenamiStyle<React.ComponentProps<'d
 
 const AudioPlayerControls = (props: AudioPlayerControlsProps) => {
   const [isPlaying, setIsPlaying] = React.useState(false);
-  const [cn, sx] = audioPlayerControls();
 
+  const [className, style] = audioPlayerControls(props);
   return (
-    <div {...props} className={cn(props.className)} style={sx(props.style)}>
+    <div {...props} className={className} style={style}>
       <IconButton icon="shuffle-line" size="sm">
         Shuffle
       </IconButton>
@@ -80,13 +80,12 @@ interface AudioPlayerScrubberProps extends TokenamiStyle<React.ComponentProps<'d
 
 const AudioPlayerScrubber = (props: AudioPlayerScrubberProps) => {
   const [value, setValue] = React.useState(149);
-  const [cn, sx] = audioPlayerScrubber();
-  const [timestampCn] = audioPlayerTimestamp();
   const duration = 272;
 
+  const [className, style] = audioPlayerScrubber(props);
   return (
-    <div {...props} className={cn(props.className)} style={sx(props.style)}>
-      <time className={timestampCn()}>{formatTime(value)}</time>
+    <div {...props} className={className} style={style}>
+      <Timestamp seconds={value} />
       <Slider.Root
         value={value}
         onValueChange={(newValue) => setValue(newValue as number)}
@@ -101,7 +100,7 @@ const AudioPlayerScrubber = (props: AudioPlayerScrubberProps) => {
           </Slider.Track>
         </Slider.Control>
       </Slider.Root>
-      <time className={timestampCn()}>{formatTime(duration)}</time>
+      <Timestamp seconds={duration} />
     </div>
   );
 };
@@ -114,10 +113,10 @@ interface AudioPlayerVolumeProps extends TokenamiStyle<React.ComponentProps<'div
 
 const AudioPlayerVolume = (props: AudioPlayerVolumeProps) => {
   const [volume, setVolume] = React.useState(70);
-  const [cn, sx] = audioPlayerVolume();
 
+  const [className, style] = audioPlayerVolume(props);
   return (
-    <div {...props} className={cn(props.className)} style={sx(props.style)}>
+    <div {...props} className={className} style={style}>
       <Icon
         name="volume-up-line"
         size="lg"
@@ -129,7 +128,7 @@ const AudioPlayerVolume = (props: AudioPlayerVolumeProps) => {
         onValueChange={(newValue) => setVolume(newValue as number)}
         min={0}
         max={100}
-        style={css({ '--width': 25 })}
+        style={{ '--width': 25 }}
       >
         <Slider.Control>
           <Slider.Track>
@@ -163,6 +162,11 @@ const audioPlayerControls = css.compose({
   '--align-items': 'center',
   '--gap': 2,
 });
+
+function Timestamp({ seconds }: { seconds: number }) {
+  const [className] = audioPlayerTimestamp();
+  return <time className={className}>{formatTime(seconds)}</time>;
+}
 
 const audioPlayerTimestamp = css.compose({
   '--font': 'var(--text_xs)',

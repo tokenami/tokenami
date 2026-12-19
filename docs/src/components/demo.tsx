@@ -1,16 +1,16 @@
 import type { ComponentProps } from 'react'
 import { css, type TokenamiStyle } from '@/css'
 
-export function Root({ className, style, ...props }: TokenamiStyle<ComponentProps<'section'>>) {
-  const [cn, sx] = section()
-  return <section {...props} className={cn(className)} style={sx(style)} />
+export function Root(props: TokenamiStyle<ComponentProps<'section'>>) {
+  const [className, style] = section(props)
+  return <section {...props} className={className} style={style} />
 }
 
 const section = css.compose({ '--padding': 'var(--space_section)' })
 
-export function Title({ className, style, ...props }: TokenamiStyle<ComponentProps<'h2'>>) {
-  const [cn, sx] = title()
-  return <h2 {...props} className={cn(className)} style={sx(style)} />
+export function Title(props: TokenamiStyle<ComponentProps<'h2'>>) {
+  const [className, style] = title(props)
+  return <h2 {...props} className={className} style={style} />
 }
 
 const title = css.compose({
@@ -22,9 +22,9 @@ const title = css.compose({
   '--letter-spacing': 'var(--tracking_title)',
 })
 
-export function Description({ className, style, ...props }: TokenamiStyle<ComponentProps<'p'>>) {
-  const [cn, sx] = description()
-  return <p {...props} className={cn(className)} style={sx(style)} />
+export function Description(props: TokenamiStyle<ComponentProps<'p'>>) {
+  const [className, style] = description(props)
+  return <p {...props} className={className} style={style} />
 }
 
 const description = css.compose({

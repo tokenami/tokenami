@@ -72,7 +72,7 @@ class TokenamiCompletions {
 
   propertySearch(input: string): CompletionEntries {
     const variantResults = this.variantSearch(input);
-    if (input.includes('_')) return variantResults;
+    if (TokenamiConfig.hasVariants(input)) return variantResults;
     return { ...this.#base, ...variantResults };
   }
 
@@ -104,33 +104,17 @@ class TokenamiCompletions {
   }
 
   variantSearch(input: string): SelectorCompletionEntries {
-    const parts = TokenamiConfig.getTokenPropertySplit(input as any);
+    const { alias, variants } = TokenamiConfig.getTokenPropertySplit(
+      input as TokenamiConfig.TokenProperty
+    );
+    if (!variants.length) return this.#selectorSnippets;
 
-    if (!parts.variants.length) {
-      return this.#selectorSnippets;
-    }
-
-    if (parts.variants.length === 1) {
-      const search = this.#selectorsSearch(input, parts.alias, parts.variants);
+    if (variants.length === 1) {
+      const search = this.#getSelectorCompletions(alias, variants);
       return Object.assign(search, this.#responsiveSelectorSnippets);
     }
 
-    return this.#responsiveSelectorsSearch(input, parts.alias, parts.variants);
-  }
-
-  #arbitrarySelectorRegex = /\{(.*)\}/;
-  #getArbitrarySelector(input: string) {
-    return input.match(this.#arbitrarySelectorRegex)?.[1];
-  }
-
-  #selectorsSearch(input: string, alias: string, variants: string[]) {
-    const arbSelector = this.#getArbitrarySelector(input);
-    return this.#getSelectorCompletions(alias, variants, arbSelector);
-  }
-
-  #responsiveSelectorsSearch(input: string, alias: string, variants: string[]) {
-    const arbSelector = this.#getArbitrarySelector(input);
-    const selectorConfig = this.#getSelectorConfigEntries(variants, arbSelector);
+    const selectorConfig = this.#getSelectorConfigEntries(variants);
     return this.#getResponsiveSelectorCompletions(alias, variants, selectorConfig);
   }
 
@@ -158,13 +142,9 @@ class TokenamiCompletions {
     return result;
   }
 
-  #getSelectorCompletions(
-    alias: string,
-    variants: string[],
-    arbSelector?: string
-  ): SelectorCompletionEntries {
+  #getSelectorCompletions(alias: string, variants: string[]): SelectorCompletionEntries {
     const responsiveConfig = this.#getResponsiveConfigEntries(variants);
-    const selectorConfig = this.#getSelectorConfigEntries(variants, arbSelector);
+    const selectorConfig = this.#getSelectorConfigEntries(variants);
     const result: SelectorCompletionEntries = {};
 
     for (const property of this.#_validProperties) {
@@ -264,8 +244,9 @@ class TokenamiCompletions {
     return { colorThemeKeys: colorKeys, tokenValueOrders };
   }
 
-  #getSelectorConfigEntries(variants?: string[], arbSelector = '') {
-    const selectorConfig = this.#selectorEntries.concat([[`{${arbSelector}}`, '']]);
+  #getSelectorConfigEntries(variants?: string[]) {
+    const arbitrary = variants?.find(TokenamiConfig.hasArbitrarySelector) ?? '{}';
+    const selectorConfig = this.#selectorEntries.concat([[arbitrary, '']]);
     if (!variants) return selectorConfig;
     const variantSet = new Set(variants);
     return selectorConfig.filter(([k]) => variantSet.has(k));

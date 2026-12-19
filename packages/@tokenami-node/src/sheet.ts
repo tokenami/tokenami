@@ -1,8 +1,8 @@
 import * as Tokenami from '@tokenami/config';
 import { stringify } from '@stitches/stringify';
-import { type TokenamiProperties } from './declarations';
-import { type ComposeBlocks } from './core';
+import { type ComposeBlocks, type UsedTokens } from './core';
 import * as utils from './utils';
+import { propsSelector, targetsAnotherElement } from './props-selector';
 import * as Supports from './supports';
 
 const DEFAULT_SELECTOR = '[style]';
@@ -25,85 +25,168 @@ type PropertyConfig = ReturnType<typeof Tokenami.getTokenPropertyParts> & {
 
 type CreateSheetParams = {
   config: Tokenami.Config;
-  tokens: {
-    properties: Tokenami.TokenProperty[];
-    values: Tokenami.TokenValue[];
-    composeBlocks: ComposeBlocks;
-  };
+  tokens: UsedTokens;
 };
 
 function createSheet(params: CreateSheetParams): string {
   if (!params.tokens.properties.length) return '';
 
+  const { config } = params;
   const sheet = new Sheet(params.tokens.values, params.config);
-  const composeBlocks = parseComposeBlocks(params.tokens.composeBlocks, params.config);
-  const propertyConfigsByCSSProperty = getPropertyConfigs(params.tokens.properties, params.config);
+  const published = new Set(params.tokens.publishedUtilities);
+  const propertyConfigsByCSSProperty = getPropertyConfigs(
+    params.tokens.properties,
+    config,
+    published
+  );
 
-  for (const [cssProperty, propertyConfigs] of propertyConfigsByCSSProperty) {
+  for (const cssProperty of propertyConfigsByCSSProperty.keys()) {
     if (isGridProperty(cssProperty, params.config)) {
       const baseProperty = Tokenami.parsedTokenProperty(cssProperty);
       sheet.gridProperties.add(Tokenami.calcProperty(baseProperty));
     }
+  }
 
-    const isInheritable = Supports.inheritedProperties.has(cssProperty);
-    const elementConfigs = propertyConfigs.filter((c) => {
-      const selectorConfig = getSelectorFromConfig(c.selector, params.config);
-      return !selectorConfig.some(isPseudoElementSelector);
+  const composeBlocks = parseComposeBlocks(params.tokens.composeBlocks, params.config);
+  const rules: string[] = [];
+  const properties = new Map<string, { name: string; prop: PropertyConfig; priority: number }>();
+  const utilityKeys = new Map<string, Set<string>>();
+  const activations = new Map<string, string[]>();
+
+  function selectorsFor(key: string) {
+    let targets = activations.get(key);
+    if (!targets) {
+      targets = [];
+      activations.set(key, targets);
+    }
+    return targets;
+  }
+
+  for (const [name, group] of propertyConfigsByCSSProperty) {
+    // The existing cascade uses the first occurrence of each distinct
+    // responsive variant to break ties between rules of equal rank.
+    let priority = 0;
+    let order: number | undefined;
+    for (const prop of group) {
+      if (properties.has(prop.tokenProperty)) continue;
+      if (order !== prop.order) priority = 0;
+      order = prop.order;
+      properties.set(prop.tokenProperty, { name, prop, priority: priority++ });
+    }
+  }
+
+  function activate(key: string) {
+    const id = Tokenami.propertyClass(key);
+    const keys = utilityKeys.get(id);
+    if (keys) keys.add(key);
+    else utilityKeys.set(id, new Set([key]));
+  }
+
+  for (const key of published) activate(Tokenami.parseProperty(key));
+  for (const property of params.tokens.utilities) {
+    const { alias } = Tokenami.getTokenPropertySplit(property);
+    for (const name of Tokenami.getCSSPropertiesForAlias(alias, config.aliases)) {
+      const key = Tokenami.parseProperty(Tokenami.createLonghandProperty(property, name));
+      if (!properties.has(key)) continue;
+      // Only activate a declaration when this element supplies its value.
+      // Inherited custom properties would reapply an ancestor's responsive rules.
+      activate(key);
+    }
+  }
+
+  const componentKeys = new Set<string>();
+  for (const [selector, styles] of Object.entries(composeBlocks)) {
+    for (const key of Object.keys(styles)) {
+      componentKeys.add(key);
+      selectorsFor(key).push(selector);
+    }
+  }
+
+  // A short ID can activate more than one rule. Reset just the colliding
+  // variables on this class so an absent inline value cannot come from a parent.
+  for (const [id, keys] of utilityKeys) {
+    const resets: string[] = [];
+    for (const key of keys) {
+      let target = '.' + id;
+      if (keys.size > 1) {
+        const selector = properties.get(key)?.prop.selector;
+        const conditions = getSelectorFromConfig(selector, config);
+        if (
+          conditions.some((condition) => parseSelectorList(condition).some(targetsAnotherElement))
+        ) {
+          // For "& > span", the span can carry the same ID for another key.
+          // Resetting there cuts off the parent's value. Omitting the reset
+          // also styles the next span down. Check the key on the source only,
+          // inside :where() so collisions never change selector priority.
+          target += `:where([style*=${JSON.stringify(key + ':')}])`;
+        } else {
+          resets.push(`${key}: initial;`);
+        }
+      }
+      selectorsFor(key).unshift(target);
+    }
+    if (resets.length) sheet.resets.push(`.${id} { ${resets.join(' ')} }`);
+  }
+
+  const entries = [...properties.values()].sort(
+    (a, b) =>
+      a.prop.order - b.prop.order ||
+      a.prop.layer.localeCompare(b.prop.layer, 'en', { numeric: true }) ||
+      a.priority - b.priority
+  );
+  // A missing variable rolls back just this condition and shorthand depth.
+  const layers = new Map<string, Map<string, string[]>>();
+  for (const { name, prop, priority } of entries) {
+    const key = prop.tokenProperty;
+    const active = activations.get(key);
+    if (!active) continue;
+    // WebKit can lose physical padding when two nested logical properties
+    // both roll back through var(). An explicit rollback in the same layer
+    // bypasses that path only when a composed shorthand has been masked.
+    let reset: string | undefined;
+    if (
+      /-(block|inline)$/.test(name) &&
+      Tokenami.mapShorthandToLonghands.has(name as any) &&
+      componentKeys.has(key)
+    ) {
+      reset = Tokenami.resetClass(key);
+    }
+    const scope = [prop.order, prop.layer, priority].join('/');
+    const layer = layers.get(scope) ?? new Map<string, string[]>();
+    layers.set(scope, layer);
+    const property = prop.isCustom ? CUSTOM_PROP_PREFIX + name : name;
+    const media = getResponsiveSelectorFromConfig(prop.responsive, config);
+    const selectors = getSelectorFromConfig(prop.selector, config);
+    for (const group of expandSelectorConfigs(selectors)) {
+      // Share the outer query within this layer without moving any rule
+      // across a cascade boundary.
+      const query = media || (group[0]?.startsWith('@') && group.shift()) || '';
+      const declarations = layer.get(query) ?? [];
+      group.reverse();
+      const emit = (targets: string[], value: string) => {
+        let rule = `${property}: ${value};`;
+        for (const selector of group) {
+          // Theme values resolve on the originating element before inheritance.
+          const target = propsSelector(selector, targets);
+          rule = `${prop.isCustom ? removePseudoElementSelector(target) : target} { ${rule} }`;
+        }
+        declarations.push(rule);
+      };
+      emit(active, `var(${key}, revert-layer)`);
+      if (reset) emit(['.' + reset], 'revert-layer');
+      layer.set(query, declarations);
+    }
+  }
+  for (const layer of layers.values()) {
+    const blocks = Array.from(layer, ([query, declarations]) => {
+      const body = declarations.join(' ');
+      return query ? `${query} { ${body} }` : body;
     });
-
-    for (const prop of propertyConfigs) {
-      const baseProperty = prop.isCustom ? CUSTOM_PROP_PREFIX + cssProperty : cssProperty;
-      const selectorConfig = getSelectorFromConfig(prop.selector, params.config);
-      const parsedSelectors = getPropertySelectors(composeBlocks, prop, selectorConfig);
-      const configs = selectorConfig.some(isPseudoElementSelector)
-        ? propertyConfigs.filter((c) => c.selector === prop.selector)
-        : elementConfigs;
-
-      sheet.addThemeTokenSelectors(parsedSelectors.elements);
-
-      if (!isInheritable && !selectorConfig.some(isChildSelector)) {
-        sheet.addReset(prop.tokenProperty);
-      }
-
-      if (prop.variant) {
-        const responsiveConfig = getResponsiveSelectorFromConfig(prop.responsive, params.config);
-        const hashedProperty = hashVariantProperty(prop.variant, cssProperty);
-        const toggleProperty = Tokenami.parsedTokenProperty(prop.variant);
-        const variantValue = createVariantValue(cssProperty, prop, configs);
-        const variantToggleValue = createVariantToggleValue(toggleProperty, prop.tokenProperty);
-
-        sheet.addReset(toggleProperty);
-        sheet.addReset(hashedProperty);
-
-        for (const selector of parsedSelectors.all) {
-          sheet.addToggleFlagDeclaration(responsiveConfig, selector, toggleProperty);
-        }
-
-        for (const selector of parsedSelectors.elements) {
-          const pseudoOwnerSelector = removePseudoElementSelector(selector);
-          const baseSelector = prop.isCustom ? pseudoOwnerSelector : selector;
-          sheet.addDeclaration(prop.layer, baseSelector, baseProperty, variantValue);
-          sheet.addDeclaration(prop.layer, pseudoOwnerSelector, hashedProperty, variantToggleValue);
-        }
-      } else {
-        const propertyValue = createBasePropertyValue(prop.tokenProperty, 'revert-layer');
-
-        for (const selector of parsedSelectors.elements) {
-          sheet.addDeclaration(prop.layer, selector, baseProperty, propertyValue);
-        }
-      }
-    }
+    // Minifiers can merge adjacent anonymous layers. A unique name keeps
+    // revert-layer on a missing longhand from skipping its shorthand.
+    rules.push(`@layer l${rules.length} { ${blocks.join(' ')} }`);
   }
-
-  const composeEntries = Object.entries(composeBlocks);
-  for (const [selector, tokenamiProperties] of composeEntries) {
-    const propertyEntries = Object.entries(tokenamiProperties);
-    for (let [key, value] of propertyEntries) {
-      sheet.addDeclaration(LAYERS.COMPONENTS, selector, key, value);
-    }
-  }
-
-  return sheet.toString();
+  return sheet.render(rules, composeBlocks);
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -115,49 +198,12 @@ const CUSTOM_PROP_REGEX = /\(--[^-][\w-]+/g;
 class Sheet {
   config: Tokenami.Config;
   tokenValues: Tokenami.TokenValue[];
-  themeTokenSelectors: string[] = [];
-  reset = new Set<string>();
+  resets: string[] = [];
   gridProperties = new Set<Tokenami.TokenProperty>();
-  toggles: Record<string, Set<string>> = {};
-  layers: Record<string, Record<string, Set<string>>> = {};
 
   constructor(tokenValues: Tokenami.TokenValue[], config: Tokenami.Config) {
     this.tokenValues = tokenValues;
     this.config = config;
-  }
-
-  addReset(property: string) {
-    this.reset.add(`${property}: initial;`);
-  }
-
-  addThemeTokenSelectors(baseSelectors: string[]) {
-    this.themeTokenSelectors.push(...baseSelectors.map(removePseudoElementSelector));
-  }
-
-  addDeclaration(layer: string, selector: string, property: string, value: string | number) {
-    const declaration = `${property}: ${value}`;
-    this.layers[layer] ??= {};
-    this.layers[layer]![declaration] ??= new Set<string>();
-    this.layers[layer]![declaration]!.add(selector);
-  }
-
-  addToggleFlagDeclaration(
-    responsiveConfig: string | undefined,
-    selector: string[],
-    toggleProperty: string
-  ) {
-    let toggle = `${toggleProperty}: ;`;
-    const toggleKey = responsiveConfig || selector.join();
-    const responsiveSelectors = [responsiveConfig, ...selector].reverse();
-
-    for (const selector of responsiveSelectors) {
-      if (!selector) continue;
-      const elemSelector = removePseudoElementSelector(selector);
-      toggle = `${elemSelector} { ${toggle} }`;
-    }
-
-    this.toggles[toggleKey] ??= new Set<string>();
-    this.toggles[toggleKey]!.add(toggle);
   }
 
   #generateGlobalStyles() {
@@ -165,78 +211,14 @@ class Sheet {
     return `@layer global { ${stringify(this.config.globalStyles)} }`;
   }
 
-  #generateTokenamiResets() {
-    const themeTokenSelectors = utils.unique(this.themeTokenSelectors);
+  #generateTokenamiResets(themeTokenSelectors: string) {
     return `
       @layer tkb {
+        ${this.resets.join('')}
         ${this.#generateKeyframeRules()}
         ${this.#generateThemeTokens(themeTokenSelectors)}
-        * { ${Array.from(this.reset).join(' ')} }
-        ${Object.values(this.toggles)
-          .flatMap((set) => Array.from(set))
-          .join(' ')}
       }
     `;
-  }
-
-  #generatePlaceholderLayers(prefix: string) {
-    const regex = new RegExp(`^(${prefix}\\d+)$`);
-    const layers = Object.keys(this.layers).flatMap((layer) => {
-      if (prefix === LAYERS.COMPONENTS && layer === LAYERS.COMPONENTS) return [layer];
-      return layer.match(regex) ? [layer] : [];
-    });
-
-    if (layers.length === 0) return '';
-    return `@layer ${layers.sort((a, b) => a.localeCompare(b)).join(', ')};`;
-  }
-
-  #generateLayerStyles() {
-    const entries = Object.entries(this.layers);
-    const groupedBySelectors = new Map<string, string>();
-
-    for (const [layer, styles] of entries) {
-      for (const [declaration, selectors] of Object.entries(styles)) {
-        // separate pseudo elements from other selectors
-        const { pseudoElements, otherSelectors } = this.#separateSelectors(selectors);
-
-        // group other selectors (comma-separated) and add their styles
-        if (otherSelectors.length > 0) {
-          const groupedSelector = otherSelectors.sort().join(',');
-          const existingStyles = groupedBySelectors.get(groupedSelector) || '';
-          const newStyles = this.#createLayerStyles(layer, groupedSelector, declaration);
-          groupedBySelectors.set(groupedSelector, existingStyles + ' ' + newStyles);
-        }
-
-        // add pseudo element styles individually (NOT grouped) to avoid breaking
-        // ungroupable selectors like ::selection
-        for (const pseudoElement of pseudoElements) {
-          const existingStyles = groupedBySelectors.get(pseudoElement) || '';
-          const newStyles = this.#createLayerStyles(layer, pseudoElement, declaration);
-          groupedBySelectors.set(pseudoElement, existingStyles + ' ' + newStyles);
-        }
-      }
-    }
-
-    return Array.from(groupedBySelectors.values()).join(' ');
-  }
-
-  #createLayerStyles(layer: string, selector: string, declaration: string) {
-    return `@layer ${layer} { ${selector} { ${declaration} } }`;
-  }
-
-  #separateSelectors(selectors: Set<string>) {
-    const pseudoElements: string[] = [];
-    const otherSelectors: string[] = [];
-
-    for (const selector of selectors) {
-      if (isPseudoElementSelector(selector)) {
-        pseudoElements.push(selector);
-      } else {
-        otherSelectors.push(selector);
-      }
-    }
-
-    return { pseudoElements, otherSelectors };
   }
 
   #generateKeyframeRules() {
@@ -254,8 +236,7 @@ class Sheet {
     return rules.join(' ');
   }
 
-  #generateThemeTokens(styleSelector: string | string[]) {
-    if (styleSelector.length === 0) return '';
+  #generateThemeTokens(styleSelector: string) {
     const theme = utils.getThemeFromConfig(this.config.theme);
     const rootSelector = this.config.themeSelector('root');
     const gridStyles = this.#getGridStyles();
@@ -290,11 +271,7 @@ class Sheet {
     return declarations.length ? `${rootSelector} { ${declarations.join(' ')} }` : '';
   }
 
-  #getThemeStyles(
-    styleSelector: string | string[],
-    selector: string | string[],
-    theme: Tokenami.Theme
-  ) {
+  #getThemeStyles(styleSelector: string, selector: string | string[], theme: Tokenami.Theme) {
     const themeValues = utils.getThemeValuesByTokenValues(this.tokenValues, theme);
     const customPropertyThemeValues = this.#getCustomPropertyThemeValues(themeValues);
     const customPropertyThemeKeys = Object.keys(customPropertyThemeValues);
@@ -350,28 +327,47 @@ class Sheet {
   }
 
   #getScopedThemeStyles(
-    styleSelector: string | string[],
+    styleSelector: string,
     selector: string,
     themeValues: Record<string, string>
   ) {
-    const styleSelectors = [styleSelector].flat().join(', ');
     const themeStyles = selector.split(',').map((selector) => {
       selector = selector.trim();
-      return `${selector}, ${selector} :where(${styleSelectors}) { ${stringify(themeValues)} }`;
+      return `${selector}, ${selector} :where(${styleSelector}) { ${stringify(themeValues)} }`;
     });
     return themeStyles.join(' ');
   }
 
-  toString() {
+  render(rules: string[], composeBlocks: ComposeBlocks) {
+    const themeTokenSelectors = [DEFAULT_SELECTOR, ...Object.keys(composeBlocks)].join(', ');
+    const selectors = new Map<string, string[]>();
+    for (const [selector, styles] of Object.entries(composeBlocks)) {
+      for (const [key, value] of Object.entries(styles)) {
+        const declaration = `${key}: ${value};`;
+        const targets = selectors.get(declaration);
+        if (targets) targets.push(selector);
+        else selectors.set(declaration, [selector]);
+      }
+    }
+    const components = new Map<string, string[]>();
+    for (const [declaration, targets] of selectors) {
+      const selector = targets.join(',');
+      const declarations = components.get(selector);
+      if (declarations) declarations.push(declaration);
+      else components.set(selector, [declaration]);
+    }
+    // tkc supplies only custom properties. Keeping it above tk surfaces the
+    // defaults in DevTools without reordering the native declarations in tk.
+    // Inline variables still override the defaults, including CSS-wide keywords.
+    const variables = Array.from(
+      components,
+      ([selector, declarations]) => `${selector} { ${declarations.join(' ')} }`
+    );
     return `
       ${this.#generateGlobalStyles()}
-      ${this.#generateTokenamiResets()}
-      ${this.#generatePlaceholderLayers(LAYERS.BASE)}
-      ${this.#generatePlaceholderLayers(LAYERS.LOGICAL)}
-      ${this.#generatePlaceholderLayers(LAYERS.SELECTORS)}
-      ${this.#generatePlaceholderLayers(LAYERS.SELECTORS_LOGICAL)}
-      ${this.#generatePlaceholderLayers(LAYERS.COMPONENTS)}
-      ${this.#generateLayerStyles()}
+      ${this.#generateTokenamiResets(themeTokenSelectors)}
+      @layer tk { ${rules.join(' ')} }
+      ${variables.length ? `@layer ${LAYERS.COMPONENTS} { ${variables.join(' ')} }` : ''}
     `;
   }
 }
@@ -391,22 +387,10 @@ function parseComposeBlocks(composeBlocks: ComposeBlocks, config: Tokenami.Confi
 
     for (let [key, value, propertyConfig] of aliasProperties) {
       const tokenProperty = key as Tokenami.TokenProperty;
-      const parts = Tokenami.getTokenPropertySplit(tokenProperty);
-      const shouldUseBaseProperty = parts.variants.length === 0 && isCSSWideKeyword(value);
-
       for (const cssProperty of propertyConfig.cssProperties) {
         const longProperty = Tokenami.createLonghandProperty(tokenProperty, cssProperty);
-        const parsedProperty = Tokenami.parseProperty(longProperty);
-
-        if (shouldUseBaseProperty) {
-          styles[cssProperty] = createBasePropertyValue(parsedProperty, value);
-        } else {
-          const baseProperty = Tokenami.parsedTokenProperty(cssProperty);
-          styles[parsedProperty as keyof TokenamiProperties] = Tokenami.parseValue(
-            value,
-            baseProperty
-          );
-        }
+        const baseProperty = Tokenami.parsedTokenProperty(cssProperty);
+        styles[Tokenami.parseProperty(longProperty)] = Tokenami.parseValue(value, baseProperty);
       }
     }
 
@@ -416,104 +400,10 @@ function parseComposeBlocks(composeBlocks: ComposeBlocks, config: Tokenami.Confi
   return parsedComposeBlocks;
 }
 
-const CSS_WIDE_KEYWORDS = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
-
-function isCSSWideKeyword(value: unknown) {
-  return typeof value === 'string' && CSS_WIDE_KEYWORDS.has(value);
-}
-
 function isGridProperty(cssProperty: string, config: Tokenami.Config) {
   const customConfig = config.customProperties?.[cssProperty];
   const propertyConfig = config.properties?.[cssProperty];
   return customConfig?.includes('grid') ?? propertyConfig?.includes('grid') ?? false;
-}
-
-/* -------------------------------------------------------------------------------------------------
- * getPropertySelectors
- * -----------------------------------------------------------------------------------------------*/
-
-function getPropertySelectors(
-  composeBlocks: ComposeBlocks,
-  prop: PropertyConfig,
-  selectorConfig: string[]
-) {
-  let selectors: string[] = [];
-  const baseSelectors = getBaseSelectors(composeBlocks, prop.tokenProperty);
-  const elemSelector = selectorConfig.find(isElementSelector);
-
-  if (elemSelector) {
-    const parsedSelectors = getParsedSelectors(prop.selector, [elemSelector], baseSelectors);
-    selectors.push(...parsedSelectors.flat());
-  } else {
-    selectors.push(...baseSelectors);
-  }
-
-  const elementSelectors = utils.unique(selectors).map((selector) => {
-    return isPseudoElementSelector(selector) ? selector : selector.replace(/:[^ ]+$/, '');
-  });
-
-  return {
-    all: getParsedSelectors(prop.selector, selectorConfig, baseSelectors),
-    elements: elementSelectors,
-  };
-}
-
-/* -------------------------------------------------------------------------------------------------
- * getBaseSelectors
- * -----------------------------------------------------------------------------------------------*/
-
-function getBaseSelectors(
-  composeBlocks: ComposeBlocks,
-  property: Tokenami.TokenProperty
-): string[] {
-  const composeSelectors = Object.entries(composeBlocks).flatMap(([selector, styles]) => {
-    return styles[property as keyof TokenamiProperties] !== undefined ? [selector] : [];
-  });
-  return [DEFAULT_SELECTOR, ...composeSelectors];
-}
-
-/* -------------------------------------------------------------------------------------------------
- * createBasePropertyValue
- * -----------------------------------------------------------------------------------------------*/
-
-function createBasePropertyValue(property: string, fallback?: string) {
-  return `var(${property}${fallback ? ', ' + fallback : ''})`;
-}
-
-/* -------------------------------------------------------------------------------------------------
- * createVariantValue
- * -----------------------------------------------------------------------------------------------*/
-
-function createVariantValue(
-  cssProperty: string,
-  prop: PropertyConfig,
-  propertyConfigs: PropertyConfig[]
-) {
-  // revert-layer doesn't work for custom properties in Safari so we explicitly set the fallback
-  // to the base custom property value for variants
-  const customPropertyFallback = `var(${Tokenami.tokenProperty(cssProperty)})`;
-  let variantValue = prop.isCustom ? customPropertyFallback : 'revert-layer';
-  const seen = new Set<string>();
-
-  for (const propertyConfig of propertyConfigs) {
-    if (!propertyConfig.variant) continue;
-    if (seen.has(propertyConfig.variant)) continue;
-
-    const hashedProperty = hashVariantProperty(propertyConfig.variant, cssProperty);
-    variantValue = `var(${hashedProperty}, ${variantValue})`;
-    seen.add(propertyConfig.variant);
-  }
-
-  return variantValue;
-}
-
-/* -------------------------------------------------------------------------------------------------
- * createVariantToggleValue
- * -----------------------------------------------------------------------------------------------*/
-
-function createVariantToggleValue(toggleProperty: string, tokenProperty: string) {
-  const basePropertyValue = createBasePropertyValue(tokenProperty);
-  return `var(${toggleProperty}) ${basePropertyValue};`;
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -522,15 +412,19 @@ function createVariantToggleValue(toggleProperty: string, tokenProperty: string)
 
 function getPropertyConfigs(
   tokenProperties: Tokenami.TokenProperty[],
-  config: Tokenami.Config
+  config: Tokenami.Config,
+  published: Set<Tokenami.TokenProperty>
 ): Map<string, PropertyConfig[]> {
-  let propertyConfigs: Map<string, PropertyConfig[]> = new Map();
+  const propertyConfigs = new Map<string, PropertyConfig[]>();
 
   for (const property of tokenProperties) {
     const parts = Tokenami.getTokenPropertyParts(property, config);
     if (!parts) continue;
 
-    const properties = Tokenami.getCSSPropertiesForAlias(parts.alias, config.aliases);
+    const names = Tokenami.getCSSPropertiesForAlias(parts.alias, config.aliases);
+    // A local alias can have the same name as a published CSS property.
+    const properties =
+      published.has(property) && !names.includes(parts.alias) ? [...names, parts.alias] : names;
     const responsiveOrder = parts.responsive ? 1 : 0;
     const selectorOrder = parts.selector ? 2 : 0;
     const selectorRank = getSelectorRank(parts.selector, config);
@@ -542,7 +436,7 @@ function getPropertyConfigs(
 
       const longhandProperty = Tokenami.createLonghandProperty(property, cssProperty);
       const tokenProperty = Tokenami.parseProperty(longhandProperty);
-      const currentConfigs = propertyConfigs.get(cssProperty as any) || [];
+      const currentConfigs = propertyConfigs.get(cssProperty) || [];
       const customConfig = config.customProperties?.[cssProperty];
       const isLogical = Supports.supportedLogicalProperties.has(cssProperty as any);
       const isCustom = Boolean(customConfig);
@@ -550,13 +444,12 @@ function getPropertyConfigs(
         ? `${isLogical ? LAYERS.SELECTORS_LOGICAL : LAYERS.SELECTORS}${layerIndex}`
         : `${isLogical ? LAYERS.LOGICAL : LAYERS.BASE}${layerIndex}`;
 
-      const nextConfig = { ...parts, tokenProperty, order, layer, isCustom };
-      const sortedConfigs = [...currentConfigs, nextConfig].sort((a, b) => a.order - b.order);
-
-      propertyConfigs.set(cssProperty, sortedConfigs);
+      currentConfigs.push({ ...parts, tokenProperty, order, layer, isCustom });
+      propertyConfigs.set(cssProperty, currentConfigs);
     }
   }
 
+  for (const configs of propertyConfigs.values()) configs.sort((a, b) => a.order - b.order);
   return propertyConfigs;
 }
 
@@ -603,57 +496,11 @@ function getPropertyLayerIndex(cssProperty: string, config: Tokenami.Config): nu
 }
 
 /* -------------------------------------------------------------------------------------------------
- * hashVariantProperty
- * -----------------------------------------------------------------------------------------------*/
-
-function hashVariantProperty(variant: string, property: string) {
-  return `--_${Tokenami.hash(variant + property)}`;
-}
-
-/* -------------------------------------------------------------------------------------------------
- * isElementSelector
- * -----------------------------------------------------------------------------------------------*/
-
-function isElementSelector(selector = '') {
-  return isCombinatorSelector(selector) || isPseudoElementSelector(selector) || selector === '&';
-}
-
-/* -------------------------------------------------------------------------------------------------
- * isCombinatorSelector
- * -----------------------------------------------------------------------------------------------*/
-
-function isCombinatorSelector(selector = '') {
-  const ampersandIndex = selector.indexOf('&');
-  return isChildSelector(selector) || (ampersandIndex > 1 && selector[ampersandIndex - 1] === ' ');
-}
-
-/* -------------------------------------------------------------------------------------------------
- * isPseudoElementSelector
- * -----------------------------------------------------------------------------------------------*/
-
-function isPseudoElementSelector(selector = '') {
-  return /::/.test(selector);
-}
-
-/* -------------------------------------------------------------------------------------------------
  * removePseudoElementSelector
  * -----------------------------------------------------------------------------------------------*/
 
 function removePseudoElementSelector(selector = '') {
   return selector.replace(/::[a-z-]+$/, '');
-}
-
-/* -------------------------------------------------------------------------------------------------
- * isChildSelector
- * -----------------------------------------------------------------------------------------------*/
-
-function isChildSelector(selector = '') {
-  const ampersandIndex = selector.indexOf('&');
-  return (
-    ampersandIndex !== -1 &&
-    selector.length > ampersandIndex + 2 &&
-    selector[ampersandIndex + 1] === ' '
-  );
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -679,54 +526,6 @@ function getSelectorFromConfig(
   const configSelector = propertySelector && tokenamiConfig.selectors?.[propertySelector];
   const selector = arbitrarySelector?.replace(/_/g, ' ') || configSelector;
   return selector ? (Array.isArray(selector) ? selector : [selector]) : ['&'];
-}
-
-/* -------------------------------------------------------------------------------------------------
- * getParsedSelectors
- * -----------------------------------------------------------------------------------------------*/
-
-/**
- * revert-layer disabled for these pseudo-selectors because it doesn't work.
- * see `::selection` example: https://codepen.io/jjenzz/pen/LYvOydB
- *
- * we use a substring selector for now to ensure selection styles aren't inadvertently
- * removed. we can maybe use container style queries to improve this when support improves
- * https://codepen.io/jjenzz/pen/BaEmRpg
- */
-const disableRevertSelectors = ['&::selection', '&::-webkit-scrollbar'];
-
-function getParsedSelectors(
-  propertySelector: PropertyConfig['selector'],
-  selectorConfig: string[],
-  elementSelectors: string[]
-): string[][] {
-  const selectors = [];
-  const selectorString = selectorConfig.toString();
-
-  if (selectorString.indexOf('&') === -1) {
-    throw new Error(`Selector '${propertySelector}' must include '&'`);
-  }
-
-  const isRevertDisabled = disableRevertSelectors.some((s) => selectorString.includes(s));
-
-  for (const elementSelector of elementSelectors) {
-    // revert-layer for ::selection doesn't work: https://codepen.io/jjenzz/pen/LYvOydB
-    // we use a substring selector for now to ensure selection styles aren't inadvertently
-    // removed. we can use container style queries to improve this when support improves
-    // https://codepen.io/jjenzz/pen/BaEmRpg
-    const isRevertDisabledSelector = isRevertDisabled && elementSelector === DEFAULT_SELECTOR;
-    const tkSelector = isRevertDisabledSelector
-      ? `[style*="${propertySelector}_"]`
-      : elementSelector;
-    const selectorConfigs = expandSelectorConfigs(selectorConfig);
-
-    for (const selectorConfig of selectorConfigs) {
-      const selector = selectorConfig.map((selector) => selector.replace(/&/g, tkSelector));
-      selectors.push(selector);
-    }
-  }
-
-  return selectors;
 }
 
 /* -------------------------------------------------------------------------------------------------
