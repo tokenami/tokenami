@@ -1,6 +1,6 @@
 import config from './tokenami.config.js';
 
-export type Config = typeof config;
+export type Config = ReturnType<typeof config>;
 
 declare module 'tokenami' {
   interface TokenamiConfig extends Config {}

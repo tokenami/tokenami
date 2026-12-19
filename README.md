@@ -258,7 +258,7 @@ Tokenami styles follow a small naming pattern:
 Tokenami relies on your theme to provide design system constraints. Create one in `.tokenami/tokenami.config`:
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   theme: {
     color: {
       'slate-100': '#f1f5f9',
@@ -281,7 +281,7 @@ Name your theme groups and tokens however you like. These names become part of y
 Use the `modes` key to define multiple themes. Choose any names for your modes. Tokens that are shared across themes should be placed in a `root` object:
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   theme: {
     modes: {
       light: {
@@ -313,7 +313,7 @@ This creates `.theme-light` and `.theme-dark` classes. Add them to your page to 
 Customise the theme selector using the `themeSelector` config:
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   themeSelector: (mode) => (mode === 'root' ? ':root' : `[data-theme=${mode}]`),
 });
 ```
@@ -325,7 +325,7 @@ Tokenami uses a grid system for spacing. When you pass a number to properties li
 By default, the grid is set to `0.25rem`. You can change it in your config:
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   grid: '10px',
   // ... rest of your config
 });
@@ -364,7 +364,7 @@ You can use one-off inline CSS values anywhere you need to step outside your the
 If you want TypeScript to prevent arbitrary values for properties configured in your design system, enable strict mode:
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   strict: true,
   // ...
 });
@@ -543,7 +543,7 @@ Create a shared Tokenami config + stylesheet package, and publish it for project
 import designSystemConfig from '@acme/design-system';
 import { createConfig } from '@tokenami/css';
 
-export default createConfig({
+export default () => createConfig({
   ...designSystemConfig,
   include: ['./app/**/*.{ts,tsx}', 'node_modules/@acme/design-system/tokenami.css'],
 });
@@ -556,7 +556,7 @@ Import only the app’s generated stylesheet. Tokenami scans the design system C
 Provide global styles in your config to include them as part of your design system.
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   globalStyles: {
     '*, *::before, *::after': {
       boxSizing: 'border-box',
@@ -576,7 +576,7 @@ export default createConfig({
 Define your breakpoints in the `responsive` config:
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   responsive: {
     md: '@media (min-width: 700px)',
     lg: '@media (min-width: 1024px)',
@@ -603,7 +603,7 @@ Use them by adding the breakpoint name before any property:
 Add keyframes to your config and reference them in your theme:
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   keyframes: {
     wiggle: {
       '0%, 100%': { transform: 'rotate(-3deg)' },
@@ -638,7 +638,7 @@ are included, but you can configure your own. Use the ampersand (`&`) to mark wh
 element's selector should be injected:
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   selectors: {
     'parent-hover': '.parent:hover > &',
     // Nested selectors work too
@@ -681,7 +681,7 @@ That level of guard-railing would often push you toward higher-specificity CSS i
 What matters when multiple selectors match at once is the **order you define selectors in your config**. Selectors defined later override those that come before.
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   selectors: {
     hover: '&:not(:disabled):hover',
     focus: '&:focus',
@@ -724,8 +724,6 @@ export default function config() {
 }
 ```
 
-If you switch an existing config to a function, update `export type Config = typeof config` in `.tokenami/tokenami.env.d.ts` to `export type Config = ReturnType<typeof config>`.
-
 Use aliases the same way as any other Tokenami property:
 
 ```tsx
@@ -737,7 +735,7 @@ Use aliases the same way as any other Tokenami property:
 Tokenami maps your properties to some [default theme keys](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-node/stubs/tokenami.config.ts#L53) out of the box. For example, `--border-color` accepts tokens from your `color` theme object, while `--padding` works with your grid system. You can customise these mappings in the `properties` key:
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   grid: '0.25rem',
   theme: {
     container: {
@@ -775,7 +773,7 @@ With this configuration, passing `--padding: 4` would use the `grid` mapping to 
 Create your own properties for design system features. For example, make gradient properties that use your colour tokens by adding them to the `customProperties` key:
 
 ```ts
-export default createConfig({
+export default () => createConfig({
   theme: {
     color: {
       primary: '#f1f5f9',

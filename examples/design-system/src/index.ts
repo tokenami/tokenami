@@ -1,2 +1,4 @@
-export { default } from '../.tokenami/tokenami.config';
+import config from '../.tokenami/tokenami.config';
+
+export default config();
 export * from './button';

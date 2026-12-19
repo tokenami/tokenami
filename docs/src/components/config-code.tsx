@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 export function ConfigCode({ children }: { children: ReactNode }) {
   return (
     <Code.Inline>
-      <Code.Token kind="keyword">export default</Code.Token>{' '}
+      <Code.Token kind="keyword">export default</Code.Token>{' () => '}
       <Code.Token kind="call">createConfig</Code.Token>
       {'({\n  '}
       <Code.Token kind="comment">{'// ...'}</Code.Token>

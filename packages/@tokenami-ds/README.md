@@ -16,7 +16,7 @@ Then include the design system config in your `tokenami.config.js` file:
 import designSystemConfig from '@tokenami/ds';
 import { createConfig } from '@tokenami/css';
 
-export default createConfig({
+export default () => createConfig({
   ...designSystemConfig,
   include: ['./app/**/*.{ts,tsx}'],
 });

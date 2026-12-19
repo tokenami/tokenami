@@ -3,7 +3,7 @@
   "version": "0.0.104",
   "license": "MIT",
   "type": "module",
-  "main": "./dist/index.cjs",
+  "main": "./dist/config.cjs",
   "module": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "repository": "tokenami/tokenami",
@@ -19,7 +19,7 @@
       },
       "require": {
         "types": "./dist/index.d.cts",
-        "default": "./dist/index.cjs"
+        "default": "./dist/config.cjs"
       }
     }
   },
