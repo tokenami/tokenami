@@ -58,7 +58,14 @@ function AliasEditor() {
   const [lessonSourceCn, lessonSourceSx] = lessonSource()
 
   return (
-    <div {...editorPane}>
+    <div
+      {...css({
+        '--border-right': 'var(--border_panel)',
+        '--background': 'var(--color_code)',
+        '--min-width': '0',
+        '--tablet_border': 'var(--border_none)',
+      })}
+    >
       <Demo.Header
         layout="fluid"
         label={
@@ -123,7 +130,18 @@ function AliasEditor() {
           {'\n  },'}
         </ConfigCode>
       </Code.Root>
-      <div {...lessonHeader}>
+      <div
+        {...css({
+          '--border-top': 'var(--border_panel)',
+          '--padding': 'var(--space_demo-file-inset)',
+          '--font-size': 'var(--font-size_base)',
+          '--font-weight': 'var(--weight_medium)',
+          '--display': 'flex',
+          '--align-items': 'center',
+          '--gap': 3,
+          '--tablet_padding': 'var(--space_demo-file-inset-stack)',
+        })}
+      >
         <span className={lessonIconCn} style={lessonIconSx} aria-hidden="true">
           &lt;/&gt;
         </span>{' '}
@@ -158,13 +176,6 @@ function AliasEditor() {
   )
 }
 
-const editorPane = css({
-  '--border-right': 'var(--border_panel)',
-  '--background': 'var(--color_code)',
-  '--min-width': '0',
-  '--tablet_border': 'var(--border_none)',
-})
-
 const fileIcon = css.compose({
   '--letter-spacing': 'var(--tracking_nav)',
   '--compact_font-size': 'var(--font-size_sm)',
@@ -181,17 +192,6 @@ const configSource = css.compose({
   '--padding': 'var(--space_demo-alias-code-inset)',
   '--tablet_padding': 'var(--space_demo-alias-code-inset-stack)',
   '--tiny-card_min-height': 'calc(4lh + 2.3125rem)',
-})
-
-const lessonHeader = css({
-  '--border-top': 'var(--border_panel)',
-  '--padding': 'var(--space_demo-file-inset)',
-  '--font-size': 'var(--font-size_base)',
-  '--font-weight': 'var(--weight_medium)',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--gap': 3,
-  '--tablet_padding': 'var(--space_demo-file-inset-stack)',
 })
 
 const lessonIcon = css.compose({
@@ -223,7 +223,14 @@ function AliasPreview() {
   const [directionCn, directionSx] = direction()
 
   return (
-    <div {...previewPane}>
+    <div
+      {...css({
+        '--display': 'flex',
+        '--flex-direction': 'column',
+        '--min-width': '0',
+        '--tablet_border-top': 'var(--border_demo-divider)',
+      })}
+    >
       <Demo.Header
         layout="fluid"
         label={
@@ -257,7 +264,21 @@ function AliasPreview() {
           </button>
         </div>
       </Demo.Header>
-      <div {...canvas}>
+      <div
+        {...css({
+          '--padding-block': 11.5,
+          '--small-phone_padding-block': 7.5,
+          '--display': 'flex',
+          '--flex-direction': 'column',
+          '--align-items': 'center',
+          '--justify-content': 'center',
+          '--flex': 1,
+          '--gap': 6.5,
+          '--padding': 'var(--space_demo-canvas)',
+          '--tablet_padding': 'var(--space_demo-canvas-small)',
+          '--background': 'var(--gradient_demo-sky)',
+        })}
+      >
         <div className={cardContainerCn} style={cardContainerSx}>
           <div
             dir={rtl ? 'rtl' : 'ltr'}
@@ -277,7 +298,20 @@ function AliasPreview() {
             </div>
           </div>
         </div>
-        <div {...caption} aria-live="polite">
+        <div
+          {...css({
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--justify-content': 'center',
+            '--gap': 3,
+            '--font-size': 'var(--font-size_base)',
+            '--color': 'var(--color_dim)',
+            '--flex-wrap': 'wrap',
+            '--small-phone_font-size': 'var(--font-size_sm)',
+            '--small-phone_gap': 2.25,
+          })}
+          aria-live="polite"
+        >
           <Code.Inline className={directionCn} style={directionSx}>
             dir="{rtl ? 'rtl' : 'ltr'}"
           </Code.Inline>
@@ -288,13 +322,6 @@ function AliasPreview() {
     </div>
   )
 }
-
-const previewPane = css({
-  '--display': 'flex',
-  '--flex-direction': 'column',
-  '--min-width': '0',
-  '--tablet_border-top': 'var(--border_demo-divider)',
-})
 
 const languages = css.compose({
   '--display': 'flex',
@@ -333,20 +360,6 @@ const languageButton = css.compose({
   '--compact_padding-inline': 2.25,
   '--small-phone_font-size': 'var(--font-size_xs)',
   '--tiny-card_padding-inline': 1.75,
-})
-
-const canvas = css({
-  '--padding-block': 11.5,
-  '--small-phone_padding-block': 7.5,
-  '--display': 'flex',
-  '--flex-direction': 'column',
-  '--align-items': 'center',
-  '--justify-content': 'center',
-  '--flex': 1,
-  '--gap': 6.5,
-  '--padding': 'var(--space_demo-canvas)',
-  '--tablet_padding': 'var(--space_demo-canvas-small)',
-  '--background': 'var(--gradient_demo-sky)',
 })
 
 const cardContainer = css.compose({
@@ -408,18 +421,6 @@ const paddingMarker = css.compose({
   '--border-inline': 'var(--border_demo-spacing)',
   '--width': '1.5rem',
   '--pointer-events': 'none',
-})
-
-const caption = css({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--justify-content': 'center',
-  '--gap': 3,
-  '--font-size': 'var(--font-size_base)',
-  '--color': 'var(--color_dim)',
-  '--flex-wrap': 'wrap',
-  '--small-phone_font-size': 'var(--font-size_sm)',
-  '--small-phone_gap': 2.25,
 })
 
 const direction = css.compose({

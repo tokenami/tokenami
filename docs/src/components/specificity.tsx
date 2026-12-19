@@ -127,7 +127,17 @@ export function Controls() {
   const { hovered, focused, setHovered, setFocused } = useRequiredContext(Context)
 
   return (
-    <div {...controls} role="group" aria-label="Preview button states">
+    <div
+      {...css({
+        '--display': 'flex',
+        '--align-self': 'center',
+        '--justify-self': 'end',
+        '--font-size': 'var(--font-size_description)',
+        '--gap': 5,
+      })}
+      role="group"
+      aria-label="Preview button states"
+    >
       <Switch.Root style={{ '--min-height': '2rem' }}>
         <Switch.Input checked={hovered} onChange={(e) => setHovered(e.target.checked)} />
         Hover
@@ -140,25 +150,21 @@ export function Controls() {
   )
 }
 
-const controls = css({
-  '--display': 'flex',
-  '--align-self': 'center',
-  '--justify-self': 'end',
-  '--font-size': 'var(--font-size_description)',
-  '--gap': 5,
-})
-
 export function Panels({ children }: React.PropsWithChildren) {
-  return <div {...panels}>{children}</div>
+  return (
+    <div
+      {...css({
+        '--display': 'grid',
+        '--grid-column': '1 / -1',
+        '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
+        '--tablet_grid-template-columns': '100%',
+        '--gap': 5.5,
+      })}
+    >
+      {children}
+    </div>
+  )
 }
-
-const panels = css({
-  '--display': 'grid',
-  '--grid-column': '1 / -1',
-  '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-  '--tablet_grid-template-columns': '100%',
-  '--gap': 5.5,
-})
 
 export function Plain() {
   return (

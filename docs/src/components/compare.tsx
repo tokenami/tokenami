@@ -16,7 +16,17 @@ export function Root({ children }: React.PropsWithChildren) {
 
   return (
     <Demo.Root id="compare" aria-label="From classes to properties">
-      <header {...comparisonHeader}>
+      <header
+        {...css({
+          '--position': 'relative',
+          '--display': 'flex',
+          '--align-items': 'center',
+          '--justify-content': 'space-between',
+          '--gap': 6,
+          '--flex-wrap': 'wrap',
+          '--margin-bottom': '2.625rem',
+        })}
+      >
         <div>
           <Demo.Title>From classes to properties</Demo.Title>
           <Demo.Description style={{ '--max-width': '32em' }}>
@@ -62,22 +72,22 @@ export function Root({ children }: React.PropsWithChildren) {
           </button>
         </div>
       </header>
-      <div {...files}>
+      <div
+        {...css({
+          '--display': 'grid',
+          '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
+          '--background': 'var(--color_code)',
+          '--border': 'var(--border_panel)',
+          '--border-radius': 'var(--radius_panel)',
+          '--overflow': 'hidden',
+          '--tablet_grid-template-columns': '100%',
+        })}
+      >
         <Context.Provider value={after}>{children}</Context.Provider>{' '}
       </div>
     </Demo.Root>
   )
 }
-
-const comparisonHeader = css({
-  '--position': 'relative',
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--justify-content': 'space-between',
-  '--gap': 6,
-  '--flex-wrap': 'wrap',
-  '--margin-bottom': '2.625rem',
-})
 
 const modes = css.compose({
   '--display': 'flex',
@@ -115,16 +125,6 @@ const modeButton = css.compose({
 const classIcon = css.compose({ '--font-size': 'var(--font-size_2xl)', '--margin': '0 0.375rem' })
 
 const tokenamiIcon = css.compose({ '--width': '0.875rem', '--height': '1.625rem' })
-
-const files = css({
-  '--display': 'grid',
-  '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-  '--background': 'var(--color_code)',
-  '--border': 'var(--border_panel)',
-  '--border-radius': 'var(--radius_panel)',
-  '--overflow': 'hidden',
-  '--tablet_grid-template-columns': '100%',
-})
 
 export function Intro() {
   const after = use(Context)
@@ -308,7 +308,13 @@ export function DocsLink() {
   const [codeLineCn, codeLineSx] = codeLine()
 
   return (
-    <article {...secondFile}>
+    <article
+      {...css({
+        '--border-left': 'var(--border_panel)',
+        '--tablet_border-left': 'var(--border_none)',
+        '--tablet_border-top': 'var(--border_demo-divider)',
+      })}
+    >
       <h3 className={fileHeadingCn} style={fileHeadingSx}>
         DocsLink.jsx
         <small className={modeLabelCn} style={modeLabelSx}>
@@ -452,9 +458,3 @@ export function DocsLink() {
     </article>
   )
 }
-
-const secondFile = css({
-  '--border-left': 'var(--border_panel)',
-  '--tablet_border-left': 'var(--border_none)',
-  '--tablet_border-top': 'var(--border_demo-divider)',
-})

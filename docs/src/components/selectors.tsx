@@ -82,10 +82,20 @@ export function Editor() {
           Include focus
         </Switch.Root>
       </Demo.Header>
-      <div {...sourcePane}>
+      <div
+        {...css({
+          '--padding': 'var(--space_demo-keyboard-body-inset)',
+          '--compact_padding-block': 6.25,
+          '--compact_padding-inline': 4,
+          '--tablet_padding-block': 5.5,
+          '--tablet_padding-inline': 5.5,
+          '--small-phone_padding-block': 4.5,
+          '--small-phone_padding-inline': 3.25,
+        })}
+      >
         <Code.Root className={selectorSourceCn} style={selectorSourceSx}>
           <ConfigCode>
-            <Code.Token kind="property" {...focusTextStyle}>
+            <Code.Token kind="property" {...css({ '--color': 'var(--color_demo-crane)' })}>
               {'selectors'}
             </Code.Token>
             {': {\n    hover: '}
@@ -101,7 +111,7 @@ export function Editor() {
           DownloadLink.tsx
         </div>
         <Code.Root className={linkSourceCn} style={linkSourceSx}>
-          <Code.Token kind="property" {...focusTextStyle}>
+          <Code.Token kind="property" {...css({ '--color': 'var(--color_demo-crane)' })}>
             {'css'}
           </Code.Token>
           {'({\n  '}
@@ -126,16 +136,6 @@ const fileIcon = css.compose({
   '--width': '1.375rem',
   '--height': '1.25rem',
   '--small-phone_display': 'none',
-})
-
-const sourcePane = css({
-  '--padding': 'var(--space_demo-keyboard-body-inset)',
-  '--compact_padding-block': 6.25,
-  '--compact_padding-inline': 4,
-  '--tablet_padding-block': 5.5,
-  '--tablet_padding-inline': 5.5,
-  '--small-phone_padding-block': 4.5,
-  '--small-phone_padding-inline': 3.25,
 })
 
 const selectorSource = css.compose({
@@ -175,7 +175,7 @@ export function Preview() {
   const [downloadIconCn, downloadIconSx] = downloadIcon()
 
   return (
-    <div {...previewPane}>
+    <div {...css({ '--display': 'flex', '--flex-direction': 'column' })}>
       <Demo.Header
         layout="fixed"
         label={
@@ -199,8 +199,31 @@ export function Preview() {
           </kbd>
         </button>
       </Demo.Header>
-      <div {...canvas}>
-        <nav ref={links} id="origami-links" aria-label="Origami demo links" {...linkList}>
+      <div
+        {...css({
+          '--display': 'flex',
+          '--flex-direction': 'column',
+          '--justify-content': 'center',
+          '--align-items': 'center',
+          '--padding': 'var(--space_demo-keyboard-surface-inset)',
+          '--flex': '1',
+          '--background': 'var(--gradient_demo-sky)',
+          '--compact_padding-block': 8,
+          '--compact_padding-inline': 5,
+          '--small-phone_padding-inline': 3.5,
+        })}
+      >
+        <nav
+          ref={links}
+          id="origami-links"
+          aria-label="Origami demo links"
+          {...css({
+            '--width': 'min(100%,32.5rem)',
+            '--display': 'grid',
+            '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
+            '--gap': 'var(--space_demo-downloads)',
+          })}
+        >
           {folds.map(({ name, accent }) => {
             const [linkCn, linkStyle] = link({
               style: group
@@ -252,8 +275,6 @@ export function Preview() {
   )
 }
 
-const previewPane = css({ '--display': 'flex', '--flex-direction': 'column' })
-
 const focusButton = css.compose({
   '--display': 'none',
   '--tablet_display': 'inline-flex',
@@ -277,26 +298,6 @@ const keyCap = css.compose({
   '--border-radius': 'var(--radius_2xs)',
   '--padding-inline': 1.5,
   '--padding-block': 0.75,
-})
-
-const canvas = css({
-  '--display': 'flex',
-  '--flex-direction': 'column',
-  '--justify-content': 'center',
-  '--align-items': 'center',
-  '--padding': 'var(--space_demo-keyboard-surface-inset)',
-  '--flex': '1',
-  '--background': 'var(--gradient_demo-sky)',
-  '--compact_padding-block': 8,
-  '--compact_padding-inline': 5,
-  '--small-phone_padding-inline': 3.5,
-})
-
-const linkList = css({
-  '--width': 'min(100%,32.5rem)',
-  '--display': 'grid',
-  '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
-  '--gap': 'var(--space_demo-downloads)',
 })
 
 const link = css.compose({
@@ -338,5 +339,3 @@ const downloadIcon = css.compose({
   '--height': '1rem',
   '--phone_width': '0.75rem',
 })
-
-const focusTextStyle = css({ '--color': 'var(--color_demo-crane)' })

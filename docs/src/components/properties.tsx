@@ -851,7 +851,15 @@ export function Properties({ children }: { children: ReactNode }) {
         '--padding-block': 'var(--space_demo-properties-block)',
       }}
     >
-      <header {...propertiesHeader}>
+      <header
+        {...css({
+          '--gap': 5.5,
+          '--text-align': 'center',
+          '--max-width': '68.75rem',
+          '--margin': 'auto',
+          '--tablet_text-align': 'left',
+        })}
+      >
         <Demo.Title id="theme-properties">Connect custom properties to your theme</Demo.Title>
         <Demo.Description
           style={{
@@ -871,14 +879,6 @@ export function Properties({ children }: { children: ReactNode }) {
     </Demo.Root>
   )
 }
-
-const propertiesHeader = css({
-  '--gap': 5.5,
-  '--text-align': 'center',
-  '--max-width': '68.75rem',
-  '--margin': 'auto',
-  '--tablet_text-align': 'left',
-})
 
 const panels = css.compose({
   '--display': 'grid',

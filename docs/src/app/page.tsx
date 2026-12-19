@@ -178,10 +178,45 @@ export default function Home() {
         <Navigation />
       </header>
       <main className={mainCn} style={mainSx}>
-        <div {...heroBackground}>
+        <div
+          {...css({
+            '--background-image': 'var(--gradient_hero)',
+            '--position': 'relative',
+            '--before_content': "''",
+            '--before_position': 'absolute',
+            '--before_inset': '0',
+            '--before_background-image': 'var(--gradient_garden)',
+            '--before_background-position': 'center',
+            '--before_mask-image':
+              'linear-gradient(black 74%, rgb(0 0 0 / 14%) 91%, transparent 99%)',
+            '--tablet_before_mask-image': 'linear-gradient(black 63%, transparent 85%)',
+            '--phone_before_mask-image': 'linear-gradient(black 63%, transparent 79%)',
+            '--before_background-size': '100% 100%',
+            '--before_background-repeat': 'no-repeat',
+            '--before_pointer-events': 'none',
+            '--before_z-index': -1,
+            '--tablet_before_background-size': '100% 82%',
+            '--phone_before_background-size': '100% min(120vw, 35rem)',
+            '--phone_before_background-position': 'center 54%',
+            '--padding-block-start': 'var(--space_header)',
+            '--phone_padding-block-start': 'var(--space_phone-header)',
+            '--isolation': 'isolate',
+          })}
+        >
           <svg
             aria-hidden="true"
-            {...trailingLeaves}
+            {...css({
+              '--position': 'absolute',
+              '--bottom': 'clamp(-8rem,-8vw,-5rem)',
+              '--width': '100%',
+              '--height': 'clamp(19rem,25vw,25rem)',
+              '--z-index': -1,
+              '--pointer-events': 'none',
+              '--mask-image': 'linear-gradient(transparent 5%, black 42%, transparent 98%)',
+              '--opacity': 0.42,
+              '--tablet_opacity': 0.32,
+              '--phone_opacity': 0.22,
+            })}
             viewBox="0 0 1440 360"
             preserveAspectRatio="none"
           >
@@ -243,7 +278,20 @@ export default function Home() {
             <a className={footerLinkCn} style={footerLinkSx} href="#top">
               ↑ &nbsp; Back to top
             </a>
-            <div {...partners}>
+            <div
+              {...css({
+                '--display': 'flex',
+                '--align-items': 'center',
+                '--justify-content': 'center',
+                '--color': 'var(--color_muted)',
+                '--gap': 'var(--space_logos)',
+                '--white-space': 'nowrap',
+                '--tablet_width': '100%',
+                '--tablet_order': -1,
+                '--phone_font-size': 'var(--font-size_sm)',
+                '--phone_gap': 4,
+              })}
+            >
               Works with
               <Frameworks>
                 <Framework name="React" viewBox="195 780 39 39">
@@ -356,60 +404,11 @@ const siteHeader = css.compose({
 
 const main = css.compose({ '--isolation': 'isolate', '--overflow-x': 'clip' })
 
-const heroBackground = css({
-  '--background-image': 'var(--gradient_hero)',
-  '--position': 'relative',
-  '--before_content': "''",
-  '--before_position': 'absolute',
-  '--before_inset': '0',
-  '--before_background-image': 'var(--gradient_garden)',
-  '--before_background-position': 'center',
-  '--before_mask-image': 'linear-gradient(black 74%, rgb(0 0 0 / 14%) 91%, transparent 99%)',
-  '--tablet_before_mask-image': 'linear-gradient(black 63%, transparent 85%)',
-  '--phone_before_mask-image': 'linear-gradient(black 63%, transparent 79%)',
-  '--before_background-size': '100% 100%',
-  '--before_background-repeat': 'no-repeat',
-  '--before_pointer-events': 'none',
-  '--before_z-index': -1,
-  '--tablet_before_background-size': '100% 82%',
-  '--phone_before_background-size': '100% min(120vw, 35rem)',
-  '--phone_before_background-position': 'center 54%',
-  '--padding-block-start': 'var(--space_header)',
-  '--phone_padding-block-start': 'var(--space_phone-header)',
-  '--isolation': 'isolate',
-})
-
-const trailingLeaves = css({
-  '--position': 'absolute',
-  '--bottom': 'clamp(-8rem,-8vw,-5rem)',
-  '--width': '100%',
-  '--height': 'clamp(19rem,25vw,25rem)',
-  '--z-index': -1,
-  '--pointer-events': 'none',
-  '--mask-image': 'linear-gradient(transparent 5%, black 42%, transparent 98%)',
-  '--opacity': 0.42,
-  '--tablet_opacity': 0.32,
-  '--phone_opacity': 0.22,
-})
-
 const heroContent = css.compose({
   '--color': 'var(--color_paper)',
   '--width': 'min(86.6667%,78rem)',
   '--margin-inline': 'auto',
   '--phone_width': '90%',
-})
-
-const partners = css({
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--justify-content': 'center',
-  '--color': 'var(--color_muted)',
-  '--gap': 'var(--space_logos)',
-  '--white-space': 'nowrap',
-  '--tablet_width': '100%',
-  '--tablet_order': -1,
-  '--phone_font-size': 'var(--font-size_sm)',
-  '--phone_gap': 4,
 })
 
 const content = css.compose({

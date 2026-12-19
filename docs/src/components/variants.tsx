@@ -56,7 +56,19 @@ export function Preview() {
         <span className={previewLabelCn} style={previewLabelSx}>
           Live preview
         </span>
-        <div {...controls}>
+        <div
+          {...css({
+            '--gap': 2.5,
+            '--display': 'flex',
+            '--align-items': 'center',
+            '--tablet_justify-content': 'space-between',
+            '--tablet_gap': 3,
+            '--tablet_flex-wrap': 'wrap',
+            '--phone_display': 'grid',
+            '--phone_grid-template-columns': '100%',
+            '--phone_gap': 2.5,
+          })}
+        >
           <div className={choiceGroupCn} style={choiceGroupSx} role="group" aria-label="Size">
             Size
             <button
@@ -101,7 +113,19 @@ export function Preview() {
           </div>
         </div>
       </div>
-      <div {...previewStage}>
+      <div
+        {...css({
+          '--position': 'relative',
+          '--overflow': 'hidden',
+          '--display': 'grid',
+          '--align-content': 'center',
+          '--justify-items': 'center',
+          '--gap': 5,
+          '--min-height': '13.875rem',
+          '--background': 'var(--gradient_demo-button-sky)',
+          '--tablet_min-height': '11.5rem',
+        })}
+      >
         <Garden variant="fronds" />
         <Garden variant="grove" />
         <Button size={size} tone={tone}>
@@ -137,18 +161,6 @@ const previewLabel = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
   '--gap': 2.5,
-})
-
-const controls = css({
-  '--gap': 2.5,
-  '--display': 'flex',
-  '--align-items': 'center',
-  '--tablet_justify-content': 'space-between',
-  '--tablet_gap': 3,
-  '--tablet_flex-wrap': 'wrap',
-  '--phone_display': 'grid',
-  '--phone_grid-template-columns': '100%',
-  '--phone_gap': 2.5,
 })
 
 const choiceGroup = css.compose({
@@ -187,18 +199,6 @@ const choice = css.compose({
   '--phone_min-width': '0',
   '--phone_padding-block': 1.5,
   '--phone_padding-inline': 1.5,
-})
-
-const previewStage = css({
-  '--position': 'relative',
-  '--overflow': 'hidden',
-  '--display': 'grid',
-  '--align-content': 'center',
-  '--justify-items': 'center',
-  '--gap': 5,
-  '--min-height': '13.875rem',
-  '--background': 'var(--gradient_demo-button-sky)',
-  '--tablet_min-height': '11.5rem',
 })
 
 export function VariantLine({ variant, children }: { variant?: string; children: ReactNode }) {
@@ -243,7 +243,7 @@ export function ButtonCode({ children }: { children: ReactNode }) {
   return (
     <div {...css({ '--border-top': 'var(--border_panel)' })}>
       <div className={fileHeaderCn} style={fileHeaderSx}>
-        <span {...fileLabel}>
+        <span {...css({ '--display': 'flex', '--align-items': 'center', '--gap': 2.5 })}>
           <svg
             className={fileIconCn}
             style={fileIconSx}
@@ -314,8 +314,6 @@ const fileHeader = css.compose({
   '--gap': 2.5,
   '--tablet_padding-inline': 4,
 })
-
-const fileLabel = css({ '--display': 'flex', '--align-items': 'center', '--gap': 2.5 })
 
 const fileIcon = css.compose({
   '--width': '1.5rem',
