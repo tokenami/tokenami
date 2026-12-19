@@ -3,7 +3,7 @@ import { afterEach, expect, expectTypeOf, it } from 'vitest';
 import { createCss, type TokenamiCSS, type Variants } from './index';
 
 afterEach(() => {
-  createCss({ aliases: undefined }, { escapeSpecialChars: true });
+  createCss({ aliases: undefined });
 });
 
 it('shares property IDs across inline values and property order, caching equal renders', () => {
@@ -168,12 +168,10 @@ it('uses the same classes for merged, separate and forwarded styles', () => {
   expect(component({ style: forwarded })[0]).toBe(individual);
 });
 
-it('keeps hashes stable across escaping modes and native inline styles', () => {
+it('keeps arbitrary selector hashes stable alongside native inline styles', () => {
   const css = createCss({});
   const input = { '--{&:hover}_background-color': 'red', opacity: 0.5 } as {};
   const expected = propertyClass('--{&:hover}_background-color');
-  expect(css(input).className).toBe(expected);
-  createCss({}, { escapeSpecialChars: false });
   expect(css(input).className).toBe(expected);
   expect(css({ opacity: 0.5 } as {})).toEqual({ style: { opacity: 0.5 } });
 });
@@ -336,18 +334,15 @@ it('shares alias and longhand IDs and handles custom properties without runtime 
   expect(css({ '--sep': 2 } as {}).className).toBe(propertyClass('--sep'));
 });
 
-it.each([true, false])(
-  'resolves aliases inside responsive arbitrary selectors with escaping %s',
-  (escapeSpecialChars) => {
-    const css = createCss({ aliases: { pad: ['padding'] } }, { escapeSpecialChars });
-    const key = '--md_{&:has(>_span)}_padding';
-    const props = css({ '--md_{&:has(>_span)}_pad': '4px' } as {});
-    expect(props.className).toBe(propertyClass(key));
-    expect(props.style).toEqual({ [parseProperty(key, { escapeSpecialChars })]: '4px' });
-    expect(css(props.style)).toEqual(props);
-    expect(css.compose({})(props)).toEqual([props.className, props.style]);
-  }
-);
+it('resolves aliases inside responsive arbitrary selectors', () => {
+  const css = createCss({ aliases: { pad: ['padding'] } });
+  const key = '--md_{&:has(>_span)}_padding';
+  const props = css({ '--md_{&:has(>_span)}_pad': '4px' } as {});
+  expect(props.className).toBe(propertyClass(key));
+  expect(props.style).toEqual({ [parseProperty(key)]: '4px' });
+  expect(css(props.style)).toEqual(props);
+  expect(css.compose({})(props)).toEqual([props.className, props.style]);
+});
 
 it('lets extracted defaults replace inline includes before variants and caller overrides', () => {
   const css = createCss({});

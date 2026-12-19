@@ -299,12 +299,9 @@ function createLonghandProperty(tokenProperty: TokenProperty, cssProperty: strin
  * -----------------------------------------------------------------------------------------------*/
 
 // Forwarded styles can already contain escaped selectors.
-const escapeSpecialCharsRegex = /\\?[&#.;>~*[\]=,"'()+{}]/g;
+const specialCharsRegex = /\\?[&#.;>~*[\]=,"'()+{}]/g;
 
-function parseProperty<T extends TokenProperty>(
-  str: T,
-  options?: { escapeSpecialChars?: boolean }
-) {
+function parseProperty<T extends TokenProperty>(str: T) {
   // CSS text and CSSOM setProperty must use the same identifier. Reserve an empty
   // variant before "a" to distinguish encoded selectors from named ones.
   if (str.includes('{')) {
@@ -319,8 +316,7 @@ function parseProperty<T extends TokenProperty>(
     ) as T;
   }
   const noColon = str.replace(/:/g, ';');
-  if (options?.escapeSpecialChars === false) return noColon as T;
-  return noColon.replace(escapeSpecialCharsRegex, (match) =>
+  return noColon.replace(specialCharsRegex, (match) =>
     match.length > 1 ? match : '\\' + match
   ) as T;
 }
