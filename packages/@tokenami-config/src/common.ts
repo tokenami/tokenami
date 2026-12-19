@@ -169,17 +169,16 @@ function getSelectorBounds(name: string) {
 // Keep underscores inside an arbitrary selector together.
 function splitPropertyName(name: string) {
   const bounds = getSelectorBounds(name);
-  if (!bounds) return name.split('_');
+  if (!bounds || bounds.end === -1) return name.split('_');
+
   const { start, end } = bounds;
-  if (end === -1 || name[end + 1] !== '_') return name.split('_');
+  // Only skip delimiters that are present, including while typing.
+  if (name[end + 1] !== '_') return name.split('_');
+  if (start && (start === 1 || name.indexOf('_') !== start - 1)) return name.split('_');
 
   const selector = name.slice(start, end + 1);
-  const alias = name.slice(end + 2);
-  if (start === 0) return [selector, alias];
-  if (start > 1 && name.indexOf('_') === start - 1) {
-    return [name.slice(0, start - 1), selector, alias];
-  }
-  return name.split('_');
+  const property = name.slice(end + 2);
+  return start ? [name.slice(0, start - 1), selector, property] : [selector, property];
 }
 
 // Check the shape of a property without parsing or consulting the user's config.

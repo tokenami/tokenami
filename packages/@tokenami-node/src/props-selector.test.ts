@@ -720,6 +720,16 @@ it.each([
   expect(sheet).toContain(selector);
 });
 
+it.each([
+  '{&:hover}',
+  '{&:hover}color',
+  'md{&:hover}_color',
+  '_{&:hover}_color',
+  'md_hover_{&:hover}_color',
+])('keeps the original segments for incomplete or malformed %s', (name) => {
+  expect(splitPropertyName(name)).toEqual(name.split('_'));
+});
+
 it('preserves underscores inside arbitrary selectors', () => {
   const selector = '{&_span[data-label="a_b"]}';
   expect(splitPropertyName(selector + '_color')).toEqual([selector, 'color']);
