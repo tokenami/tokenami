@@ -3,6 +3,7 @@ import { stringify } from '@stitches/stringify';
 import { type ComposeBlocks, type UsedTokens } from './core';
 import * as utils from './utils';
 import { propsSelector, targetsAnotherElement } from './props-selector';
+import { compareSpecificity, getSpecificity, type Specificity } from './specificity';
 import * as Supports from './supports';
 
 const CUSTOM_PROP_PREFIX = '--_';
@@ -20,6 +21,15 @@ type PropertyConfig = ReturnType<typeof Tokenami.getTokenPropertyParts> & {
   tokenProperty: Tokenami.TokenProperty;
   layer: string;
   isCustom: boolean;
+};
+
+type Layer = {
+  prop: PropertyConfig;
+  priority: number;
+  condition: string;
+  namedIndex: number;
+  specificity: Specificity;
+  queries: Map<string, string[]>;
 };
 
 type CreateSheetParams = {
@@ -64,13 +74,12 @@ function createSheet(params: CreateSheetParams): string {
   for (const [name, group] of propertyConfigsByCSSProperty) {
     // The existing cascade uses the first occurrence of each distinct
     // responsive variant to break ties between rules of equal rank.
-    let priority = 0;
-    let order: number | undefined;
+    const priorities = new Map<string | undefined, number>();
     for (const prop of group) {
       if (properties.has(prop.tokenProperty)) continue;
-      if (order !== prop.order) priority = 0;
-      order = prop.order;
-      properties.set(prop.tokenProperty, { name, prop, priority: priority++ });
+      const priority = prop.responsive ? priorities.get(prop.selector) ?? 0 : 0;
+      if (prop.responsive) priorities.set(prop.selector, priority + 1);
+      properties.set(prop.tokenProperty, { name, prop, priority });
     }
   }
 
@@ -132,15 +141,11 @@ function createSheet(params: CreateSheetParams): string {
     if (resets.length) sheet.resets.push(`.${id} { ${resets.join(' ')} }`);
   }
 
-  const entries = [...properties.values()].sort(
-    (a, b) =>
-      a.prop.order - b.prop.order ||
-      a.prop.layer.localeCompare(b.prop.layer, 'en', { numeric: true }) ||
-      a.priority - b.priority
-  );
   // A missing variable rolls back just this condition and shorthand depth.
-  const layers = new Map<string, Map<string, string[]>>();
-  for (const { name, prop, priority } of entries) {
+  const layers = new Map<string, Layer>();
+  const named = Object.keys(config.selectors ?? {});
+  const specificities = new Map<string, Specificity>([['', [0, 0, 0]]]);
+  for (const { name, prop, priority } of properties.values()) {
     const key = prop.tokenProperty;
     const active = activations.get(key);
     if (!active) continue;
@@ -155,17 +160,29 @@ function createSheet(params: CreateSheetParams): string {
     ) {
       reset = Tokenami.resetClass(key);
     }
-    const scope = [prop.order, prop.layer, priority].join('/');
-    const layer = layers.get(scope) ?? new Map<string, string[]>();
-    layers.set(scope, layer);
     const property = prop.isCustom ? CUSTOM_PROP_PREFIX + name : name;
     const media = getResponsiveSelectorFromConfig(prop.responsive, config);
     const selectors = getSelectorFromConfig(prop.selector, config);
+    const arbitrary = prop.selector && Tokenami.hasArbitrarySelector(prop.selector);
     for (const group of expandSelectorConfigs(selectors)) {
+      // Each branch of an arbitrary selector list competes on its own specificity.
+      const condition = arbitrary ? group[0]! : '';
+      const scope = JSON.stringify([prop.order, prop.layer, priority, prop.selector, condition]);
+      let layer = layers.get(scope);
+      if (!layer) {
+        let specificity = specificities.get(condition);
+        if (!specificity) {
+          specificity = getSpecificity(condition);
+          specificities.set(condition, specificity);
+        }
+        const namedIndex = prop.selector ? named.indexOf(prop.selector) : -1;
+        layer = { prop, priority, condition, namedIndex, specificity, queries: new Map() };
+        layers.set(scope, layer);
+      }
       // Share the outer query within this layer without moving any rule
       // across a cascade boundary.
       const query = media || (group[0]?.startsWith('@') && group.shift()) || '';
-      const declarations = layer.get(query) ?? [];
+      const declarations = layer.queries.get(query) ?? [];
       group.reverse();
       const emit = (targets: string[], value: string) => {
         let rule = `${property}: ${value};`;
@@ -182,11 +199,11 @@ function createSheet(params: CreateSheetParams): string {
       };
       emit(active, `var(${key}, revert-layer)`);
       if (reset) emit(['.' + reset], 'revert-layer');
-      layer.set(query, declarations);
+      layer.queries.set(query, declarations);
     }
   }
-  for (const layer of layers.values()) {
-    const blocks = Array.from(layer, ([query, declarations]) => {
+  for (const layer of [...layers.values()].sort(compareLayers)) {
+    const blocks = Array.from(layer.queries, ([query, declarations]) => {
       const body = declarations.join(' ');
       return query ? `${query} { ${body} }` : body;
     });
@@ -473,8 +490,7 @@ function getPropertyConfigs(
       published.has(property) && !names.includes(parts.alias) ? [...names, parts.alias] : names;
     const responsiveOrder = parts.responsive ? 1 : 0;
     const selectorOrder = parts.selector ? 2 : 0;
-    const selectorRank = getSelectorRank(parts.selector, config);
-    const order = responsiveOrder + selectorOrder + selectorRank;
+    const order = responsiveOrder + selectorOrder;
 
     for (const cssProperty of properties) {
       const layerIndex = getPropertyLayerIndex(cssProperty, config);
@@ -495,31 +511,28 @@ function getPropertyConfigs(
     }
   }
 
-  for (const configs of propertyConfigs.values()) configs.sort((a, b) => a.order - b.order);
   return propertyConfigs;
 }
 
 /* -------------------------------------------------------------------------------------------------
- * getSelectorRank
+ * compareLayers
  * -----------------------------------------------------------------------------------------------*/
 
-function getSelectorRank(selector: string | undefined, config: Tokenami.Config): number {
-  const arbitrarySelector = Tokenami.getArbitrarySelector(selector);
-  if (arbitrarySelector) return getArbitrarySelectorRank(arbitrarySelector);
-  if (!selector) return 0;
-
-  const selectorIndex = Object.keys(config.selectors || {}).indexOf(selector);
-  return selectorIndex === -1 ? 0 : (selectorIndex + 1) / 1000;
+function compareLayers(a: Layer, b: Layer) {
+  return (
+    a.prop.order - b.prop.order ||
+    // Arbitrary selectors have index -1. Named selectors keep their config order.
+    a.namedIndex - b.namedIndex ||
+    compareSpecificity(a.specificity, b.specificity) ||
+    compareText(a.condition, b.condition) ||
+    compareText(a.prop.selector ?? '', b.prop.selector ?? '') ||
+    a.prop.layer.localeCompare(b.prop.layer, 'en', { numeric: true }) ||
+    a.priority - b.priority
+  );
 }
 
-/* -------------------------------------------------------------------------------------------------
- * getArbitrarySelectorRank
- * -----------------------------------------------------------------------------------------------*/
-
-function getArbitrarySelectorRank(selector: string): number {
-  const hash = Tokenami.hash(selector);
-  const value = parseInt(hash, 36);
-  return value / 36 ** hash.length / 1000;
+function compareText(a: string, b: string) {
+  return a < b ? -1 : a > b ? 1 : 0;
 }
 
 /* -------------------------------------------------------------------------------------------------
