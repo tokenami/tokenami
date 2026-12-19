@@ -4,78 +4,153 @@ import { css } from '@/css'
 import { Panel } from './panel'
 
 export function Compilation() {
-  return (
-    <Demo.Root
-      id="compilation"
-      aria-labelledby="intent-driven-compilation"
-      style={{ '--border-top': 'var(--border_panel)' }}
-    >
-      <Demo.Title id="intent-driven-compilation">Tell Tokenami what you're styling</Demo.Title>
-      <Demo.Description style={{ '--margin': '0.9375rem 0 2.25rem', '--max-width': '46em' }}>
-        Intent-driven CSS compilation means your choice of API tells Tokenami how to generate CSS,
-        reducing repetition in both your markup and your stylesheet.
-      </Demo.Description>
-      <Panel>
-        <div
-          aria-hidden="true"
-          {...css({
-            '--display': 'grid',
-            '--grid-template-columns': '1fr 1fr',
-            '--font-size': 'var(--font-size_base)',
-            '--font-weight': 'var(--weight_medium)',
-            '--tablet_display': 'none',
-          })}
-        >
-          <ColumnHeading>You write</ColumnHeading>
-          <ColumnHeading>Tokenami generates</ColumnHeading>
-        </div>
-        <dl {...css({ '--display': 'grid', '--grid-auto-rows': '1fr', '--margin': '0' })}>
-          <Example
-            code={`const button = css.compose({
-  '--display': 'inline-flex',
-  '--align-items': 'center',
-  '--padding': 4,
-  '--hover_background': 'var(--color_coral)',
-})`}
-            title={
-              <>
-                Component classes that keep your <Emphasis>markup</Emphasis> lean
-              </>
-            }
-          >
-            Define your component styles once with <Code.Inline>css.compose()</Code.Inline>. Every
-            instance of that component shares the same CSS class.
-          </Example>
-          <Example
-            code={`const tight = css({ '--gap': 2 })
+  const [columnsCn, columnsSx] = columns()
+  const [headingCn, headingSx] = heading()
+  const [rowsCn, rowsSx] = rows()
+  const [rowCn, rowSx] = row()
+  const [sourceCn, sourceSx] = source()
+  const [resultCn, resultSx] = result()
+  const [labelCn, labelSx] = label()
+  const [emphasisCn, emphasisSx] = emphasis()
+  const [descriptionCn, descriptionSx] = description()
+  const [noWrapCn, noWrapSx] = noWrap()
 
-const container = css({
-  '--display': 'grid',
-  '--gap': 4,
-})`}
-            title={
-              <>
-                Utility rules that keep your <Emphasis>stylesheet</Emphasis> lean
-              </>
-            }
-          >
-            One rule per property, regardless of how many values you use. Both gap values share the
-            same{' '}
-            <Code.Inline style={{ '--display': 'inline-block', '--white-space': 'nowrap' }}>
-              gap: var(--gap)
-            </Code.Inline>{' '}
-            rule.
-          </Example>
+  return (
+    <Demo.Root id="compilation" aria-labelledby="intent-driven-compilation">
+      <header>
+        <Demo.Title id="intent-driven-compilation">Tell Tokenami what you're styling</Demo.Title>
+        <Demo.Description
+          style={{
+            '--margin': '0.9375rem 0 2.25rem',
+            '--max-width': '46em',
+          }}
+        >
+          Intent-driven CSS compilation means your choice of API tells Tokenami how to generate CSS,
+          reducing repetition in both your markup and your stylesheet.
+        </Demo.Description>
+      </header>
+      <Panel>
+        <div aria-hidden="true" className={columnsCn} style={columnsSx}>
+          <span className={headingCn} style={headingSx}>
+            You write
+          </span>
+          <span className={headingCn} style={headingSx}>
+            Tokenami generates
+          </span>
+        </div>
+        <dl className={rowsCn} style={rowsSx}>
+          <div className={rowCn} style={rowSx}>
+            <dt className={sourceCn} style={sourceSx}>
+              <Code.Root>
+                <Code.Token kind="keyword">const</Code.Token>{' '}
+                <Code.Token kind="variable">button</Code.Token>
+                {' = '}
+                <Code.Token kind="call">css.compose</Code.Token>
+                {'({\n  '}
+                <Code.Token kind="key">'--display'</Code.Token>
+                {': '}
+                <Code.Token kind="string" {...value}>
+                  'inline-flex'
+                </Code.Token>
+                {',\n  '}
+                <Code.Token kind="key">'--align-items'</Code.Token>
+                {': '}
+                <Code.Token kind="string" {...value}>
+                  'center'
+                </Code.Token>
+                {',\n  '}
+                <Code.Token kind="key">'--padding'</Code.Token>
+                {': '}
+                <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
+                  4
+                </Code.Token>
+                {',\n  '}
+                <Code.Token kind="key">'--hover_background'</Code.Token>
+                {': '}
+                <Code.Token kind="string" {...value}>
+                  'var(--color_coral)'
+                </Code.Token>
+                {',\n})'}
+              </Code.Root>
+            </dt>
+            <dd className={resultCn} style={resultSx}>
+              <h3 className={labelCn} style={labelSx}>
+                Component classes that keep your{' '}
+                <em className={emphasisCn} style={emphasisSx}>
+                  markup
+                </em>{' '}
+                lean
+              </h3>
+              <p className={descriptionCn} style={descriptionSx}>
+                Use <Code.Inline>css.compose()</Code.Inline> for component styles. Every instance of
+                that component shares the same CSS class.
+              </p>
+            </dd>
+          </div>
+          <div className={rowCn} style={rowSx}>
+            <dt className={sourceCn} style={sourceSx}>
+              <Code.Root>
+                <Code.Token kind="keyword">const</Code.Token>{' '}
+                <Code.Token kind="variable">tight</Code.Token>
+                {' = '}
+                <Code.Token kind="call">css</Code.Token>
+                {'({ '}
+                <Code.Token kind="key">'--gap'</Code.Token>
+                {': '}
+                <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
+                  2
+                </Code.Token>
+                {' })\n\n'}
+                <Code.Token kind="keyword">const</Code.Token>{' '}
+                <Code.Token kind="variable">container</Code.Token>
+                {' = '}
+                <Code.Token kind="call">css</Code.Token>
+                {'({\n  '}
+                <Code.Token kind="key">'--display'</Code.Token>
+                {': '}
+                <Code.Token kind="string" {...value}>
+                  'grid'
+                </Code.Token>
+                {',\n  '}
+                <Code.Token kind="key">'--gap'</Code.Token>
+                {': '}
+                <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
+                  4
+                </Code.Token>
+                {',\n})'}
+              </Code.Root>
+            </dt>
+            <dd className={resultCn} style={resultSx}>
+              <h3 className={labelCn} style={labelSx}>
+                Utility rules that keep your{' '}
+                <em className={emphasisCn} style={emphasisSx}>
+                  stylesheet
+                </em>{' '}
+                lean
+              </h3>
+              <p className={descriptionCn} style={descriptionSx}>
+                Use <Code.Inline>css()</Code.Inline> for layout, one-off styles or shared utilities.
+                Both gap values share one{' '}
+                <Code.Inline className={noWrapCn} style={noWrapSx}>
+                  gap: var(--gap)
+                </Code.Inline>{' '}
+                rule.
+              </p>
+            </dd>
+          </div>
         </dl>
       </Panel>
     </Demo.Root>
   )
 }
 
-function ColumnHeading({ children }: { children: React.ReactNode }) {
-  const [className] = heading()
-  return <span className={className}>{children}</span>
-}
+const columns = css.compose({
+  '--display': 'grid',
+  '--grid-template-columns': '1fr 1fr',
+  '--font-size': 'var(--font-size_base)',
+  '--font-weight': 'var(--weight_medium)',
+  '--tablet_display': 'none',
+})
 
 const heading = css.compose({
   '--padding-block': 4.5,
@@ -83,65 +158,42 @@ const heading = css.compose({
   '--tablet_padding-inline': 4,
 })
 
-function Example({
-  code,
-  title,
-  children,
-}: {
-  code: string
-  title: React.ReactNode
-  children: React.ReactNode
-}) {
-  const [labelClassName] = label()
-  return (
-    <div
-      {...css({
-        '--display': 'grid',
-        '--grid-template-columns': 'repeat(2, minmax(0, 1fr))',
-        '--border-top': 'var(--border_panel)',
-        '--tablet_grid-template-columns': 'minmax(0, 1fr)',
-      })}
-    >
-      <dt
-        {...css({
-          '--display': 'flex',
-          '--align-items': 'center',
-          '--padding-block': 6,
-          '--padding-inline': 7,
-          '--background': 'var(--color_code)',
-          '--tablet_padding-inline': 4,
-          '--smallPhone_padding-inline': 3,
-          '--tablet_padding-block': 4,
-        })}
-      >
-        <Code.Root>
-          <Code.Source>{code}</Code.Source>
-        </Code.Root>
-      </dt>
-      <dd
-        {...css({
-          '--display': 'flex',
-          '--flex-direction': 'column',
-          '--justify-content': 'center',
-          '--gap': 1,
-          '--margin': '0',
-          '--padding-block': 6,
-          '--padding-inline': 7,
-          '--color': 'var(--color_dim)',
-          '--font-size': 'var(--font-size_caption)',
-          '--letter-spacing': 'var(--tracking_copy)',
-          '--tablet_padding-inline': 4,
-          '--smallPhone_padding-inline': 3,
-          '--tablet_font-size': 'var(--font-size_base)',
-          '--tablet_padding-block': 4,
-        })}
-      >
-        <h3 className={labelClassName}>{title}</h3>
-        <p {...css({ '--margin': '0' })}>{children}</p>
-      </dd>
-    </div>
-  )
-}
+const rows = css.compose({ '--display': 'grid', '--grid-auto-rows': '1fr', '--margin': '0' })
+
+const row = css.compose({
+  '--display': 'grid',
+  '--grid-template-columns': 'repeat(2, minmax(0, 1fr))',
+  '--border-top': 'var(--border_panel)',
+  '--tablet_grid-template-columns': 'minmax(0, 1fr)',
+})
+
+const source = css.compose({
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--padding-block': 6,
+  '--padding-inline': 7,
+  '--background': 'var(--color_code)',
+  '--tablet_padding-inline': 4,
+  '--small-phone_padding-inline': 3,
+  '--tablet_padding-block': 4,
+})
+
+const result = css.compose({
+  '--display': 'flex',
+  '--flex-direction': 'column',
+  '--justify-content': 'center',
+  '--gap': 1,
+  '--margin': '0',
+  '--padding-block': 6,
+  '--padding-inline': 7,
+  '--color': 'var(--color_dim)',
+  '--font-size': 'var(--font-size_caption)',
+  '--letter-spacing': 'var(--tracking_copy)',
+  '--tablet_padding-inline': 4,
+  '--small-phone_padding-inline': 3,
+  '--tablet_font-size': 'var(--font-size_base)',
+  '--tablet_padding-block': 4,
+})
 
 const label = css.compose({
   '--letter-spacing': 'var(--tracking_copy)',
@@ -153,9 +205,12 @@ const label = css.compose({
   '--color': 'var(--color_paper)',
 })
 
-function Emphasis({ children }: { children: React.ReactNode }) {
-  const [className] = emphasis()
-  return <em className={className}>{children}</em>
-}
-
 const emphasis = css.compose({ '--color': 'var(--color_peach)', '--font-style': 'normal' })
+
+const description = css.compose({ '--margin': '0' })
+
+const noWrap = css.compose({ '--display': 'inline-block', '--white-space': 'nowrap' })
+
+const value = css({
+  '--display': 'inline-block',
+})

@@ -2,6 +2,7 @@
 import * as Code from './code'
 import * as Demo from './demo'
 import { ConfigCode } from './config-code'
+import type { TokenValue, TokenamiStyle } from '@/css'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import * as TokenSelect from './token-select'
@@ -15,9 +16,9 @@ import {
   type PointerEvent,
   type KeyboardEvent,
 } from 'react'
-import { css, type TokenamiStyle, type TokenValue } from '@/css'
+import { css } from '@/css'
 import { Panel } from './panel'
-import { gradientColors, paperGlow } from '../gradient-colors'
+import { gradientColors, radialGradient } from '../gradient-colors'
 
 const sizes = {
   xl: 'var(--fluid-text-size_xl)',
@@ -28,80 +29,32 @@ const sizes = {
   '6xl': 'var(--fluid-text-size_6xl)',
 } as const satisfies Record<string, TokenValue<'fluid-text-size'>>
 type Size = keyof typeof sizes
-const gradientNames = [
-  'flame',
-  'peach',
-  'orange',
-  'ink',
-  'iris',
-  'lagoon',
-  'mint',
-  'coral',
-  'honey',
-  'rose',
-] as const
 const colors = {
-  flame: 'var(--gradient-color_flame)',
-  peach: 'var(--gradient-color_peach)',
-  orange: 'var(--gradient-color_orange)',
-  ink: 'var(--gradient-color_ink)',
-  iris: 'var(--gradient-color_iris)',
-  lagoon: 'var(--gradient-color_lagoon)',
-  mint: 'var(--gradient-color_mint)',
-  coral: 'var(--gradient-color_coral)',
-  honey: 'var(--gradient-color_honey)',
-  rose: 'var(--gradient-color_rose)',
-} as const satisfies Record<keyof typeof gradientColors, TokenValue<'gradient-color'>>
+  rose: 'var(--color_rose)',
+  coral: 'var(--color_coral)',
+  amber: 'var(--color_amber)',
+  mint: 'var(--color_mint)',
+  iris: 'var(--color_iris)',
+} as const satisfies Record<keyof typeof gradientColors, TokenValue<'color'>>
 type Color = keyof typeof colors
 const stops = ['from', 'via', 'to'] as const
 type Stop = (typeof stops)[number]
-const defaults: Record<Stop, Color> = { from: 'flame', via: 'peach', to: 'orange' }
-
-function PaperGlow({ palette = defaults }: { palette?: Record<Stop, Color> }) {
-  const [className, style] = glow({
-    style: {
-      '--gradient-from': colors[palette.from],
-      '--gradient-via': colors[palette.via],
-      '--gradient-to': colors[palette.to],
-    },
-  })
-  return (
-    <div aria-hidden="true" className={className} style={style}>
-      <img
-        alt=""
-        src="/paper-grain.svg"
-        {...css({
-          '--display': 'block',
-          '--width': '100%',
-          '--height': '100%',
-          '--opacity': 0.059,
-          '--mix-blend-mode': 'overlay',
-        })}
-      />
-    </div>
-  )
-}
-
-const glow = css.compose({
-  '--position': 'absolute',
-  '--inset': '0',
-  '--background-image': 'var(--gradient_demoGlow)',
-})
+const defaults: Record<Stop, Color> = { from: 'iris', via: 'amber', to: 'coral' }
 
 function Editor({
   file,
   name,
   children,
   config,
-  style,
-  className,
+  ...props
 }: TokenamiStyle<{
   className?: string
-  file: 'type' | 'boat'
+  file: 'type' | 'progress'
   name: string
   children: ReactNode
   config: ReactNode
 }>) {
+  const [className, style] = editor(props)
   const [index, setIndex] = useState(0)
   const tabs = [name, 'tokenami.config.ts']
   const tabId = (i: number) => file + (i ? '-config-file' : '-file')
@@ -118,25 +71,27 @@ function Editor({
     setIndex(next[e.key])
     document.getElementById(tabId(next[e.key]))?.focus()
   }
+  const [tabListCn, tabListSx] = tabList()
+  const [tabCn, tabSx] = tab()
 
-  const [editorClassName, editorStyle] = editor({ className, style })
-  const [tabListClassName] = tabList()
-  const [tabClassName] = tab()
-  const [tabPanelClassName] = tabPanel()
+  const [tabPanelCn, tabPanelSx] = tabPanel()
+
   return (
-    <div className={editorClassName} style={editorStyle}>
+    <div className={className} style={style}>
       <div
-        className={tabListClassName}
+        className={tabListCn}
+        style={tabListSx}
         role="tablist"
         aria-label={name + ' files'}
         onKeyDown={navigate}
       >
         {tabs.map((title, i) => {
-          const [tabIconClassName, tabIconStyle] = tabIcon({ selected: index === i })
+          const [iconCn, iconSx] = tabIcon({ selected: index === i })
           return (
             <button
+              className={tabCn}
+              style={tabSx}
               key={title}
-              className={tabClassName}
               role="tab"
               id={tabId(i)}
               aria-selected={index === i}
@@ -145,7 +100,7 @@ function Editor({
               tabIndex={index === i ? 0 : -1}
               onClick={() => setIndex(i)}
             >
-              <span className={tabIconClassName} style={tabIconStyle} aria-hidden="true">
+              <span className={iconCn} style={iconSx} aria-hidden="true">
                 {i ? '{ }' : '</>'}
               </span>
               {title}
@@ -155,8 +110,9 @@ function Editor({
       </div>
       {[children, config].map((content, i) => (
         <div
-          key={tabs[i]}
-          className={tabPanelClassName}
+          className={tabPanelCn}
+          style={tabPanelSx}
+          key={i}
           role="tabpanel"
           id={panelId(i)}
           aria-labelledby={tabId(i)}
@@ -180,7 +136,7 @@ const tab = css.compose({
   '--background': 'var(--color_clear)',
   '--border': 'var(--border_none)',
   '--font-weight': 'var(--weight_medium)',
-  '--font-size': 'var(--font-size_demoEditorTab)',
+  '--font-size': 'var(--font-size_demo-editor-tab)',
   '--position': 'static',
   '--display': 'inline-flex',
   '--align-items': 'center',
@@ -188,7 +144,7 @@ const tab = css.compose({
   '--color': 'var(--color_subtle)',
   '--text-decoration': 'none',
   '--gap': 2.5,
-  '--padding': 'var(--space_demoEditorTabInset)',
+  '--padding': 'var(--space_demo-editor-tab-inset)',
   '--border-radius': 'var(--radius_square)',
   '--border-right': 'var(--border_panel)',
   '--white-space': 'nowrap',
@@ -199,25 +155,25 @@ const tab = css.compose({
   '--selected_box-shadow': 'inset 0 0.125rem var(--color_coral),0 0.0625rem var(--color_code)',
   '--focus_outline': 'var(--border_focus)',
   '--focus_outline-offset': '-0.1875rem',
-  '--desktop_padding': 'var(--space_demoEditorTabInsetDesktop)',
+  '--desktop_padding': 'var(--space_demo-editor-tab-inset-desktop)',
   '--desktop_height': '3.125rem',
-  '--desktop_gap': 'var(--space_demoTabGap)',
-  '--desktop_font-size': 'var(--font-size_demoTab)',
-  '--smallPhone_padding-block': 3.25,
-  '--smallPhone_padding-inline': 2.75,
-  '--smallPhone_gap': 1.5,
-  '--smallPhone_font-size': 'var(--font-size_xs)',
+  '--desktop_gap': 'var(--space_demo-tab-gap)',
+  '--desktop_font-size': 'var(--font-size_demo-tab)',
+  '--small-phone_padding-block': 3.25,
+  '--small-phone_padding-inline': 2.75,
+  '--small-phone_gap': 1.5,
+  '--small-phone_font-size': 'var(--font-size_xs)',
 })
 
 const tabIcon = css.compose({
   variants: { selected: { true: { '--color': 'var(--color_peach)' } } },
-  '--desktop_font-size': 'var(--font-size_demoTab)',
-  '--smallPhone_font-size': 'var(--font-size_xs)',
+  '--desktop_font-size': 'var(--font-size_demo-tab)',
+  '--small-phone_font-size': 'var(--font-size_xs)',
   '--font-weight': 'var(--weight_semibold)',
   '--font-size': 'var(--font-size_sm)',
   '--font-family': 'var(--font_mono)',
   '--color': 'var(--color_muted)',
-  '--smallCard_display': 'none',
+  '--small-card_display': 'none',
 })
 
 const tabPanel = css.compose({
@@ -231,7 +187,7 @@ const tabPanel = css.compose({
   '--focus_outline': 'var(--border_focus)',
   '--focus_outline-offset': '-0.1875rem',
   '--desktop_height': '21.125rem',
-  '--tinyCard_height': 'calc(9lh + 6.75rem)',
+  '--tiny-card_height': 'calc(9lh + 6.75rem)',
 })
 
 const editor = css.compose({
@@ -260,7 +216,7 @@ function Pick<T extends string>({
   options: Record<T, string>
   change: (v: T) => void
   disabled?: (i: number) => boolean
-  chip?: TokenValue<'gradient-color'>
+  chip?: TokenValue<'color'>
 }>) {
   return (
     <TokenSelect.Root value={value} onValueChange={(v) => v && change(v)}>
@@ -279,7 +235,7 @@ function Pick<T extends string>({
   )
 }
 
-function ColorChip({ color }: { color: TokenValue<'gradient-color'> }) {
+function ColorChip({ color }: { color: TokenValue<'color'> }) {
   const [className, style] = colorChip({ style: { '--background-color': color } })
   return <span aria-hidden="true" className={className} style={style} />
 }
@@ -289,41 +245,111 @@ const colorChip = css.compose({
   '--width': '.84em',
   '--height': '.84em',
   '--border-radius': 'var(--radius_round)',
-  '--border': 'var(--border_demoChip)',
+  '--border': 'var(--border_demo-chip)',
 })
 
-function FoldingTitle(props: TokenamiStyle<ComponentProps<'h2'>>) {
-  const [className, style] = foldingTitle(props)
-  return <h2 {...props} className={className} style={style} />
+function CourseCard({
+  label,
+  children,
+  detail,
+  visual,
+}: {
+  label: string
+  children: ReactNode
+  detail: string
+  visual: ReactNode
+}) {
+  const [cardCn, cardSx] = courseCard()
+  const [copyCn, copySx] = courseCopy()
+  const [labelCn, labelSx] = courseLabel()
+  const [detailCn, detailSx] = courseDetail()
+  return (
+    <div className={cardCn} style={cardSx}>
+      <div className={copyCn} style={copySx}>
+        <span className={labelCn} style={labelSx}>
+          {label}
+        </span>
+        {children}
+        <span className={detailCn} style={detailSx}>
+          {detail}
+        </span>
+      </div>
+      {visual}
+    </div>
+  )
 }
 
-const foldingTitle = css.compose({
-  '--position': 'absolute',
-  '--top': '83%',
-  '--left': '0',
-  '--width': '100%',
-  '--transform': 'translateY(-50%)',
-  '--tinyCard_transform': 'translateY(-50%) scale(.81)',
+const courseCard = css.compose({
+  '--display': 'flex',
+  '--align-items': 'center',
+  '--justify-content': 'space-between',
+  '--width': 'min(82%,34rem)',
+  '--small-card_width': '90%',
+  '--min-height': 'clamp(8.875rem,32cqw,12rem)',
+  '--padding-left': 'var(--space_demo-course-inset)',
+  '--gap': 3,
+  '--position': 'relative',
+  '--overflow': 'hidden',
+  '--color': 'var(--color_paper)',
+  '--background-color': 'var(--color_tile)',
+  '--border': 'var(--border_panel)',
+  '--border-radius': 'var(--radius_xl)',
+  '--box-shadow': '0 0.5rem 1.5rem #060c1626',
+})
+
+const courseCopy = css.compose({
+  '--padding-block': 4,
+  '--display': 'grid',
+  '--gap': 2.5,
+  '--min-width': '0',
+  '--position': 'relative',
+  '--z-index': 1,
+})
+
+const courseLabel = css.compose({
+  '--color': 'var(--color_peach)',
+  '--font-size': 'var(--font-size_sm)',
+  '--small-card_font-size': 'var(--font-size_xs)',
+  '--font-weight': 'var(--weight_medium)',
+  '--line-height': 'var(--leading_tight)',
+})
+
+const courseDetail = css.compose({
+  '--font-size': 'var(--font-size_base)',
+  '--small-card_font-size': 'var(--font-size_sm)',
+  '--tiny-card_font-size': 'var(--font-size_xs)',
+  '--letter-spacing': 'var(--tracking_copy)',
+  '--line-height': 'var(--leading_tight)',
+  '--color': 'var(--color_dim)',
+})
+
+const lessonTitle = css.compose({
   '--font-size': 'var(--fluid-text-size-clamp_sm-lg)',
-  '--fluid-text-size-min': 'var(--fluid-text-size_2xl)',
-  '--fluid-text-size-max': 'var(--fluid-text-size_6xl)',
-  '--preview-width': 208, // 832px preview at the divider’s midpoint.
-  '--tablet_preview-width': 'var(--size_demoStackedPreview)',
+  '--tablet_preview-width': 'var(--size_demo-stacked-preview)',
   '--margin': '0',
   '--font-weight': 'var(--weight_semibold)',
   '--line-height': 'var(--leading_none)',
-  '--letter-spacing': 'var(--tracking_compact)',
-  '--text-align': 'center',
-  '--white-space': 'nowrap',
-  '--color': 'var(--color_paper)',
+  '--letter-spacing': 'var(--tracking_title)',
+})
+
+const lessonCrane = css.compose({
+  '--transform': 'scaleX(-1)',
+  '--flex': '1 0 24%',
+  '--width': '0',
+  '--max-width': 'min(28cqw,9.5rem)',
+  '--margin-right': 'var(--space_demo-course-inset)',
+  '--filter': 'drop-shadow(0 0.375rem 0.25rem #110d2538)',
 })
 
 function ResetButton(props: TokenamiStyle<ComponentProps<'button'>>) {
   const [className, style] = resetButton(props)
+  const [resetIconCn, resetIconSx] = resetIcon()
+
   return (
-    <button {...props} className={className} style={style} type="button">
+    <button {...props} type="button" className={className} style={style}>
       <svg
-        {...css({ '--width': '1rem', '--height': '1rem' })}
+        className={resetIconCn}
+        style={resetIconSx}
         viewBox="0 0 20 20"
         fill="none"
         stroke="currentColor"
@@ -339,9 +365,11 @@ function ResetButton(props: TokenamiStyle<ComponentProps<'button'>>) {
   )
 }
 
+const resetIcon = css.compose({ '--width': '1rem', '--height': '1rem' })
+
 const resetButton = css.compose({
-  '--background': 'var(--color_demoReset)',
-  '--border': 'var(--border_demoOverlay)',
+  '--background': 'var(--color_demo-reset)',
+  '--border': 'var(--border_demo-overlay)',
   '--font-weight': 'var(--weight_medium)',
   '--font-size': 'var(--font-size_sm)',
   '--position': 'absolute',
@@ -361,15 +389,15 @@ const resetButton = css.compose({
   '--box-shadow': '0 0.125rem 0.5rem #11072426',
   '--backdrop-filter': 'blur(0.625rem)',
   '--disabled_cursor': 'default',
-  '--disabled_background': 'var(--color_demoResetMuted)',
+  '--disabled_background': 'var(--color_demo-reset-muted)',
   '--hover_background': 'var(--color_panel)',
-  '--hover_border-color': 'var(--color_overlayHover)',
-  '--smallPhone_top': '0.5625rem',
-  '--smallPhone_right': '0.5625rem',
-  '--smallPhone_font-size': 'var(--font-size_xs)',
-  '--smallPhone_gap': 1.25,
-  '--smallPhone_padding-block': 1.5,
-  '--smallPhone_padding-inline': 2.25,
+  '--hover_border-color': 'var(--color_overlay-hover)',
+  '--small-phone_top': '0.5625rem',
+  '--small-phone_right': '0.5625rem',
+  '--small-phone_font-size': 'var(--font-size_xs)',
+  '--small-phone_gap': 1.25,
+  '--small-phone_padding-block': 1.5,
+  '--small-phone_padding-inline': 2.25,
 })
 
 const defaultMin = '2xl'
@@ -390,6 +418,21 @@ function Fluid() {
     observer.observe(el)
     return () => observer.disconnect()
   }, [min, max, width])
+  const [demoHeaderCn, demoHeaderSx] = demoHeader()
+  const [demoTitleCn, demoTitleSx] = demoTitle()
+  const [descriptionCn, descriptionSx] = description()
+  const [dragHintCn, dragHintSx] = dragHint()
+  const [previewCn, previewSx] = preview()
+  const [lessonTitleCn, lessonTitleSx] = lessonTitle({
+    style: {
+      '--fluid-text-size-min': sizes[min],
+      '--fluid-text-size-max': sizes[max],
+      '--preview-width': width / 4,
+    },
+  })
+  const [lessonCraneCn, lessonCraneSx] = lessonCrane()
+  const [measurementCn, measurementSx] = measurement()
+  const [editorSourceCn, editorSourceSx] = editorSource()
 
   return (
     <Panel
@@ -408,57 +451,29 @@ function Fluid() {
       id="fluid"
       aria-labelledby="fluid-type"
     >
-      <DemoHeader>
-        <DemoTitle id="fluid-type">Fluid type</DemoTitle>
-        <Description>
-          <span {...css({ '--display': 'none', '--desktop_display': 'inline' })}>
+      <header className={demoHeaderCn} style={demoHeaderSx}>
+        <h3 className={demoTitleCn} style={demoTitleSx} id="fluid-type">
+          Fluid type
+        </h3>
+        <p className={descriptionCn} style={descriptionSx}>
+          <span className={dragHintCn} style={dragHintSx}>
             Drag the divider to resize the preview.{' '}
           </span>
           Set the type range in the code.
-        </Description>
-      </DemoHeader>
-      <div
-        {...css({
-          '--background': 'var(--gradient_demoNight)',
-          '--isolation': 'isolate',
-          '--width': '100%',
-          '--aspect-ratio': '500/324',
-          '--position': 'relative',
-          '--overflow': 'hidden',
-          '--box-shadow': '0 0.0625rem var(--color_line),0 -0.0625rem var(--color_line)',
-          '--container-type': 'inline-size',
-          '--desktop_height': '100%',
-          '--desktop_aspect-ratio': 'auto',
-          '--desktop_min-height': '0',
-        })}
-      >
-        <PaperGlow />
-        <img
-          {...css({
-            '--position': 'absolute',
-            '--inset': '0',
-            '--width': '100%',
-            '--height': 'auto',
-            '--desktop_height': '100%',
-            '--desktop_width': 'auto',
-            '--desktop_max-width': 'none',
-            '--desktop_left': '50%',
-            '--desktop_transform': 'translateX(-50%)',
-            '--desktop_overflow': 'visible',
-          })}
-          alt=""
-          src="/paper-crane.svg"
-        />
-        <FoldingTitle
-          ref={heading}
-          style={{
-            '--fluid-text-size-min': sizes[min],
-            '--fluid-text-size-max': sizes[max],
-            '--preview-width': width / 4,
-          }}
+        </p>
+      </header>
+      <div className={previewCn} style={previewSx}>
+        <CourseCard
+          label="Lesson 6"
+          detail="Beginner · 12 min"
+          visual={
+            <img src="/orange-crane.svg" className={lessonCraneCn} style={lessonCraneSx} alt="" />
+          }
         >
-          Crane folding
-        </FoldingTitle>
+          <h2 ref={heading} className={lessonTitleCn} style={lessonTitleSx}>
+            Paper crane
+          </h2>
+        </CourseCard>
         <ResetButton
           aria-label="Reset fluid type"
           disabled={min === defaultMin && max === defaultMax && split === 0.5}
@@ -468,34 +483,12 @@ function Fluid() {
             setSplit(0.5)
           }}
         />
-        <div
-          {...css({
-            '--display': 'none',
-            '--desktop_display': 'block',
-            '--desktop_position': 'absolute',
-            '--desktop_top': '0.875rem',
-            '--desktop_left': '0.875rem',
-            '--desktop_border-radius': 'var(--radius_sm)',
-            '--desktop_padding-block': 2,
-            '--desktop_padding-inline': 2.75,
-            '--desktop_background': 'var(--color_demoReadout)',
-            '--desktop_border': 'var(--border_demoOverlay)',
-            '--desktop_color': 'var(--color_paper)',
-            '--font-family': 'var(--font_mono)',
-            '--font-size': 'var(--font-size_xs)',
-            '--line-height': 'var(--leading_snug)',
-            '--desktop_opacity': '0',
-            '--desktop_resizing_opacity': '1',
-            '--desktop_pointer-events': 'none',
-          })}
-          data-readout=""
-          aria-hidden="true"
-        >
+        <div className={measurementCn} style={measurementSx} data-readout="" aria-hidden="true">
           {width}px → {px}px
         </div>
       </div>
       <Editor file="type" name="Heading.tsx" config={<FluidConfig />}>
-        <EditorSource>
+        <Code.Root className={editorSourceCn} style={editorSourceSx}>
           {'<'}
           <Code.Token kind="tag">h2</Code.Token>
           {' {...'}
@@ -503,7 +496,7 @@ function Fluid() {
           {'({\n  '}
           <Code.Token kind="key">'--font-size'</Code.Token>
           {':\n  '}
-          <span {...css({ '--tinyCard_display': 'none' })}>{'  '}</span>
+          <span {...css({ '--tiny-card_display': 'none' })}>{'  '}</span>
           <Code.Token kind="string">'var(--fluid-text-size-clamp_sm-lg)'</Code.Token>
           {',\n  '}
           <Code.Token kind="key">'--fluid-text-size-min'</Code.Token>
@@ -533,32 +526,22 @@ function Fluid() {
             />
             )'
           </Code.Token>
-          {',\n})}>\n  Crane folding\n</'}
+          {',\n})}>\n  Paper crane\n</'}
           <Code.Token kind="tag">h2</Code.Token>
           {'>'}
-        </EditorSource>
+        </Code.Root>
       </Editor>
     </Panel>
   )
 }
 
-function DemoHeader({ children }: { children: React.ReactNode }) {
-  const [className] = demoHeader()
-  return <header className={className}>{children}</header>
-}
-
 const demoHeader = css.compose({
   '--gap': 5.5,
   '--margin': '0',
-  '--padding': 'var(--space_demoHeaderInset)',
+  '--padding': 'var(--space_demo-header-inset)',
   '--desktop_container-type': 'inline-size',
-  '--desktop_padding': 'var(--space_demoHeaderInsetDesktop)',
+  '--desktop_padding': 'var(--space_demo-header-inset-desktop)',
 })
-
-function DemoTitle(props: TokenamiStyle<React.ComponentProps<'h3'>>) {
-  const [className, style] = demoTitle(props)
-  return <h3 {...props} className={className} style={style} />
-}
 
 const demoTitle = css.compose({
   '--font-size': 'var(--font-size_2xl)',
@@ -575,11 +558,6 @@ const demoTitle = css.compose({
   '--gap': 3,
 })
 
-function Description({ children }: { children: React.ReactNode }) {
-  const [className] = description()
-  return <p className={className}>{children}</p>
-}
-
 const description = css.compose({
   '--margin': '0.4375rem 0 0',
   '--color': 'var(--color_dim)',
@@ -587,33 +565,78 @@ const description = css.compose({
   '--letter-spacing': 'var(--tracking_copy)',
   '--max-width': '52.8125rem',
   '--text-wrap': 'pretty',
-  '--smallCard_font-size': 'var(--font-size_sm)',
-  '--smallCard_letter-spacing': 'var(--tracking_button)',
+  '--small-card_font-size': 'var(--font-size_sm)',
+  '--small-card_letter-spacing': 'var(--tracking_button)',
 })
 
-function EditorSource({ children }: { children: React.ReactNode }) {
-  const [className] = editorSource()
-  return <Code.Root className={className}>{children}</Code.Root>
-}
+const dragHint = css.compose({ '--display': 'none', '--desktop_display': 'inline' })
+
+const preview = css.compose({
+  '--display': 'grid',
+  '--place-items': 'center',
+  '--background': 'var(--gradient_demo-sky)',
+  '--position': 'relative',
+  '--isolation': 'isolate',
+  '--box-shadow': '0 0.0625rem var(--color_line),0 -0.0625rem var(--color_line)',
+  '--container-type': 'inline-size',
+  '--padding-top': 4,
+  '--tablet_min-height': 'clamp(17rem,56vw,22rem)',
+})
+
+const measurement = css.compose({
+  '--display': 'none',
+  '--desktop_display': 'block',
+  '--desktop_position': 'absolute',
+  '--desktop_top': '0.875rem',
+  '--desktop_left': '0.875rem',
+  '--desktop_border-radius': 'var(--radius_sm)',
+  '--desktop_padding-block': 2,
+  '--desktop_padding-inline': 2.75,
+  '--desktop_background': 'var(--color_demo-readout)',
+  '--desktop_border': 'var(--border_demo-overlay)',
+  '--desktop_color': 'var(--color_paper)',
+  '--font-family': 'var(--font_mono)',
+  '--font-size': 'var(--font-size_xs)',
+  '--line-height': 'var(--leading_snug)',
+  '--desktop_opacity': '0',
+  '--desktop_resizing_opacity': '1',
+  '--desktop_pointer-events': 'none',
+})
 
 const editorSource = css.compose({
-  '--padding': 'var(--space_demoCodeInset)',
+  '--padding': 'var(--space_demo-code-inset)',
   '--background': 'var(--gradient_none)',
   '--border': 'var(--border_none)',
   '--border-radius': 'var(--radius_square)',
   '--min-height': '0',
-  '--desktop_padding': 'var(--space_demoCodeInsetDesktop)',
-  '--tablet_padding': 'var(--space_demoAliasCodeInsetStack)',
-  '--smallPhone_padding-inline': 'var(--space_demoCompactInset)',
+  '--desktop_padding': 'var(--space_demo-code-inset-desktop)',
+  '--tablet_padding': 'var(--space_demo-alias-code-inset-stack)',
+  '--small-phone_padding-inline': 'var(--space_demo-compact-inset)',
 })
 
-function Boat() {
+function Gradient() {
   const [palette, setPalette] = useState(defaults)
   const [active, setActive] = useState<Stop>()
   const reset = () => {
     setPalette(defaults)
     setActive(undefined)
   }
+  const [demoHeaderCn, demoHeaderSx] = demoHeader()
+  const [demoTitleCn, demoTitleSx] = demoTitle()
+  const [descriptionCn, descriptionSx] = description()
+  const [previewCn, previewSx] = preview()
+  const [courseTitleCn, courseTitleSx] = courseTitle()
+  const [progressCn, progressSx] = progress({
+    style: {
+      '--gradient-from': colors[palette.from],
+      '--gradient-via': colors[palette.via],
+      '--gradient-to': colors[palette.to],
+    },
+  })
+  const [percentCn, percentSx] = percent()
+  const [editorSourceCn, editorSourceSx] = editorSource()
+  const [highlightCn, highlightSx] = configHighlight()
+  const highlight = { className: highlightCn, style: highlightSx }
 
   return (
     <Panel
@@ -632,47 +655,30 @@ function Boat() {
       id="gradients"
       aria-labelledby="gradient-stops"
     >
-      <DemoHeader>
-        <DemoTitle id="gradient-stops">Gradient stops</DemoTitle>
-        <Description>Choose a colour for each stop in the code.</Description>
-      </DemoHeader>
-      <div
-        {...css({
-          '--position': 'relative',
-          '--desktop_height': '100%',
-          '--desktop_aspect-ratio': 'auto',
-          '--desktop_min-height': '0',
-        })}
-      >
-        <div
-          {...css({
-            '--width': '100%',
-            '--aspect-ratio': '500/324',
-            '--position': 'relative',
-            '--overflow': 'hidden',
-            '--box-shadow': '0 0.0625rem var(--color_line),0 -0.0625rem var(--color_line)',
-            '--desktop_height': '100%',
-            '--desktop_aspect-ratio': 'auto',
-            '--desktop_min-height': '0',
-            '--background': 'var(--gradient_demoNight)',
-            '--container-type': 'inline-size',
-          })}
+      <header className={demoHeaderCn} style={demoHeaderSx}>
+        <h3 className={demoTitleCn} style={demoTitleSx} id="gradient-stops">
+          Gradient stops
+        </h3>
+        <p className={descriptionCn} style={descriptionSx}>
+          Choose a colour for each stop in the code.
+        </p>
+      </header>
+      <div className={previewCn} style={previewSx}>
+        <CourseCard
+          label="Course progress"
+          detail="6 of 8 lessons"
+          visual={
+            <div className={progressCn} style={progressSx}>
+              <span className={percentCn} style={percentSx}>
+                75%
+              </span>
+            </div>
+          }
         >
-          <PaperGlow palette={palette} />
-          <img
-            alt="A folded paper boat against a three-stop gradient"
-            src="/sail.svg"
-            {...css({
-              '--display': 'block',
-              '--width': '100%',
-              '--height': '86%',
-              '--top': '2%',
-              '--object-fit': 'contain',
-              '--position': 'relative',
-            })}
-          />
-          <FoldingTitle>Boat folding</FoldingTitle>
-        </div>
+          <h2 className={courseTitleCn} style={courseTitleSx}>
+            Paper garden
+          </h2>
+        </CourseCard>
         <ResetButton
           disabled={stops.every((k) => palette[k] === defaults[k])}
           onClick={reset}
@@ -680,51 +686,51 @@ function Boat() {
         />
       </div>
       <Editor
-        name="Boat.tsx"
-        file="boat"
+        name="Progress.tsx"
+        file="progress"
         config={
-          <EditorSource>
+          <Code.Root className={editorSourceCn} style={editorSourceSx}>
             <ConfigCode hasTheme>
               <Code.Token kind="property">customProperties</Code.Token>
               {': {\n'}
               {stops.map((k) => (
-                <ConfigHighlight key={k} active={active === k}>
+                <span key={k} {...(active === k && highlight)}>
                   {"    'gradient-" + k + "': ["}
-                  <Code.Token kind="string">'gradient-color'</Code.Token>
+                  <Code.Token kind="string">'color'</Code.Token>
                   {'],\n'}
-                </ConfigHighlight>
+                </span>
               ))}
               {'  },\n  '}
               <Code.Token kind="property">theme</Code.Token>
               {': {\n    '}
-              <Code.Token kind="property">'gradient-color'</Code.Token>
+              <Code.Token kind="property">color</Code.Token>
               {': {\n'}
-              {gradientNames.map((name) => (
+              {Object.entries(gradientColors).map(([name, value]) => (
                 <Fragment key={name}>
                   {'      '}
-                  <ConfigHighlight active={!!active && name === palette[active]}>
+                  <span {...(active && name === palette[active] && highlight)}>
                     <Code.Token kind="property">{name}</Code.Token>
                     {': '}
-                    <Code.Token kind="string">'{gradientColors[name]}'</Code.Token>,
-                  </ConfigHighlight>{' '}
-                  <ColorChip color={colors[name]} />
+                    <Code.Token kind="string">'{value}'</Code.Token>,
+                  </span>{' '}
+                  <ColorChip color={colors[name as Color]} />
                   {'\n'}
                 </Fragment>
               ))}
               {'    },\n    '}
               <Code.Token kind="property">gradient</Code.Token>
               {': {\n      '}
-              <Code.Token kind="property">demoGlow</Code.Token>
+              <Code.Token kind="property">radial</Code.Token>
               {': '}
               <Code.Token kind="string">
-                {'`' + paperGlow.replaceAll('\n', '\n        ') + '`'}
+                {'`' + radialGradient.replaceAll('\n', '\n        ') + '`'}
               </Code.Token>
               {',\n    },\n  },\n  '}
               <Code.Token kind="property">properties</Code.Token>
               {': {'}
               <span
                 {...css({
-                  '--smallCard_after_content': "'\\A  '",
+                  '--small-card_after_content': "'\\A  '",
                 })}
               >
                 {' '}
@@ -734,10 +740,10 @@ function Boat() {
               <Code.Token kind="string">'gradient'</Code.Token>
               {'] }'}
             </ConfigCode>
-          </EditorSource>
+          </Code.Root>
         }
       >
-        <EditorSource>
+        <Code.Root className={editorSourceCn} style={editorSourceSx}>
           {'<'}
           <Code.Token kind="tag">div</Code.Token>
           {' {...'}
@@ -746,12 +752,12 @@ function Boat() {
           <Code.Token kind="key">'--background-image'</Code.Token>:
           <span
             {...css({
-              '--tinyCard_after_content': "'\\A    '",
+              '--tiny-card_after_content': "'\\A    '",
             })}
           >
             {' '}
           </span>
-          <Code.Token kind="string">'var(--gradient_demoGlow)'</Code.Token>
+          <Code.Token kind="string">'var(--gradient_radial)'</Code.Token>
           {',\n'}
           {stops.map((k) => (
             <Fragment key={k}>
@@ -759,7 +765,7 @@ function Boat() {
               <Code.Token kind="key">'--gradient-{k}'</Code.Token>
               {':\n    '}
               <Code.Token kind="string">
-                'var(--gradient-color_
+                'var(--color_
                 <Pick
                   label={k + ' colour token'}
                   value={palette[k]}
@@ -776,15 +782,10 @@ function Boat() {
             </Fragment>
           ))}
           {'})} />'}
-        </EditorSource>
+        </Code.Root>
       </Editor>
     </Panel>
   )
-}
-
-function ConfigHighlight({ active, children }: { active: boolean; children: ReactNode }) {
-  const [className] = configHighlight()
-  return <span className={active ? className : undefined}>{children}</span>
 }
 
 const configHighlight = css.compose({
@@ -794,7 +795,39 @@ const configHighlight = css.compose({
   '--padding-block': 0,
   '--padding-inline': 2.25,
   '--margin': '0 -0.5625rem',
-  '--border-radius': 'var(--radius_demoChange)',
+  '--border-radius': 'var(--radius_demo-change)',
+})
+
+const courseTitle = css.compose({
+  '--margin': '0',
+  '--font-size': 'var(--font-size_demo-course)',
+  '--line-height': 'var(--leading_none)',
+  '--letter-spacing': 'var(--tracking_title)',
+  '--font-weight': 'var(--weight_semibold)',
+})
+
+const progress = css.compose({
+  '--margin-right': 'var(--space_demo-course-inset)',
+  '--display': 'grid',
+  '--place-items': 'center',
+  '--width': 'clamp(4.75rem,22cqw,8rem)',
+  '--aspect-ratio': '1',
+  '--flex-shrink': '0',
+  '--border-radius': 'var(--radius_round)',
+  '--background-color': 'var(--color_line)',
+  '--background-image': 'var(--gradient_radial)',
+})
+
+const percent = css.compose({
+  '--display': 'grid',
+  '--place-items': 'center',
+  '--width': '78%',
+  '--aspect-ratio': '1',
+  '--border-radius': 'var(--radius_round)',
+  '--background-color': 'var(--color_tile)',
+  '--font-size': 'var(--font-size_demo-percent)',
+  '--font-weight': 'var(--weight_semibold)',
+  '--letter-spacing': 'var(--tracking_title)',
 })
 
 const Context = createContext<{
@@ -809,25 +842,21 @@ export function Properties({ children }: { children: ReactNode }) {
   const available = '100% - 2.375rem'
   const min = 'max(19.375rem, (100% - 2.375rem) * 0.3)'
   const left = `calc(${min} + ${split} * (${available} - 2 * ${min}))`
+  const [propertiesHeaderCn, propertiesHeaderSx] = propertiesHeader()
+  const [panelsCn, panelsStyle] = panels({
+    style: { '--desktop_grid-template-columns': left + ' 2.375rem 1fr' },
+  })
 
   return (
     <Demo.Root
       id="custom-properties"
       aria-labelledby="theme-properties"
       style={{
-        '--padding': 'var(--space_demoPanelInset)',
-        '--padding-block': 'var(--space_demoPropertiesBlock)',
+        '--padding': 'var(--space_demo-panel-inset)',
+        '--padding-block': 'var(--space_demo-properties-block)',
       }}
     >
-      <header
-        {...css({
-          '--gap': 5.5,
-          '--text-align': 'center',
-          '--max-width': '68.75rem',
-          '--margin': 'auto',
-          '--tablet_text-align': 'left',
-        })}
-      >
+      <header className={propertiesHeaderCn} style={propertiesHeaderSx}>
         <Demo.Title id="theme-properties">Connect custom properties to your theme</Demo.Title>
         <Demo.Description
           style={{
@@ -841,32 +870,38 @@ export function Properties({ children }: { children: ReactNode }) {
           the colour of each gradient stop.
         </Demo.Description>
       </header>
-      <div
-        data-resizable=""
-        {...css({
-          '--display': 'grid',
-          '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-          '--gap': 5.5,
-          '--margin-top': 'var(--space_demoCards)',
-          '--align-items': 'start',
-          '--position': 'relative',
-          '--isolation': 'isolate',
-          '--desktop_grid-template-rows': 'auto min(27.15vw,24.4375rem) auto',
-          '--desktop_gap': 0,
-          '--desktop_dragging_user-select': 'none',
-          '--desktop_dragging_cursor': 'col-resize',
-          '--tablet_grid-template-columns': '100%',
-          '--tablet_gap': 6,
-          '--tablet_max-width': '40rem',
-          '--tablet_margin-inline': 'auto',
-          '--desktop_grid-template-columns': left + ' 2.375rem 1fr',
-        })}
-      >
+      <div data-resizable="" className={panelsCn} style={panelsStyle}>
         <Context.Provider value={{ split, setSplit, width }}>{children}</Context.Provider>{' '}
       </div>
     </Demo.Root>
   )
 }
+
+const propertiesHeader = css.compose({
+  '--gap': 5.5,
+  '--text-align': 'center',
+  '--max-width': '68.75rem',
+  '--margin': 'auto',
+  '--tablet_text-align': 'left',
+})
+
+const panels = css.compose({
+  '--display': 'grid',
+  '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
+  '--gap': 5.5,
+  '--margin-top': 'var(--space_demo-cards)',
+  '--align-items': 'start',
+  '--position': 'relative',
+  '--isolation': 'isolate',
+  '--desktop_grid-template-rows': 'auto clamp(19rem,27.15vw,24.4375rem) auto',
+  '--desktop_gap': 0,
+  '--desktop_dragging_user-select': 'none',
+  '--desktop_dragging_cursor': 'col-resize',
+  '--tablet_grid-template-columns': '100%',
+  '--tablet_gap': 6,
+  '--tablet_max-width': '40rem',
+  '--tablet_margin-inline': 'auto',
+})
 
 function Divider() {
   const { width, split, setSplit } = useRequiredContext(Context)
@@ -899,33 +934,14 @@ function Divider() {
       clamp(values[e.key])
     }
   }
+  const [dividerCn, dividerSx] = divider()
+  const [gripCn, gripSx] = grip()
+  const [gripIconCn, gripIconSx] = gripIcon()
 
   return (
     <div
-      {...css({
-        '--display': 'none',
-        '--desktop_grid-column': '2',
-        '--desktop_grid-row': '1/4',
-        '--desktop_align-self': 'stretch',
-        '--desktop_position': 'relative',
-        '--desktop_display': 'grid',
-        '--desktop_place-items': 'center',
-        '--desktop_cursor': 'col-resize',
-        '--desktop_touch-action': 'none',
-        '--desktop_user-select': 'none',
-        '--desktop_outline': 'var(--border_none)',
-        '--desktop_z-index': '2',
-        '--desktop_before_content': "''",
-        '--desktop_before_position': 'absolute',
-        '--desktop_before_inset': '0 auto',
-        '--desktop_before_width': '0.0625rem',
-        '--desktop_before_background': 'var(--gradient_demoDivider)',
-        '--desktop_focusHandle_outline': 'var(--border_focusPeach)',
-        '--desktop_focusHandle_outline-offset': '0.1875rem',
-        '--desktop_handle_color': 'var(--color_night)',
-        '--desktop_handle_background': 'var(--color_coral)',
-        '--desktop_handle_border-color': 'var(--color_peach)',
-      })}
+      className={dividerCn}
+      style={dividerSx}
       role="separator"
       data-resize-handle=""
       tabIndex={0}
@@ -951,23 +967,10 @@ function Divider() {
       onDoubleClick={() => setSplit(0.5)}
       onKeyDown={keyDown}
     >
-      <span
-        {...css({
-          '--desktop_position': 'relative',
-          '--desktop_display': 'grid',
-          '--desktop_place-items': 'center',
-          '--desktop_width': '2rem',
-          '--desktop_height': '3rem',
-          '--desktop_border-radius': 'var(--radius_lg)',
-          '--desktop_border': 'var(--border_demoControl)',
-          '--desktop_color': 'var(--color_peach)',
-          '--desktop_background': 'var(--color_tile)',
-          '--desktop_box-shadow': '0 0.1875rem 0.75rem #080b164d',
-        })}
-        aria-hidden="true"
-      >
+      <span className={gripCn} style={gripSx} aria-hidden="true">
         <svg
-          {...css({ '--desktop_width': '1.625rem', '--desktop_height': '1.625rem' })}
+          className={gripIconCn}
+          style={gripIconSx}
           viewBox="0 0 28 28"
           fill="none"
           stroke="currentColor"
@@ -982,10 +985,52 @@ function Divider() {
   )
 }
 
-export { Properties as Root, Fluid, Divider, Boat }
+const divider = css.compose({
+  '--display': 'none',
+  '--desktop_grid-column': '2',
+  '--desktop_grid-row': '1/4',
+  '--desktop_align-self': 'stretch',
+  '--desktop_position': 'relative',
+  '--desktop_display': 'grid',
+  '--desktop_place-items': 'center',
+  '--desktop_cursor': 'col-resize',
+  '--desktop_touch-action': 'none',
+  '--desktop_user-select': 'none',
+  '--desktop_outline': 'var(--border_none)',
+  '--desktop_z-index': '2',
+  '--desktop_before_content': "''",
+  '--desktop_before_position': 'absolute',
+  '--desktop_before_inset': '0 auto',
+  '--desktop_before_width': '0.0625rem',
+  '--desktop_before_background': 'var(--gradient_demo-divider)',
+  '--desktop_handle_color': 'var(--color_night)',
+  '--desktop_handle_background': 'var(--color_coral)',
+  '--desktop_handle_border-color': 'var(--color_peach)',
+})
+
+const grip = css.compose({
+  '--desktop_focus-handle_outline': 'var(--border_focus)',
+  '--desktop_focus-handle_outline-offset': '0.1875rem',
+  '--desktop_position': 'relative',
+  '--desktop_display': 'grid',
+  '--desktop_place-items': 'center',
+  '--desktop_width': '2rem',
+  '--desktop_height': '3rem',
+  '--desktop_border-radius': 'var(--radius_lg)',
+  '--desktop_border': 'var(--border_demo-control)',
+  '--desktop_color': 'var(--color_peach)',
+  '--desktop_background': 'var(--color_tile)',
+  '--desktop_box-shadow': '0 0.1875rem 0.75rem #080b164d',
+})
+
+const gripIcon = css.compose({ '--desktop_width': '1.625rem', '--desktop_height': '1.625rem' })
+
+export { Properties as Root, Fluid, Divider, Gradient }
 function FluidConfig() {
+  const [editorSourceCn, editorSourceSx] = editorSource()
+
   return (
-    <EditorSource>
+    <Code.Root className={editorSourceCn} style={editorSourceSx}>
       <ConfigCode hasTheme>
         <Code.Token kind="property">{'customProperties'}</Code.Token>
         {': {\n    '}
@@ -1030,6 +1075,6 @@ function FluidConfig() {
         </Code.Token>
         {',\n    },\n  },'}
       </ConfigCode>
-    </EditorSource>
+    </Code.Root>
   )
 }
