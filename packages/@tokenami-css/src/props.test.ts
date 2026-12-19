@@ -376,3 +376,32 @@ it('respects include order across utility and component aliases', () => {
   expect(css.compose({ includes: [red, blue] })()).toEqual(blue());
   expect(css.compose({ includes: [blue, red] })()[1]).toEqual({ '--color': 'red' });
 });
+
+it('extracts custom variable defaults but keeps variants and overrides inline', () => {
+  const css = createCss({});
+  const button = css.compose({
+    '---icon-size': '1rem',
+    '---scale': 2,
+    variants: { size: { lg: { '---icon-size': '2rem' } } },
+  });
+  const name = generateClassName({ '---icon-size': '1rem', '---scale': 2 });
+  expect(button()).toEqual([name, {}]);
+  expect(button({ size: 'lg' })).toEqual([name, { '---icon-size': '2rem' }]);
+  expect(button({ size: 'lg' }, { style: { '---icon-size': '3rem', '---scale': 0 } })).toEqual([
+    name,
+    { '---icon-size': '3rem', '---scale': 0 },
+  ]);
+  expect(button()).toEqual([name, {}]);
+});
+
+it('preserves custom variable precedence across utility and composed includes', () => {
+  const css = createCss({});
+  const utility = css({ '---scale': 1 });
+  const base = css.compose({ '---scale': 2 });
+  expect(css.compose({ includes: [utility, base] })()).toEqual([base()[0], {}]);
+  expect(css.compose({ includes: [base, utility] })()[1]).toEqual({ '---scale': 1 });
+  const extended = css.compose({ includes: [base], '---scale': 3 });
+  expect(extended()[1]).toEqual({ '---scale': 3 });
+  expect(css.compose({ includes: [extended] })()[1]).toEqual({ '---scale': 3 });
+  expect(utility.style).toEqual({ '---scale': 1 });
+});

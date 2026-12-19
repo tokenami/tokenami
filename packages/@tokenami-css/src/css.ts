@@ -245,7 +245,12 @@ export function createCss<K extends ClassProp = 'className'>(
         let value = style[key];
         let properties = getProperties(key);
         if (!properties) {
-          result[key] = value;
+          // The stylesheet supplies the first default. Keep conflicts inline
+          // because include order can differ from stylesheet order.
+          if (source === style && key.startsWith('---') && composed![key] === undefined) {
+            if (key in result) delete result[key];
+            composed![key] = value;
+          } else result[key] = value;
           continue;
         }
         for (let [property, baseProperty, overrides, id] of properties) {

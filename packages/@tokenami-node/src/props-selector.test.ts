@@ -565,3 +565,20 @@ it.each([true, false])('reimports escaped arbitrary conditions (minify=%s)', (mi
   app.updateFile('lib.css', sheet);
   expect(createSheet({ tokens: app.getTokens(), config })).toContain(':where(:hover)');
 });
+
+it('extracts raw custom variables independently of grid values and aliases', () => {
+  const sheet = compile("css.compose({ '---scale': 2, '---icon_pad': -1, '--padding': 4 })");
+  expect(sheet).toContain('---scale: 2;');
+  expect(sheet).toContain('---icon_pad: -1;');
+  expect(sheet).not.toContain('---scale__calc');
+  expect(sheet).toContain('--padding: calc(4 * var(--padding__calc, 1));');
+});
+
+it('extracts and reimports a component containing only custom variables', () => {
+  const sheet = compile("css.compose({ '---size': `1rem` })");
+  const name = generateClassName({ '---size': '1rem' });
+  expect(sheet).toContain(`.${name} { ---size: 1rem; }`);
+  const app = new TokenStore(config);
+  app.updateFile('library.css', sheet);
+  expect(app.getTokens().composeBlocks).toEqual({ ['.' + name]: { '---size': '1rem' } });
+});

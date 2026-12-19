@@ -386,6 +386,11 @@ function parseComposeBlocks(composeBlocks: ComposeBlocks, config: Tokenami.Confi
     let styles: Record<string, string> = {};
 
     for (let [key, value, propertyConfig] of aliasProperties) {
+      // Custom variables are literal CSS, including numbers and names ending in aliases.
+      if (key.startsWith('---')) {
+        styles[key] = String(value);
+        continue;
+      }
       const tokenProperty = key as Tokenami.TokenProperty;
       for (const cssProperty of propertyConfig.cssProperties) {
         const longProperty = Tokenami.createLonghandProperty(tokenProperty, cssProperty);

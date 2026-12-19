@@ -297,7 +297,7 @@ function getComposeBlockStyles(node: ts.ObjectLiteralExpression): ComposeBlock |
 }
 
 function getLiteralValue(node: ts.Expression) {
-  if (ts.isStringLiteral(node)) return node.text;
+  if (ts.isStringLiteralLike(node)) return node.text;
   if (ts.isNumericLiteral(node)) return Number(node.text);
 
   if (
