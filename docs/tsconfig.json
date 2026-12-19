@@ -19,7 +19,7 @@
   "include": [
     "next-env.d.ts",
     "src",
-    ".tokenami",
+    ".tokenami/tokenami.env.d.ts",
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts"
   ],
