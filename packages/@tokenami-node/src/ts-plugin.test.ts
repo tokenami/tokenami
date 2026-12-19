@@ -85,7 +85,8 @@ function createTokenamiProject(config: Config) {
 
   mkdirSync(configDir);
   writeFileSync(join(configDir, 'tokenami.env.d.ts'), '');
-  writeFileSync(configPath, `module.exports = () => (${JSON.stringify(config)})`);
+  writeFileSync(join(configDir, 'fixture.json'), JSON.stringify(config));
+  writeFileSync(configPath, "module.exports = () => require('./fixture.json')");
 
   return cwd;
 }
