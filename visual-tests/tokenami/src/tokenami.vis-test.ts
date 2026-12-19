@@ -132,3 +132,20 @@ test('child paragraph styles stop at the blockquote’s direct children', async 
   await expect(quote).toHaveCSS('padding-left', '0px');
   await expect(quote).toHaveCSS('border-radius', '0px');
 });
+
+test('utility-styled text inherits the root sans-serif font', async ({ page }) => {
+  await page.goto('/');
+  const family = await page.locator('html').evaluate((el) => getComputedStyle(el).fontFamily);
+  expect(family).toContain('sans-serif');
+
+  for (const text of [
+    page.getByTestId('gradient'),
+    page.getByText('Should inherit 20px padding'),
+    page.getByText('Testing prose'),
+    page.getByText('i should be red'),
+    page.getByText('i should be amber'),
+    page.getByText('should be 50% width'),
+  ]) {
+    await expect(text).toHaveCSS('font-family', family);
+  }
+});
