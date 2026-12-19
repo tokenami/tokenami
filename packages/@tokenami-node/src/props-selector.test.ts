@@ -59,6 +59,43 @@ it('flattens conditions in config order and keeps pseudo-elements outside :where
   expect(sheet).not.toContain('--focus:');
 });
 
+it('orders arbitrary conditions by specificity, then selector text, in either source order', () => {
+  const keys = [
+    '--{&:where(#id)}_color',
+    '--{&_span}_color',
+    '--{&:focus}_color',
+    '--{&:hover}_color',
+    '--{&:hover:focus}_color',
+    '--{&#id}_color',
+    '--hover_color',
+    '--focus_color',
+    '--md_{&:focus}_color',
+    '--md_{&:focus:hover}_color',
+    '--md_hover_color',
+  ] as const;
+  for (const order of [keys, [...keys].reverse()]) {
+    const styles = Object.fromEntries(order.map((key) => [key, 'red']));
+    const sheet = compile(`css(${JSON.stringify(styles)})`);
+    const declarations = Array.from(
+      sheet.matchAll(/color: var\((.+?), revert-layer\)/g),
+      (m) => m[1]
+    );
+    expect(declarations).toEqual(keys.map((key) => parseProperty(key)));
+  }
+});
+
+it('ranks each selector in a list independently, keeping nested lists intact', () => {
+  const sheet = compile(`css({
+    '--{&:hover,&#id}_color': 'red',
+    '--{&:is(:focus,:hover):active}_color': 'blue',
+  })`);
+  const layers = sheet.split(/@layer l\d+ \{/).slice(1);
+  expect(layers).toHaveLength(3);
+  expect(layers[0]).toContain(':where(:hover)');
+  expect(layers[1]).toContain(':where(:is(:focus,:hover):active)');
+  expect(layers[2]).toContain(':where(#id)');
+});
+
 it('keeps short CSS identifiers stable when other properties are added', () => {
   const group = "css({ '--background-color': 'red', '--padding': 4 })";
   const id = propertyClass('--padding');
