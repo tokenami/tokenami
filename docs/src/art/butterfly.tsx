@@ -393,8 +393,8 @@ export function Butterfly() {
 const artwork = css.compose({
   '--user-select': 'none',
   '--motion-stops_transition': 'stop-color .3s',
-  '--width': 'clamp(18rem, min(27vw,100svh - 29rem), 25rem)',
-  '--phone_width': 'min(68vw,19rem)',
+  '--width': 'var(--size_butterfly)',
+  '--phone_width': 'var(--size_butterfly-phone)',
   '--margin-block': '2rem 0',
   '--phone_margin-top': 6,
   '--height': 'auto',

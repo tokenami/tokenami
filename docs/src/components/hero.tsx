@@ -238,7 +238,9 @@ const commandText = css.compose({
 })
 
 const copyIcon = css.compose({
-  '--width': 'clamp(1rem,2vw,1.25rem)',
+  '--width': 'var(--fluid-width-clamp_lg-2xl)',
+  '--fluid-width-min': 4,
+  '--fluid-width-max': 5,
   '--flex-shrink': 0,
   '--height': 'auto',
   '--color': 'var(--color_syntax)',
@@ -326,7 +328,7 @@ function HeroPalette() {
       <Code.Root
         aria-live="polite"
         style={{
-          '--min-width': 'min(30ch, 100%)',
+          '--min-width': 'var(--size_palette-label)',
           '--white-space': 'normal',
           '--text-align': 'center',
         }}

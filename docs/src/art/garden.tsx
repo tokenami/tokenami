@@ -18,22 +18,26 @@ const garden = css.compose({
   variants: {
     variant: {
       fronds: {
-        '--width': 'min(32%,23rem)',
+        '--width': '32%',
+        '--max-width': '23rem',
         '--left': '0',
         '--opacity': 0.68,
       },
       grove: {
-        '--width': 'min(32%,22rem)',
+        '--width': '32%',
+        '--max-width': '22rem',
         '--right': '-5%',
         '--opacity': 0.68,
       },
       shore: {
-        '--width': 'min(24vw,24rem)',
+        '--width': '24vw',
+        '--max-width': '24rem',
         '--left': '0',
         '--z-index': -1,
       },
       bank: {
-        '--width': 'min(21vw,21rem)',
+        '--width': '21vw',
+        '--max-width': '21rem',
         '--right': '0',
         '--transform': 'scaleX(-1)',
         '--z-index': -1,

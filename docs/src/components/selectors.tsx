@@ -20,7 +20,7 @@ export function Root({ children }: React.PropsWithChildren) {
     <Demo.Root id="keyboard" aria-labelledby="selector-groups">
       <header {...css({ '--position': 'relative' })}>
         <Demo.Title id="selector-groups">Group selectors under one name</Demo.Title>
-        <Demo.Description style={{ '--desktop_max-width': 'min(54.0625rem,69%)' }}>
+        <Demo.Description style={{ '--desktop_max-width': 'var(--size_selector-description)' }}>
           Define a group once and reuse it across components. For example, pair{' '}
           <Code.Mention>:hover</Code.Mention> with <Code.Mention>:focus-visible</Code.Mention> so
           every <Code.Mention>--hover_*</Code.Mention> utility also styles keyboard focus.
@@ -84,7 +84,12 @@ export function Editor() {
       </Demo.Header>
       <div
         {...css({
-          '--padding': 'var(--space_demo-keyboard-body-inset)',
+          '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
+          '--fluid-py-min': 4.5,
+          '--fluid-py-max': 8.25,
+          '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+          '--fluid-px-min': 3.25,
+          '--fluid-px-max': 7.25,
         })}
       >
         <Code.Root className={selectorSourceCn} style={selectorSourceSx}>
@@ -199,7 +204,12 @@ export function Preview() {
           '--flex-direction': 'column',
           '--justify-content': 'center',
           '--align-items': 'center',
-          '--padding': 'var(--space_demo-keyboard-surface-inset)',
+          '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
+          '--fluid-py-min': 8,
+          '--fluid-py-max': 10,
+          '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+          '--fluid-px-min': 3.5,
+          '--fluid-px-max': 6.5,
           '--flex': '1',
           '--background': 'var(--gradient_demo-sky)',
         })}
@@ -209,10 +219,13 @@ export function Preview() {
           id="origami-links"
           aria-label="Origami demo links"
           {...css({
-            '--width': 'min(100%,32.5rem)',
+            '--width': '100%',
+            '--max-width': '32.5rem',
             '--display': 'grid',
             '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
-            '--gap': 'var(--space_demo-downloads)',
+            '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+            '--fluid-gap-min': 3,
+            '--fluid-gap-max': 6.25,
           })}
         >
           {folds.map(({ name, accent }) => {
@@ -272,7 +285,9 @@ const focusButton = css.compose({
   '--touch_display': 'inline-flex',
   '--align-items': 'center',
   '--gap': 2,
-  '--padding-inline': 'var(--space_demo-choice)',
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 1.5,
+  '--fluid-px-max': 3.5,
   '--min-height': '2.5rem',
   '--background': 'var(--color_tile)',
   '--hover_background': 'var(--color_hover)',
@@ -281,7 +296,9 @@ const focusButton = css.compose({
 })
 
 const keyCap = css.compose({
-  '--font-size': 'var(--font-size_demo-option)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_xs)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_sm)',
   '--border': 'var(--border_demo-control)',
   '--border-radius': 'var(--radius_2xs)',
   '--padding-inline': 1.5,
@@ -302,7 +319,9 @@ const link = css.compose({
   '--box-shadow':
     'inset 0 0 0 0.0625rem var(--color_whiteA2),0 0.3125rem 0.625rem var(--color_blackA2)',
   '--padding': 'var(--space_demo-download)',
-  '--font-size': 'var(--font-size_demo-download)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_lg)',
   '--font-weight': 'var(--weight_semibold)',
   '--keyboard_outline': 'var(--border_focus)',
   '--keyboard_outline-offset': '0.25rem',
@@ -328,6 +347,7 @@ const linkLabel = css.compose({
 
 const downloadIcon = css.compose({
   '--color': 'var(--color_current)',
-  '--width': 'min(1rem,1em)',
+  '--width': '1rem',
+  '--max-width': '1em',
   '--height': '1rem',
 })

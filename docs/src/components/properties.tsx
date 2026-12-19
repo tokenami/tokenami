@@ -170,7 +170,7 @@ const tabIcon = css.compose({
 const tabPanel = css.compose({
   '--font-size': 'var(--font-size_code)',
   '--line-height': 'var(--leading_relaxed)',
-  '--height': 'calc(8lh + max(3.5rem, 4em) + 3.25rem)',
+  '--height': 'var(--size_editor)',
   '--overflow': 'auto',
   '--scrollbar-width': 'thin',
   '--scrollbar-color': 'var(--color_slate7) transparent',
@@ -273,9 +273,13 @@ const courseCard = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
   '--justify-content': 'space-between',
-  '--width': 'min(82%,34rem)',
+  '--width': '82%',
+  '--max-width': '34rem',
   '--small-card_width': '90%',
-  '--min-height': 'clamp(8.875rem,32cqw,12rem)',
+  '--min-height': 'var(--fluid-size_container)',
+  '--fluid-size-min': 35.5,
+  '--fluid-size-percent': 32,
+  '--fluid-size-max': 48,
   '--padding-left': 'var(--space_demo-course-inset)',
   '--gap': 3,
   '--position': 'relative',
@@ -326,7 +330,7 @@ const lessonCrane = css.compose({
   '--transform': 'scaleX(-1)',
   '--flex': '1 0 24%',
   '--width': '0',
-  '--max-width': 'min(28cqw,9.5rem)',
+  '--max-width': 'var(--size_lesson-crane)',
   '--margin-right': 'var(--space_demo-course-inset)',
   '--filter': 'drop-shadow(0 0.375rem 0.25rem var(--color_blackA4))',
 })
@@ -361,21 +365,29 @@ const resetButton = css.compose({
   '--background': 'var(--color_demo-reset)',
   '--border': 'var(--border_demo-overlay)',
   '--font-weight': 'var(--weight_medium)',
-  '--font-size': 'var(--font-size_demo-reset)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_xs)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_sm)',
   '--position': 'absolute',
   '--display': 'inline-flex',
   '--align-items': 'center',
   '--justify-content': 'center',
   '--color': 'var(--color_paper)',
   '--text-decoration': 'none',
-  '--gap': 'var(--space_demo-reset-gap)',
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 1.25,
+  '--fluid-gap-max': 1.75,
   '--font-family': 'var(--font_sans)',
   '--padding-block': 1.5,
-  '--padding-inline': 'var(--space_demo-choice)',
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 1.5,
+  '--fluid-px-max': 3.5,
   '--border-radius': 'var(--radius_md)',
   '--z-index': '1',
-  '--right': 'clamp(0.5625rem,2vw,0.875rem)',
-  '--top': 'clamp(0.5625rem,2vw,0.875rem)',
+  '--right': 'var(--fluid-inset-clamp_sm-md)',
+  '--top': 'var(--fluid-inset-clamp_sm-md)',
+  '--fluid-inset-min': 2.25,
+  '--fluid-inset-max': 3.5,
   '--box-shadow': '0 0.125rem 0.5rem var(--color_blackA3)',
   '--backdrop-filter': 'blur(0.625rem)',
   '--disabled_cursor': 'default',
@@ -560,7 +572,10 @@ const preview = css.compose({
   '--box-shadow': '0 0.0625rem var(--color_line),0 -0.0625rem var(--color_line)',
   '--container-type': 'inline-size',
   '--padding-top': 4,
-  '--tablet_min-height': 'clamp(17rem,56vw,22rem)',
+  '--tablet_min-height': 'var(--fluid-size_viewport)',
+  '--fluid-size-min': 68,
+  '--fluid-size-percent': 56,
+  '--fluid-size-max': 88,
 })
 
 const measurement = css.compose({
@@ -779,7 +794,10 @@ const progress = css.compose({
   '--margin-right': 'var(--space_demo-course-inset)',
   '--display': 'grid',
   '--place-items': 'center',
-  '--width': 'clamp(4.75rem,22cqw,8rem)',
+  '--width': 'var(--fluid-size_container)',
+  '--fluid-size-min': 19,
+  '--fluid-size-percent': 22,
+  '--fluid-size-max': 32,
   '--aspect-ratio': '1',
   '--flex-shrink': '0',
   '--border-radius': 'var(--radius_round)',
@@ -808,20 +826,15 @@ const Context = createContext<{
 export function Properties({ children }: { children: ReactNode }) {
   const [split, setSplit] = useState(0.5)
   const width = Math.round(640 + 384 * split)
-  const available = '100% - 2.375rem'
-  const min = 'max(19.375rem, (100% - 2.375rem) * 0.3)'
-  const left = `calc(${min} + ${split} * (${available} - 2 * ${min}))`
-  const [panelsCn, panelsStyle] = panels({
-    style: { '--desktop_grid-template-columns': left + ' 2.375rem 1fr' },
-  })
+  const [panelsCn, panelsStyle] = panels({ style: { '--preview-split': split } })
 
   return (
     <Demo.Root
       id="custom-properties"
       aria-labelledby="theme-properties"
       style={{
-        '--padding': 'var(--space_demo-panel-inset)',
-        '--padding-block': 'var(--space_demo-properties-block)',
+        '--fluid-py-min': 15,
+        '--fluid-py-max': 24.5,
       }}
     >
       <header
@@ -857,11 +870,14 @@ const panels = css.compose({
   '--display': 'grid',
   '--grid-template-columns': 'minmax(0,1fr)',
   '--tablet_gap': 6,
-  '--margin-top': 'var(--space_demo-cards)',
+  '--margin-top': 'var(--fluid-mt-clamp_lg-2xl)',
+  '--fluid-mt-min': 7.5,
+  '--fluid-mt-max': 11,
   '--align-items': 'stretch',
   '--position': 'relative',
   '--isolation': 'isolate',
-  '--desktop_grid-template-rows': 'auto clamp(19rem,27.15vw,24.4375rem) auto',
+  '--desktop_grid-template-columns': 'var(--layout_preview-columns)',
+  '--desktop_grid-template-rows': 'var(--layout_preview-rows)',
   '--dragging_user-select': 'none',
   '--dragging_cursor': 'col-resize',
   '--tablet_max-width': '40rem',

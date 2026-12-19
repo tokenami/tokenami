@@ -18,7 +18,10 @@ export function Frameworks({ children }: { children: ReactNode }) {
 const frameworkList = css.compose({
   '--display': 'flex',
   '--justify-content': 'space-between',
-  '--width': 'min(65%,clamp(14rem,18vw,16rem))',
+  '--width': 'var(--fluid-width-clamp_lg-2xl)',
+  '--fluid-width-min': 56,
+  '--fluid-width-max': 64,
+  '--max-width': '65%',
 })
 
 type FrameworkProps = TokenamiStyle<{

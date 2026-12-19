@@ -172,7 +172,9 @@ export function Compilation() {
 
 const heading = css.compose({
   '--padding-block': 4.5,
-  '--padding-inline': 'var(--space_demo-row-inset)',
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 7,
 })
 
 const row = css.compose({
@@ -185,10 +187,12 @@ const row = css.compose({
 const source = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
-  '--padding-block': 'var(--fluid-py-clamp_md-lg)',
+  '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
   '--fluid-py-min': 4,
   '--fluid-py-max': 6,
-  '--padding-inline': 'var(--space_demo-row-inset)',
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 7,
   '--background': 'var(--color_code)',
 })
 
@@ -198,10 +202,12 @@ const result = css.compose({
   '--justify-content': 'center',
   '--gap': 1,
   '--margin': '0',
-  '--padding-block': 'var(--fluid-py-clamp_md-lg)',
+  '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
   '--fluid-py-min': 4,
   '--fluid-py-max': 6,
-  '--padding-inline': 'var(--space_demo-row-inset)',
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 7,
   '--color': 'var(--color_dim)',
   '--font-size': 'var(--font-size_demo-result)',
   '--letter-spacing': 'var(--tracking_copy)',

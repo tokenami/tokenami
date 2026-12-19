@@ -24,9 +24,20 @@ export function Aliases({ children }: { children: React.ReactNode }) {
     <Demo.Root
       id="aliases"
       aria-labelledby="property-aliases"
-      style={{ '--padding': 'var(--space_demo-panel-inset)' }}
+      style={{
+        '--padding-block-end': 'var(--fluid-pb-clamp_lg-2xl)',
+        '--fluid-pb-min': 11.25,
+        '--fluid-pb-max': 16,
+      }}
     >
-      <header {...css({ '--gap': 5.5, '--margin-bottom': 'clamp(1.75rem,3.3vw,3rem)' })}>
+      <header
+        {...css({
+          '--gap': 5.5,
+          '--margin-bottom': 'var(--fluid-mb-clamp_md-2xl)',
+          '--fluid-mb-min': 7,
+          '--fluid-mb-max': 12,
+        })}
+      >
         <Demo.Title id="property-aliases">Define your own property aliases</Demo.Title>
         <Demo.Description style={{ '--max-width': '59.375rem' }}>
           Give one or more CSS properties a shorthand, or remap a name your components already use.
@@ -79,7 +90,9 @@ function AliasEditor() {
       >
         <Switch.Root
           style={{
-            '--font-size': 'var(--font-size_demo-option)',
+            '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+            '--fluid-text-size-min': 'var(--fluid-text-size_xs)',
+            '--fluid-text-size-max': 'var(--fluid-text-size_sm)',
             '--gap': 1.5,
             '--font-weight': 'var(--weight_medium)',
             '--color': 'var(--color_dim)',
@@ -177,7 +190,9 @@ const fileIcon = css.compose({
   '--letter-spacing': 'var(--tracking_nav)',
   '--tiny-card_font-size': 'var(--font-size_xs)',
   '--font-family': 'var(--font_mono)',
-  '--font-size': 'var(--font-size_demo-file-icon)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_lg)',
   '--font-weight': 'var(--weight_semibold)',
   '--color': 'var(--color_demo-angle)',
   '--small-phone_display': 'none',
@@ -293,8 +308,12 @@ function AliasPreview() {
             '--display': 'flex',
             '--align-items': 'center',
             '--justify-content': 'center',
-            '--gap': 'var(--space_demo-control-gap)',
-            '--font-size': 'var(--font-size_demo-control)',
+            '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+            '--fluid-gap-min': 1.5,
+            '--fluid-gap-max': 3,
+            '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+            '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+            '--fluid-text-size-max': 'var(--fluid-text-size_base)',
             '--color': 'var(--color_dim)',
             '--flex-wrap': 'wrap',
           })}
@@ -327,15 +346,21 @@ const languages = css.compose({
 const languageButton = css.compose({
   '--letter-spacing': 'var(--tracking_nav)',
   '--font-weight': 'var(--weight_medium)',
-  '--font-size': 'var(--font-size_demo-option)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_xs)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_sm)',
   '--display': 'inline-flex',
   '--align-items': 'center',
   '--justify-content': 'center',
   '--color': 'var(--color_dim)',
   '--padding-block': 1.5,
-  '--padding-inline': 'var(--space_demo-choice)',
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 1.5,
+  '--fluid-px-max': 3.5,
   '--border-radius': 'var(--radius_xs)',
-  '--min-width': 'clamp(3.75rem,6vw,4.875rem)',
+  '--min-width': 'var(--fluid-min-width-clamp_lg-xl)',
+  '--fluid-min-width-min': 15,
+  '--fluid-min-width-max': 19.5,
   '--line-height': 'var(--leading_snug)',
   '--pressed_background': 'var(--color_soft)',
   '--pressed_color': 'var(--color_peach)',
@@ -344,7 +369,8 @@ const languageButton = css.compose({
 })
 
 const cardContainer = css.compose({
-  '--width': 'min(100%,24.5rem)',
+  '--width': '100%',
+  '--max-width': '24.5rem',
   '--container-type': 'inline-size',
 })
 

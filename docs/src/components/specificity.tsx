@@ -103,7 +103,9 @@ export function Root({ children }: React.PropsWithChildren) {
         '--display': 'grid',
         '--grid-template-columns': 'minmax(0,1fr) auto',
         '--column-gap': 10,
-        '--row-gap': 'var(--space_demo-heading-gap)',
+        '--row-gap': 'var(--fluid-row-gap-clamp_sm-xl)',
+        '--fluid-row-gap-min': 5,
+        '--fluid-row-gap-max': 9,
         '--tablet_grid-template-columns': '100%',
       }}
     >
@@ -155,7 +157,7 @@ export function Panels({ children }: React.PropsWithChildren) {
       {...css({
         '--display': 'grid',
         '--grid-column': '1 / -1',
-        '--grid-template-columns': 'repeat(auto-fit,minmax(min(100%,25.3125rem),1fr))',
+        '--grid-template-columns': 'var(--layout_comparison-columns)',
         '--gap': 5.5,
       })}
     >
@@ -221,7 +223,9 @@ const demoTitle = css.compose({
   '--fluid-text-size-max': 'var(--fluid-text-size_2xl)',
   '--margin': '0',
   '--padding-block': 4.5,
-  '--padding-inline': 'var(--space_demo-inset)',
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 6.5,
   '--letter-spacing': 'var(--tracking_snug)',
   '--font-weight': 'var(--weight_medium)',
   '--display': 'flex',
@@ -236,7 +240,9 @@ const demoTitle = css.compose({
 const stage = css.compose({
   '--display': 'grid',
   '--place-items': 'center',
-  '--height': 'clamp(10.5rem,19vw,13rem)',
+  '--height': 'var(--fluid-height-clamp_sm-lg)',
+  '--fluid-height-min': 42,
+  '--fluid-height-max': 52,
   '--border-top': 'var(--border_panel)',
   '--background': 'var(--gradient_demo-menu-sky)',
 })
@@ -262,7 +268,12 @@ const caption = css.compose({
 })
 
 const sourceBlock = css.compose({
-  '--padding': 'var(--space_demo-details-inset)',
+  '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
+  '--fluid-py-min': 4.5,
+  '--fluid-py-max': 6,
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 6.5,
   '--background': 'var(--color_code)',
   '--border-top': 'var(--border_panel)',
   '--overflow-x': 'auto',

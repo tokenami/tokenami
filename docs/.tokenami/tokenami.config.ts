@@ -9,6 +9,9 @@ export default function config() {
   const ds = dsConfig()
   const theme = ds.theme.root
   const palette = ds.theme.modes.dark.color
+  const available = '100% - 2.375rem'
+  const minPanel = `max(19.375rem, (${available}) * 0.3)`
+  const leftPanel = `calc(${minPanel} + var(--preview-split) * (${available} - 2 * ${minPanel}))`
 
   return createConfig({
     ...ds,
@@ -78,12 +81,7 @@ export default function config() {
         // Demos
         'demo-course': 'clamp(1.25rem,5.6cqw,2.125rem)',
         'demo-percent': 'clamp(1.125rem,4.9cqw,1.875rem)',
-        'demo-download': 'clamp(0.875rem,1.25vw,1.125rem)',
-        'demo-control': 'clamp(0.875rem,1.2vw,1rem)',
-        'demo-option': 'clamp(0.75rem,1.05vw,0.875rem)',
-        'demo-file-icon': 'clamp(0.875rem,1.35vw,1.125rem)',
         'demo-result': 'clamp(1rem,1.2vw,1.0625rem)',
-        'demo-reset': 'clamp(0.75rem,2.4vw,0.875rem)',
         'demo-lesson': 'clamp(1.1875rem,7.4cqw,1.875rem)',
         'demo-lesson-meta': 'clamp(0.8125rem,4.5cqw,1.0625rem)',
         'demo-line-number': '.86em',
@@ -126,45 +124,26 @@ export default function config() {
         ...theme.space,
         chip: '.5em',
         header: 'clamp(4.375rem,2.5rem + 4.25vw,6.25rem)',
-        navigation: 'clamp(0.875rem,2.6vw,2.375rem)',
         content: '0 min(6.67%,6rem)',
         hero: 'clamp(2rem,3.3vw,3rem) 0 clamp(2.5rem,1rem + 3.5vw,4.5rem)',
         'footer-garden': 'clamp(5rem,14vw,14rem)',
-        logos: 'clamp(1rem,2.25vw,2rem)',
-        section: 'clamp(2.8125rem,5.6vw,5.0625rem) 0',
 
         // Demos
-        'demo-inset': 'clamp(1rem,2vw,1.625rem)',
-        'demo-heading-gap': 'clamp(1.25rem,3vw,2.25rem)',
-        'demo-control-gap': 'clamp(0.375rem,0.8vw,0.75rem)',
-        'demo-choice': 'clamp(0.375rem,1vw,0.875rem)',
-        'demo-reset-gap': 'clamp(0.3125rem,1vw,0.4375rem)',
-        'demo-row-inset': 'clamp(0.75rem,2.1vw,1.75rem)',
         'demo-alias-code-inset':
           'clamp(1.0625rem,1.6vw,1.3125rem) clamp(4%,2.25vw,5%) clamp(1.25rem,2vw,1.625rem)',
         'demo-canvas': 'clamp(1.875rem,3.5vw,2.875rem) clamp(5%,3vw,7%)',
-        'demo-cards': 'clamp(1.875rem,3vw,2.75rem)',
         'demo-code-inset': 'clamp(1.0625rem,1.7vw,1.3125rem) clamp(0.75rem,4.4cqw,1.625rem)',
         'demo-comparison-code-inset':
           'clamp(1rem,3.5vw,1.6875rem) 3% clamp(1rem,3.5vw,1.6875rem) 9%',
         'demo-course-inset': 'clamp(1rem,5cqw,2rem)',
-        'demo-details-inset': 'clamp(1.125rem,1.85vw,1.5rem) var(--space_demo-inset)',
         'demo-disclosure-inset': '0 0 1.125rem',
         'demo-download': '14% 0 15%',
-        'demo-downloads': 'clamp(0.75rem,1.65vw,1.5625rem)',
         'demo-editor-tab-inset': '0.8125rem clamp(0.625rem,3.5cqw,1.375rem)',
-        'demo-file-heading': 'clamp(1rem,2.6vw,1.25rem) clamp(1rem,3.4vw,1.625rem)',
         'demo-file-inset': 'clamp(1.0625rem,1.6vw,1.3125rem) 0 0 clamp(4%,2.25vw,5%)',
-        'demo-fluid-inset': 'clamp(0.75rem,2vw,1.875rem)',
         'demo-header-inset': '1.125rem clamp(0.875rem,4.4%,1.625rem)',
-        'demo-keyboard-body-inset':
-          'clamp(1.125rem,2.45vw,2.0625rem) clamp(0.8125rem,2vw,1.8125rem)',
-        'demo-keyboard-surface-inset': 'clamp(2rem,3vw,2.5rem) clamp(0.875rem,2vw,1.625rem)',
         'demo-lesson': 'clamp(1.125rem,7cqw,2rem) 0',
-        'demo-panel-inset': 'clamp(2.8125rem,5.55vw,5rem) 0 clamp(2.8125rem,4.4vw,4rem)',
         'demo-physical': '0 0 0 1.5rem',
         'demo-pick': '0 .58em',
-        'demo-properties-block': 'clamp(3.75rem,6.8vw,6.125rem)',
         'demo-tab-gap': 'clamp(0.375rem,1.6cqw,0.625rem)',
         'demo-usage-label-inset': '1.3125rem 0 0.875rem',
       },
@@ -205,8 +184,30 @@ export default function config() {
         'demo-switch-thumb': `radial-gradient(circle,${palette.white} 0.375rem,${palette.transparent} 0.4375rem)`,
       },
 
-      // Dedicated demo scales keep the names used in the custom property examples.
-      size: { ...theme.size, 'demo-stacked-preview': 'calc(37rem + 50cqw)' },
+      size: {
+        ...theme.size,
+        'demo-stacked-preview': 'calc(37rem + 50cqw)',
+        'trail-offset': 'clamp(-8rem,-8vw,-5rem)',
+        'garden-phone': '100% min(120vw, 35rem)',
+        butterfly: 'clamp(18rem, min(27vw,100svh - 29rem), 25rem)',
+        'butterfly-phone': 'min(68vw,19rem)',
+        'lesson-crane': 'min(28cqw,9.5rem)',
+        'palette-label': 'min(30ch, 100%)',
+        'selector-description': 'min(54.0625rem,69%)',
+        editor: 'calc(8lh + max(3.5rem, 4em) + 3.25rem)',
+      },
+      layout: {
+        'preview-columns': `${leftPanel} 2.375rem 1fr`,
+        'preview-rows': 'auto clamp(19rem,27.15vw,24.4375rem) auto',
+        'comparison-columns': 'repeat(auto-fit,minmax(min(100%,25.3125rem),1fr))',
+      },
+      // The DS interpolates between breakpoints. These sizes follow the available width directly.
+      'fluid-size': {
+        viewport:
+          'clamp(var(--fluid-size-min), calc(var(--fluid-size-percent) * 1vw), var(--fluid-size-max))',
+        container:
+          'clamp(var(--fluid-size-min), calc(var(--fluid-size-percent) * 1cqw), var(--fluid-size-max))',
+      },
       'fluid-text-size-clamp': {
         ...theme['fluid-text-size-clamp'],
         'sm-lg':
@@ -268,10 +269,10 @@ export default function config() {
       'padding-block-start': ['grid', 'space'],
       'padding-top': ['grid'],
       'padding-bottom': ['grid', 'space'],
-      'padding-block-end': ['grid', 'space'],
+      'padding-block-end': ['grid', 'space', 'fluid-pb-clamp'],
       'margin-block-start': ['grid', 'space'],
-      'margin-top': ['grid', 'space'],
-      'row-gap': ['grid', 'space'],
+      'margin-top': ['grid', 'space', 'fluid-mt-clamp'],
+      'row-gap': ['grid', 'fluid-row-gap-clamp'],
       'column-gap': ['grid'],
       gap: ['grid', 'space', 'fluid-gap-clamp'],
       'border-radius': ['radius'],
@@ -302,6 +303,10 @@ export default function config() {
     },
     customProperties: {
       ...ds.customProperties,
+      'fluid-size-min': ['grid'],
+      'fluid-size-max': ['grid'],
+      'fluid-size-percent': ['number'],
+      'preview-split': ['number'],
       'preview-width': ['grid', 'size'],
     },
     keyframes: {

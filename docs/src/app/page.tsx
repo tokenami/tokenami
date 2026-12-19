@@ -114,7 +114,9 @@ function Navigation() {
 }
 
 const navigation = css.compose({
-  '--gap': 'var(--space_navigation)',
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 3.5,
+  '--fluid-gap-max': 9.5,
   '--display': 'flex',
   '--align-items': 'center',
   '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
@@ -194,7 +196,7 @@ export default function Home() {
             '--before_pointer-events': 'none',
             '--before_z-index': -1,
             '--tablet_before_background-size': '100% 82%',
-            '--phone_before_background-size': '100% min(120vw, 35rem)',
+            '--phone_before_background-size': 'var(--size_garden-phone)',
             '--phone_before_background-position': 'center 54%',
             '--padding-block-start': 'var(--space_header)',
             '--isolation': 'isolate',
@@ -204,9 +206,12 @@ export default function Home() {
             aria-hidden="true"
             {...css({
               '--position': 'absolute',
-              '--bottom': 'clamp(-8rem,-8vw,-5rem)',
+              '--bottom': 'var(--size_trail-offset)',
               '--width': '100%',
-              '--height': 'clamp(19rem,25vw,25rem)',
+              '--height': 'var(--fluid-size_viewport)',
+              '--fluid-size-min': 76,
+              '--fluid-size-percent': 25,
+              '--fluid-size-max': 100,
               '--z-index': -1,
               '--pointer-events': 'none',
               '--mask-image': 'linear-gradient(transparent 5%, black 42%, transparent 98%)',
@@ -281,7 +286,9 @@ export default function Home() {
                 '--align-items': 'center',
                 '--justify-content': 'center',
                 '--color': 'var(--color_muted)',
-                '--gap': 'var(--space_logos)',
+                '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+                '--fluid-gap-min': 4,
+                '--fluid-gap-max': 8,
                 '--white-space': 'nowrap',
                 '--tablet_width': '100%',
                 '--tablet_order': -1,
@@ -382,7 +389,8 @@ export default function Home() {
             '--inset-inline': '0',
             '--margin-inline': 'auto',
             '--height': 'var(--space_footer-garden)',
-            '--width': 'min(94%,94rem)',
+            '--width': '94%',
+            '--max-width': '94rem',
             '--object-fit': 'contain',
             '--pointer-events': 'none',
             '--user-select': 'none',
@@ -408,7 +416,8 @@ const main = css.compose({ '--isolation': 'isolate', '--overflow-x': 'clip' })
 
 const heroContent = css.compose({
   '--color': 'var(--color_paper)',
-  '--width': 'min(86.6667%,78rem)',
+  '--width': '86.6667%',
+  '--max-width': '78rem',
   '--margin-inline': 'auto',
   '--phone_width': '90%',
 })
