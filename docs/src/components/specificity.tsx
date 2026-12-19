@@ -6,7 +6,7 @@ import { ConfigCode } from './config-code'
 import { createContext } from 'react'
 import { useRequiredContext } from './use-required-context'
 import { useState } from 'react'
-import { css, type TokenamiStyle } from '@/css'
+import { color, css, type TokenamiStyle } from '@/css'
 import { Panel } from './panel'
 
 function Menu({
@@ -103,9 +103,10 @@ export function Root({ children }: React.PropsWithChildren) {
         '--display': 'grid',
         '--grid-template-columns': 'minmax(0,1fr) auto',
         '--column-gap': 10,
-        '--row-gap': 9,
+        '--row-gap': 'var(--fluid-row-gap-clamp_sm-xl)',
+        '--fluid-row-gap-min': 5,
+        '--fluid-row-gap-max': 9,
         '--tablet_grid-template-columns': '100%',
-        '--tablet_row-gap': 5,
       }}
     >
       <header>
@@ -156,8 +157,7 @@ export function Panels({ children }: React.PropsWithChildren) {
       {...css({
         '--display': 'grid',
         '--grid-column': '1 / -1',
-        '--grid-template-columns': 'repeat(2,minmax(0,1fr))',
-        '--tablet_grid-template-columns': '100%',
+        '--grid-template-columns': 'var(--layout_comparison-columns)',
         '--gap': 5.5,
       })}
     >
@@ -171,9 +171,9 @@ export function Plain() {
     <Preview>
       <Code.Highlight>:not(:disabled)</Code.Highlight>
       {':hover {\n  background-color: '}
-      <Code.Token kind="string">{'var(--color_coral)'}</Code.Token>
+      <Code.Token kind="string">{color.coral}</Code.Token>
       {';\n}\n\n:focus {\n  background-color: '}
-      <Code.Token kind="string">{'var(--color_mint)'}</Code.Token>
+      <Code.Token kind="string">{color.mint}</Code.Token>
       {';\n}'}
     </Preview>
   )
@@ -218,27 +218,31 @@ function Preview({ tokenami = false, children }: React.PropsWithChildren<{ token
 }
 
 const demoTitle = css.compose({
-  '--font-size': 'var(--font-size_2xl)',
-  '--phone_font-size': 'var(--font-size_lg)',
-  '--phone_gap': 2,
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_lg)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_2xl)',
   '--margin': '0',
   '--padding-block': 4.5,
-  '--padding-inline': 6.5,
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 6.5,
   '--letter-spacing': 'var(--tracking_snug)',
   '--font-weight': 'var(--weight_medium)',
   '--display': 'flex',
   '--align-items': 'center',
   '--flex-wrap': 'wrap',
   '--justify-content': 'space-between',
-  '--gap': 3,
-  '--tablet_padding-inline': 4.5,
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 2,
+  '--fluid-gap-max': 3,
 })
 
 const stage = css.compose({
   '--display': 'grid',
   '--place-items': 'center',
-  '--height': '13rem',
-  '--tablet_height': '10.5rem',
+  '--height': 'var(--fluid-height-clamp_sm-lg)',
+  '--fluid-height-min': 42,
+  '--fluid-height-max': 52,
   '--border-top': 'var(--border_panel)',
   '--background': 'var(--gradient_demo-menu-sky)',
 })
@@ -252,22 +256,27 @@ const panel = css.compose({
 const caption = css.compose({
   '--letter-spacing': 'var(--tracking_normal)',
   '--font-weight': 'var(--weight_normal)',
-  '--phone_gap': 1.5,
   '--display': 'flex',
-  '--gap': 3,
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 1.5,
+  '--fluid-gap-max': 3,
   '--color': 'var(--color_muted)',
   '--font-family': 'var(--font_mono)',
-  '--font-size': 'var(--font-size_sm)',
-  '--phone_font-size': 'var(--font-size_xs)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_xs)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_sm)',
 })
 
 const sourceBlock = css.compose({
-  '--padding': 'var(--space_demo-details-inset)',
+  '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
+  '--fluid-py-min': 4.5,
+  '--fluid-py-max': 6,
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 6.5,
   '--background': 'var(--color_code)',
   '--border-top': 'var(--border_panel)',
   '--overflow-x': 'auto',
-  '--tablet_padding-block': 4.5,
-  '--tablet_padding-inline': 4.5,
 })
 
 export function Tokenami() {
@@ -297,11 +306,11 @@ export function Tokenami() {
         {'({\n  '}
         <Code.Token kind="key">{"'--hover_bg'"}</Code.Token>
         {': '}
-        <Code.Token kind="string">{"'var(--color_coral)'"}</Code.Token>
+        <Code.Token kind="string">{`'${color.coral}'`}</Code.Token>
         {',\n  '}
         <Code.Token kind="key">{"'--focus_bg'"}</Code.Token>
         {': '}
-        <Code.Token kind="string">{"'var(--color_mint)'"}</Code.Token>
+        <Code.Token kind="string">{`'${color.mint}'`}</Code.Token>
         {',\n})'}
       </Code.Inline>
     </Preview>

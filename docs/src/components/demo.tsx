@@ -6,7 +6,11 @@ export function Root(props: TokenamiStyle<ComponentProps<'section'>>) {
   return <section {...props} className={className} style={style} />
 }
 
-const section = css.compose({ '--padding': 'var(--space_section)' })
+const section = css.compose({
+  '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
+  '--fluid-py-min': 11.25,
+  '--fluid-py-max': 20.25,
+})
 
 export function Title(props: TokenamiStyle<ComponentProps<'h2'>>) {
   const [className, style] = title(props)
@@ -56,7 +60,7 @@ type HeaderProps = {
 
 export function Header({ layout, label, children }: HeaderProps) {
   const [className, style] = header({ layout })
-  const [labelCn, labelSx] = headerLabel({ layout })
+  const [labelCn, labelSx] = headerLabel()
   return (
     <div className={className} style={style}>
       <div className={labelCn} style={labelSx}>
@@ -70,39 +74,38 @@ export function Header({ layout, label, children }: HeaderProps) {
 const header = css.compose({
   '--background': 'var(--color_panel)',
   '--justify-content': 'space-between',
-  '--font-size': 'var(--font-size_base)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_base)',
   '--font-weight': 'var(--weight_medium)',
   '--border-bottom': 'var(--border_panel)',
   '--display': 'flex',
   '--align-items': 'center',
-  '--gap': 3,
-  '--compact_font-size': 'var(--font-size_sm)',
-  '--small-phone_font-size': 'var(--font-size_sm)',
-  '--small-phone_padding-inline': 3,
+  '--flex-wrap': 'wrap',
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 1.5,
+  '--fluid-gap-max': 3,
   variants: {
     layout: {
       fluid: {
-        '--height': '4.25rem',
-        '--padding-inline': 'var(--space_demo-fluid-inset)',
+        '--min-height': 'var(--fluid-min-height-clamp_lg-xl)',
+        '--fluid-min-height-min': 15,
+        '--fluid-min-height-max': 17,
+        '--padding-block': 2.5,
+        '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+        '--fluid-px-min': 3,
+        '--fluid-px-max': 7.5,
         '--letter-spacing': 'var(--tracking_nav)',
-        '--compact_gap': 1.5,
-        '--tablet_height': '3.75rem',
-        '--small-phone_padding-block': 2.5,
-        '--small-phone_height': 'auto',
-        '--small-phone_min-height': '3.75rem',
-        '--small-phone_flex-wrap': 'wrap',
         '--tiny-card_font-size': 'var(--font-size_xs)',
       },
       fixed: {
-        '--padding-block': 3.25,
-        '--padding-inline': 6.5,
-        '--min-height': '4.5rem',
-        '--compact_padding-block': 3,
-        '--compact_padding-inline': 4,
-        '--tablet_min-height': '3.875rem',
-        '--tablet_flex-wrap': 'wrap',
-        '--small-phone_gap': 1.75,
-        '--small-phone_padding-block': 3,
+        '--padding-block': 3,
+        '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+        '--fluid-px-min': 4,
+        '--fluid-px-max': 6.5,
+        '--min-height': 'var(--fluid-min-height-clamp_lg-xl)',
+        '--fluid-min-height-min': 15.5,
+        '--fluid-min-height-max': 18,
       },
     },
   },
@@ -111,16 +114,7 @@ const header = css.compose({
 const headerLabel = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
-  '--gap': 3,
-  variants: {
-    layout: {
-      fluid: {
-        '--compact_gap': 1.5,
-        '--tablet_gap': 1.75,
-      },
-      fixed: {
-        '--small-phone_gap': 1.5,
-      },
-    },
-  },
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 1.5,
+  '--fluid-gap-max': 3,
 })

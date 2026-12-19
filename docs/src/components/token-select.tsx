@@ -33,9 +33,11 @@ const trigger = css.compose({
   '--border-radius': 'var(--radius_xs)',
   '--vertical-align': 'middle',
   '--margin': '0.125rem .22em',
-  '--height': 'max(1.75rem,2em)',
+  '--height': '2em',
+  '--min-height': '1.75rem',
   '--line-height': 'var(--leading_none)',
-  '--box-shadow': 'inset 0 0.0625rem #ffffff0c,0 0.125rem 0.1875rem #03091644',
+  '--box-shadow':
+    'inset 0 0.0625rem var(--color_whiteA1),0 0.125rem 0.1875rem var(--color_blackA5)',
   '--white-space': 'nowrap',
   '--hover_background': 'var(--color_hover)',
   '--hover_border-color': 'var(--color_control-hover)',

@@ -33,8 +33,6 @@ const hero = css.compose({
   '--align-items': 'center',
   '--text-align': 'center',
   '--padding': 'var(--space_hero)',
-  '--phone_padding-top': 8,
-  '--phone_padding-bottom': 10,
 })
 
 function HeroIntro() {
@@ -91,7 +89,6 @@ const headlineCode = css.compose({
   '--before_inset': '-.08em -.3em -.03em',
   '--before_background-color': 'var(--color_headline-code)',
   '--before_border-radius': 'var(--radius_xs)',
-  '--phone_before_border-radius': 'var(--radius_2xs)',
   '--before_pointer-events': 'none',
   '--font-size': 'var(--font-size_inline-code)',
   '--font-weight': 'var(--weight_semibold)',
@@ -106,7 +103,6 @@ const headlineCode = css.compose({
 const variable = css.compose({
   '--motion_transition': 'color .2s',
   '--font-size': 'var(--font-size_relative)',
-  '--phone_font-size': 'var(--font-size_relative)',
   variants: {
     ink: {
       amber: { '--color': 'var(--color_amber)' },
@@ -143,16 +139,16 @@ export function Actions() {
   return (
     <div
       {...css({
-        '--gap': 3.5,
+        '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+        '--fluid-gap-min': 2.25,
+        '--fluid-gap-max': 3.5,
+        '--max-width': '100%',
+        '--justify-content': 'center',
         '--margin-top': 8,
         '--flex-wrap': 'wrap',
         '--display': 'flex',
         '--align-items': 'center',
-        '--compact_gap': 2.5,
         '--position': 'relative',
-        '--tablet_justify-content': 'center',
-        '--phone_gap': 2.25,
-        '--phone_flex-direction': 'column',
       })}
     >
       <div className={installCn} style={installSx}>
@@ -209,50 +205,45 @@ export function Actions() {
   )
 }
 
-const arrow = css.compose({ '--width': '1.375rem', '--height': 'auto', '--phone_width': '1rem' })
+const arrow = css.compose({ '--width': '1.2em', '--height': 'auto' })
 
-const install = css.compose({ '--position': 'relative', '--phone_width': '100%' })
+const install = css.compose({ '--position': 'relative', '--flex': '1 1 auto', '--min-width': '0' })
 
 const copyButton = css.compose({
-  '--tablet_text-align': 'center',
-  '--tablet_padding-inline': 3,
-  '--tablet_gap': 3,
-  '--padding-inline': 5,
-  '--gap': 4,
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 3,
+  '--fluid-px-max': 5,
+  '--width': '100%',
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 3,
+  '--fluid-gap-max': 4,
   '--color': 'var(--color_paper)',
-  '--text-align': 'left',
+  '--text-align': 'center',
   '--background': 'var(--mix-bg_tint)',
   '--mix-bg-color': 'var(--color_night)',
   '--mix-bg-percent': 5,
   '--border': 'var(--border_install)',
   '--display': 'flex',
   '--align-items': 'center',
-  '--phone_width': '100%',
-  '--phone_padding-inline': 2.5,
-  '--phone_gap': 2.5,
   '--height': '3.25rem',
   '--justify-content': 'center',
-  '--border-radius': 'var(--radius_lg)',
+  '--border-radius': 'var(--radius_action)',
   '--hover_bg': 'var(--color_tile)',
-  '--phone_border-radius': 'var(--radius_sm)',
 })
 
 const commandText = css.compose({
-  '--font-size': 'var(--font-size_sm)',
-  '--white-space': 'nowrap',
-  '--compact_font-size': 'var(--font-size_xs)',
-  '--tablet_font-size': 'var(--font-size_xs)',
-  '--phone_font-size': 'var(--font-size_code)',
-  '--phone_white-space': 'normal',
-  '--phone_text-wrap': 'balance',
+  '--font-size': 'var(--font-size_command)',
+  '--text-wrap': 'balance',
+  '--white-space': 'normal',
 })
 
 const copyIcon = css.compose({
-  '--width': '1.25rem',
+  '--width': 'var(--fluid-width-clamp_lg-2xl)',
+  '--fluid-width-min': 4,
+  '--fluid-width-max': 5,
   '--flex-shrink': 0,
   '--height': 'auto',
   '--color': 'var(--color_syntax)',
-  '--phone_width': '1rem',
 })
 
 const feedback = css.compose({
@@ -277,26 +268,22 @@ const action = css.compose({
   '--color': 'var(--color_ink)',
   '--height': '3.25rem',
   '--justify-content': 'center',
-  '--border-radius': 'var(--radius_lg)',
+  '--border-radius': 'var(--radius_action)',
   '--border': 'var(--border_action)',
   '--padding-block': 0,
-  '--padding-inline': 6,
-  '--font-size': 'var(--font-size_lg)',
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 6,
+  '--flex-grow': 1,
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_lg)',
   '--letter-spacing': 'var(--tracking_button)',
   '--font-weight': 'var(--weight_semibold)',
-  '--gap': 5,
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 3,
+  '--fluid-gap-max': 5,
   '--hover_filter': 'brightness(1.07)',
-  '--compact_padding-inline': 4.25,
-  '--compact_gap': 3,
-  '--tablet_padding-inline': 4,
-  '--tablet_gap': 3,
-  '--tablet_font-size': 'var(--font-size_base)',
-  '--compact_font-size': 'var(--font-size_base)',
-  '--phone_border-radius': 'var(--radius_sm)',
-  '--phone_font-size': 'var(--font-size_sm)',
-  '--phone_padding-inline': 3,
-  '--phone_gap': 2,
-  '--phone_width': '100%',
 })
 
 function HeroPalette() {
@@ -341,7 +328,7 @@ function HeroPalette() {
       <Code.Root
         aria-live="polite"
         style={{
-          '--min-width': 'min(30ch, 100%)',
+          '--min-width': 'var(--size_palette-label)',
           '--white-space': 'normal',
           '--text-align': 'center',
         }}

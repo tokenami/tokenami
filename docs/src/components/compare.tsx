@@ -1,10 +1,9 @@
 'use client'
 import * as Code from './code'
 import * as Demo from './demo'
-import type { TokenValue } from '@/css'
 import { createContext, use, useState } from 'react'
 import { pressedProps } from './pressed-props'
-import { css } from '@/css'
+import { color, css } from '@/css'
 
 const Context = createContext(false)
 export function Root({ children }: React.PropsWithChildren) {
@@ -59,12 +58,9 @@ export function Root({ children }: React.PropsWithChildren) {
               viewBox="69 36 68 135"
               aria-hidden="true"
             >
+              <path fill={color.peach} d="M102.75 70h33.4v33.4h-33.4Z" />
               <path
-                fill={'var(--color_peach)' satisfies TokenValue<'color'>}
-                d="M102.75 70h33.4v33.4h-33.4Z"
-              />
-              <path
-                fill={'var(--color_coral)' satisfies TokenValue<'color'>}
+                fill={color.coral}
                 d="M69.35 36.6h33.4v66.8L69.35 70ZM69.35 103.4h33.4a33.4 33.4 0 0 0 33.4 33.4v33.4a66.8 66.8 0 0 1-66.8-66.8Z"
               />
             </svg>
@@ -110,16 +106,20 @@ const modeButton = css.compose({
   '--gap': 2.5,
   '--color': 'var(--color_paper)',
   '--position': 'static',
-  '--font-size': 'var(--font-size_base)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_base)',
   '--font-weight': 'var(--weight_medium)',
-  '--width': 'clamp(7.5rem,11.6vw,10.4375rem)',
-  '--height': '3.25rem',
+  '--width': 'var(--fluid-width-clamp_lg-2xl)',
+  '--fluid-width-min': 32,
+  '--fluid-width-max': 41.75,
+  '--max-width': '33vw',
+  '--height': 'var(--fluid-height-clamp_sm-lg)',
+  '--fluid-height-min': 10.5,
+  '--fluid-height-max': 13,
   '--pressed_background': 'var(--color_tile)',
   '--pressed_color': 'var(--color_dim)',
   '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_line)',
-  '--phone_width': '33vw',
-  '--phone_height': '2.625rem',
-  '--phone_font-size': 'var(--font-size_sm)',
 })
 
 const classIcon = css.compose({ '--font-size': 'var(--font-size_2xl)', '--margin': '0 0.375rem' })
@@ -258,8 +258,12 @@ const fileHeading = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
   '--margin': '0',
-  '--padding-block': 5,
-  '--padding-inline': 6.5,
+  '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
+  '--fluid-py-min': 4,
+  '--fluid-py-max': 5,
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 6.5,
   '--border-bottom': 'var(--border_panel)',
   '--font-size': 'var(--font-size_base)',
   '--font-weight': 'var(--weight_medium)',
@@ -269,8 +273,6 @@ const fileHeading = css.compose({
   '--before_font-size': 'var(--font-size_lg)',
   '--before_font-weight': 'var(--weight_semibold)',
   '--before_color': 'var(--color_demo-angle)',
-  '--phone_padding-block': 4,
-  '--phone_padding-inline': 4,
 })
 
 const modeLabel = css.compose({
@@ -285,7 +287,6 @@ const sourceBlock = css.compose({
   '--padding': 'var(--space_demo-comparison-code-inset)',
   '--counter-reset': 'ln',
   '--motion_animation': 'revealCode .24s ease-out',
-  '--phone_padding-block': 4,
 })
 
 const codeLine = css.compose({

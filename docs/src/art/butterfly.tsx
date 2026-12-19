@@ -2,7 +2,9 @@
 import { useState } from 'react'
 import { InkContext } from '@/components/hero'
 import { useRequiredContext } from '@/components/use-required-context'
-import { css } from '@/css'
+import { color, css, type TokenValue } from '@/css'
+
+const mono = 'var(--font_mono)' satisfies TokenValue<'font'>
 
 export function Butterfly() {
   const { ink: hoverInk } = useRequiredContext(InkContext)
@@ -325,14 +327,14 @@ export function Butterfly() {
         <path
           id="flight-trail"
           d="M320 458C447 552 613 431 547 402C482 375 471 621 804 492"
-          stroke="var(--color_peach)"
+          stroke={color.peach}
           strokeLinecap="round"
           strokeDasharray="6 10"
           strokeWidth="1.6"
           fill="none"
           opacity=".72"
         />
-        <text dy="38" fill="var(--color_peach)" fontSize="25" fontFamily="var(--font_mono)">
+        <text dy="38" fill={color.peach} fontSize="25" fontFamily={mono}>
           <textPath href="#flight-trail" startOffset="79%" textAnchor="middle">
             <tspan className={pointerCn} style={pointerSx}>
               Hover my wings
@@ -345,7 +347,7 @@ export function Butterfly() {
       </g>
       <g className={captionCn} style={captionSx} aria-hidden="true">
         <path id="wing-caption" d="M719 537Q770 722 953 752" fill="none" />
-        <text fill="var(--color_peach)" fontSize="29" fontFamily="var(--font_mono)">
+        <text fill={color.peach} fontSize="29" fontFamily={mono}>
           <textPath href="#wing-caption" startOffset="57%" textAnchor="middle">
             <tspan className={pointerCn} style={pointerSx}>
               Hover my wings
@@ -393,8 +395,8 @@ export function Butterfly() {
 const artwork = css.compose({
   '--user-select': 'none',
   '--motion-stops_transition': 'stop-color .3s',
-  '--width': 'clamp(18rem, min(27vw,100svh - 29rem), 25rem)',
-  '--phone_width': 'min(68vw,19rem)',
+  '--width': 'var(--size_butterfly)',
+  '--phone_width': 'var(--size_butterfly-phone)',
   '--margin-block': '2rem 0',
   '--phone_margin-top': 6,
   '--height': 'auto',

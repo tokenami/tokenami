@@ -853,6 +853,20 @@ Now you can pass Tokenami properties with type checking:
 <Button style={{ '--padding': 4 }} />
 ```
 
+#### TokenValue
+
+Use `TokenValue` to check theme references in places that accept any string, such as SVG attributes. With the [theme above](#theming), `TokenValue<'color'>` accepts `var(--color_slate-100)`, `var(--color_slate-700)` and `var(--color_sky-500)`.
+
+```tsx
+import type { TokenValue } from '@tokenami/css';
+
+const ink = 'var(--color_slate-700)' satisfies TokenValue<'color'>;
+
+function Dot({ fill = ink }: { fill?: TokenValue<'color'> }) {
+  return <circle cx="8" cy="8" r="6" fill={fill} />;
+}
+```
+
 ### CI setup
 
 Tokenami uses widened types during development for better performance. When you run `tsc` in the command line, it uses these widened types and won't show Tokenami type errors.

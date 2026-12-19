@@ -1,6 +1,6 @@
 import * as Code from './code'
 import * as Demo from './demo'
-import { css } from '@/css'
+import { color, css } from '@/css'
 import { Panel } from './panel'
 
 export function Compilation() {
@@ -145,7 +145,7 @@ export function Compilation() {
                     '--display': 'inline-block',
                   })}
                 >
-                  'var(--color_coral)'
+                  {`'${color.coral}'`}
                 </Code.Token>
                 {',\n})'}
               </Code.Root>
@@ -172,7 +172,9 @@ export function Compilation() {
 
 const heading = css.compose({
   '--padding-block': 4.5,
-  '--padding-inline': 7,
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 7,
 })
 
 const row = css.compose({
@@ -185,12 +187,13 @@ const row = css.compose({
 const source = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
-  '--padding-block': 6,
-  '--padding-inline': 7,
+  '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
+  '--fluid-py-min': 4,
+  '--fluid-py-max': 6,
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 7,
   '--background': 'var(--color_code)',
-  '--tablet_padding-inline': 4,
-  '--small-phone_padding-inline': 3,
-  '--tablet_padding-block': 4,
 })
 
 const result = css.compose({
@@ -199,24 +202,25 @@ const result = css.compose({
   '--justify-content': 'center',
   '--gap': 1,
   '--margin': '0',
-  '--padding-block': 6,
-  '--padding-inline': 7,
+  '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
+  '--fluid-py-min': 4,
+  '--fluid-py-max': 6,
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 4,
+  '--fluid-px-max': 7,
   '--color': 'var(--color_dim)',
-  '--font-size': 'var(--font-size_caption)',
+  '--font-size': 'var(--font-size_demo-result)',
   '--letter-spacing': 'var(--tracking_copy)',
-  '--tablet_padding-inline': 4,
-  '--small-phone_padding-inline': 3,
-  '--tablet_font-size': 'var(--font-size_base)',
-  '--tablet_padding-block': 4,
 })
 
 const label = css.compose({
   '--letter-spacing': 'var(--tracking_copy)',
-  '--tablet_font-size': 'var(--font-size_base)',
   '--margin': '0',
   '--text-wrap': 'balance',
   '--font-weight': 'var(--weight_semibold)',
-  '--font-size': 'var(--font-size_lg)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_base)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_lg)',
   '--color': 'var(--color_paper)',
 })
 

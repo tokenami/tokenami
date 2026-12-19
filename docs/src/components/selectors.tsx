@@ -5,14 +5,15 @@ import * as Switch from './switch'
 import { ConfigCode } from './config-code'
 import { createContext, useRef, useState } from 'react'
 import { useRequiredContext } from './use-required-context'
-import { css } from '@/css'
+import { color, css, type TokenValue } from '@/css'
 import { Panel } from './panel'
 
 const folds = [
-  { name: 'Fox', accent: 'var(--color_peach)' },
-  { name: 'Boat', accent: 'var(--color_mint)' },
+  { name: 'Fox', accent: color.peach },
+  { name: 'Boat', accent: color.mint },
   { name: 'Crane', accent: 'var(--color_demo-crane)' },
-] as const
+] as const satisfies readonly { name: string; accent: TokenValue<'color'> }[]
+
 const Context = createContext<[boolean, React.Dispatch<React.SetStateAction<boolean>>] | null>(null)
 export function Root({ children }: React.PropsWithChildren) {
   const state = useState(true)
@@ -20,7 +21,7 @@ export function Root({ children }: React.PropsWithChildren) {
     <Demo.Root id="keyboard" aria-labelledby="selector-groups">
       <header {...css({ '--position': 'relative' })}>
         <Demo.Title id="selector-groups">Group selectors under one name</Demo.Title>
-        <Demo.Description style={{ '--desktop_max-width': 'min(54.0625rem,69%)' }}>
+        <Demo.Description style={{ '--desktop_max-width': 'var(--size_selector-description)' }}>
           Define a group once and reuse it across components. For example, pair{' '}
           <Code.Mention>:hover</Code.Mention> with <Code.Mention>:focus-visible</Code.Mention> so
           every <Code.Mention>--hover_*</Code.Mention> utility also styles keyboard focus.
@@ -61,7 +62,7 @@ export function Editor() {
               height="20"
               viewBox="0 0 22 20"
               fill="none"
-              stroke="#ff9672"
+              stroke={color.coral}
               strokeWidth="1.7"
               aria-hidden="true"
             >
@@ -84,13 +85,12 @@ export function Editor() {
       </Demo.Header>
       <div
         {...css({
-          '--padding': 'var(--space_demo-keyboard-body-inset)',
-          '--compact_padding-block': 6.25,
-          '--compact_padding-inline': 4,
-          '--tablet_padding-block': 5.5,
-          '--tablet_padding-inline': 5.5,
-          '--small-phone_padding-block': 4.5,
-          '--small-phone_padding-inline': 3.25,
+          '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
+          '--fluid-py-min': 4.5,
+          '--fluid-py-max': 8.25,
+          '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+          '--fluid-px-min': 3.25,
+          '--fluid-px-max': 7.25,
         })}
       >
         <Code.Root className={selectorSourceCn} style={selectorSourceSx}>
@@ -118,7 +118,7 @@ export function Editor() {
           <Code.Token kind="string">{"'--hover_background'"}</Code.Token>
           {': accent,\n  '}
           <Code.Token kind="string">{"'--hover_color'"}</Code.Token>
-          {": 'var(--color_night)',\n})"}
+          {`: '${color.night}',\n})`}
         </Code.Root>
       </div>
     </div>
@@ -205,12 +205,14 @@ export function Preview() {
           '--flex-direction': 'column',
           '--justify-content': 'center',
           '--align-items': 'center',
-          '--padding': 'var(--space_demo-keyboard-surface-inset)',
+          '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
+          '--fluid-py-min': 8,
+          '--fluid-py-max': 10,
+          '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+          '--fluid-px-min': 3.5,
+          '--fluid-px-max': 6.5,
           '--flex': '1',
           '--background': 'var(--gradient_demo-sky)',
-          '--compact_padding-block': 8,
-          '--compact_padding-inline': 5,
-          '--small-phone_padding-inline': 3.5,
         })}
       >
         <nav
@@ -218,10 +220,13 @@ export function Preview() {
           id="origami-links"
           aria-label="Origami demo links"
           {...css({
-            '--width': 'min(100%,32.5rem)',
+            '--width': '100%',
+            '--max-width': '32.5rem',
             '--display': 'grid',
             '--grid-template-columns': 'repeat(3,minmax(0,1fr))',
-            '--gap': 'var(--space_demo-downloads)',
+            '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+            '--fluid-gap-min': 3,
+            '--fluid-gap-max': 6.25,
           })}
         >
           {folds.map(({ name, accent }) => {
@@ -281,9 +286,10 @@ const focusButton = css.compose({
   '--touch_display': 'inline-flex',
   '--align-items': 'center',
   '--gap': 2,
-  '--padding-inline': 3,
+  '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
+  '--fluid-px-min': 1.5,
+  '--fluid-px-max': 3.5,
   '--min-height': '2.5rem',
-  '--small-phone_padding-inline': 2,
   '--background': 'var(--color_tile)',
   '--hover_background': 'var(--color_hover)',
   '--border': 'var(--border_panel)',
@@ -291,9 +297,9 @@ const focusButton = css.compose({
 })
 
 const keyCap = css.compose({
-  '--compact_font-size': 'var(--font-size_sm)',
-  '--small-phone_font-size': 'var(--font-size_sm)',
-  '--font-size': 'var(--font-size_xs)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_xs)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_sm)',
   '--border': 'var(--border_demo-control)',
   '--border-radius': 'var(--radius_2xs)',
   '--padding-inline': 1.5,
@@ -305,14 +311,18 @@ const link = css.compose({
   '--align-items': 'center',
   '--flex-direction': 'column',
   '--justify-content': 'center',
-  '--gap': 3,
-  '--phone_gap': 1.5,
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 1.5,
+  '--fluid-gap-max': 3,
   '--background': 'var(--color_tile)',
   '--color': 'var(--color_paper)',
   '--border-radius': 'var(--radius_xl)',
-  '--box-shadow': 'inset 0 0 0 0.0625rem #ffffff20,0 0.3125rem 0.625rem #060c161f',
+  '--box-shadow':
+    'inset 0 0 0 0.0625rem var(--color_whiteA2),0 0.3125rem 0.625rem var(--color_blackA2)',
   '--padding': 'var(--space_demo-download)',
-  '--font-size': 'var(--font-size_demo-download)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_lg)',
   '--font-weight': 'var(--weight_semibold)',
   '--keyboard_outline': 'var(--border_focus)',
   '--keyboard_outline-offset': '0.25rem',
@@ -321,21 +331,24 @@ const link = css.compose({
 const origami = css.compose({
   '--width': '68%',
   '--max-width': '7rem',
-  '--filter': 'drop-shadow(0 0.375rem 0.25rem #110d2538)',
+  '--filter': 'drop-shadow(0 0.375rem 0.25rem var(--color_blackA4))',
 })
 
 const linkLabel = css.compose({
   '--color': 'var(--color_current)',
   '--display': 'flex',
   '--align-items': 'center',
-  '--gap': 1.75,
-  '--phone_gap': 1,
-  '--phone_font-size': 'var(--font-size_xs)',
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 1,
+  '--fluid-gap-max': 1.75,
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_xs)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_lg)',
 })
 
 const downloadIcon = css.compose({
   '--color': 'var(--color_current)',
   '--width': '1rem',
+  '--max-width': '1em',
   '--height': '1rem',
-  '--phone_width': '0.75rem',
 })

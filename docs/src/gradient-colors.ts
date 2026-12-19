@@ -1,11 +1,9 @@
-export const coral = (alpha = 1) => `oklch(72.54% 0.1732 36.26 / ${alpha})` as const
-
 export const gradientColors = {
-  rose: 'oklch(69.97% 0.1773 346.18)',
-  coral: coral(),
-  amber: 'oklch(84.81% 0.1144 78.32)',
-  mint: 'oklch(81.43% 0.058 170.7)',
-  iris: 'oklch(71.26% 0.1166 279.17)',
+  rose: 'var(--color_pink10)',
+  coral: 'var(--color_tomato11)',
+  amber: 'color-mix(in oklch, var(--color_amber9) 45%, var(--color_orange12))',
+  mint: 'var(--color_mint11)',
+  iris: 'var(--color_indigo11)',
 } as const
 
 export const radialGradient = `radial-gradient(circle closest-side at 50% 5.5%,

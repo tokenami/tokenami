@@ -1,5 +1,5 @@
 import { Garden } from '@/art/garden'
-import { css, type TokenValue } from '@/css'
+import { color, css } from '@/css'
 import { Butterfly } from '@/art/butterfly'
 import { Framework, Frameworks } from '@/components/frameworks'
 import * as Hero from '@/components/hero'
@@ -32,12 +32,12 @@ function Logo() {
           width="33.4"
           height="33.4"
           rx="0"
-          fill={'var(--color_peach)' satisfies TokenValue<'color'>}
+          fill={color.peach}
           stroke="none"
         />
         <path
           d="M69.35 36.6h33.4v66.8L69.35 70ZM69.35 103.4h33.4a33.4 33.4 0 0 0 33.4 33.4v33.4a66.8 66.8 0 0 1-66.8-66.8Z"
-          fill={'var(--color_coral)' satisfies TokenValue<'color'>}
+          fill={color.coral}
         />
       </svg>
       <span className={betaBadgeCn} style={betaBadgeSx}>
@@ -55,9 +55,9 @@ const logo = css.compose({
   '--font-weight': 'var(--weight_semibold)',
   '--display': 'flex',
   '--align-items': 'center',
-  '--phone_gap': 1.75,
-  '--font-size': 'var(--font-size_2xl)',
-  '--tablet_font-size': 'var(--font-size_lg)',
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_lg)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_2xl)',
 })
 
 const logoMark = css.compose({ '--width': '.66em', '--height': 'auto' })
@@ -69,10 +69,9 @@ const betaBadge = css.compose({
   '--border-radius': 'var(--radius_2xs)',
   '--background-color': 'var(--mix-bg_shade)',
   '--mix-bg-color': 'var(--color_peach)',
-  '--mix-bg-percent': 66,
+  '--mix-bg-percent': 75,
   '--color': 'var(--color_peach)',
   '--font-size': 'var(--font-size_xs)',
-  '--tablet_font-size': 'var(--font-size_xs)',
   '--font-weight': 'var(--weight_medium)',
   '--letter-spacing': 'var(--tracking_normal)',
 })
@@ -115,19 +114,20 @@ function Navigation() {
 }
 
 const navigation = css.compose({
-  '--gap': 'var(--space_navigation)',
+  '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+  '--fluid-gap-min': 3.5,
+  '--fluid-gap-max': 9.5,
   '--display': 'flex',
   '--align-items': 'center',
-  '--phone_font-size': 'var(--font-size_sm)',
-  '--phone_gap': 3.5,
+  '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+  '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+  '--fluid-text-size-max': 'var(--fluid-text-size_base)',
 })
 
 const navLink = css.compose({
   '--gap': 2.5,
-  '--padding-inline': 3.5,
-  '--margin-inline': '-0.875rem',
-  '--phone_padding-inline': 2,
-  '--phone_margin-inline': '-0.5rem',
+  '--padding-inline': 2,
+  '--margin-inline': '-0.5rem',
   '--min-height': '2.75rem',
   '--letter-spacing': 'var(--tracking_nav)',
   '--color': 'inherit',
@@ -196,10 +196,9 @@ export default function Home() {
             '--before_pointer-events': 'none',
             '--before_z-index': -1,
             '--tablet_before_background-size': '100% 82%',
-            '--phone_before_background-size': '100% min(120vw, 35rem)',
+            '--phone_before_background-size': 'var(--size_garden-phone)',
             '--phone_before_background-position': 'center 54%',
             '--padding-block-start': 'var(--space_header)',
-            '--phone_padding-block-start': 'var(--space_phone-header)',
             '--isolation': 'isolate',
           })}
         >
@@ -207,9 +206,12 @@ export default function Home() {
             aria-hidden="true"
             {...css({
               '--position': 'absolute',
-              '--bottom': 'clamp(-8rem,-8vw,-5rem)',
+              '--bottom': 'var(--size_trail-offset)',
               '--width': '100%',
-              '--height': 'clamp(19rem,25vw,25rem)',
+              '--height': 'var(--fluid-size_viewport)',
+              '--fluid-size-min': 76,
+              '--fluid-size-percent': 25,
+              '--fluid-size-max': 100,
               '--z-index': -1,
               '--pointer-events': 'none',
               '--mask-image': 'linear-gradient(transparent 5%, black 42%, transparent 98%)',
@@ -284,44 +286,52 @@ export default function Home() {
                 '--align-items': 'center',
                 '--justify-content': 'center',
                 '--color': 'var(--color_muted)',
-                '--gap': 'var(--space_logos)',
+                '--gap': 'var(--fluid-gap-clamp_sm-xl)',
+                '--fluid-gap-min': 4,
+                '--fluid-gap-max': 8,
                 '--white-space': 'nowrap',
                 '--tablet_width': '100%',
                 '--tablet_order': -1,
-                '--phone_font-size': 'var(--font-size_sm)',
-                '--phone_gap': 4,
+                '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
+                '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
+                '--fluid-text-size-max': 'var(--fluid-text-size_base)',
               })}
             >
               Works with
               <Frameworks>
                 <Framework name="React" viewBox="195 780 39 39">
-                  <g transform="translate(214 799)" fill="none" stroke="#c2c3cb" strokeWidth="1.55">
+                  <g
+                    transform="translate(214 799)"
+                    fill="none"
+                    stroke={color.subtle}
+                    strokeWidth="1.55"
+                  >
                     <ellipse rx="16.5" ry="6.25" transform="rotate(0)" />
                     <ellipse rx="16.5" ry="6.25" transform="rotate(60)" />
                     <ellipse rx="16.5" ry="6.25" transform="rotate(120)" />
                   </g>
-                  <circle cx="214" cy="799" r="3" fill="#c2c3cb" />
+                  <circle cx="214" cy="799" r="3" fill={color.subtle} />
                 </Framework>
                 <Framework name="Vue" viewBox="257 780 39 39">
                   <polygon
                     points="260,786 267,786 276,802 285,786 292,786 276,814"
-                    fill="#c2c3cb"
+                    fill={color.subtle}
                     opacity="1"
                   />
                   <polygon
                     points="267,786 272,786 276,793 280,786 285,786 276,802"
-                    fill="#888a99"
+                    fill={color.slate10}
                     opacity="1"
                   />
                 </Framework>
                 <Framework name="Preact" viewBox="317 780 39 39">
                   <g transform="translate(336 799)">
-                    <path d="M0 -17L15 -8.5V8.5L0 17 -15 8.5V-8.5Z" fill="#c2c3cb" />
+                    <path d="M0 -17L15 -8.5V8.5L0 17 -15 8.5V-8.5Z" fill={color.subtle} />
                     <ellipse
                       rx="12"
                       ry="4.6"
                       fill="none"
-                      stroke="#101522"
+                      stroke={color.night}
                       strokeWidth="1.35"
                       transform="rotate(40)"
                     />
@@ -329,30 +339,30 @@ export default function Home() {
                       rx="12"
                       ry="4.6"
                       fill="none"
-                      stroke="#101522"
+                      stroke={color.night}
                       strokeWidth="1.35"
                       transform="rotate(-40)"
                     />
-                    <circle cx="0" cy="0" r="2" fill="#101522" />
+                    <circle cx="0" cy="0" r="2" fill={color.night} />
                   </g>
                 </Framework>
                 <Framework name="Solid" viewBox="377 780 39 39">
                   <g transform="translate(396 799)">
-                    <path d="M-16 -3L-8 -14Q1 -18 16 -10L9 3Z" fill="#868696" />
-                    <path d="M-16 -3Q-11 -14 11 -3L8 3Z" fill="#c2c3cb" />
-                    <path d="M-16 9L-9 -2 16 4 8 15Q-2 18 -16 9Z" fill="#c2c3cb" />
-                    <path d="M-9 -2Q1 -6 16 4Q10 14 -9 -2Z" fill="#868696" />
+                    <path d="M-16 -3L-8 -14Q1 -18 16 -10L9 3Z" fill={color.slate10} />
+                    <path d="M-16 -3Q-11 -14 11 -3L8 3Z" fill={color.subtle} />
+                    <path d="M-16 9L-9 -2 16 4 8 15Q-2 18 -16 9Z" fill={color.subtle} />
+                    <path d="M-9 -2Q1 -6 16 4Q10 14 -9 -2Z" fill={color.slate10} />
                   </g>
                 </Framework>
                 <Framework name="Qwik" viewBox="437 780 39 39">
                   <polygon
                     points="448,785 464,785 473,799 466,808 471,817 460,813 447,813 439,799"
-                    fill="#c2c3cb"
+                    fill={color.subtle}
                     opacity="1"
                   />
                   <polygon
                     points="448,785 463,800 458,800 470,816 451,798 456,798"
-                    fill="#101522"
+                    fill={color.night}
                     opacity="1"
                   />
                 </Framework>
@@ -379,7 +389,8 @@ export default function Home() {
             '--inset-inline': '0',
             '--margin-inline': 'auto',
             '--height': 'var(--space_footer-garden)',
-            '--width': 'min(94%,94rem)',
+            '--width': '94%',
+            '--max-width': '94rem',
             '--object-fit': 'contain',
             '--pointer-events': 'none',
             '--user-select': 'none',
@@ -396,7 +407,6 @@ const siteHeader = css.compose({
   '--top': '0',
   '--z-index': 1,
   '--min-height': 'var(--space_header)',
-  '--phone_min-height': 'var(--space_phone-header)',
   '--justify-content': 'space-between',
   '--display': 'flex',
   '--align-items': 'center',
@@ -406,7 +416,8 @@ const main = css.compose({ '--isolation': 'isolate', '--overflow-x': 'clip' })
 
 const heroContent = css.compose({
   '--color': 'var(--color_paper)',
-  '--width': 'min(86.6667%,78rem)',
+  '--width': '86.6667%',
+  '--max-width': '78rem',
   '--margin-inline': 'auto',
   '--phone_width': '90%',
 })
@@ -444,7 +455,6 @@ const footerLink = css.compose({
   '--gap': 2.25,
   '--padding-block': 2.75,
   '--padding-inline': 4.0,
-  '--compact_padding-inline': 2,
   '--border-radius': 'var(--radius_md)',
   '--hover_background': 'var(--color_hover)',
 })
