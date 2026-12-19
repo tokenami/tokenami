@@ -8,7 +8,6 @@ const rem = (value: number) => `${value / 16}rem` as const
 export default function config() {
   const ds = dsConfig()
   const theme = ds.theme.root
-  const palette = ds.theme.modes.dark.color
   const available = '100% - 2.375rem'
   const minPanel = `max(19.375rem, (${available}) * 0.3)`
   const leftPanel = `calc(${minPanel} + var(--preview-split) * (${available} - 2 * ${minPanel}))`
@@ -20,39 +19,39 @@ export default function config() {
     theme: {
       ...theme,
       color: {
-        ...palette,
+        ...ds.theme.modes.dark.color,
         ...gradientColors,
-        clear: palette.transparent,
-        subtle: palette.slate11,
-        muted: palette.mauve11,
-        paper: palette.sand12,
+        clear: 'var(--color_transparent)',
+        subtle: 'var(--color_slate11)',
+        muted: 'var(--color_mauve11)',
+        paper: 'var(--color_sand12)',
         night: 'color-mix(in oklch, var(--color_sky1) 75%, var(--color_indigo2))',
         panel: 'color-mix(in oklch, var(--color_sky2), var(--color_indigo2))',
-        code: palette.sky1,
+        code: 'var(--color_sky1)',
         tile: 'color-mix(in oklch, var(--color_slate4) 65%, var(--color_indigo3))',
-        line: palette.slate6,
+        line: 'var(--color_slate6)',
         dim: 'color-mix(in oklch, var(--color_slate11), var(--color_slate12))',
-        string: palette.mint9,
-        prop: palette.sky9,
-        keyword: palette.purple11,
-        function: palette.amber12,
-        syntax: palette.slate12,
-        ink: palette.sand1,
-        hover: palette.slate5,
+        string: 'var(--color_mint9)',
+        prop: 'var(--color_sky9)',
+        keyword: 'var(--color_purple11)',
+        function: 'var(--color_amber12)',
+        syntax: 'var(--color_slate12)',
+        ink: 'var(--color_sand1)',
+        hover: 'var(--color_slate5)',
         peach: 'color-mix(in oklch, var(--color_coral) 70%, var(--color_orange12))',
         soft: 'color-mix(in oklch, var(--color_coral) 15%, transparent)',
         'edge-coral': 'color-mix(in oklch, var(--color_coral) 40%, transparent)',
-        'control-hover': palette.slate11,
-        'overlay-hover': palette.whiteA7,
-        'headline-code': palette.whiteA1,
+        'control-hover': 'var(--color_slate11)',
+        'overlay-hover': 'var(--color_whiteA7)',
+        'headline-code': 'var(--color_whiteA1)',
 
         // Demos
-        'demo-switch-off': palette.slate9,
-        'demo-angle': palette.tomato11,
-        'demo-crane': palette.iris11,
-        'demo-highlight': palette.blue3,
-        'demo-line-number': palette.slate10,
-        'demo-picker': palette.slate5,
+        'demo-switch-off': 'var(--color_slate9)',
+        'demo-angle': 'var(--color_tomato11)',
+        'demo-crane': 'var(--color_iris11)',
+        'demo-highlight': 'var(--color_blue3)',
+        'demo-line-number': 'var(--color_slate10)',
+        'demo-picker': 'var(--color_slate5)',
         'demo-readout': 'color-mix(in srgb, var(--color_indigo2) 88%, transparent)',
         'demo-reset': 'color-mix(in srgb, var(--color_indigo2) 86%, transparent)',
         'demo-reset-muted': 'color-mix(in srgb, var(--color_indigo2) 71%, transparent)',
@@ -150,7 +149,7 @@ export default function config() {
       border: {
         install: '0.0625rem solid var(--color_slate7)',
         divider: '0.0625rem solid color-mix(in srgb, var(--color_paper) 21%, transparent)',
-        action: `0.0625rem solid ${palette.whiteA5}`,
+        action: '0.0625rem solid var(--color_whiteA5)',
         swatch: '0.0625rem solid var(--color_orange12)',
         none: 'none',
         panel: '0.0625rem solid var(--color_line)',
@@ -160,8 +159,8 @@ export default function config() {
         'demo-divider': '0.0625rem solid var(--color_paper)',
         'demo-spacing': '0.0625rem dashed var(--color_edge-coral)',
         'demo-chevron': '0.125rem solid var(--color_sky12)',
-        'demo-chip': `0.0625rem solid ${palette.whiteA6}`,
-        'demo-overlay': `0.0625rem solid ${palette.whiteA4}`,
+        'demo-chip': '0.0625rem solid var(--color_whiteA6)',
+        'demo-overlay': '0.0625rem solid var(--color_whiteA4)',
         'demo-control': '0.0625rem solid var(--color_slate9)',
       },
       gradient: {
@@ -172,16 +171,21 @@ export default function config() {
         folded: 'linear-gradient(135deg,var(--mix-bg-color) 73%,var(--mix-bg_shade) 73%)',
         garden: 'url(/paper-garden.svg)',
         hero: 'radial-gradient(ellipse at 50% 55%,var(--color_tomatoA2),transparent 55%),linear-gradient(180deg,var(--color_indigo1),var(--color_indigo2) 45%,var(--color_sky2) 81%,var(--color_night) 97%)',
-        sheen: `linear-gradient(${palette.whiteA3},${palette.transparent})`,
+        sheen: 'linear-gradient(var(--color_whiteA3),var(--color_transparent))',
 
         // Demos
-        'demo-button-sky': `radial-gradient(ellipse 42% 105%,var(--color_tomatoA2),${palette.transparent} 78%),url(/fireflies.svg) center / cover no-repeat`,
-        'demo-divider': `linear-gradient(${palette.transparent},var(--color_slate9) 23% 77%,${palette.transparent})`,
-        'demo-sky': `radial-gradient(ellipse,var(--color_soft),${palette.transparent} 69%)`,
-        'demo-menu-sky': `radial-gradient(circle farthest-side,var(--color_soft),${palette.transparent})`,
+        'demo-button-sky':
+          'radial-gradient(ellipse 42% 105%,var(--color_tomatoA2),var(--color_transparent) 78%),url(/fireflies.svg) center / cover no-repeat',
+        'demo-divider':
+          'linear-gradient(var(--color_transparent),var(--color_slate9) 23% 77%,var(--color_transparent))',
+        'demo-sky': 'radial-gradient(ellipse,var(--color_soft),var(--color_transparent) 69%)',
+        'demo-menu-sky':
+          'radial-gradient(circle farthest-side,var(--color_soft),var(--color_transparent))',
         radial: radialGradient,
-        'demo-spacing': `repeating-linear-gradient(-45deg,var(--color_soft) 0 0.1875rem,${palette.transparent} 0.1875rem 0.375rem)`,
-        'demo-switch-thumb': `radial-gradient(circle,${palette.white} 0.375rem,${palette.transparent} 0.4375rem)`,
+        'demo-spacing':
+          'repeating-linear-gradient(-45deg,var(--color_soft) 0 0.1875rem,var(--color_transparent) 0.1875rem 0.375rem)',
+        'demo-switch-thumb':
+          'radial-gradient(circle,var(--color_white) 0.375rem,var(--color_transparent) 0.4375rem)',
       },
 
       size: {
@@ -330,12 +334,12 @@ export default function config() {
       svg: { display: 'block', width: '100%', height: '100%' },
       'a,button': {
         cursor: 'pointer',
-        background: palette.transparent,
+        background: 'var(--color_transparent)',
         border: 'var(--border_none)',
         padding: '0',
         borderRadius: 'var(--radius_sm)',
       },
-      'a:hover,button:hover': { background: palette.whiteA1 },
+      'a:hover,button:hover': { background: 'var(--color_whiteA1)' },
       ':is(a,button):focus-visible': {
         outline: 'var(--border_focus)',
         outlineOffset: '0.1875rem',
