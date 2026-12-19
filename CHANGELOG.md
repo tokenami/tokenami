@@ -1,3 +1,23 @@
+# v0.0.106 (Sat Dec 19 2026)
+
+#### 🚀 Enhancement
+
+- Suggest theme CSS variables in Tokenami config values [#550](https://github.com/tokenami/tokenami/pull/550) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🐛 Bug Fix
+
+- Require tokenami.env.d.ts and report its absence on the config export [#549](https://github.com/tokenami/tokenami/pull/549) ([@jjenzz](https://github.com/jjenzz))
+
+#### 📝 Documentation
+
+- Use the official Tokenami design system on the docs homepage [#548](https://github.com/tokenami/tokenami/pull/548) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.105 (Sat Dec 19 2026)
 
 ### Release Notes
