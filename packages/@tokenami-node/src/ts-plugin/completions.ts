@@ -2,7 +2,7 @@ import type { Logger } from './logger';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
 import * as tokenami from '../utils';
-import { isColorValue } from './common';
+import { getPropertyName, getReferenceTheme, isColorValue } from './common';
 
 interface CompletionEntry extends ts.CompletionEntry {
   insertText: string;
@@ -28,6 +28,45 @@ type ThemeMeta = {
   colorThemeKeys: Set<string>;
   tokenValueOrders: Map<TokenamiConfig.TokenValue, number>;
 };
+
+function getThemeValueInput(node: ts.Node, position: number) {
+  if (!ts.isStringLiteral(node) && !ts.isTemplateLiteralToken(node)) return;
+  const path: string[] = [];
+  let current: ts.Node = node;
+  if (ts.isTemplateHead(node)) current = node.parent;
+  if (ts.isTemplateMiddleOrTemplateTail(node)) current = node.parent.parent;
+  while (ts.isPropertyAssignment(current.parent) && current.parent.initializer === current) {
+    const name = getPropertyName(current.parent.name);
+    if (!name) return;
+    path.unshift(name);
+    current = current.parent.parent;
+  }
+
+  const token = path.pop();
+  const themeKey = path.pop();
+  if (!themeKey || !token || path[0] !== 'theme') return;
+  const isRoot = path.length === 2 && path[1] === 'root';
+  const isMode = path.length === 3 && path[1] === 'modes';
+  if (path.length !== 1 && !isRoot && !isMode) return;
+
+  const start = node.getStart() + 1;
+  if (position < start) return;
+  const text = node.getSourceFile().text;
+  const before = text.slice(start, position);
+  const after = text.slice(position, node.end);
+  const fragment = before.match(/(?:\bvar\(\s*)?[\w-]*$/)![0];
+  const suffix = after.match(/^[\w-]*/)![0];
+
+  // Keep an existing var() wrapper, including any fallback after the comma.
+  const insideVar = fragment.startsWith('var(') && /^\s*[,)]/.test(after.slice(suffix.length));
+  const prefix = insideVar ? fragment.slice(4).trimStart() : fragment;
+  return {
+    themeKey,
+    token,
+    insideVar,
+    replacementSpan: { start: position - prefix.length, length: prefix.length + suffix.length },
+  };
+}
 
 /* -------------------------------------------------------------------------------------------------
  * TokenamiCompletions
@@ -101,6 +140,32 @@ class TokenamiCompletions {
     }
 
     return result;
+  }
+
+  themeValueSearch(node: ts.Node, position: number) {
+    const input = getThemeValueInput(node, position);
+    if (!input) return;
+
+    const { themeKey, token, replacementSpan } = input;
+    const { tokenValueOrders, colorThemeKeys } = this.#_themeMeta;
+    const results: ValueCompletionEntries[string] = {};
+    for (const [value, order] of tokenValueOrders) {
+      const parts = TokenamiConfig.getTokenValueParts(value);
+      const sameCategory = parts.themeKey === themeKey;
+      if (sameCategory && parts.token === token) continue;
+
+      results[value] = {
+        name: value,
+        kind: ts.ScriptElementKind.string,
+        kindModifiers: colorThemeKeys.has(parts.themeKey) ? 'color' : parts.themeKey,
+        sortText: this.#createSortText(`${sameCategory ? 0 : 1}:${parts.themeKey}:${order}`),
+        filterText: `${parts.token} ${value}`,
+        insertText: input.insideVar ? parts.property : value,
+        replacementSpan,
+        details: parts,
+      };
+    }
+    return results;
   }
 
   variantSearch(input: string): SelectorCompletionEntries {
@@ -222,9 +287,7 @@ class TokenamiCompletions {
 
   #computeThemeMeta(): ThemeMeta {
     const colorKeys = new Set<string>();
-    const theme = tokenami.getThemeFromConfig(this.#config.theme);
-    const modes = Object.values(theme.modes);
-    const flatTheme = Object.assign({}, theme.root, ...modes) as TokenamiConfig.Theme;
+    const flatTheme = getReferenceTheme(this.#config.theme);
     const tokenValueOrders = new Map<TokenamiConfig.TokenValue, number>();
 
     for (const [themeKey, tokens] of Object.entries(flatTheme)) {

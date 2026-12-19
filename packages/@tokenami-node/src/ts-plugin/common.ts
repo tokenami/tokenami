@@ -1,4 +1,7 @@
+import ts from 'typescript/lib/tsserverlibrary.js';
 import * as culori from 'culori';
+import type { Config, Theme } from '@tokenami/config';
+import { getThemeFromConfig } from '../utils';
 
 /* -----------------------------------------------------------------------------------------------
  * isColorValue
@@ -38,4 +41,28 @@ function replaceCssVarsWithFallback(value: string) {
 
 /* ---------------------------------------------------------------------------------------------- */
 
-export { isColorValue, isColorThemeEntry, replaceCssVarsWithFallback };
+function getPropertyName(name: ts.PropertyName) {
+  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
+    return name.text;
+  }
+}
+
+// A mode can add tokens to a category that already exists in the root theme.
+function getReferenceTheme(config: Config['theme']): Theme {
+  const { root, modes } = getThemeFromConfig(config);
+  const result: Theme = Object.create(null);
+  for (const theme of [root, ...Object.values(modes)]) {
+    for (const [key, tokens] of Object.entries(theme)) {
+      result[key] = { ...result[key], ...tokens };
+    }
+  }
+  return result;
+}
+
+export {
+  getReferenceTheme,
+  getPropertyName,
+  isColorValue,
+  isColorThemeEntry,
+  replaceCssVarsWithFallback,
+};

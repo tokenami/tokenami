@@ -26,8 +26,9 @@ const testConfig: Config = {
   },
 };
 
-function createPluginTestContext(code = '', fileName = 'test.tsx') {
-  const cwd = createTokenamiProject(testConfig);
+function createPluginTestContext(code = '', relativePath = 'test.tsx', config = testConfig) {
+  const cwd = createTokenamiProject(config);
+  const fileName = join(cwd, relativePath);
   const languageService = createLanguageService(fileName, code);
   const plugin = createTSPlugin({ typescript: ts }).create({
     languageService,
@@ -38,12 +39,17 @@ function createPluginTestContext(code = '', fileName = 'test.tsx') {
       refreshDiagnostics: () => {},
     },
   } as unknown as ts.server.PluginCreateInfo);
-  const diagnostics = new TokenamiDiagnostics(testConfig);
+  const diagnostics = new TokenamiDiagnostics(config);
 
   return {
     diagnostics(input: string) {
       const sourceFile = createSourceFile(input);
       return diagnostics.getSemanticDiagnostics(sourceFile);
+    },
+    completionsAfter(search: string) {
+      const start = code.indexOf(search);
+      if (start < 0) throw new Error(`Missing test input: ${search}`);
+      return plugin.getCompletionsAtPosition(fileName, start + search.length, {})?.entries ?? [];
     },
     quickInfoDocs(search: string) {
       const position = code.indexOf('--color', code.indexOf(search)) + 2;
@@ -56,6 +62,7 @@ function createPluginTestContext(code = '', fileName = 'test.tsx') {
 function createLanguageService(fileName: string, code: string) {
   const files = new Map([[fileName, code]]);
   const compilerOptions: ts.CompilerOptions = {
+    allowJs: true,
     module: ts.ModuleKind.ESNext,
     target: ts.ScriptTarget.ESNext,
   };
@@ -201,6 +208,101 @@ describe('ts plugin', () => {
       ['$zebra', '$color000000'],
       ['$apple', '$color000001'],
     ]);
+  });
+
+  describe('theme config completions', () => {
+    const configPath = '.tokenami/tokenami.config.cjs';
+    const config = {
+      ...testConfig,
+      theme: {
+        color: { purple9: '#909', purple11: '#707', keyword: 'red' },
+        gradient: { purple9: 'linear-gradient(red, blue)' },
+      },
+    };
+    const code = `
+      createConfig({
+        selectors: { hover: 'pur' },
+        theme: {
+          color: { ...palette, keyword: 'pur', accent: 'var(--color_pur)' },
+          'gradient': {
+            hero: 'linear-gradient(135deg, pur, transparent)',
+            card: \`linear-gradient(\${angle}, pur, transparent)\`,
+            fallback: 'var(--color_pu, red)',
+            partial: 'var(--color_purple',
+          },
+        },
+      });
+    `;
+    const ctx = createPluginTestContext(code, configPath, config);
+
+    function complete(search: string, value: string) {
+      const entry = ctx.completionsAfter(search).find((entry) => entry.name === value)!;
+      expect(entry.filterText).toMatch(/^purple/);
+      const { start, length } = entry.replacementSpan!;
+      return code.slice(0, start) + entry.insertText + code.slice(start + length);
+    }
+
+    it('replaces a bare fragment or a partially written variable without duplicating quotes or parentheses', () => {
+      const value = 'var(--color_purple11)';
+      expect(complete("keyword: 'pur", value)).toContain("keyword: 'var(--color_purple11)'");
+      expect(complete('var(--color_pur', value)).toContain("accent: 'var(--color_purple11)'");
+    });
+
+    it('preserves template substitutions and existing var() fallbacks', () => {
+      const value = 'var(--color_purple11)';
+      expect(complete('angle}, pur', value)).toContain(
+        '${angle}, var(--color_purple11), transparent'
+      );
+      expect(complete("fallback: 'var(--color_pu", value)).toContain('var(--color_purple11, red)');
+      expect(complete("partial: 'var(--color_purple", value)).toContain(
+        "partial: 'var(--color_purple11)'"
+      );
+    });
+
+    it('ranks the current category first while retaining duplicate names across categories', () => {
+      const sorted = (search: string) =>
+        ctx
+          .completionsAfter(search)
+          .sort((a, b) => a.sortText.localeCompare(b.sortText))
+          .map((entry) => entry.name);
+      expect(sorted("keyword: 'pur")).toEqual([
+        'var(--color_purple9)',
+        'var(--color_purple11)',
+        'var(--gradient_purple9)',
+      ]);
+      expect(sorted('135deg, pur')[0]).toBe('var(--gradient_purple9)');
+      expect(complete('135deg, pur', 'var(--color_purple9)')).toContain(
+        'linear-gradient(135deg, var(--color_purple9), transparent)'
+      );
+    });
+
+    it('includes root and mode tokens in a mode value', () => {
+      const modes = createPluginTestContext(
+        "createConfig({ theme: { modes: { dark: { color: { label: '' } } } } })",
+        configPath,
+        {
+          ...testConfig,
+          theme: {
+            root: { color: { paper: 'white' }, size: { sm: 1 } },
+            modes: { dark: testConfig.theme },
+          },
+        }
+      );
+      expect(modes.completionsAfter("label: '").map((entry) => entry.name)).toEqual(
+        expect.arrayContaining(['var(--size_sm)', 'var(--color_paper)', 'var(--color_accent)'])
+      );
+    });
+
+    it('leaves keys, unrelated strings and other files alone', () => {
+      const other = createPluginTestContext(code);
+      for (const entries of [
+        ctx.completionsAfter('keyw'),
+        ctx.completionsAfter("hover: 'pur"),
+        other.completionsAfter("keyword: 'pur"),
+      ]) {
+        expect(entries.some((entry) => entry.name.startsWith('var(--'))).toBe(false);
+      }
+    });
   });
 
   it('adds quick info documentation for quoted token values in tokenami objects only', () => {
@@ -814,6 +916,7 @@ describe('ts plugin', () => {
                 },
                 modes: {
                   dark: {
+                    color: { secondary: 'blue' },
                     surface: {
                       gradient: 'linear-gradient(var(--color_primary), transparent)',
                     },
@@ -830,6 +933,7 @@ describe('ts plugin', () => {
               },
               modes: {
                 dark: {
+                  color: { secondary: 'blue' },
                   surface: { gradient: 'linear-gradient(var(--color_primary), transparent)' },
                 },
               },
