@@ -6,10 +6,6 @@ import * as Tokenami from '@tokenami/config';
 const runtimeKey = Symbol.for('@tokenami/css.v5');
 const cacheLimit = 750;
 
-// Vite replaces NODE_ENV without defining process. Keep the Vite probe pure and
-// inline so esbuild drops it with the nested NODE_ENV check in production.
-type ModuleMeta = ImportMeta & { env?: { DEV: boolean } };
-
 // return type purposfully isn't `TokenamiProperties` bcos frameworks limit the `style`
 // types to `CSS.PropertiesHyphen` or `CSS.Properties` which doesn't include `--custom-properties`
 type TokenamiCSS = { [_: symbol]: TokenamiProperties };
@@ -183,18 +179,13 @@ function resolveAliases(incoming: Tokenami.Aliases | undefined) {
     return current;
   }
 
-  if (
-    typeof process !== 'undefined' ||
-    /* @__PURE__ */ (() => (import.meta as ModuleMeta).env?.DEV)()
-  ) {
-    if (process.env.NODE_ENV !== 'production') {
-      const missing = names.find((key) => !Object.hasOwn(incoming, key));
-      if (missing !== undefined) {
-        const added = keys.find((key) => !Object.hasOwn(current, key));
-        throw new Error(
-          `[Tokenami] Incompatible aliases. Combine "${missing}" and "${added}" in the same alias map before calling createCss().`
-        );
-      }
+  if (process.env.NODE_ENV !== 'production') {
+    const missing = names.find((key) => !Object.hasOwn(incoming, key));
+    if (missing !== undefined) {
+      const added = keys.find((key) => !Object.hasOwn(current, key));
+      throw new Error(
+        `[Tokenami] Incompatible aliases. Combine "${missing}" and "${added}" in the same alias map before calling createCss().`
+      );
     }
   }
   return incoming;
@@ -354,19 +345,14 @@ export function createCss<K extends ClassProp = 'className'>(
 
   function compose<T>(input: Input<T>): Composition<T, K> {
     const { variants, includes = [], ...defaults } = input;
+    // Wrappers omit the extracted defaults needed for overrides.
     if (
-      typeof process !== 'undefined' ||
-      /* @__PURE__ */ (() => (import.meta as ModuleMeta).env?.DEV)()
+      process.env.NODE_ENV !== 'production' &&
+      includes.some((item) => typeof item === 'function' && !components.has(item))
     ) {
-      // Wrappers omit the extracted defaults needed for overrides.
-      if (
-        process.env.NODE_ENV !== 'production' &&
-        includes.some((item) => typeof item === 'function' && !components.has(item))
-      ) {
-        throw new TypeError(
-          'Use a direct css.compose result from a compatible @tokenami/css version in includes.'
-        );
-      }
+      throw new TypeError(
+        'Use a direct css.compose result from a compatible @tokenami/css version in includes.'
+      );
     }
     const hasVariants = Object.keys(variants ?? {}).length;
     // Match the CLI once per definition. The resolver uses the defaults to

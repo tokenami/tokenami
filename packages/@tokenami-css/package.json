@@ -15,10 +15,12 @@
     ".": {
       "import": {
         "types": "./dist/index.d.ts",
+        "development": "./dist/index.dev.js",
         "default": "./dist/index.js"
       },
       "require": {
         "types": "./dist/index.d.cts",
+        "development": "./dist/index.dev.cjs",
         "default": "./dist/index.cjs"
       }
     }
@@ -29,7 +31,7 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "test": "vitest --run",
+    "test": "vitest --run && node test/exports.mjs && node --conditions=development test/exports.mjs",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },
