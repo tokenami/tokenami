@@ -705,14 +705,14 @@ Aliases give properties shorter names. Export them from your config and pass the
 
 ```ts
 // .tokenami/tokenami.config.ts
-import { createConfig, type Config } from '@tokenami/css';
+import { createConfig, type Aliases } from '@tokenami/css';
 
 export const aliases = {
   p: ['padding'],
   px: ['padding-inline'],
   py: ['padding-block'],
   size: ['width', 'height'],
-} satisfies Config['aliases'];
+} satisfies Aliases;
 
 export default function config() {
   return createConfig({

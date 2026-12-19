@@ -1,6 +1,6 @@
-import { createConfig, type Config } from '@tokenami/css';
+import { createConfig, type Aliases } from '@tokenami/css';
 
-export const aliases = {} satisfies Config['aliases'];
+export const aliases = {} satisfies Aliases;
 
 export default function config() {
   return createConfig({

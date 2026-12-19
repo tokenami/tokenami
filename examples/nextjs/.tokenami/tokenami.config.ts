@@ -1,10 +1,10 @@
 import designSystemConfig, { aliases as designSystemAliases } from '@tokenami/ds';
-import { createConfig } from '@tokenami/css';
+import { createConfig, type Aliases } from '@tokenami/css';
 
 export const aliases = {
   ...designSystemAliases,
-  'scrollbar-width': ['-ms-overflow-style' as const],
-};
+  'scrollbar-width': ['-ms-overflow-style'],
+} satisfies Aliases;
 
 export default function config() {
   return createConfig({
