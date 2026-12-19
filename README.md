@@ -356,7 +356,7 @@ your config.
 
 ### Arbitrary values
 
-`tokenami init` sets `strict: true` by default. For each property in your `properties` config, TypeScript allows only the tokens or grid values you’ve configured for it and CSS global keywords. Unconfigured properties still accept native CSS values.
+For each property in your `properties` config, TypeScript allows only the tokens or grid values you’ve configured for it and CSS global keywords. Unconfigured properties still accept native CSS values.
 
 To allow arbitrary values on configured properties, set `strict` to `false` in your Tokenami config.
 
