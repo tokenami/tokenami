@@ -29,9 +29,6 @@ export default function Index() {
         '--flex-direction': 'column',
         '--align-items': 'center',
         '--justify-content': 'center',
-        '--child-p_background-color': 'var(--color_indigo5)',
-        '--child-p_border-radius': 'var(--radii_sm)',
-        '--child-p_px': 2,
       })}
     >
       <DS.Button
@@ -83,7 +80,14 @@ export default function Index() {
       >
         <QuoteImage />
         <div {...css({ '--pt': 4, '--md_p': 8 })}>
-          <blockquote {...css({ '--m': 0 })}>
+          <blockquote
+            {...css({
+              '--m': 0,
+              '--child-p_background-color': 'var(--color_indigo5)',
+              '--child-p_border-radius': 'var(--radii_sm)',
+              '--child-p_px': 2,
+            })}
+          >
             <p
               ref={selectionRef}
               data-testid="selection"

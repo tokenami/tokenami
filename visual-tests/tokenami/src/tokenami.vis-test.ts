@@ -102,3 +102,30 @@ test('missing longhand variables fall back to the shorthand and still accept ove
   await expect(page.getByTestId('override-left')).toHaveCSS('padding-left', '5px');
   await expect(page.getByTestId('override-all')).toHaveCSS('padding-left', '8px');
 });
+
+test('child paragraph styles stop at the blockquote’s direct children', async ({ page }) => {
+  await page.goto('/');
+  const quote = page.getByTestId('selection');
+  const indigo = await quote.evaluate((el) => {
+    const probe = document.createElement('span');
+    probe.style.backgroundColor = 'var(--color_indigo5)';
+    el.append(probe);
+    const color = getComputedStyle(probe).backgroundColor;
+    probe.remove();
+    return color;
+  });
+  await expect(quote).toHaveCSS('background-color', indigo);
+  await expect(quote).toHaveCSS('padding-left', '8px');
+  await expect(quote).not.toHaveCSS('border-radius', '0px');
+
+  // A styled wrapper used to reactivate inherited child selectors via [style] > p.
+  await quote.evaluate((el) => {
+    const wrapper = document.createElement('div');
+    wrapper.style.margin = '0';
+    el.replaceWith(wrapper);
+    wrapper.append(el);
+  });
+  await expect(quote).toHaveCSS('background-color', 'rgba(0, 0, 0, 0)');
+  await expect(quote).toHaveCSS('padding-left', '0px');
+  await expect(quote).toHaveCSS('border-radius', '0px');
+});

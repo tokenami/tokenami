@@ -194,10 +194,10 @@
     --min-height__calc: var(--_grid);
     --background-position-x__calc: var(--_grid);
     --background-position-y__calc: var(--_grid);
-    --padding-inline__calc: var(--_grid);
     --padding__calc: var(--_grid);
     --margin__calc: var(--_grid);
     --inset__calc: var(--_grid);
+    --padding-inline__calc: var(--_grid);
     --padding-block__calc: var(--_grid);
     --padding-block-start__calc: var(--_grid);
     --margin-block-end__calc: var(--_grid);
