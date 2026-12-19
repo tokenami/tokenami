@@ -1,7 +1,14 @@
 import { supportedProperties } from './supports';
 import { generate } from './generate';
 import { expect, it } from 'vitest';
-import { generateClassName, hash, propertyClass, resetClass, type Config } from '@tokenami/config';
+import {
+  generateClassName,
+  hash,
+  parseProperty,
+  propertyClass,
+  resetClass,
+  type Config,
+} from '@tokenami/config';
 import { TokenStore } from './core';
 import { createSheet } from './sheet';
 
@@ -538,6 +545,19 @@ it.each([
     expect(sheet.includes(`${a}: initial;`)).toBe(!descendant);
     expect(sheet).toContain(`${b}: initial;`);
     expect(sheet).not.toContain(`[style*="${b}:"]`);
+  }
+});
+
+it('matches both escaped and literal names for colliding arbitrary child selectors', () => {
+  // The hash reads the low byte of each character, so these keys share an ID.
+  const a = '--{&>span.ā}_color';
+  const b = '--{&>span.ȁ}_color';
+  const id = propertyClass(a);
+  expect(propertyClass(b)).toBe(id);
+  const sheet = compile(`css({ '${a}': 'red', '${b}': 'blue' })`);
+  for (const key of [a, b]) {
+    const escaped = JSON.stringify(parseProperty(key) + ':');
+    expect(sheet).toContain(`.${id}:where([style*=${escaped}],[style*="${key}:"])`);
   }
 });
 
