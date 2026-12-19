@@ -249,6 +249,28 @@ describe('sheet', () => {
     expect(sheet).not.toContain('[style]');
   });
 
+  it('tracks utility and component inputs registered only in config.properties', () => {
+    const sheet = createSheet({
+      config: {
+        ...testConfig,
+        properties: { 'field-sizing': ['sizing'] },
+        theme: { sizing: { field: 'var(--field-sizing)' } },
+      },
+      tokens: {
+        properties: ['--field-sizing', '--display'],
+        utilities: ['--field-sizing'],
+        values: ['var(--sizing_field)'],
+        composeBlocks: {
+          '.field': { '--field-sizing': 'fixed' },
+          '.other': { '--display': 'grid' },
+        },
+      },
+    });
+
+    expect(sheet).toContain(`:root :where(.field,.${propertyClass('--field-sizing')})`);
+    expect(sheet).not.toContain('[style]');
+  });
+
   it('keeps theme tokens that read raw variables at the theme boundary', () => {
     const sheet = createSheet({
       config: { ...testConfig, theme: { color: { mixed: 'var(---tint, red)' } } },

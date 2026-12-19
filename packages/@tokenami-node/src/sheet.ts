@@ -285,7 +285,7 @@ class Sheet {
   }
 
   #getThemeScopes(values: Record<string, string>[]) {
-    const { customProperties = {} } = this.config;
+    const { customProperties = {}, properties = {} } = this.config;
     const dependents = new Map<string, Set<string>>();
     for (const tokens of values) {
       for (const [key, value] of Object.entries(tokens)) {
@@ -294,7 +294,10 @@ class Sheet {
           let input = variable;
           if (Object.hasOwn(customProperties, name)) {
             input = CUSTOM_PROP_PREFIX + name;
-          } else if (Supports.supportedProperties.has(name as Tokenami.CSSProperty)) {
+          } else if (
+            Supports.supportedProperties.has(name as Tokenami.CSSProperty) ||
+            Object.hasOwn(properties, name)
+          ) {
             // Font tokens can read --font-weight directly from a utility or component.
             // Raw variables like ---focus-ring resolve at the theme boundary.
             for (const selector of this.activations.get(variable) ?? []) {
