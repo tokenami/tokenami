@@ -35,8 +35,7 @@ function getProperties(key: string): ParsedProperty[] | null {
 
   properties = null;
   if (/^--[^-]/.test(key)) {
-    // The final separator always follows the entire selector.
-    const alias = key.slice(2).split('_').pop()!;
+    const alias = Tokenami.splitPropertyName(key.slice(2)).pop()!;
     const prefix = key.slice(0, -alias.length);
     properties = (runtime.aliases?.[alias] || [alias]).map<ParsedProperty>((name) => {
       const original = (prefix + name) as Tokenami.TokenProperty;
