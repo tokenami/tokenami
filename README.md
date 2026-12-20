@@ -360,7 +360,7 @@ Named selectors take priority over arbitrary selectors at the same breakpoint. W
 
 Tokenami uses `:where()` to keep conditions like `:not(:disabled)` from adding specificity. In the [named selectors example](#user-content-named-selectors), `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
 
-At the same breakpoint, the more specific arbitrary selector wins. For example, `&:hover:focus` overrides `&:hover`. Ties go to the selector that sorts last, so `&:hover` overrides `&:focus`. If you need a different order, use [named selectors](#user-content-named-selectors).
+When two arbitrary selectors set the same property at the same breakpoint, the more specific one wins. For example, `&:hover:focus` overrides `&:hover`. If both arbitrary selectors have equal specificity, the one that sorts last wins, so `&:hover` overrides `&:focus`. If you need a different order, use [named selectors](#user-content-named-selectors).
 
 ### Arbitrary values
 
