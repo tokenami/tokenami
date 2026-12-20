@@ -591,6 +591,69 @@ describe('ts plugin', () => {
       });
     });
 
+    describe('CSS values', () => {
+      it.each([
+        ['--margin', '8p', 'margin'],
+        ['--padding', 'auto', 'padding'],
+        ['--padding', 'auto 8px', 'padding'],
+        ['--md_hover_margin', 'auto 1px 8pp', 'margin'],
+        ['--{&:hover}_transition-duration', '8px', 'transition-duration'],
+        ['--mx', '1s', 'margin-left'],
+      ])('reports invalid CSS on %s at the property', (key, value, property) => {
+        const source = `css({ '${key}': '${value}' })`;
+        const diagnostics = getDiagnosticsWithConfig(source, {
+          ...testConfig,
+          strict: false,
+          aliases: { mx: ['margin-left', 'margin-right'] },
+        });
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toMatchObject({
+          start: source.indexOf(`'${key}'`),
+          length: key.length + 2,
+          category: ts.DiagnosticCategory.Error,
+          messageText: `Type '"${value}"' is not assignable to CSS property '${property}'.`,
+        });
+      });
+
+      it.each([
+        ['display', 'flxe'],
+        ['border', '1px soliid red'],
+        ['appearance', 'base-select'],
+      ])('skips uncertain values for %s', (name, value) => {
+        const source = `css({ '--${name}': '${value}' })`;
+        expect(getDiagnosticsWithConfig(source, testConfig)).toEqual([]);
+      });
+
+      it('allows valid dimensions and leaves dynamic and experimental values alone', () => {
+        const diagnostics = getDiagnosticsWithConfig(
+          `
+          css({
+            '--margin': 'auto 8px -2rem 0',
+            '--width': '10cqw',
+            '--height': '100dvh',
+            '--padding': 4,
+            '--font-size': '1cap',
+            '--top': 'anchor-size(width)',
+            '--align-items': 'anchor-center',
+            '--display': 'inline flex',
+            '--border': '1px solid red',
+            '--margin-top': 'env(safe-area-inset-top)',
+            '--margin-left': 'attr(data-margin type(<length>))',
+            '--bottom': 'calc(100% - 4px)',
+            '--left': 'var(--external, 10px)',
+            '--right': offset,
+            '--gap': \`\${gap}px\`,
+            '---margin': '8p',
+            '--experimental': '8p',
+            '--constructor': '8p',
+          })
+        `,
+          { ...testConfig, aliases: {} }
+        );
+        expect(diagnostics).toEqual([]);
+      });
+    });
+
     describe('invalid usages', () => {
       it('errors on invalid responsive variant', () => {
         const diagnostics = ctx.diagnostics(`
