@@ -1,11 +1,15 @@
 import ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
 import * as pathe from 'pathe';
+import { lexer } from 'css-tree';
 import { getPropertyName, getReferenceTheme } from './common';
 import * as tokenami from '../utils';
+import { createTokenReferenceValidator } from './token-references';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
+import { createTokenMatcher } from './matching-token';
 import { Logger } from './logger';
+import { supportedProperties } from '../supports';
 
 /* -------------------------------------------------------------------------------------------------
  * TokenamiDiagnostics
@@ -25,12 +29,16 @@ type ConfigReferenceDiagnostic = {
 class TokenamiDiagnostics {
   #config: TokenamiConfig.Config;
   #compose: ComposeMatcher;
+  #matchToken: ReturnType<typeof createTokenMatcher>;
   #configPath?: string;
+  #validateReferences: ReturnType<typeof createTokenReferenceValidator>;
   #configDiagnostics: ConfigReferenceDiagnostic[];
 
   constructor(config: TokenamiConfig.Config, context: TokenamiDiagnosticContext = {}) {
     this.#config = config;
+    this.#matchToken = createTokenMatcher(config);
     this.#configPath = context.configPath;
+    this.#validateReferences = createTokenReferenceValidator(config);
     this.#configDiagnostics = getConfigReferenceDiagnostics(config);
     this.#compose = new ComposeMatcher(config.composeFunctions, (index, messageText) => {
       this.#configDiagnostics.push({
@@ -97,7 +105,17 @@ class TokenamiDiagnostics {
     return diagnostics.length ? diagnostics : undefined;
   }
 
-  #processNode(node: ts.Node, sourceFile: ts.SourceFile) {
+  getMatchingToken(value: ts.Node, file: ts.SourceFile) {
+    const node = value.parent;
+    if (!ts.isPropertyAssignment(node) || node.initializer !== value) return;
+    const diagnostic = this.#processNode(node, file)?.[0];
+    if (diagnostic?.code === ERROR_CODES.MATCHING_TOKEN) return diagnostic.token;
+  }
+
+  #processNode(
+    node: ts.Node,
+    sourceFile: ts.SourceFile
+  ): (ts.Diagnostic & { token?: string })[] | undefined {
     const isDiagnosticPrevented = this.#shouldSuppressDiagnosticForNode(node, sourceFile);
     if (isDiagnosticPrevented) return;
 
@@ -108,20 +126,31 @@ class TokenamiDiagnostics {
       const nodeProperty = ts.isStringLiteral(node.name) ? node.name.text : null;
       const property = TokenamiConfig.TokenProperty.safeParse(nodeProperty);
       if (!property.success) return;
-      return this.#validateTokenamiProperty(property.output, node, sourceFile);
+      const parts = TokenamiConfig.getTokenPropertyParts(property.output, this.#config);
+      if (!parts) return this.#validateSelector(property.output, node, sourceFile);
+
+      const { alias } = parts;
+      const referenceErrors = this.#validateReferences(alias, node.initializer, sourceFile);
+      if (referenceErrors) return referenceErrors;
+
+      if (!TokenamiConfig.isCustomVariable(property.output)) {
+        const valueErrors = this.#validateCssValue(alias, node, sourceFile);
+        if (valueErrors) return valueErrors;
+      }
+
+      const warning = this.#matchToken(alias, node.initializer, sourceFile);
+      if (warning) return [warning];
     }
   }
 
-  #validateTokenamiProperty(
+  #validateSelector(
     property: TokenamiConfig.TokenProperty,
     node: ts.PropertyAssignment,
     sourceFile: ts.SourceFile
   ): ts.Diagnostic[] | undefined {
     const { variants } = TokenamiConfig.getTokenPropertySplit(property);
-    const parts = TokenamiConfig.getTokenPropertyParts(property, this.#config);
-
     const isArbitrarySelector = variants.some(TokenamiConfig.getArbitrarySelector);
-    if (!variants.length || parts || isArbitrarySelector) return;
+    if (!variants.length || isArbitrarySelector) return;
 
     const selector = variants.join('_');
     const isEmptyArbSelector = variants.includes('{}');
@@ -187,6 +216,37 @@ class TokenamiDiagnostics {
         const length = value.getWidth(sourceFile);
         return [{ ...diagnostic, start, length }];
       }
+    }
+  }
+
+  #validateCssValue(alias: string, node: ts.PropertyAssignment, sourceFile: ts.SourceFile) {
+    if (!ts.isStringLiteralLike(node.initializer)) return;
+
+    const value = node.initializer.text.trim();
+    // New CSS keywords and functions can reach browsers before the grammar catches up.
+    const simple = value
+      .split(/\s+/)
+      .every((part) => /^(?:auto|[+-]?\.?\d[a-z\d.%+-]*)$/i.test(part));
+    if (!simple) return;
+
+    const properties = TokenamiConfig.getCSSPropertiesForAlias(alias, this.#config.aliases);
+    if (!Array.isArray(properties)) return;
+    for (const name of properties) {
+      if (!supportedProperties.has(name as TokenamiConfig.CSSProperty)) continue;
+      if (this.#config.customProperties?.[name]) continue;
+      const { error } = lexer.matchProperty(name, value);
+      if (error?.name !== 'SyntaxMatchError') continue;
+
+      return [
+        {
+          file: sourceFile,
+          start: node.name.getStart(sourceFile),
+          length: node.name.getWidth(sourceFile),
+          messageText: `Type '"${value}"' is not assignable to CSS property '${name}'.`,
+          category: ts.DiagnosticCategory.Error,
+          code: ERROR_CODES.INVALID_VALUE,
+        },
+      ];
     }
   }
 

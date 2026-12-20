@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import { describe, expect, it, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import type { Config } from '@tokenami/config';
+import { MATCHING_TOKEN } from './ts-plugin/error-codes';
 import { TokenamiDiagnostics } from './ts-plugin/diagnostics';
 import { TokenamiCompletions } from './ts-plugin/completions';
 import { createTSPlugin } from './ts-plugin/plugin';
@@ -43,6 +44,17 @@ function createPluginTestContext(code = '', relativePath = 'test.tsx', config = 
 
   return {
     semanticDiagnostics: () => plugin.getSemanticDiagnostics(fileName),
+    fixesFor(literal: string, codeNumber = MATCHING_TOKEN) {
+      const start = code.indexOf(literal);
+      return plugin.getCodeFixesAtPosition(
+        fileName,
+        start,
+        start + literal.length,
+        [codeNumber],
+        {},
+        {}
+      );
+    },
     diagnostics(input: string) {
       const sourceFile = createSourceFile(input);
       return diagnostics.getSemanticDiagnostics(sourceFile);
@@ -447,6 +459,110 @@ describe('ts plugin', () => {
   describe('diagnostics', () => {
     const ctx = createPluginTestContext();
 
+    describe('matching token warnings', () => {
+      const config: Config = {
+        ...testConfig,
+        strict: false,
+        properties: {
+          padding: ['spacing'],
+          margin: ['grid', 'spacing'],
+          gap: ['grid'],
+          color: ['color'],
+          'padding-inline': ['spacing'],
+          'font-weight': ['weight'],
+        },
+        aliases: { px: ['padding-inline'] },
+        theme: {
+          root: {
+            spacing: { sm: '0.5rem', unit: '1', small: '8px', compact: '8px' },
+            color: { text: 'red', accent: 'var(--brand-accent)' },
+            weight: { bold: 700 },
+          },
+          modes: { dark: { color: { text: 'white' } } },
+        },
+      };
+
+      it('reports an invalid selector without suggesting a token for the alias', () => {
+        const code = "const style = { '--hvoer_px': '0.5rem' }";
+        const editor = createPluginTestContext(code, 'test.tsx', config);
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          { messageText: expect.stringContaining("Selector 'hvoer'") },
+        ]);
+        expect(editor.fixesFor("'0.5rem'")).toEqual([]);
+      });
+
+      it('points at the matching literal in the editor', () => {
+        const code = `declare const css: any; css({ '--md_hover_px': '0.5rem' })`;
+        const editor = createPluginTestContext(code, 'test.tsx', config);
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          {
+            start: code.indexOf("'0.5rem'"),
+            length: "'0.5rem'".length,
+            category: ts.DiagnosticCategory.Warning,
+            messageText: expect.stringContaining('var(--spacing_sm)'),
+          },
+        ]);
+      });
+
+      it.each([
+        ['--md_hover_px', "'0.5rem'", "'var(--spacing_sm)'"],
+        ['--padding', '"0.5rem"', '"var(--spacing_sm)"'],
+        ['--padding', '`0.5rem`', '`var(--spacing_sm)`'],
+        ['--font-weight', '700', "'var(--weight_bold)'"],
+      ])('offers a quick fix for %s with %s', (key, literal, replacement) => {
+        const code = `const style = { '${key}': ${literal} }`;
+        const editor = createPluginTestContext(code, 'test.tsx', config);
+        expect(
+          ts.getSupportedCodeFixes().filter((code) => code === String(MATCHING_TOKEN))
+        ).toHaveLength(1);
+        expect(editor.fixesFor(literal)).toMatchObject([
+          {
+            description: `Replace ${literal} with ${replacement}`,
+            changes: [
+              {
+                textChanges: [
+                  {
+                    span: { start: code.indexOf(literal), length: literal.length },
+                    newText: replacement,
+                  },
+                ],
+              },
+            ],
+          },
+        ]);
+      });
+
+      it('ignores stale, ambiguous and unrelated fix requests', () => {
+        const code = "const style = { '--padding': '8px', '--margin': '0.5rem' }";
+        const editor = createPluginTestContext(code, 'test.tsx', config);
+        expect(editor.fixesFor("'8px'")).toEqual([]);
+        expect(editor.fixesFor("'0.5")).toEqual([]);
+        expect(editor.fixesFor("'0.5rem'", 999999)).toEqual([]);
+      });
+
+      it('matches an external CSS variable and a numeric token', () => {
+        const editor = createPluginTestContext('', 'test.tsx', config);
+        const diagnostics = editor.diagnostics(`css.compose({
+          '--color': 'var(--brand-accent)', '--font-weight': 700,
+        })`);
+        expect(diagnostics.map((d) => d.messageText)).toEqual([
+          expect.stringContaining('var(--color_accent)'),
+          expect.stringContaining('var(--weight_bold)'),
+        ]);
+      });
+
+      it('skips ambiguous, mode-dependent, unconfigured and nonliteral values', () => {
+        const editor = createPluginTestContext('', 'test.tsx', config);
+        expect(
+          editor.diagnostics(`css({
+          '--color': 'red', '--padding': '8px', '--margin': 1, '--width': '0.5rem',
+          '--hover_padding': 'var(--spacing_sm)', '--before_padding': variable,
+          '--md_padding': '0.5rem 0', '--hover_gap': '0.5rem', '--constructor': 'red',
+        })`)
+        ).toEqual([]);
+      });
+    });
+
     describe('valid usages', () => {
       it('accepts valid base properties', () => {
         const diagnostics = ctx.diagnostics(`
@@ -481,6 +597,69 @@ describe('ts plugin', () => {
           css({ '--{&:focus:hover}_background-color': 'red' });
         `);
         expect(diagnostics).toHaveLength(0);
+      });
+    });
+
+    describe('CSS values', () => {
+      it.each([
+        ['--margin', '8p', 'margin'],
+        ['--padding', 'auto', 'padding'],
+        ['--padding', 'auto 8px', 'padding'],
+        ['--md_hover_margin', 'auto 1px 8pp', 'margin'],
+        ['--{&:hover}_transition-duration', '8px', 'transition-duration'],
+        ['--mx', '1s', 'margin-left'],
+      ])('reports invalid CSS on %s at the property', (key, value, property) => {
+        const source = `css({ '${key}': '${value}' })`;
+        const diagnostics = getDiagnosticsWithConfig(source, {
+          ...testConfig,
+          strict: false,
+          aliases: { mx: ['margin-left', 'margin-right'] },
+        });
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toMatchObject({
+          start: source.indexOf(`'${key}'`),
+          length: key.length + 2,
+          category: ts.DiagnosticCategory.Error,
+          messageText: `Type '"${value}"' is not assignable to CSS property '${property}'.`,
+        });
+      });
+
+      it.each([
+        ['display', 'flxe'],
+        ['border', '1px soliid red'],
+        ['appearance', 'base-select'],
+      ])('skips uncertain values for %s', (name, value) => {
+        const source = `css({ '--${name}': '${value}' })`;
+        expect(getDiagnosticsWithConfig(source, testConfig)).toEqual([]);
+      });
+
+      it('allows valid dimensions and leaves dynamic and experimental values alone', () => {
+        const diagnostics = getDiagnosticsWithConfig(
+          `
+          css({
+            '--margin': 'auto 8px -2rem 0',
+            '--width': '10cqw',
+            '--height': '100dvh',
+            '--padding': 4,
+            '--font-size': '1cap',
+            '--top': 'anchor-size(width)',
+            '--align-items': 'anchor-center',
+            '--display': 'inline flex',
+            '--border': '1px solid red',
+            '--margin-top': 'env(safe-area-inset-top)',
+            '--margin-left': 'attr(data-margin type(<length>))',
+            '--bottom': 'calc(100% - 4px)',
+            '--left': 'var(--external, 10px)',
+            '--right': offset,
+            '--gap': \`\${gap}px\`,
+            '---margin': '8p',
+            '--experimental': '8p',
+            '--constructor': '8p',
+          })
+        `,
+          { ...testConfig, aliases: {} }
+        );
+        expect(diagnostics).toEqual([]);
       });
     });
 

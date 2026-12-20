@@ -5,7 +5,7 @@ import * as TokenamiConfig from '@tokenami/config';
 import * as tokenami from '../utils';
 import { isColorThemeEntry, isColorValue, replaceCssVarsWithFallback } from './common';
 import { LanguageServiceLogger } from './logger';
-import { FILE_NOT_FOUND } from './error-codes';
+import { FILE_NOT_FOUND, MATCHING_TOKEN } from './error-codes';
 import { TokenamiDiagnostics } from './diagnostics';
 import { TokenamiCompletions } from './completions';
 
@@ -34,6 +34,18 @@ function missingEnvDiagnostic(file: ts.SourceFile): ts.Diagnostic {
 /* -------------------------------------------------------------------------------------------------
  * createTSPlugin
  * -----------------------------------------------------------------------------------------------*/
+
+// VS Code asks tsserver for fixable codes before requesting project-specific fixes.
+// The registry is internal, so leave diagnostics available if it isn't exposed.
+function registerMatchingTokenFix(typescript: typeof ts) {
+  const { codefix } = typescript as typeof ts & {
+    codefix?: {
+      registerCodeFix?(fix: { errorCodes: number[]; getCodeActions(): ts.CodeFixAction[] }): void;
+    };
+  };
+  if (typescript.getSupportedCodeFixes().includes(String(MATCHING_TOKEN))) return;
+  codefix?.registerCodeFix?.({ errorCodes: [MATCHING_TOKEN], getCodeActions: () => [] });
+}
 
 const createTSPlugin = (mod: { typescript: typeof ts }) => ({
   create(info: ts.server.PluginCreateInfo) {
@@ -69,6 +81,7 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
       return new TokenamiPlugin(config, { info, logger, configPath });
     }
 
+    registerMatchingTokenFix(mod.typescript);
     let plugin = loadPlugin(true);
     function reload() {
       try {
@@ -137,6 +150,42 @@ class TokenamiPlugin {
     const sourceFile = this.#ctx.info.languageService.getProgram()?.getSourceFile(fileName);
     if (!sourceFile) return original;
     return [...this.#diagnostics.getSemanticDiagnostics(sourceFile), ...original];
+  }
+
+  getCodeFixesAtPosition(...args: Parameters<ts.LanguageService['getCodeFixesAtPosition']>) {
+    const service = this.#ctx.info.languageService;
+    const original = service.getCodeFixesAtPosition(...args);
+    const [fileName, start, end, codes, , preferences] = args;
+    if (!codes.includes(MATCHING_TOKEN)) return original;
+    const file = service.getProgram()?.getSourceFile(fileName);
+    if (!file) return original;
+    const value = findNodeAtPosition(file, start);
+    if (!value || value.getStart(file) !== start || value.end !== end) return original;
+    const token = this.#diagnostics.getMatchingToken(value, file);
+    if (!token) return original;
+
+    const quote = ts.isNumericLiteral(value)
+      ? preferences?.quotePreference === 'double'
+        ? '"'
+        : "'"
+      : file.text[start];
+    if (
+      !quote ||
+      token.includes(quote) ||
+      token.includes('\\') ||
+      (quote === '`' && token.includes('${'))
+    )
+      return original;
+    const newText = quote + token + quote;
+    const edit = { span: { start, length: end - start }, newText };
+    return [
+      ...original,
+      {
+        fixName: 'tokenami.useMatchingToken',
+        description: `Replace ${value.getText(file)} with ${newText}`,
+        changes: [{ fileName, textChanges: [edit] }],
+      },
+    ];
   }
 
   getCompletionsAtPosition(

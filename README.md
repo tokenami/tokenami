@@ -222,10 +222,9 @@ It extracts what can live in the stylesheet, leaves dynamic values inline when n
 
 Tokenami uses CSS variables because they let inline styles do more than inline styles normally can.
 
-A variable like `--padding` maps directly to the CSS property you already know, while named selector
-prefixes like `--hover_color` and `--md_padding` add pseudo-classes and breakpoints. Tokenami can pass those values inline, then let the generated stylesheet handle when they apply.
+A variable like `--padding` maps directly to the CSS property you already know. Prefixes like `--hover_color` and `--md_padding` add pseudo-classes and breakpoints. Tokenami can pass those values inline, then let the generated stylesheet handle when they apply.
 
-Those selectors are powered by [CSS variable toggles](#user-content-selector-specificity), so selector complexity [does not turn into higher specificity](#user-content-selector-specificity).
+Tokenami [flattens the specificity of named selectors](#user-content-selector-specificity), so selector complexity does not translate into higher specificity.
 
 And you do not have to type the whole var. Start writing `bord` and Tokenami will autocomplete the property for you.
 
@@ -357,29 +356,27 @@ Use arbitrary selectors as an escape hatch for one-off styles on the current ele
 
 #### Selector specificity
 
-Named selectors take priority over arbitrary selectors at the same breakpoint. Their specificity follows your config order regardless of complexity.
+Named selectors take priority over arbitrary selectors at the same breakpoint. When two named selectors set the same property at that breakpoint, the one defined later in your config wins.
 
-In the [named selectors example](#user-content-named-selectors), `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
+Tokenami uses `:where()` to keep conditions like `:not(:disabled)` from adding specificity. In the [named selectors example](#user-content-named-selectors), `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
 
 At the same breakpoint, the more specific arbitrary selector wins. For example, `&:hover:focus` overrides `&:hover`. Ties go to the selector that sorts last, so `&:hover` overrides `&:focus`. If you need a different order, use [named selectors](#user-content-named-selectors).
 
 ### Arbitrary values
 
-For each property in your `properties` config, TypeScript allows only the tokens or grid values you’ve configured for it and CSS global keywords. Unconfigured properties still accept native CSS values.
-
-To allow arbitrary values on configured properties, set `strict` to `false` in your Tokenami config.
-
-```ts
-export default () => createConfig({
-  strict: false,
-  // ...
-});
-```
-
-You can then use a one-off value like `20px` for padding, but TypeScript will no longer flag arbitrary values on configured properties for you or your coding agents.
+You can use one-off inline CSS values anywhere you need to step outside your theme.
 
 ```tsx
 <div {...css({ '--padding': '20px' })} />
+```
+
+If you want TypeScript to prevent arbitrary values for properties configured in your design system, enable strict mode:
+
+```ts
+export default () => createConfig({
+  strict: true,
+  // ...
+});
 ```
 
 ## Styling
@@ -828,7 +825,7 @@ Tokenami uses widened types during development for better performance. When you 
 For accurate type checking in CI, run both commands:
 
 ```sh
-tokenami check; tsc --noEmit
+tokenami check && tsc --noEmit
 ```
 
 ## Troubleshooting
