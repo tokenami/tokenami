@@ -8,6 +8,8 @@ export class ComposeMatcher {
     onInvalid?: (index: number, message: string) => void
   ) {
     for (const [index, pattern] of patterns.entries()) {
+      // The generated config lists css.compose, which getStyles already handles.
+      if (pattern === 'css\\.compose') continue;
       try {
         this.#patterns.push(new RegExp(`^(?:${pattern})$`));
       } catch (error) {
