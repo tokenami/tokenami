@@ -201,8 +201,11 @@ class TokenamiDiagnostics {
     if (!ts.isStringLiteralLike(node.initializer)) return;
 
     const value = node.initializer.text.trim();
-    // Substitution functions can change the grammar of the entire declaration.
-    if (!value || /\b(?:var|env|attr)\(/i.test(value)) return;
+    // New CSS keywords and functions can reach browsers before the grammar catches up.
+    const simple = value
+      .split(/\s+/)
+      .every((part) => /^(?:auto|[+-]?\.?\d[a-z\d.%+-]*)$/i.test(part));
+    if (!simple) return;
 
     const properties = TokenamiConfig.getCSSPropertiesForAlias(alias, this.#config.aliases);
     if (!Array.isArray(properties)) return;
@@ -212,20 +215,14 @@ class TokenamiDiagnostics {
       const { error } = lexer.matchProperty(name, value);
       if (error?.name !== 'SyntaxMatchError') continue;
 
-      // A missing keyword or function in the grammar can still be valid in browsers.
-      const definite = value
-        .split(/\s+/)
-        .every((part) => /^(?:auto|[+-]?\.?\d[a-z\d.%+-]*)$/i.test(part));
       return [
         {
           file: sourceFile,
           start: node.name.getStart(sourceFile),
           length: node.name.getWidth(sourceFile),
-          messageText: definite
-            ? `Type '"${value}"' is not assignable to CSS property '${name}'.`
-            : `Could not verify CSS value '${value}' for '${name}'.`,
-          category: definite ? ts.DiagnosticCategory.Error : ts.DiagnosticCategory.Warning,
-          code: definite ? ERROR_CODES.INVALID_VALUE : ERROR_CODES.UNVERIFIED_CSS_VALUE,
+          messageText: `Type '"${value}"' is not assignable to CSS property '${name}'.`,
+          category: ts.DiagnosticCategory.Error,
+          code: ERROR_CODES.INVALID_VALUE,
         },
       ];
     }

@@ -5,7 +5,7 @@ import * as TokenamiConfig from '@tokenami/config';
 import * as tokenami from '../utils';
 import { isColorThemeEntry, isColorValue, replaceCssVarsWithFallback } from './common';
 import { LanguageServiceLogger } from './logger';
-import { FILE_NOT_FOUND, UNVERIFIED_CSS_VALUE } from './error-codes';
+import { FILE_NOT_FOUND } from './error-codes';
 import { TokenamiDiagnostics } from './diagnostics';
 import { TokenamiCompletions } from './completions';
 
@@ -136,16 +136,7 @@ class TokenamiPlugin {
     const original = this.#ctx.info.languageService.getSemanticDiagnostics(fileName);
     const sourceFile = this.#ctx.info.languageService.getProgram()?.getSourceFile(fileName);
     if (!sourceFile) return original;
-    const diagnostics = this.#diagnostics.getSemanticDiagnostics(sourceFile).filter((diagnostic) => {
-      if (diagnostic.code !== UNVERIFIED_CSS_VALUE) return true;
-      return !original.some(
-        (error) =>
-          error.category === ts.DiagnosticCategory.Error &&
-          error.start === diagnostic.start &&
-          error.length === diagnostic.length
-      );
-    });
-    return [...diagnostics, ...original];
+    return [...this.#diagnostics.getSemanticDiagnostics(sourceFile), ...original];
   }
 
   getCompletionsAtPosition(

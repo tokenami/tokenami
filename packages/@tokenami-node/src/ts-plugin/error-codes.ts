@@ -1,5 +1,4 @@
 export const INVALID_PROPERTY = 2353;
 export const INVALID_VALUE = 2322;
 export const EXPECT_EXTRACTABLE_COMPOSE = 2790;
-export const UNVERIFIED_CSS_VALUE = 100002;
 export const FILE_NOT_FOUND = 6053;

@@ -512,30 +512,9 @@ describe('ts plugin', () => {
         ['display', 'flxe'],
         ['border', '1px soliid red'],
         ['appearance', 'base-select'],
-      ])('warns without blocking unverified values for %s', (name, value) => {
+      ])('skips uncertain values for %s', (name, value) => {
         const source = `css({ '--${name}': '${value}' })`;
-        expect(getDiagnosticsWithConfig(source, testConfig)).toMatchObject([
-          {
-            start: source.indexOf(`'--${name}'`),
-            length: name.length + 4,
-            category: ts.DiagnosticCategory.Warning,
-            messageText: `Could not verify CSS value '${value}' for '${name}'.`,
-          },
-        ]);
-      });
-
-      it('suppresses only the warning on the property TypeScript rejects', () => {
-        const source = `
-          const styles: { '--appearance': 'auto'; '--display': string } = {
-            '--appearance': 'base-select',
-            '--display': 'flxe',
-          };
-        `;
-        const plugin = createPluginTestContext(source);
-        expect(plugin.semanticDiagnostics()).toMatchObject([
-          { category: ts.DiagnosticCategory.Warning, start: source.lastIndexOf("'--display'") },
-          { category: ts.DiagnosticCategory.Error, start: source.lastIndexOf("'--appearance'") },
-        ]);
+        expect(getDiagnosticsWithConfig(source, testConfig)).toEqual([]);
       });
 
       it('allows valid dimensions and leaves dynamic and experimental values alone', () => {
