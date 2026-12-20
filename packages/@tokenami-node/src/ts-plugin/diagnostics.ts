@@ -109,12 +109,13 @@ class TokenamiDiagnostics {
     const node = value.parent;
     if (!ts.isPropertyAssignment(node) || node.initializer !== value) return;
     const diagnostic = this.#processNode(node, file)?.[0];
-    if (diagnostic?.code === ERROR_CODES.MATCHING_TOKEN && 'token' in diagnostic) {
-      return diagnostic.token;
-    }
+    if (diagnostic?.code === ERROR_CODES.MATCHING_TOKEN) return diagnostic.token;
   }
 
-  #processNode(node: ts.Node, sourceFile: ts.SourceFile) {
+  #processNode(
+    node: ts.Node,
+    sourceFile: ts.SourceFile
+  ): (ts.Diagnostic & { token?: string })[] | undefined {
     const isDiagnosticPrevented = this.#shouldSuppressDiagnosticForNode(node, sourceFile);
     if (isDiagnosticPrevented) return;
 
@@ -125,30 +126,29 @@ class TokenamiDiagnostics {
       const nodeProperty = ts.isStringLiteral(node.name) ? node.name.text : null;
       const property = TokenamiConfig.TokenProperty.safeParse(nodeProperty);
       if (!property.success) return;
-      const errors = this.#validateTokenamiProperty(property.output, node, sourceFile);
-      if (errors) return errors;
-      const warning = this.#matchToken(property.output, node.initializer, sourceFile);
+      const parts = TokenamiConfig.getTokenPropertyParts(property.output, this.#config);
+      if (!parts) return this.#validateSelector(property.output, node, sourceFile);
+
+      const { alias } = parts;
+      const referenceErrors = this.#validateReferences(alias, node.initializer, sourceFile);
+      if (referenceErrors) return referenceErrors;
+
+      if (!TokenamiConfig.isCustomVariable(property.output)) {
+        const valueErrors = this.#validateCssValue(alias, node, sourceFile);
+        if (valueErrors) return valueErrors;
+      }
+
+      const warning = this.#matchToken(alias, node.initializer, sourceFile);
       if (warning) return [warning];
     }
   }
 
-  #validateTokenamiProperty(
+  #validateSelector(
     property: TokenamiConfig.TokenProperty,
     node: ts.PropertyAssignment,
     sourceFile: ts.SourceFile
   ): ts.Diagnostic[] | undefined {
     const { variants } = TokenamiConfig.getTokenPropertySplit(property);
-    const parts = TokenamiConfig.getTokenPropertyParts(property, this.#config);
-    if (parts) {
-      const errors = this.#validateReferences(parts.alias, node.initializer, sourceFile);
-      if (errors) return errors;
-    }
-
-    if (parts) {
-      if (TokenamiConfig.isCustomVariable(property)) return;
-      return this.#validateCssValue(parts.alias, node, sourceFile);
-    }
-
     const isArbitrarySelector = variants.some(TokenamiConfig.getArbitrarySelector);
     if (!variants.length || isArbitrarySelector) return;
 

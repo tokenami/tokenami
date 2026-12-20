@@ -23,18 +23,16 @@ export function createTokenMatcher(config: Tokenami.Config) {
     }
   }
 
-  return (property: Tokenami.TokenProperty, value: ts.Expression, file: ts.SourceFile) => {
+  return (alias: string, value: ts.Expression, file: ts.SourceFile) => {
     if (!config.properties && !config.customProperties) return;
     if (!ts.isStringLiteralLike(value) && !ts.isNumericLiteral(value)) return;
     const literal = value.text;
     if (!literal || /^(initial|unset|inherit|revert|revert-layer)$/i.test(literal)) return;
     if (Tokenami.TokenValue.safeParse(literal).success) return;
-    const parts = Tokenami.getTokenPropertyParts(property, config);
-    if (!parts) return;
     const names =
-      config.customProperties?.[parts.alias] || config.properties?.[parts.alias]
-        ? [parts.alias]
-        : Tokenami.getCSSPropertiesForAlias(parts.alias, config.aliases);
+      config.customProperties?.[alias] || config.properties?.[alias]
+        ? [alias]
+        : Tokenami.getCSSPropertiesForAlias(alias, config.aliases);
     if (!Array.isArray(names)) return;
     let match: string | undefined;
     for (const name of names) {
