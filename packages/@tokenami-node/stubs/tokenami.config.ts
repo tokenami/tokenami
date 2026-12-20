@@ -6,6 +6,7 @@ export default function config() {
   return createConfig({
     strict: false,
     include: [],
+    composeFunctions: ['css\\.compose'],
     grid: '0.25rem',
     responsive: {
       sm: '@media (width >= 40rem)',
