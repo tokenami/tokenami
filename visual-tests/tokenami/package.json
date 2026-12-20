@@ -10,7 +10,9 @@
     "build:css": "tokenami --output ./src/tokenami.css --minify",
     "test": "percy exec -- playwright test",
     "preview": "pnpm build && vite preview",
-    "typecheck": "tokenami check && tsc --noEmit"
+    "typecheck": "pnpm run \"/^typecheck:/\"",
+    "typecheck:tokenami": "tokenami check",
+    "typecheck:tsc": "tsc --noEmit"
   },
   "dependencies": {
     "@tokenami/config": "workspace:*",

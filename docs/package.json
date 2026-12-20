@@ -28,6 +28,8 @@
     "build": "pnpm run build:css && next build",
     "build:css": "tokenami -o src/app/tokenami.css",
     "start": "next start",
-    "typecheck": "tokenami check && tsc --noEmit"
+    "typecheck": "pnpm run \"/^typecheck:/\"",
+    "typecheck:tokenami": "tokenami check",
+    "typecheck:tsc": "tsc --noEmit"
   }
 }
