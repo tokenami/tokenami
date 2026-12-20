@@ -28,6 +28,7 @@
   - [Theming](#user-content-theming)
   - [Grid values](#user-content-grid-values)
   - [Named selectors](#user-content-named-selectors)
+  - [Arbitrary selectors](#user-content-arbitrary-selectors)
   - [Arbitrary values](#user-content-arbitrary-values)
 - [Styling](#user-content-styling)
   - [Components](#user-content-components)
@@ -43,7 +44,6 @@
   - [Breakpoints](#user-content-breakpoints)
   - [Animation](#user-content-animation)
 - [Advanced usage](#user-content-advanced-usage)
-  - [Arbitrary selectors](#user-content-arbitrary-selectors)
   - [Property aliases](#user-content-property-aliases)
   - [Theming properties](#user-content-theming-properties)
   - [Custom properties](#user-content-custom-properties)
@@ -353,6 +353,16 @@ Named selectors take priority over arbitrary selectors at the same breakpoint. T
 
 Here, `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
 
+### Arbitrary selectors
+
+Use arbitrary selectors as an escape hatch for one-off styles on the current element or its descendants. Use `&` for the current element and `_` for a space.
+
+```tsx
+<article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
+```
+
+At the same breakpoint, the more specific arbitrary selector wins. For example, `&:hover:focus` overrides `&:hover`. Ties go to the selector that sorts last, so `&:hover` overrides `&:focus`. If you need a different order, use [named selectors](#user-content-named-selectors).
+
 ### Arbitrary values
 
 For each property in your `properties` config, TypeScript allows only the tokens or grid values you’ve configured for it and CSS global keywords. Unconfigured properties still accept native CSS values.
@@ -631,16 +641,6 @@ const notification = css.compose({
 ## Advanced usage
 
 Tokenami has some advanced features that can help you build more powerful design systems.
-
-### Arbitrary selectors
-
-Use arbitrary selectors as an escape hatch for one-off styles on the current element or its descendants. Use `&` for the current element and `_` for a space.
-
-```tsx
-<article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
-```
-
-At the same breakpoint, the more specific arbitrary selector wins. For example, `&:hover:focus` overrides `&:hover`. Ties go to the selector that sorts last, so `&:hover` overrides `&:focus`. If you need a different order, use [named selectors](#user-content-named-selectors).
 
 ### Property aliases
 
