@@ -67,8 +67,12 @@ export function IntelliSense() {
           Guardrails for you and your AI agents
         </Demo.Title>
         <Demo.Description>
+          Enable strict mode to prevent arbitrary values for properties defined in your design
+          system.
+        </Demo.Description>
+        <Demo.Description>
           Your config powers IntelliSense as you type. Coding agents can run{' '}
-          <Code.Mention>tokenami check</Code.Mention> to catch missing tokens, even inside a CSS
+          <Code.Mention>tokenami check</Code.Mention> to catch invalid tokens, even inside a CSS
           gradient.
         </Demo.Description>
       </header>
@@ -233,6 +237,7 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
       : `${buttonStart}\n  '--color': 'var(--color_ink)',\n  ${value}`
   const source = config
     ? `export default createConfig({
+  strict: true,
   theme: {
     color: {
       ink: '#191418',
@@ -243,7 +248,7 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
   },
 })`
     : `${button}\n})`
-  const cursor = config ? 6 : button.split('\n').length - 1
+  const cursor = config ? 7 : button.split('\n').length - 1
   return (
     <Code.Root
       style={{
@@ -251,7 +256,7 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
         '--counter-reset': 'ln',
         '--padding': 'var(--space_demo-code-inset)',
         '--padding-inline-start': 14,
-        '--height': 'calc(10lh + 3rem)',
+        '--height': 'calc(11lh + 3rem)',
         '--phone_padding-inline': 2.5,
         '--small-phone_font-size': 'var(--font-size_xs)',
       }}
