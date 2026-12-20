@@ -492,7 +492,7 @@ describe('ts plugin', () => {
         ['--md_hover_margin', 'auto 1px 8pp', 'margin'],
         ['--{&:hover}_transition-duration', '8px', 'transition-duration'],
         ['--mx', '1s', 'margin-left'],
-      ])('reports invalid CSS on %s at the value', (key, value, property) => {
+      ])('reports invalid CSS on %s at the property', (key, value, property) => {
         const source = `css({ '${key}': '${value}' })`;
         const diagnostics = getDiagnosticsWithConfig(source, {
           ...testConfig,
@@ -501,8 +501,8 @@ describe('ts plugin', () => {
         });
         expect(diagnostics).toHaveLength(1);
         expect(diagnostics[0]).toMatchObject({
-          start: source.indexOf(`'${value}'`),
-          length: value.length + 2,
+          start: source.indexOf(`'${key}'`),
+          length: key.length + 2,
           category: ts.DiagnosticCategory.Error,
           messageText: `Invalid CSS value '${value}' for '${property}'.`,
         });
@@ -516,11 +516,25 @@ describe('ts plugin', () => {
         const source = `css({ '--${name}': '${value}' })`;
         expect(getDiagnosticsWithConfig(source, testConfig)).toMatchObject([
           {
-            start: source.indexOf(`'${value}'`),
-            length: value.length + 2,
+            start: source.indexOf(`'--${name}'`),
+            length: name.length + 4,
             category: ts.DiagnosticCategory.Warning,
             messageText: `Unrecognised CSS value '${value}' for '${name}'.`,
           },
+        ]);
+      });
+
+      it('suppresses only the warning on the property TypeScript rejects', () => {
+        const source = `
+          const styles: { '--appearance': 'auto'; '--display': string } = {
+            '--appearance': 'base-select',
+            '--display': 'flxe',
+          };
+        `;
+        const plugin = createPluginTestContext(source);
+        expect(plugin.semanticDiagnostics()).toMatchObject([
+          { category: ts.DiagnosticCategory.Warning, start: source.lastIndexOf("'--display'") },
+          { category: ts.DiagnosticCategory.Error, start: source.lastIndexOf("'--appearance'") },
         ]);
       });
 

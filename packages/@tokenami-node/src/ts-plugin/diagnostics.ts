@@ -124,7 +124,7 @@ class TokenamiDiagnostics {
 
     if (parts) {
       if (TokenamiConfig.isCustomVariable(property)) return;
-      return this.#validateCssValue(parts.alias, node.initializer, sourceFile);
+      return this.#validateCssValue(parts.alias, node, sourceFile);
     }
 
     const isArbitrarySelector = variants.some(TokenamiConfig.getArbitrarySelector);
@@ -197,10 +197,10 @@ class TokenamiDiagnostics {
     }
   }
 
-  #validateCssValue(alias: string, node: ts.Expression, sourceFile: ts.SourceFile) {
-    if (!ts.isStringLiteralLike(node)) return;
+  #validateCssValue(alias: string, node: ts.PropertyAssignment, sourceFile: ts.SourceFile) {
+    if (!ts.isStringLiteralLike(node.initializer)) return;
 
-    const value = node.text.trim();
+    const value = node.initializer.text.trim();
     // Substitution functions can change the grammar of the entire declaration.
     if (!value || /\b(?:var|env|attr)\(/i.test(value)) return;
 
@@ -219,8 +219,8 @@ class TokenamiDiagnostics {
       return [
         {
           file: sourceFile,
-          start: node.getStart(sourceFile),
-          length: node.getWidth(sourceFile),
+          start: node.name.getStart(sourceFile),
+          length: node.name.getWidth(sourceFile),
           messageText: definite
             ? `Invalid CSS value '${value}' for '${name}'.`
             : `Unrecognised CSS value '${value}' for '${name}'.`,
