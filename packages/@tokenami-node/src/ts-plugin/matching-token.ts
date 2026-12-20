@@ -35,7 +35,11 @@ export function createTokenMatcher(config: Tokenami.Config) {
     if (Tokenami.TokenValue.safeParse(literal).success) return;
     const parts = Tokenami.getTokenPropertyParts(property, config);
     if (!parts) return;
-    const names = Tokenami.getCSSPropertiesForAlias(parts.alias, config.aliases);
+    const names =
+      config.customProperties?.[parts.alias] || config.properties?.[parts.alias]
+        ? [parts.alias]
+        : Tokenami.getCSSPropertiesForAlias(parts.alias, config.aliases);
+    if (!Array.isArray(names)) return;
     let match: string | undefined;
     for (const name of names) {
       const scales = config.customProperties?.[name] ?? config.properties?.[name];

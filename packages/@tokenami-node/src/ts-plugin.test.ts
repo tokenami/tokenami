@@ -454,6 +454,7 @@ describe('ts plugin', () => {
         properties: {
           padding: ['spacing'],
           margin: ['grid', 'spacing'],
+          gap: ['grid'],
           color: ['color'],
           'padding-inline': ['spacing'],
           'font-weight': ['weight'],
@@ -499,7 +500,7 @@ describe('ts plugin', () => {
           editor.diagnostics(`css({
           '--color': 'red', '--padding': '8px', '--margin': 1, '--width': '0.5rem',
           '--hover_padding': 'var(--spacing_sm)', '--before_padding': variable,
-          '--md_padding': '0.5rem 0', '--hover_color': '0.5rem',
+          '--md_padding': '0.5rem 0', '--hover_gap': '0.5rem', '--constructor': 'red',
         })`)
         ).toEqual([]);
       });

@@ -895,7 +895,7 @@ Tokenami uses widened types during development for better performance. When you 
 For accurate type checking in CI, run both commands:
 
 ```sh
-tokenami check; tsc --noEmit
+tokenami check && tsc --noEmit
 ```
 
 If a literal like `0.5rem` exactly matches a single token configured for that property across all theme modes, the editor and `tokenami check` suggest the token. This warning alone won't fail CI.
