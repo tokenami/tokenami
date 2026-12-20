@@ -2,9 +2,9 @@
   "editor.formatOnSave": true,
   "editor.defaultFormatter": "esbenp.prettier-vscode",
   // ~/.config/Code/logs/**/tsserver.log
-  "typescript.tsserver.log": "verbose",
-  "typescript.enablePromptUseWorkspaceTsdk": true,
+  "js/ts.tsserver.log": "verbose",
+  "js/ts.tsdk.promptToUseWorkspaceVersion": true,
 
-  "typescript.tsdk": "node_modules/typescript/lib",
+  "js/ts.tsdk.path": "node_modules/typescript/lib",
   "editor.quickSuggestions": { "strings": true }
 }
