@@ -1,6 +1,6 @@
 {
   "name": "@tokenami/example-design-system",
-  "version": "0.0.106",
+  "version": "0.0.107",
   "private": true,
   "sideEffects": [
     "**/*.css"
