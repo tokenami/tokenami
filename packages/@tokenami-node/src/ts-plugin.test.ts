@@ -482,6 +482,15 @@ describe('ts plugin', () => {
         },
       };
 
+      it('reports an invalid selector without suggesting a token for the alias', () => {
+        const code = "const style = { '--hvoer_px': '0.5rem' }";
+        const editor = createPluginTestContext(code, 'test.tsx', config);
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          { messageText: expect.stringContaining("Selector 'hvoer'") },
+        ]);
+        expect(editor.fixesFor("'0.5rem'")).toEqual([]);
+      });
+
       it('points at the matching literal in the editor', () => {
         const code = `declare const css: any; css({ '--md_hover_px': '0.5rem' })`;
         const editor = createPluginTestContext(code, 'test.tsx', config);
