@@ -55,7 +55,8 @@ it('checks each reference in compound values and fallbacks without enforcing the
 it('allows raw values, mode tokens, quoted content, property references and external variables', () => {
   expect(
     check(`css({
-    '--color': 'red',
+    '--color': 'blue',
+    '--constructor': 'var(--color_text)',
     '--hover_fg': 'var(--color_darkOnly)',
     '--margin-top': 'var(--radii_sm)',
     '--background': 'var(--color-surface, var(---local))',

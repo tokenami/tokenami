@@ -47,9 +47,10 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
             config.properties?.[alias] || config.customProperties?.[alias]
               ? [alias]
               : Tokenami.getCSSPropertiesForAlias(alias, config.aliases);
+          if (!Array.isArray(keys)) return;
           for (const key of keys) {
             const allowed = config.customProperties?.[key] ?? config.properties?.[key];
-            if (allowed?.length && !allowed.includes(themeKey)) {
+            if (Array.isArray(allowed) && allowed.length && !allowed.includes(themeKey)) {
               messageText = `'${alias}' expects tokens from ${allowed.join(' or ')}, but '${
                 ref.output
               }' is from ${themeKey}.`;
