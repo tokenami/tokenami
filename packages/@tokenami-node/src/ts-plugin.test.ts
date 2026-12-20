@@ -43,6 +43,7 @@ function createPluginTestContext(code = '', relativePath = 'test.tsx', config = 
   const diagnostics = new TokenamiDiagnostics(config);
 
   return {
+    languageService,
     semanticDiagnostics: () => plugin.getSemanticDiagnostics(fileName),
     fixesFor(literal: string, codeNumber = MATCHING_TOKEN) {
       const start = code.indexOf(literal);
@@ -458,6 +459,70 @@ describe('ts plugin', () => {
 
   describe('diagnostics', () => {
     const ctx = createPluginTestContext();
+
+    describe('forwarded styles', () => {
+      const declarations = `
+        interface TokenamiProperties { '--display'?: string }
+        interface NativeStyle { color?: string }
+        interface Props { style?: NativeStyle }
+        declare const props: Props;
+        declare const css: {
+          (styles: TokenamiProperties, ...overrides: NativeStyle[]): void;
+          (styles: TokenamiProperties): void;
+          compose: Function;
+        };
+      `;
+
+      it.each(['props', 'props.style'])('explains why css(%s) is invalid', (arg) => {
+        const code = declarations + `css(${arg}); css({}, {}, props.style);`;
+        expect(createPluginTestContext(code).semanticDiagnostics()).toMatchObject([
+          {
+            start: code.indexOf(`css(${arg})`) + 4,
+            length: arg.length,
+            category: ts.DiagnosticCategory.Error,
+            messageText:
+              'css() expects Tokenami properties as its first argument. Pass style overrides last.',
+          },
+        ]);
+      });
+
+      it('removes TS2590 only for the call with a confirmed props error', () => {
+        const code = declarations + 'css(props); css({});';
+        const editor = createPluginTestContext(code);
+        const service = editor.languageService;
+        const original = service.getSemanticDiagnostics.bind(service);
+        // TypeScript only produces the extra error with sufficiently complex framework types.
+        vi.spyOn(service, 'getSemanticDiagnostics').mockImplementation((fileName) => {
+          const complexity = (call: string) => ({
+            file: service.getProgram()!.getSourceFile(fileName),
+            start: code.indexOf(call),
+            length: call.length,
+            code: 2590,
+            category: ts.DiagnosticCategory.Error,
+            messageText: 'Expression produces a union type that is too complex to represent.',
+          });
+          return [complexity('css(props)'), ...original(fileName), complexity('css({})')];
+        });
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          { start: code.indexOf('props);') },
+          { code: 2590, start: code.indexOf('css({})') },
+        ]);
+      });
+
+      it('keeps TypeScript errors for other utilities and invalid Tokenami values', () => {
+        const code =
+          declarations +
+          `
+          declare function other(style: TokenamiProperties): void;
+          other(props);
+          css({ '--display': 123 });
+        `;
+        expect(createPluginTestContext(code).semanticDiagnostics()).toMatchObject([
+          { code: 2559 },
+          { code: 2769 },
+        ]);
+      });
+    });
 
     describe('matching token warnings', () => {
       const config: Config = {
