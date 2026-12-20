@@ -360,7 +360,9 @@ export function createCss<K extends ClassProp = 'className'>(
     const { variants, includes = [], ...defaults } = input;
     // Wrappers omit the extracted defaults needed for overrides.
     if (__DEV__ && includes.some((item) => typeof item === 'function' && !components.has(item))) {
-      throw new TypeError('Pass the result of css.compose directly to includes.');
+      throw new TypeError(
+        'Pass composed styles directly to includes without wrapping them in a function.'
+      );
     }
     const hasVariants = Object.keys(variants ?? {}).length;
     // Match the CLI once per definition. The resolver uses the defaults to

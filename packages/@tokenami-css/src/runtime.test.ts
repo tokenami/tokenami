@@ -162,10 +162,11 @@ it('retires both generations and leaves outputs already handed to the caller alo
 });
 
 it('rejects unregistered function includes at definition time in development', () => {
-  const base = css.compose({ '--display': 'block' });
+  const styled = css.compose;
+  const base = styled({ '--display': 'block' });
   const wrapped = () => base();
-  expect(() => css.compose({ includes: [wrapped] })).toThrow(
-    'Pass the result of css.compose directly to includes.'
+  expect(() => styled({ includes: [wrapped] })).toThrow(
+    'Pass composed styles directly to includes without wrapping them in a function.'
   );
 });
 
