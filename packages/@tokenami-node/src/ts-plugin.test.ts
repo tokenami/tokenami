@@ -502,7 +502,7 @@ describe('ts plugin', () => {
           start: source.indexOf(`'${value}'`),
           length: value.length + 2,
           category: ts.DiagnosticCategory.Error,
-          messageText: `Invalid CSS value '${value}' for '${property}'. Check the units.`,
+          messageText: `Invalid CSS value '${value}' for '${property}'.`,
         });
       });
 

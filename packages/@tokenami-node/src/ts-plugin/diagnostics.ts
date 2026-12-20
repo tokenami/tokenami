@@ -218,7 +218,7 @@ class TokenamiDiagnostics {
           file: sourceFile,
           start: node.getStart(sourceFile),
           length: node.getWidth(sourceFile),
-          messageText: `Invalid CSS value '${value}' for '${name}'. Check the units.`,
+          messageText: `Invalid CSS value '${value}' for '${name}'.`,
           category: ts.DiagnosticCategory.Error,
           code: ERROR_CODES.INVALID_VALUE,
         },
