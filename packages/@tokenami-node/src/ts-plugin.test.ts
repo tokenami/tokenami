@@ -481,7 +481,7 @@ describe('ts plugin', () => {
             length: arg.length,
             category: ts.DiagnosticCategory.Error,
             messageText:
-              'css() expects Tokenami properties as its first argument. Pass style overrides last.',
+              'Expected Tokenami properties as the first argument. Pass style overrides last.',
           },
         ]);
       });
@@ -503,7 +503,7 @@ describe('ts plugin', () => {
           composeFunctions: ['ui\\.button'],
         });
         expect(editor.semanticDiagnostics()).toMatchObject([
-          { messageText: expect.stringContaining('styles() expects Tokenami properties') },
+          { messageText: expect.stringContaining('Expected Tokenami properties') },
           { code: 2769 },
         ]);
       });

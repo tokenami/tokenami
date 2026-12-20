@@ -185,9 +185,8 @@ class TokenamiPlugin {
         length: error.length,
         category: ts.DiagnosticCategory.Error,
         code: INVALID_CSS_ARGUMENT,
-        messageText: `${call.expression.getText(
-          file
-        )}() expects Tokenami properties as its first argument. Pass style overrides last.`,
+        messageText:
+          'Expected Tokenami properties as the first argument. Pass style overrides last.',
       };
     });
     return [
