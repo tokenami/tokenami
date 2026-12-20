@@ -223,9 +223,9 @@ class TokenamiDiagnostics {
           length: node.name.getWidth(sourceFile),
           messageText: definite
             ? `Type '"${value}"' is not assignable to CSS property '${name}'.`
-            : `Unrecognised CSS value '${value}' for '${name}'.`,
+            : `Could not verify CSS value '${value}' for '${name}'.`,
           category: definite ? ts.DiagnosticCategory.Error : ts.DiagnosticCategory.Warning,
-          code: definite ? ERROR_CODES.INVALID_VALUE : ERROR_CODES.UNRECOGNISED_CSS_VALUE,
+          code: definite ? ERROR_CODES.INVALID_VALUE : ERROR_CODES.UNVERIFIED_CSS_VALUE,
         },
       ];
     }

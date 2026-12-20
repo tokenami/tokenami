@@ -512,14 +512,14 @@ describe('ts plugin', () => {
         ['display', 'flxe'],
         ['border', '1px soliid red'],
         ['appearance', 'base-select'],
-      ])('warns without blocking unrecognised values for %s', (name, value) => {
+      ])('warns without blocking unverified values for %s', (name, value) => {
         const source = `css({ '--${name}': '${value}' })`;
         expect(getDiagnosticsWithConfig(source, testConfig)).toMatchObject([
           {
             start: source.indexOf(`'--${name}'`),
             length: name.length + 4,
             category: ts.DiagnosticCategory.Warning,
-            messageText: `Unrecognised CSS value '${value}' for '${name}'.`,
+            messageText: `Could not verify CSS value '${value}' for '${name}'.`,
           },
         ]);
       });
