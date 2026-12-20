@@ -79,9 +79,21 @@ function run() {
         ts.sys,
         process.cwd()
       );
+      // Follow imports beyond tsconfig.include, but avoid parsing dependency declarations
+      // and their imports. Tokenami only needs the syntax of project sources.
+      const host = ts.createCompilerHost(parsedConfig.options);
       const program = ts.createProgram({
         rootNames: parsedConfig.fileNames,
         options: parsedConfig.options,
+        host: {
+          ...host,
+          getSourceFile(fileName, ...args) {
+            const dependencyType =
+              fileName.includes('node_modules') && /\.d\.[cm]?ts$/.test(fileName);
+            if (dependencyType) return undefined;
+            return host.getSourceFile(fileName, ...args);
+          },
+        },
       });
 
       const configPath = utils.getConfigPath(cwd, flags.config, projectConfig.type);
