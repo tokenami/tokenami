@@ -178,10 +178,10 @@ Add the generated CSS file to the `<head>` of your document:
 ## Get started
 
 ```tsx
-import { css, type Variants, type TokenamiStyle } from '@tokenami/css';
+import { css, type Variants } from '@tokenami/css';
 
 type ButtonVariants = Variants<typeof button>;
-type ButtonElementProps = TokenamiStyle<React.ComponentProps<'button'>>;
+type ButtonElementProps = React.ComponentProps<'button'>;
 interface ButtonProps extends ButtonElementProps, ButtonVariants {}
 
 function Button({ size = 'default', ...props }: ButtonProps) {

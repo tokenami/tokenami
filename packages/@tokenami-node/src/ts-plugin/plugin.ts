@@ -5,7 +5,7 @@ import * as TokenamiConfig from '@tokenami/config';
 import * as tokenami from '../utils';
 import { isColorThemeEntry, isColorValue, replaceCssVarsWithFallback } from './common';
 import { LanguageServiceLogger } from './logger';
-import { FILE_NOT_FOUND, MATCHING_TOKEN } from './error-codes';
+import { FILE_NOT_FOUND, INVALID_CSS_ARGUMENT, MATCHING_TOKEN } from './error-codes';
 import { TokenamiDiagnostics } from './diagnostics';
 import { TokenamiCompletions } from './completions';
 
@@ -147,9 +147,58 @@ class TokenamiPlugin {
 
   getSemanticDiagnostics(fileName: string) {
     const original = this.#ctx.info.languageService.getSemanticDiagnostics(fileName);
-    const sourceFile = this.#ctx.info.languageService.getProgram()?.getSourceFile(fileName);
-    if (!sourceFile) return original;
-    return [...this.#diagnostics.getSemanticDiagnostics(sourceFile), ...original];
+    const program = this.#ctx.info.languageService.getProgram();
+    const file = program?.getSourceFile(fileName);
+    if (!program || !file) return original;
+    const diagnostics = this.#diagnostics.getSemanticDiagnostics(file);
+
+    if (!original.length) return diagnostics;
+
+    // TypeScript can also report TS2590 on the entire call when comparing framework
+    // props with the generated styles. Only remove it for a confirmed argument error.
+    const calls = new Map<number, number>();
+    const errors = original.map((error) => {
+      if ((error.code !== 2769 && error.code !== 2345) || error.start == null) return error;
+      const node = findNodeAtPosition(file, error.start);
+      const call = node && ts.findAncestor(node, ts.isCallExpression);
+      if (!call) return error;
+      const arg = call.arguments[0];
+      if (!arg || arg.getStart(file) !== error.start || arg.getWidth(file) !== error.length) {
+        return error;
+      }
+
+      const checker = program.getTypeChecker();
+      const context = checker.getContextualType(arg);
+      if (!context || !this.#hasTokenamiType(context)) return error;
+      // A one-off utility returns Tokenami styles. A compose function returns a component.
+      const resultStyle = checker.getTypeAtLocation(call).getProperty('style');
+      if (!resultStyle) return error;
+      const type = checker.getTypeOfSymbolAtLocation(resultStyle, call);
+      if ((type.aliasSymbol ?? type.getSymbol())?.getName() !== 'TokenamiCSS') return error;
+      const style = ts.isPropertyAccessExpression(arg) && arg.name.text === 'style';
+      if (!style && !checker.getTypeAtLocation(arg).getProperty('style')) return error;
+
+      calls.set(call.getStart(file), call.getWidth(file));
+      return {
+        file,
+        start: error.start,
+        length: error.length,
+        category: ts.DiagnosticCategory.Error,
+        code: INVALID_CSS_ARGUMENT,
+        messageText:
+          'Expected Tokenami properties as the first argument. Pass style overrides last.',
+      };
+    });
+    return [
+      ...diagnostics,
+      ...errors.filter(
+        (error) =>
+          error.code !== 2590 ||
+          error.start == null ||
+          error.length == null ||
+          calls.get(error.start) !== error.length
+      ),
+    ];
   }
 
   getCodeFixesAtPosition(...args: Parameters<ts.LanguageService['getCodeFixesAtPosition']>) {
