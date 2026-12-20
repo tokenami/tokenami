@@ -1,12 +1,14 @@
 import ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
 import * as pathe from 'pathe';
+import { lexer } from 'css-tree';
 import { getPropertyName, getReferenceTheme } from './common';
 import * as tokenami from '../utils';
 import { createTokenReferenceValidator } from './token-references';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
 import { Logger } from './logger';
+import { supportedProperties } from '../supports';
 
 /* -------------------------------------------------------------------------------------------------
  * TokenamiDiagnostics
@@ -127,8 +129,13 @@ class TokenamiDiagnostics {
       if (errors) return errors;
     }
 
+    if (parts) {
+      if (TokenamiConfig.isCustomVariable(property)) return;
+      return this.#validateCssValue(parts.alias, node, sourceFile);
+    }
+
     const isArbitrarySelector = variants.some(TokenamiConfig.getArbitrarySelector);
-    if (!variants.length || parts || isArbitrarySelector) return;
+    if (!variants.length || isArbitrarySelector) return;
 
     const selector = variants.join('_');
     const isEmptyArbSelector = variants.includes('{}');
@@ -194,6 +201,37 @@ class TokenamiDiagnostics {
         const length = value.getWidth(sourceFile);
         return [{ ...diagnostic, start, length }];
       }
+    }
+  }
+
+  #validateCssValue(alias: string, node: ts.PropertyAssignment, sourceFile: ts.SourceFile) {
+    if (!ts.isStringLiteralLike(node.initializer)) return;
+
+    const value = node.initializer.text.trim();
+    // New CSS keywords and functions can reach browsers before the grammar catches up.
+    const simple = value
+      .split(/\s+/)
+      .every((part) => /^(?:auto|[+-]?\.?\d[a-z\d.%+-]*)$/i.test(part));
+    if (!simple) return;
+
+    const properties = TokenamiConfig.getCSSPropertiesForAlias(alias, this.#config.aliases);
+    if (!Array.isArray(properties)) return;
+    for (const name of properties) {
+      if (!supportedProperties.has(name as TokenamiConfig.CSSProperty)) continue;
+      if (this.#config.customProperties?.[name]) continue;
+      const { error } = lexer.matchProperty(name, value);
+      if (error?.name !== 'SyntaxMatchError') continue;
+
+      return [
+        {
+          file: sourceFile,
+          start: node.name.getStart(sourceFile),
+          length: node.name.getWidth(sourceFile),
+          messageText: `Type '"${value}"' is not assignable to CSS property '${name}'.`,
+          category: ts.DiagnosticCategory.Error,
+          code: ERROR_CODES.INVALID_VALUE,
+        },
+      ];
     }
   }
 
