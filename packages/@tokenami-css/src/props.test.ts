@@ -344,6 +344,19 @@ it('resolves aliases inside responsive arbitrary selectors', () => {
   expect(css.compose({})(props)).toEqual([props.className, props.style]);
 });
 
+it('expands a responsive alias without splitting underscores in the selector or alias', () => {
+  const css = createCss({ aliases: { pad_x: ['padding-left', 'padding-right'] } });
+  const props = css({ '--md_{&_span[data-label="a_b"]}_pad_x': 2 } as {});
+  const left = '--md_{&_span[data-label="a_b"]}_padding-left';
+  const right = '--md_{&_span[data-label="a_b"]}_padding-right';
+  expect(props.style).toEqual({
+    [parseProperty(left)]: 'calc(2 * var(--padding-left__calc, 1))',
+    [parseProperty(right)]: 'calc(2 * var(--padding-right__calc, 1))',
+  });
+  expect(props.className).toBe([propertyClass(left), propertyClass(right)].join(' '));
+  expect(css(props.style)).toEqual(props);
+});
+
 it('uses the same utility IDs for an expanded alias and its forwarded encoded keys', () => {
   const css = createCss({ aliases: { px: ['padding-left', 'padding-right'] } });
   const props = css({ '--{&.foo\\:bar}_px': '4px' } as {});

@@ -84,7 +84,7 @@ function createSheet(params: CreateSheetParams): string {
   }
 
   function activate(key: string) {
-    const id = Tokenami.propertyClass(key);
+    const id = Tokenami.parsedPropertyClass(key);
     const keys = utilityKeys.get(id);
     if (keys) keys.add(key);
     else utilityKeys.set(id, new Set([key]));
@@ -158,7 +158,7 @@ function createSheet(params: CreateSheetParams): string {
       Tokenami.mapShorthandToLonghands.has(name as any) &&
       componentKeys.has(key)
     ) {
-      reset = Tokenami.resetClass(key);
+      reset = Tokenami.parsedResetClass(key);
     }
     const property = prop.isCustom ? CUSTOM_PROP_PREFIX + name : name;
     const media = getResponsiveSelectorFromConfig(prop.responsive, config);

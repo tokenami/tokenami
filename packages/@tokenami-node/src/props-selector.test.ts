@@ -7,6 +7,7 @@ import {
   parseProperty,
   propertyClass,
   resetClass,
+  splitPropertyAlias,
   splitPropertyName,
   stringifyProperty,
   type Config,
@@ -527,12 +528,11 @@ it('keeps comparisons in brace expressions and angle brackets in script attribut
   ]);
 });
 
-it('disambiguates escaped arbitrary selectors even when their full hashes collide', () => {
-  // The component-compatible hash reads only the low byte of each character.
-  const id = propertyClass('--{&.ā}_padding');
+it('disambiguates encoded arbitrary selectors even when their full hashes collide', () => {
+  const id = propertyClass('--{&.c15dk}_padding');
   expect(id.length).toBeGreaterThan(5);
-  expect(id).toBe(propertyClass('--{&.ȁ}_padding'));
-  const sheet = compile("css({ '--{&.ā}_padding': 1, '--{&.ȁ}_padding': 2 })");
+  expect(id).toBe(propertyClass('--{&.cz8r}_padding'));
+  const sheet = compile("css({ '--{&.c15dk}_padding': 1, '--{&.cz8r}_padding': 2 })");
   expect(sheet).not.toContain('[style*=');
   expect(sheet).toContain(`.${id} { `);
   expect(sheet.match(/_padding: initial;/g)).toHaveLength(2);
@@ -592,13 +592,13 @@ it('hashes the full condition and property independently of configuration', () =
   expect(second).toMatch(/^t[a-z0-9]{4}$/);
 });
 
-it('uses the full lowercase component hash for arbitrary conditions', () => {
-  for (const key of ['--{&:hover}_color', '--{&:hover}_background-color']) {
-    expect(propertyClass(key)).toBe('t' + hash(key));
+it('hashes the encoded CSS name for arbitrary conditions', () => {
+  for (const key of ['--{&:hover}_color', '--{&:hover}_background-color'] as const) {
+    expect(propertyClass(key)).toBe('t' + hash(parseProperty(key)));
     expect(propertyClass(key)).toMatch(/^t[a-z0-9]{5,7}$/);
   }
   // This key has a four-digit hash, which would otherwise overlap named variants.
-  expect(propertyClass('--{&.a3104}_padding')).toBe('t0s71r');
+  expect(propertyClass('--{&.a231}_padding')).toBe('t0ofor');
 });
 
 it.each([true, false])('disambiguates only colliding inline keys (minify=%s)', (minify) => {
@@ -659,9 +659,8 @@ it.each([
 });
 
 it('matches encoded names for colliding arbitrary child selectors', () => {
-  // The hash reads the low byte of each character, so these keys share an ID.
-  const a = '--{&>span.ā}_color';
-  const b = '--{&>span.ȁ}_color';
+  const a = '--{&>span.c2sfi}_color';
+  const b = '--{&>span.c3kh}_color';
   const id = propertyClass(a);
   expect(propertyClass(b)).toBe(id);
   const sheet = compile(`css({ '${a}': 'red', '${b}': 'blue' })`);
@@ -701,6 +700,7 @@ it.each([
   expect(parseProperty(encoded)).toBe(encoded);
   expect(stringifyProperty(encoded)).toBe(key);
   expect(propertyClass(encoded)).toBe(propertyClass(key));
+  expect(resetClass(encoded)).toBe(resetClass(key));
 });
 
 it.each([
@@ -728,6 +728,21 @@ it.each([
   'md_hover_{&:hover}_color',
 ])('keeps the original segments for incomplete or malformed %s', (name) => {
   expect(splitPropertyName(name)).toEqual(name.split('_'));
+});
+
+it.each([
+  'color',
+  'hover_color',
+  'md_hover_color',
+  '{&_span[data-label="a_b"]}_color',
+  'md_{&:hover}_custom_alias',
+  'md_{&:hover}_',
+  'md_{&_span',
+  'md__a-0026-003ahover_color',
+])('uses the same alias for %s in the runtime and compiler', (name) => {
+  const [scope, alias] = splitPropertyAlias(`--${name}`);
+  expect(alias).toBe(splitPropertyName(name).pop());
+  expect(scope + alias).toBe(parseProperty(`--${name}`));
 });
 
 it('preserves underscores inside arbitrary selectors', () => {

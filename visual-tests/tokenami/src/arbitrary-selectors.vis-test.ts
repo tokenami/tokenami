@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
   await page.goto('/?cascade');
 });
 
-// Use the generated stylesheet and serialize the utility's escaped keys as CSS text.
+// Use the generated stylesheet and serialize the utility's encoded keys as CSS text.
 async function render(page: Page, props: ReturnType<typeof css>, classes = 'card active') {
   const html = renderToStaticMarkup(
     createElement('div', { tabIndex: 0, ...props, className: classes + ' ' + props.className })
@@ -77,14 +77,14 @@ test('initial rolls back only the most specific arbitrary condition', async ({ p
 test('a colliding class with a missing value preserves the previous condition', async ({
   page,
 }) => {
-  // These characters share a low byte, so both keys activate the same utility class.
-  const other = css({ '--{&.ȁ}_padding': '9px' } as {});
+  // These encoded property names hash to the same utility class.
+  const other = css({ '--{&.cz8r}_padding': '9px' } as {});
   const props = css({
     '--padding': '1px',
-    '--{&.ā}_padding': '8px',
+    '--{&.c15dk}_padding': '8px',
     '--{&:where(.card)}_padding': '4px',
   } as {});
   expect(props.className?.split(' ')).toContain(other.className);
-  const element = await render(page, props, 'card ȁ');
+  const element = await render(page, props, 'card cz8r');
   await expect(element).toHaveCSS('padding-left', '4px');
 });

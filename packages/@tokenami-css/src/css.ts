@@ -35,17 +35,15 @@ function getProperties(key: string): ParsedProperty[] | null {
 
   properties = null;
   if (/^--[^-]/.test(key)) {
-    const alias = Tokenami.splitPropertyName(key.slice(2)).pop()!;
-    const prefix = key.slice(0, -alias.length);
+    const [scope, alias] = Tokenami.splitPropertyAlias(key);
     properties = (runtime.aliases?.[alias] || [alias]).map<ParsedProperty>((name) => {
-      const original = (prefix + name) as Tokenami.TokenProperty;
-      const property = Tokenami.parseProperty(original);
-      const scope = property.slice(0, -name.length);
+      const escaped = Tokenami.escapeProperty(name);
+      const property = (scope + escaped) as Tokenami.TokenProperty;
       return [
         property,
-        prefix === '--' ? property : Tokenami.parseProperty(`--${name}`),
+        `--${escaped}`,
         getLonghands(name).map((key) => (scope + key) as Tokenami.TokenProperty),
-        Tokenami.propertyClass(original),
+        Tokenami.parsedPropertyClass(property),
       ];
     });
   }
@@ -302,7 +300,8 @@ export function createCss<K extends ClassProp = 'className'>(
       if (composed?.[key] !== undefined) {
         // Pair with the explicit WebKit rollback in createSheet. Only the CLI
         // knows which logical shorthands have an extracted declaration.
-        if (value === 'initial' && /-(block|inline)$/.test(key)) ids.push(Tokenami.resetClass(key));
+        if (value === 'initial' && /-(block|inline)$/.test(key))
+          ids.push(Tokenami.parsedResetClass(key));
         continue;
       }
       const id = names[key];

@@ -160,13 +160,27 @@ function getTokenPropertyName(property: TokenProperty) {
  * getTokenPropertySplit
  * -----------------------------------------------------------------------------------------------*/
 
-// Keep underscores inside an arbitrary selector together.
-const SELECTOR_PROPERTY = /^(?:([^_{]+)_)?(\{[^}]*\})_(.*)$/s;
+// Both the compiler and runtime use the same selector boundary. The prefix
+// includes its trailing underscore so the runtime can reuse it as written.
+const SELECTOR_PROPERTY = /^([^_{]+_)?\{([^}]*)\}_(.*)$/s;
+
+// Only the CSS prefix and alias are needed to expand a property at runtime.
+function splitPropertyAlias(key: string): [scope: string, alias: string] {
+  const match = SELECTOR_PROPERTY.exec(key.slice(2));
+  if (match) {
+    const [, prefix = '', selector, alias] = match;
+    return [`--${prefix}${encodeSelector(selector!)}_`, alias!];
+  }
+  const start = key.lastIndexOf('_') + 1;
+  return start ? [escapeProperty(key.slice(0, start)), key.slice(start)] : ['--', key.slice(2)];
+}
+
 function splitPropertyName(name: string) {
   const match = SELECTOR_PROPERTY.exec(name);
   if (!match) return name.split('_');
   const [, prefix, selector, property] = match;
-  return prefix ? [prefix, selector!, property!] : [selector!, property!];
+  const variant = `{${selector}}`;
+  return prefix ? [prefix.slice(0, -1), variant, property!] : [variant, property!];
 }
 
 // Check the shape of a property without parsing or consulting the user's config.
@@ -261,9 +275,16 @@ function getCSSPropertiesForAlias(alias: string, aliases: Config['aliases']): st
 // only on the key. Length separates base, named and arbitrary conditions.
 // createSheet handles collisions within each group without a client lookup.
 function propertyClass(key: string) {
-  const name = stringifyProperty(key);
-  if (hasArbitrarySelector(name)) return 't' + hash(name).padStart(5, '0');
-  if (hasVariants(name)) return 't' + hash(name).slice(-4).padStart(4, '0');
+  return parsedPropertyClass(parseProperty(key as TokenProperty));
+}
+
+// Hash the CSS identifier directly so forwarded styles need no selector decoder.
+function parsedPropertyClass(name: string) {
+  if (hasVariants(name)) {
+    // An empty variant before "a" marks an encoded selector.
+    if (/^--(?:[^_]+_)?_a/.test(name)) return 't' + hash(name).padStart(5, '0');
+    return 't' + hash(name).slice(-4).padStart(4, '0');
+  }
 
   // The low 15 bits of the unprefixed property are unique for all supported properties.
   const id = hashNumber(name.slice(2)) & 0x7fff;
@@ -273,7 +294,11 @@ function propertyClass(key: string) {
 // The utility ID enables a declaration. This marker forces it to roll back
 // instead, so a collision with a short utility ID could hide a real value.
 function resetClass(key: string) {
-  return 'tx-' + hash(stringifyProperty(key));
+  return parsedResetClass(parseProperty(key as TokenProperty));
+}
+
+function parsedResetClass(name: string) {
+  return 'tx-' + hash(name);
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -319,10 +344,13 @@ function decodeSelector(selector: string) {
 const specialCharsRegex = /\\?[&#.:;>~*[\]=,"'()+{}]/g;
 
 function parseProperty<T extends TokenProperty>(str: T) {
-  if (hasArbitrarySelector(str)) {
-    return str.replace(/\{([^{}]*)\}/, (_, selector) => encodeSelector(selector)) as T;
-  }
-  return str.replace(specialCharsRegex, (match) => (match.length > 1 ? match : '\\' + match)) as T;
+  if (!hasArbitrarySelector(str)) return escapeProperty(str) as T;
+  const [prefix, name] = splitPropertyAlias(str);
+  return (prefix + escapeProperty(name)) as T;
+}
+
+function escapeProperty(str: string) {
+  return str.replace(specialCharsRegex, (match) => (match.length > 1 ? match : '\\' + match));
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -423,7 +451,9 @@ export {
   parseValue,
   parseProperty,
   stringifyProperty,
+  escapeProperty,
   getTokenPropertyName,
+  splitPropertyAlias,
   splitPropertyName,
   isCustomVariable,
   hasArbitrarySelector,
@@ -435,7 +465,9 @@ export {
   getCSSPropertiesForAlias,
   generateClassName,
   propertyClass,
+  parsedPropertyClass,
   resetClass,
+  parsedResetClass,
   iterateAliasProperties,
   hash,
   createLRUCache,
