@@ -3,7 +3,7 @@ import { afterEach, expect, expectTypeOf, it } from 'vitest';
 import { createCss, type TokenamiCSS, type Variants } from './index';
 
 afterEach(() => {
-  createCss({ aliases: undefined }, { escapeSpecialChars: true });
+  createCss({ aliases: undefined });
 });
 
 it('shares property IDs across inline values and property order, caching equal renders', () => {
@@ -168,12 +168,10 @@ it('uses the same classes for merged, separate and forwarded styles', () => {
   expect(component({ style: forwarded })[0]).toBe(individual);
 });
 
-it('keeps hashes stable across escaping modes and native inline styles', () => {
+it('keeps arbitrary selector hashes stable alongside native inline styles', () => {
   const css = createCss({});
   const input = { '--{&:hover}_background-color': 'red', opacity: 0.5 } as {};
   const expected = propertyClass('--{&:hover}_background-color');
-  expect(css(input).className).toBe(expected);
-  createCss({}, { escapeSpecialChars: false });
   expect(css(input).className).toBe(expected);
   expect(css({ opacity: 0.5 } as {})).toEqual({ style: { opacity: 0.5 } });
 });
@@ -336,18 +334,37 @@ it('shares alias and longhand IDs and handles custom properties without runtime 
   expect(css({ '--sep': 2 } as {}).className).toBe(propertyClass('--sep'));
 });
 
-it.each([true, false])(
-  'resolves aliases inside responsive arbitrary selectors with escaping %s',
-  (escapeSpecialChars) => {
-    const css = createCss({ aliases: { pad: ['padding'] } }, { escapeSpecialChars });
-    const key = '--md_{&:has(>_span)}_padding';
-    const props = css({ '--md_{&:has(>_span)}_pad': '4px' } as {});
-    expect(props.className).toBe(propertyClass(key));
-    expect(props.style).toEqual({ [parseProperty(key, { escapeSpecialChars })]: '4px' });
-    expect(css(props.style)).toEqual(props);
-    expect(css.compose({})(props)).toEqual([props.className, props.style]);
-  }
-);
+it('resolves aliases inside responsive arbitrary selectors', () => {
+  const css = createCss({ aliases: { pad: ['padding'] } });
+  const key = '--md_{&:has(>_span)}_padding';
+  const props = css({ '--md_{&:has(>_span)}_pad': '4px' } as {});
+  expect(props.className).toBe(propertyClass(key));
+  expect(props.style).toEqual({ [parseProperty(key)]: '4px' });
+  expect(css(props.style)).toEqual(props);
+  expect(css.compose({})(props)).toEqual([props.className, props.style]);
+});
+
+it('expands a responsive alias without splitting underscores in the selector or alias', () => {
+  const css = createCss({ aliases: { pad_x: ['padding-left', 'padding-right'] } });
+  const props = css({ '--md_{&_span[data-label="a_b"]}_pad_x': 2 } as {});
+  const left = '--md_{&_span[data-label="a_b"]}_padding-left';
+  const right = '--md_{&_span[data-label="a_b"]}_padding-right';
+  expect(props.style).toEqual({
+    [parseProperty(left)]: 'calc(2 * var(--padding-left__calc, 1))',
+    [parseProperty(right)]: 'calc(2 * var(--padding-right__calc, 1))',
+  });
+  expect(props.className).toBe([propertyClass(left), propertyClass(right)].join(' '));
+  expect(css(props.style)).toEqual(props);
+});
+
+it('uses the same utility IDs for an expanded alias and its forwarded encoded keys', () => {
+  const css = createCss({ aliases: { px: ['padding-left', 'padding-right'] } });
+  const props = css({ '--{&.foo\\:bar}_px': '4px' } as {});
+  const left = '--{&.foo\\:bar}_padding-left';
+  const right = '--{&.foo\\:bar}_padding-right';
+  expect(props.className).toBe([propertyClass(left), propertyClass(right)].join(' '));
+  expect(css({ [parseProperty(left)]: '4px', [parseProperty(right)]: '4px' } as {})).toEqual(props);
+});
 
 it('lets extracted defaults replace inline includes before variants and caller overrides', () => {
   const css = createCss({});

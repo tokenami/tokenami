@@ -5,7 +5,7 @@ declare const __DEV__: boolean;
 
 // Apps and design systems can load separate builds. Keep the shared Runtime
 // and Entry field names unmangled and bump this key if their shapes diverge.
-const runtimeKey = Symbol.for('@tokenami/css.v5');
+const runtimeKey = Symbol.for('@tokenami/css.v6');
 const cacheLimit = 750;
 
 // return type purposfully isn't `TokenamiProperties` bcos frameworks limit the `style`
@@ -26,23 +26,6 @@ type ParsedProperty = [
 ];
 
 /* -------------------------------------------------------------------------------------------------
- * createCss
- * -----------------------------------------------------------------------------------------------*/
-
-type CreateCssOptions = {
-  /**
-   * When using arbitrary values, Tokenami will escape special characters. Some frameworks
-   * automatically escape so this would result in double-escaping. In that case, switch this
-   * off to hand over to your framework. It configures every Tokenami css instance in the
-   * current runtime.
-   *
-   * @default true
-   */
-  escapeSpecialChars?: boolean;
-};
-
-type RuntimeConfig = Pick<Tokenami.Config, 'aliases'> & CreateCssOptions;
-/* -------------------------------------------------------------------------------------------------
  * getProperties
  * -----------------------------------------------------------------------------------------------*/
 
@@ -52,16 +35,15 @@ function getProperties(key: string): ParsedProperty[] | null {
 
   properties = null;
   if (/^--[^-]/.test(key)) {
-    const alias = Tokenami.splitPropertyName(key.slice(2)).pop()!;
-    const prefix = key.slice(0, -alias.length);
+    const [scope, alias] = Tokenami.splitPropertyAlias(key);
     properties = (runtime.aliases?.[alias] || [alias]).map<ParsedProperty>((name) => {
-      const property = Tokenami.parseProperty((prefix + name) as Tokenami.TokenProperty, runtime);
-      const scope = property.slice(0, -name.length);
+      const escaped = Tokenami.escapeProperty(name);
+      const property = (scope + escaped) as Tokenami.TokenProperty;
       return [
         property,
-        prefix === '--' ? property : Tokenami.parseProperty(`--${name}`, runtime),
+        `--${escaped}`,
         getLonghands(name).map((key) => (scope + key) as Tokenami.TokenProperty),
-        Tokenami.propertyClass(property),
+        Tokenami.parsedPropertyClass(property),
       ];
     });
   }
@@ -127,7 +109,7 @@ const empty = new CacheNode<never>();
 
 type ClassProp = 'className' | 'class';
 type Props = { className?: string; class?: string; style: TokenamiCSS };
-type Options<K extends ClassProp> = CreateCssOptions & {
+type Options<K extends ClassProp> = {
   /** The framework's element attribute, defaulting to className. */
   classProp?: K;
 };
@@ -169,7 +151,7 @@ type Entry = {
   composed?: TokenamiCSSResult;
   sources?: TokenamiOverride[];
 };
-type Runtime = RuntimeConfig & {
+type Runtime = Pick<Tokenami.Config, 'aliases'> & {
   properties: Map<string, ParsedProperty[] | null>;
   cache: WeakMap<object, Entry>;
   components: WeakMap<object, (selected?: {}) => Props>;
@@ -177,7 +159,6 @@ type Runtime = RuntimeConfig & {
 
 // One config and forwarding protocol across copies in the app and design system.
 const runtime: Runtime = ((globalThis as any)[runtimeKey] ??= {
-  escapeSpecialChars: true,
   properties: new Map(),
   cache: new WeakMap(),
   components: new WeakMap(),
@@ -210,10 +191,8 @@ export function createCss<K extends ClassProp = 'className'>(
 ) {
   const classProp = options?.classProp ?? 'className';
   const aliases = config && 'aliases' in config ? resolveAliases(config.aliases) : runtime.aliases;
-  const escape = options?.escapeSpecialChars ?? runtime.escapeSpecialChars;
-  if (aliases !== runtime.aliases || escape !== runtime.escapeSpecialChars) {
+  if (aliases !== runtime.aliases) {
     runtime.aliases = aliases;
-    runtime.escapeSpecialChars = escape;
     // Replacing the map invalidates cached styles and selections in every copy.
     runtime.properties = new Map();
   }
@@ -334,7 +313,8 @@ export function createCss<K extends ClassProp = 'className'>(
       if (composed?.[key] !== undefined) {
         // Pair with the explicit WebKit rollback in createSheet. Only the CLI
         // knows which logical shorthands have an extracted declaration.
-        if (value === 'initial' && /-(block|inline)$/.test(key)) ids.push(Tokenami.resetClass(key));
+        if (value === 'initial' && /-(block|inline)$/.test(key))
+          ids.push(Tokenami.parsedResetClass(key));
         continue;
       }
       const id = names[key];

@@ -7,6 +7,9 @@ import {
   parseProperty,
   propertyClass,
   resetClass,
+  splitPropertyAlias,
+  splitPropertyName,
+  stringifyProperty,
   type Config,
 } from '@tokenami/config';
 import { TokenStore } from './core';
@@ -525,12 +528,11 @@ it('keeps comparisons in brace expressions and angle brackets in script attribut
   ]);
 });
 
-it('disambiguates escaped arbitrary selectors even when their full hashes collide', () => {
-  // The component-compatible hash reads only the low byte of each character.
-  const id = propertyClass('--{&.ā}_padding');
+it('disambiguates encoded arbitrary selectors even when their full hashes collide', () => {
+  const id = propertyClass('--{&.c15dk}_padding');
   expect(id.length).toBeGreaterThan(5);
-  expect(id).toBe(propertyClass('--{&.ȁ}_padding'));
-  const sheet = compile("css({ '--{&.ā}_padding': 1, '--{&.ȁ}_padding': 2 })");
+  expect(id).toBe(propertyClass('--{&.cz8r}_padding'));
+  const sheet = compile("css({ '--{&.c15dk}_padding': 1, '--{&.cz8r}_padding': 2 })");
   expect(sheet).not.toContain('[style*=');
   expect(sheet).toContain(`.${id} { `);
   expect(sheet.match(/_padding: initial;/g)).toHaveLength(2);
@@ -590,13 +592,13 @@ it('hashes the full condition and property independently of configuration', () =
   expect(second).toMatch(/^t[a-z0-9]{4}$/);
 });
 
-it('uses the full lowercase component hash for arbitrary conditions', () => {
-  for (const key of ['--{&:hover}_color', '--{&:hover}_background-color']) {
-    expect(propertyClass(key)).toBe('t' + hash(key));
+it('hashes the encoded CSS name for arbitrary conditions', () => {
+  for (const key of ['--{&:hover}_color', '--{&:hover}_background-color'] as const) {
+    expect(propertyClass(key)).toBe('t' + hash(parseProperty(key)));
     expect(propertyClass(key)).toMatch(/^t[a-z0-9]{5,7}$/);
   }
   // This key has a four-digit hash, which would otherwise overlap named variants.
-  expect(propertyClass('--{&.a3104}_padding')).toBe('t0s71r');
+  expect(propertyClass('--{&.a231}_padding')).toBe('t0ofor');
 });
 
 it.each([true, false])('disambiguates only colliding inline keys (minify=%s)', (minify) => {
@@ -656,16 +658,15 @@ it.each([
   }
 });
 
-it('matches both escaped and literal names for colliding arbitrary child selectors', () => {
-  // The hash reads the low byte of each character, so these keys share an ID.
-  const a = '--{&>span.ā}_color';
-  const b = '--{&>span.ȁ}_color';
+it('matches encoded names for colliding arbitrary child selectors', () => {
+  const a = '--{&>span.c2sfi}_color';
+  const b = '--{&>span.c3kh}_color';
   const id = propertyClass(a);
   expect(propertyClass(b)).toBe(id);
   const sheet = compile(`css({ '${a}': 'red', '${b}': 'blue' })`);
   for (const key of [a, b]) {
-    const escaped = JSON.stringify(parseProperty(key) + ':');
-    expect(sheet).toContain(`.${id}:where([style*=${escaped}],[style*="${key}:"])`);
+    const encoded = JSON.stringify(parseProperty(key) + ':');
+    expect(sheet).toContain(`.${id}:where([style*=${encoded}])`);
   }
 });
 
@@ -685,13 +686,104 @@ it('keeps condition hashes separate from base IDs and other conditions', () => {
   expect(ids[1]!.length).toBeGreaterThan(4);
 });
 
-it.each([true, false])('reimports escaped arbitrary conditions (minify=%s)', (minify) => {
+it.each([
+  '--{&:hover}_color',
+  '--md_{&_em}_color',
+  '--2xl-wide_{.parent_&}_color',
+  '--{@media_(hover:hover)}_color',
+  '--{&[data-label="a;b"]:hover}_color',
+  '--{&.foo\\:bar}_color',
+  '--{&[data-id="a-b"]:has(>span.🌸)}_color',
+] as const)('round-trips %s through a CSS-safe identifier', (key) => {
+  const encoded = parseProperty(key);
+  expect(encoded).toMatch(/^--[a-zA-Z0-9_-]+$/);
+  expect(parseProperty(encoded)).toBe(encoded);
+  expect(stringifyProperty(encoded)).toBe(key);
+  expect(propertyClass(encoded)).toBe(propertyClass(key));
+  expect(resetClass(encoded)).toBe(resetClass(key));
+});
+
+it.each([
+  ['--{&.foo\\:bar}_color', '.foo\\:bar'],
+  ['--{&[data-label="a;b"]:hover}_color', '[data-label="a;b"]:hover'],
+] as const)('keeps %s intact from JS source to the generated sheet', (key, selector) => {
+  const encoded = parseProperty(key);
+  const source = new TokenStore(config);
+  source.updateFile('a.tsx', 'css(' + JSON.stringify({ [key]: 'red' }) + ')');
+  const tokens = source.getTokens();
+  expect(tokens.utilities).toEqual([key]);
+  expect(encoded).toMatch(/^--[\w-]+$/);
+  expect(stringifyProperty(encoded)).toBe(key);
+  const sheet = createSheet({ tokens, config });
+  expect(sheet).toContain('.' + propertyClass(encoded));
+  expect(sheet).toContain('var(' + encoded + ',');
+  expect(sheet).toContain(selector);
+});
+
+it.each([
+  '{&:hover}',
+  '{&:hover}color',
+  'md{&:hover}_color',
+  '_{&:hover}_color',
+  'md_hover_{&:hover}_color',
+])('keeps the original segments for incomplete or malformed %s', (name) => {
+  expect(splitPropertyName(name)).toEqual(name.split('_'));
+});
+
+it.each([
+  'color',
+  'hover_color',
+  'md_hover_color',
+  '{&_span[data-label="a_b"]}_color',
+  'md_{&:hover}_custom_alias',
+  'md_{&:hover}_',
+  'md_{&_span',
+  'md__a-0026-003ahover_color',
+])('uses the same alias for %s in the runtime and compiler', (name) => {
+  const [scope, alias] = splitPropertyAlias(`--${name}`);
+  expect(alias).toBe(splitPropertyName(name).pop());
+  expect(scope + alias).toBe(parseProperty(`--${name}`));
+});
+
+it('preserves underscores inside arbitrary selectors', () => {
+  const selector = '{&_span[data-label="a_b"]}';
+  expect(splitPropertyName(selector + '_color')).toEqual([selector, 'color']);
+  expect(splitPropertyName('md_' + selector + '_')).toEqual(['md', selector, '']);
+  expect(splitPropertyName('md_{&:hover')).toEqual(['md', '{&:hover']);
+  expect(splitPropertyName('md_hover_color')).toEqual(['md', 'hover', 'color']);
+});
+
+it.each([
+  '---my__app_x',
+  '---my__a-0026_color',
+  '--md_a-0026_color',
+  '--md__app_x',
+  '--_apple_color',
+  '--foo_bar__a-0026_color',
+  '--_a-0026-zzzz_color',
+])('leaves %s intact when scanning source', (key) => {
+  const source = new TokenStore(config);
+  source.updateFile('app.tsx', `css({ '${key}': 'red' })`);
+  expect(source.getTokens().properties).toContain(key);
+  expect(stringifyProperty(key)).toBe(key);
+});
+
+it.each([true, false])('reimports encoded arbitrary conditions (minify=%s)', (minify) => {
   const source = new TokenStore(config);
   source.updateFile('lib.tsx', "css({'--{&:hover}_background-color':'red'})");
+  const key = '--{&[data-label="a;b"]:hover}_color';
+  source.updateFile('label.tsx', `css({ '${key}': 'red' })`);
+  const defaults = { '--md_{&_em[data-label="x"]}_color': 'blue' };
+  source.updateFile('card.tsx', 'css.compose(' + JSON.stringify(defaults) + ')');
   const sheet = generate({ tokens: source.getTokens(), config, output: 'lib.css', minify });
   const app = new TokenStore(config);
   app.updateFile('lib.css', sheet);
-  expect(createSheet({ tokens: app.getTokens(), config })).toContain(':where(:hover)');
+  const tokens = app.getTokens();
+  expect(tokens.composeBlocks).toEqual({ ['.' + generateClassName(defaults)]: defaults });
+  const rebuilt = createSheet({ tokens, config });
+  expect(rebuilt).toContain(':where(:hover)');
+  expect(rebuilt).toContain('[data-label="a;b"]:hover');
+  expect(rebuilt).toContain(parseProperty(key));
 });
 
 it('extracts raw custom variables independently of grid values and aliases', () => {

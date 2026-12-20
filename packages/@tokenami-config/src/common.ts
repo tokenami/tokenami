@@ -160,8 +160,28 @@ function getTokenPropertyName(property: TokenProperty) {
  * getTokenPropertySplit
  * -----------------------------------------------------------------------------------------------*/
 
-// split on underscores that aren't inside curly brackets (arbitrary selectors)
-const splitPropertyName = (name: string) => name.split(/_(?![^{}]*})/);
+// Both the compiler and runtime use the same selector boundary. The prefix
+// includes its trailing underscore so the runtime can reuse it as written.
+const SELECTOR_PROPERTY = /^([^_{]+_)?\{([^}]*)\}_(.*)$/s;
+
+// Only the CSS prefix and alias are needed to expand a property at runtime.
+function splitPropertyAlias(key: string): [scope: string, alias: string] {
+  const match = SELECTOR_PROPERTY.exec(key.slice(2));
+  if (match) {
+    const [, prefix = '', selector, alias] = match;
+    return [`--${prefix}${encodeSelector(selector!)}_`, alias!];
+  }
+  const start = key.lastIndexOf('_') + 1;
+  return start ? [escapeProperty(key.slice(0, start)), key.slice(start)] : ['--', key.slice(2)];
+}
+
+function splitPropertyName(name: string) {
+  const match = SELECTOR_PROPERTY.exec(name);
+  if (!match) return name.split('_');
+  const [, prefix, selector, property] = match;
+  const variant = `{${selector}}`;
+  return prefix ? [prefix.slice(0, -1), variant, property!] : [variant, property!];
+}
 
 // Check the shape of a property without parsing or consulting the user's config.
 const isCustomVariable = (property: string) => property.startsWith('---');
@@ -224,8 +244,7 @@ function getValidResponsive(responsive: string | undefined, config: Config) {
  * -----------------------------------------------------------------------------------------------*/
 
 function getArbitrarySelector(selector: string | undefined) {
-  const [, arbitrarySelector] = selector?.match(/^{(.+)}$/) || [];
-  return arbitrarySelector?.replace(/;/g, ':');
+  return selector?.match(/^{(.+)}$/)?.[1];
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -256,9 +275,16 @@ function getCSSPropertiesForAlias(alias: string, aliases: Config['aliases']): st
 // only on the key. Length separates base, named and arbitrary conditions.
 // createSheet handles collisions within each group without a client lookup.
 function propertyClass(key: string) {
-  const name = stringifyProperty(key);
-  if (hasArbitrarySelector(name)) return 't' + hash(name).padStart(5, '0');
-  if (hasVariants(name)) return 't' + hash(name).slice(-4).padStart(4, '0');
+  return parsedPropertyClass(parseProperty(key as TokenProperty));
+}
+
+// Hash the CSS identifier directly so forwarded styles need no selector decoder.
+function parsedPropertyClass(name: string) {
+  if (hasVariants(name)) {
+    // An empty variant before "a" marks an encoded selector.
+    if (/^--(?:[^_]+_)?_a/.test(name)) return 't' + hash(name).padStart(5, '0');
+    return 't' + hash(name).slice(-4).padStart(4, '0');
+  }
 
   // The low 15 bits of the unprefixed property are unique for all supported properties.
   const id = hashNumber(name.slice(2)) & 0x7fff;
@@ -268,7 +294,11 @@ function propertyClass(key: string) {
 // The utility ID enables a declaration. This marker forces it to roll back
 // instead, so a collision with a short utility ID could hide a real value.
 function resetClass(key: string) {
-  return 'tx-' + hash(stringifyProperty(key));
+  return parsedResetClass(parseProperty(key as TokenProperty));
+}
+
+function parsedResetClass(name: string) {
+  return 'tx-' + hash(name);
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -292,34 +322,51 @@ function createLonghandProperty(tokenProperty: TokenProperty, cssProperty: strin
 
 /* -------------------------------------------------------------------------------------------------
  * parseProperty
- * -------------------------------------------------------------------------------------------------
- * escape special chars and replace colons with semi colons:
- * - https://issues.chromium.org/u/1/issues/342857961
- * - colons also break in solidjs
  * -----------------------------------------------------------------------------------------------*/
 
-// Forwarded styles can already contain escaped selectors.
-const escapeSpecialCharsRegex = /\\?[&#.;>~*[\]=,"'()+{}]/g;
+// CSS text and CSSOM setProperty must use the same identifier. An empty variant
+// before "a" distinguishes encoded selectors from named ones.
+function encodeSelector(selector: string) {
+  return (
+    '_a' +
+    selector.replace(
+      /[^a-zA-Z0-9]/g,
+      (char) => '-' + char.charCodeAt(0).toString(16).padStart(4, '0')
+    )
+  );
+}
 
-function parseProperty<T extends TokenProperty>(
-  str: T,
-  options?: { escapeSpecialChars?: boolean }
-) {
-  const noColon = str.replace(/:/g, ';');
-  if (options?.escapeSpecialChars === false) return noColon as T;
-  return noColon.replace(escapeSpecialCharsRegex, (match) =>
-    match.length > 1 ? match : '\\' + match
-  ) as T;
+function decodeSelector(selector: string) {
+  return selector.replace(/-([\da-f]{4})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+}
+
+// Forwarded property names may already be escaped.
+const specialCharsRegex = /\\?[&#.:;>~*[\]=,"'()+{}]/g;
+
+function parseProperty<T extends TokenProperty>(str: T) {
+  if (!hasArbitrarySelector(str)) return escapeProperty(str) as T;
+  const [prefix, name] = splitPropertyAlias(str);
+  return (prefix + escapeProperty(name)) as T;
+}
+
+function escapeProperty(str: string) {
+  return str.replace(specialCharsRegex, (match) => (match.length > 1 ? match : '\\' + match));
 }
 
 /* -------------------------------------------------------------------------------------------------
  * stringifyProperty
- * -------------------------------------------------------------------------------------------------
- * undo parseProperty
  * -----------------------------------------------------------------------------------------------*/
 
+// Published variable names use --[variant_]_a<encoded selector>_<property>.
+const ENCODED_SELECTOR =
+  /^(--(?:[a-zA-Z0-9][a-zA-Z0-9-]*_)?)_a((?:[a-zA-Z0-9]|-[\da-f]{4})+)(?=_[\w-]+$)/;
+
 function stringifyProperty<T extends string>(property: T) {
-  return property.replace(/\\/g, '').replace(/;/g, ':') as T;
+  if (hasArbitrarySelector(property)) return property;
+  return property.replace(/\\/g, '').replace(ENCODED_SELECTOR, (match, prefix, encoded: string) => {
+    const selector = decodeSelector(encoded);
+    return selector.includes('&') || selector.startsWith('@') ? `${prefix}{${selector}}` : match;
+  }) as T;
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -404,7 +451,9 @@ export {
   parseValue,
   parseProperty,
   stringifyProperty,
+  escapeProperty,
   getTokenPropertyName,
+  splitPropertyAlias,
   splitPropertyName,
   isCustomVariable,
   hasArbitrarySelector,
@@ -416,7 +465,9 @@ export {
   getCSSPropertiesForAlias,
   generateClassName,
   propertyClass,
+  parsedPropertyClass,
   resetClass,
+  parsedResetClass,
   iterateAliasProperties,
   hash,
   createLRUCache,

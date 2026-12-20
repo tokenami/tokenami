@@ -1,4 +1,5 @@
 import * as Tokenami from '@tokenami/config';
+import ts from 'typescript/lib/tsserverlibrary.js';
 import createJiti from 'jiti';
 import { transform } from 'sucrase';
 import * as pathe from 'pathe';
@@ -208,10 +209,42 @@ function getValidProperties(config: Tokenami.Config): Set<string> {
  * findTokens
  * -----------------------------------------------------------------------------------------------*/
 
+// Only quoted selectors containing a JS escape need the TypeScript scanner.
+const ESCAPED_SELECTOR = /["'`]--(?:[\w-]+_)?\{[^{}\\]*(?:\}[\w-]*)?\\/;
+const TOKEN_WITH_ESCAPE = ESCAPED_SELECTOR.source + '|' + CSS_VARIABLE_REGEX.source;
+
 function* findTokens(content: string) {
-  for (const match of content.matchAll(CSS_VARIABLE_REGEX)) {
-    const [value] = match;
-    yield Tokenami.stringifyProperty(value);
+  const pattern = new RegExp(
+    content.includes('\\') ? TOKEN_WITH_ESCAPE : CSS_VARIABLE_REGEX.source,
+    'g'
+  );
+  let scanner: ts.Scanner | undefined;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(content))) {
+    if (match[0].startsWith('--')) {
+      yield Tokenami.stringifyProperty(match[0]);
+      continue;
+    }
+
+    scanner ??= ts.createScanner(
+      ts.ScriptTarget.Latest,
+      false,
+      ts.LanguageVariant.Standard,
+      content
+    );
+    scanner.setTextPos(match.index);
+    const kind = scanner.scan();
+    const key = scanner.getTokenValue();
+    if (
+      (kind === ts.SyntaxKind.StringLiteral ||
+        kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral) &&
+      /^--(?:[\w-]+_)?\{[^{}]+\}_[\w-]+$/.test(key)
+    ) {
+      yield key;
+      pattern.lastIndex = scanner.getTextPos();
+    } else {
+      pattern.lastIndex = match.index + 1;
+    }
   }
 }
 

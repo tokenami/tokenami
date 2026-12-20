@@ -245,8 +245,8 @@ describe('css compose', () => {
     });
   });
 
-  it('should use the app escape configuration for an existing library composition', () => {
-    const localCss = createCss({}, { escapeSpecialChars: true });
+  it('should encode arbitrary selectors in variants', () => {
+    const localCss = createCss({});
     const component = localCss.compose({
       variants: {
         active: {
@@ -254,12 +254,7 @@ describe('css compose', () => {
         },
       },
     } as {});
-    const style = () => component({ active: true })[1];
-
-    createCss({}, { escapeSpecialChars: false });
-    expect(style()).toEqual({ '--{&;hover}_color': 'red' });
-
-    createCss({}, { escapeSpecialChars: true });
+    expect(component({ active: true })[1]).toEqual({ '--_a-0026-003ahover_color': 'red' });
   });
 
   it('should preserve composed inheritance caches when numeric values are evaluated', () => {

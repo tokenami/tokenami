@@ -4,7 +4,7 @@ import { createCss, css } from './css';
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  createCss({ aliases: undefined }, { escapeSpecialChars: true });
+  createCss({ aliases: undefined });
 });
 
 it('uses the final app map across copies, including the default export and previously parsed keys', async () => {
@@ -129,27 +129,6 @@ it('preserves shared aliases when configuring utility options with null', () => 
   const result = css({ '--pad': '1rem' } as any);
   expect(result.style).toEqual({ '--padding': '1rem' });
   expect(result.class).toBeTruthy();
-});
-
-it('updates escaping even when the same alias map and already rendered selectors are reused', () => {
-  const config = { aliases: { ink: ['color'] } } satisfies { aliases: Aliases };
-  const ds = createCss(config, { escapeSpecialChars: true });
-  const input = { '--{&:hover}_ink': 'red' } as any;
-  const component = ds.compose({ variants: { active: { true: input } } } as any);
-  const sx = () => component({ active: true })[1];
-  const escaped = { '--\\{\\&\\;hover\\}_color': 'red' };
-  const unescaped = { '--{&;hover}_color': 'red' };
-  expect(ds(input).style).toEqual(escaped);
-  expect(sx()).toEqual(escaped);
-  createCss({}, { escapeSpecialChars: false });
-  expect(sx()).toEqual(unescaped);
-  const result = ds(input).style;
-  expect(result).toEqual(unescaped);
-  createCss(config, { escapeSpecialChars: false });
-  expect(ds(input).style).toBe(result);
-  createCss({}, { escapeSpecialChars: true });
-  expect(ds(input).style).toEqual(escaped);
-  expect(sx()).toEqual(escaped);
 });
 
 it('retires both generations and leaves outputs already handed to the caller alone', () => {
