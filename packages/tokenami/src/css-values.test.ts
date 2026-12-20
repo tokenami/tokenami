@@ -22,6 +22,6 @@ it('allows unrecognised CSS syntax but fails on invalid dimensions', ({ onTestFi
 
   writeFileSync(join(cwd, 'b.ts'), "css({ '--padding': 'auto' })");
   const mixed = check();
-  expect(mixed.stdout).toContain("Invalid CSS value 'auto' for 'padding'");
+  expect(mixed.stdout).toContain(`Type '"auto"' is not assignable to CSS property 'padding'.`);
   expect(mixed.status).toBe(1);
 });

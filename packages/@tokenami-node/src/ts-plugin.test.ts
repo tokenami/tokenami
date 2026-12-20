@@ -504,7 +504,7 @@ describe('ts plugin', () => {
           start: source.indexOf(`'${key}'`),
           length: key.length + 2,
           category: ts.DiagnosticCategory.Error,
-          messageText: `Invalid CSS value '${value}' for '${property}'.`,
+          messageText: `Type '"${value}"' is not assignable to CSS property '${property}'.`,
         });
       });
 
