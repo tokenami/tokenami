@@ -347,12 +347,6 @@ Prefix the property with the selector name and an underscore.
 </button>
 ```
 
-#### Selector specificity
-
-Named selectors take priority over arbitrary selectors at the same breakpoint. Their specificity follows your config order regardless of complexity.
-
-Here, `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
-
 ### Arbitrary selectors
 
 Use arbitrary selectors as an escape hatch for one-off styles on the current element or its descendants. Use `&` for the current element and `_` for a space.
@@ -360,6 +354,12 @@ Use arbitrary selectors as an escape hatch for one-off styles on the current ele
 ```tsx
 <article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
 ```
+
+#### Selector specificity
+
+Named selectors take priority over arbitrary selectors at the same breakpoint. Their specificity follows your config order regardless of complexity.
+
+In the [named selectors example](#user-content-named-selectors), `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
 
 At the same breakpoint, the more specific arbitrary selector wins. For example, `&:hover:focus` overrides `&:hover`. Ties go to the selector that sorts last, so `&:hover` overrides `&:focus`. If you need a different order, use [named selectors](#user-content-named-selectors).
 
