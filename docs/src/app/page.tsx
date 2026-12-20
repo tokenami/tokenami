@@ -5,6 +5,7 @@ import { Framework, Frameworks } from '@/components/frameworks'
 import * as Hero from '@/components/hero'
 import * as Compare from '@/components/compare'
 import { Compilation } from '@/components/compilation'
+import { IntelliSense } from '@/components/intellisense'
 import * as Variants from '@/components/variants'
 import { ButtonSource } from '@/components/button-source'
 import * as Aliases from '@/components/aliases'
@@ -95,7 +96,7 @@ function Navigation() {
 
   return (
     <nav className={navigationCn} style={navigationSx} aria-label="Main">
-      <a className={navLinkCn} style={navLinkSx} href="#compilation">
+      <a className={navLinkCn} style={navLinkSx} href="#compare">
         Examples
       </a>
       <span className={navDividerCn} style={navDividerSx} aria-hidden="true"></span>
@@ -234,11 +235,12 @@ export default function Home() {
           </div>
         </div>
         <div className={contentCn} style={contentSx}>
-          <Compilation />
           <Compare.Root>
             <Compare.Intro />
             <Compare.DocsLink />
           </Compare.Root>
+          <Compilation />
+          <IntelliSense />
           <Variants.Root>
             <Variants.Preview />
             <ButtonSource />
