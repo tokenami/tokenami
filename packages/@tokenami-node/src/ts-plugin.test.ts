@@ -466,10 +466,10 @@ describe('ts plugin', () => {
         interface NativeStyle { color?: string }
         interface Props { style?: NativeStyle }
         declare const props: Props;
+        type TokenamiCSS = { [key: symbol]: TokenamiProperties };
         declare const css: {
-          (styles: TokenamiProperties, ...overrides: NativeStyle[]): void;
-          (styles: TokenamiProperties): void;
-          compose: Function;
+          (styles: TokenamiProperties, ...overrides: NativeStyle[]): { style: TokenamiCSS };
+          (styles: TokenamiProperties): { style: TokenamiCSS };
         };
       `;
 
@@ -483,6 +483,28 @@ describe('ts plugin', () => {
             messageText:
               'css() expects Tokenami properties as its first argument. Pass style overrides last.',
           },
+        ]);
+      });
+
+      it('distinguishes a renamed utility from a configured compose function', () => {
+        const code = declarations + `
+          const styles = css;
+          declare const ui: {
+            button: {
+              (styles: TokenamiProperties): () => void;
+              (styles: TokenamiProperties, options?: object): () => void;
+            };
+          };
+          styles(props);
+          ui.button(props);
+        `;
+        const editor = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          composeFunctions: ['ui\\.button'],
+        });
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          { messageText: expect.stringContaining('styles() expects Tokenami properties') },
+          { code: 2769 },
         ]);
       });
 

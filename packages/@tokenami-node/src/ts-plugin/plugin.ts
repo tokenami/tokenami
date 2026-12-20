@@ -170,7 +170,11 @@ class TokenamiPlugin {
       const checker = program.getTypeChecker();
       const context = checker.getContextualType(arg);
       if (!context || !this.#hasTokenamiType(context)) return error;
-      if (!checker.getTypeAtLocation(call.expression).getProperty('compose')) return error;
+      // A one-off utility returns Tokenami styles. A compose function returns a component.
+      const resultStyle = checker.getTypeAtLocation(call).getProperty('style');
+      if (!resultStyle) return error;
+      const type = checker.getTypeOfSymbolAtLocation(resultStyle, call);
+      if ((type.aliasSymbol ?? type.getSymbol())?.getName() !== 'TokenamiCSS') return error;
       const style = ts.isPropertyAccessExpression(arg) && arg.name.text === 'style';
       if (!style && !checker.getTypeAtLocation(arg).getProperty('style')) return error;
 
@@ -181,8 +185,9 @@ class TokenamiPlugin {
         length: error.length,
         category: ts.DiagnosticCategory.Error,
         code: INVALID_CSS_ARGUMENT,
-        messageText:
-          'css() expects Tokenami properties as its first argument. Pass style overrides last.',
+        messageText: `${call.expression.getText(
+          file
+        )}() expects Tokenami properties as its first argument. Pass style overrides last.`,
       };
     });
     return [
