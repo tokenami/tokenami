@@ -484,13 +484,15 @@ describe('ts plugin', () => {
       });
     });
 
-    describe('CSS dimensions', () => {
+    describe('CSS values', () => {
       it.each([
         ['--margin', '8p', 'margin'],
+        ['--padding', 'auto', 'padding'],
+        ['--padding', 'auto 8px', 'padding'],
         ['--md_hover_margin', 'auto 1px 8pp', 'margin'],
         ['--{&:hover}_transition-duration', '8px', 'transition-duration'],
         ['--mx', '1s', 'margin-left'],
-      ])('reports invalid units on %s at the value', (key, value, property) => {
+      ])('reports invalid CSS on %s at the value', (key, value, property) => {
         const source = `css({ '${key}': '${value}' })`;
         const diagnostics = getDiagnosticsWithConfig(source, {
           ...testConfig,
@@ -506,6 +508,22 @@ describe('ts plugin', () => {
         });
       });
 
+      it.each([
+        ['display', 'flxe'],
+        ['border', '1px soliid red'],
+        ['appearance', 'base-select'],
+      ])('warns without blocking unrecognised values for %s', (name, value) => {
+        const source = `css({ '--${name}': '${value}' })`;
+        expect(getDiagnosticsWithConfig(source, testConfig)).toMatchObject([
+          {
+            start: source.indexOf(`'${value}'`),
+            length: value.length + 2,
+            category: ts.DiagnosticCategory.Warning,
+            messageText: `Unrecognised CSS value '${value}' for '${name}'.`,
+          },
+        ]);
+      });
+
       it('allows valid dimensions and leaves dynamic and experimental values alone', () => {
         const diagnostics = getDiagnosticsWithConfig(
           `
@@ -516,6 +534,11 @@ describe('ts plugin', () => {
             '--padding': 4,
             '--font-size': '1cap',
             '--top': 'anchor-size(width)',
+            '--align-items': 'anchor-center',
+            '--display': 'inline flex',
+            '--border': '1px solid red',
+            '--margin-top': 'env(safe-area-inset-top)',
+            '--margin-left': 'attr(data-margin type(<length>))',
             '--bottom': 'calc(100% - 4px)',
             '--left': 'var(--external, 10px)',
             '--right': offset,

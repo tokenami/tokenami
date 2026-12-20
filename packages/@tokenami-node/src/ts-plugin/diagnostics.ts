@@ -200,11 +200,9 @@ class TokenamiDiagnostics {
   #validateCssValue(alias: string, node: ts.Expression, sourceFile: ts.SourceFile) {
     if (!ts.isStringLiteralLike(node)) return;
 
-    // CSS grammar data can lag new keywords and functions. Check simple dimensions
-    // and shorthand lists only. Numeric grid multipliers are handled by Tokenami.
     const value = node.text.trim();
-    if (!/\d[a-z]/i.test(value)) return;
-    if (!value.split(/\s+/).every((part) => /^(?:auto|[+.\d-][a-z\d.%+-]*)$/i.test(part))) return;
+    // Substitution functions can change the grammar of the entire declaration.
+    if (!value || /\b(?:var|env|attr)\(/i.test(value)) return;
 
     const properties = TokenamiConfig.getCSSPropertiesForAlias(alias, this.#config.aliases);
     if (!Array.isArray(properties)) return;
@@ -213,14 +211,21 @@ class TokenamiDiagnostics {
       if (this.#config.customProperties?.[name]) continue;
       const { error } = lexer.matchProperty(name, value);
       if (error?.name !== 'SyntaxMatchError') continue;
+
+      // A missing keyword or function in the grammar can still be valid in browsers.
+      const definite = value
+        .split(/\s+/)
+        .every((part) => /^(?:auto|[+-]?\.?\d[a-z\d.%+-]*)$/i.test(part));
       return [
         {
           file: sourceFile,
           start: node.getStart(sourceFile),
           length: node.getWidth(sourceFile),
-          messageText: `Invalid CSS value '${value}' for '${name}'.`,
-          category: ts.DiagnosticCategory.Error,
-          code: ERROR_CODES.INVALID_VALUE,
+          messageText: definite
+            ? `Invalid CSS value '${value}' for '${name}'.`
+            : `Unrecognised CSS value '${value}' for '${name}'.`,
+          category: definite ? ts.DiagnosticCategory.Error : ts.DiagnosticCategory.Warning,
+          code: definite ? ERROR_CODES.INVALID_VALUE : ERROR_CODES.UNRECOGNISED_CSS_VALUE,
         },
       ];
     }
