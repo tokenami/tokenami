@@ -34,7 +34,7 @@ function check(token: string, firstSelector: string, secondSelector: string, val
 it('rejects a misspelled style token without strict mode', () => {
   const result = check('base', 'hover', 'focus', 'var(--color_bsae)');
   expect(result.status).toBe(1);
-  expect(result.stdout).toContain("Unknown Tokenami token 'color.bsae'");
+  expect(result.stdout).toContain("Unknown theme token 'color.bsae'");
   expect(result.stdout).toContain("Did you mean 'var(--color_base)'?");
 });
 
