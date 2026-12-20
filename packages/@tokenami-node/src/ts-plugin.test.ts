@@ -447,6 +447,64 @@ describe('ts plugin', () => {
   describe('diagnostics', () => {
     const ctx = createPluginTestContext();
 
+    describe('matching token warnings', () => {
+      const config: Config = {
+        ...testConfig,
+        strict: false,
+        properties: {
+          padding: ['spacing'],
+          margin: ['grid', 'spacing'],
+          color: ['color'],
+          'padding-inline': ['spacing'],
+          'font-weight': ['weight'],
+        },
+        aliases: { px: ['padding-inline'] },
+        theme: {
+          root: {
+            spacing: { sm: '0.5rem', unit: '1', small: '8px', compact: '8px' },
+            color: { text: 'red', accent: 'var(--brand-accent)' },
+            weight: { bold: 700 },
+          },
+          modes: { dark: { color: { text: 'white' } } },
+        },
+      };
+
+      it('points at the matching literal in the editor', () => {
+        const code = `declare const css: any; css({ '--md_hover_px': '0.5rem' })`;
+        const editor = createPluginTestContext(code, 'test.tsx', config);
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          {
+            start: code.indexOf("'0.5rem'"),
+            length: "'0.5rem'".length,
+            category: ts.DiagnosticCategory.Warning,
+            messageText: expect.stringContaining('var(--spacing_sm)'),
+          },
+        ]);
+      });
+
+      it('matches an external CSS variable and a numeric token', () => {
+        const editor = createPluginTestContext('', 'test.tsx', config);
+        const diagnostics = editor.diagnostics(`css.compose({
+          '--color': 'var(--brand-accent)', '--font-weight': 700,
+        })`);
+        expect(diagnostics.map((d) => d.messageText)).toEqual([
+          expect.stringContaining('var(--color_accent)'),
+          expect.stringContaining('var(--weight_bold)'),
+        ]);
+      });
+
+      it('skips ambiguous, mode-dependent, unconfigured and nonliteral values', () => {
+        const editor = createPluginTestContext('', 'test.tsx', config);
+        expect(
+          editor.diagnostics(`css({
+          '--color': 'red', '--padding': '8px', '--margin': 1, '--width': '0.5rem',
+          '--hover_padding': 'var(--spacing_sm)', '--before_padding': variable,
+          '--md_padding': '0.5rem 0', '--hover_color': '0.5rem',
+        })`)
+        ).toEqual([]);
+      });
+    });
+
     describe('valid usages', () => {
       it('accepts valid base properties', () => {
         const diagnostics = ctx.diagnostics(`

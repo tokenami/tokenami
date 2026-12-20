@@ -898,6 +898,8 @@ For accurate type checking in CI, run both commands:
 tokenami check; tsc --noEmit
 ```
 
+If a literal like `0.5rem` exactly matches a single token configured for that property across all theme modes, the editor and `tokenami check` suggest the token. This warning alone won't fail CI.
+
 ## Troubleshooting
 
 Common questions and how to solve them. If you need additional support or encounter any issues, Need help? Join the [Discord server](https://discord.gg/CAU4HNR4XK).

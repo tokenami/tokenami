@@ -96,7 +96,11 @@ function run() {
         const diagnostics = plugin.getSemanticDiagnostics(sourceFile);
         if (diagnostics.length > 0) {
           console.log(ts.formatDiagnosticsWithColorAndContext(diagnostics, formatHost));
-          process.exitCode = 1;
+          if (
+            diagnostics.some((diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error)
+          ) {
+            process.exitCode = 1;
+          }
         }
       };
 

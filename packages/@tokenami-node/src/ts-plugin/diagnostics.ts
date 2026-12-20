@@ -5,6 +5,7 @@ import { getPropertyName, getReferenceTheme } from './common';
 import * as tokenami from '../utils';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
+import { createTokenMatcher } from './matching-token';
 import { Logger } from './logger';
 
 /* -------------------------------------------------------------------------------------------------
@@ -25,11 +26,13 @@ type ConfigReferenceDiagnostic = {
 class TokenamiDiagnostics {
   #config: TokenamiConfig.Config;
   #compose: ComposeMatcher;
+  #matchToken: ReturnType<typeof createTokenMatcher>;
   #configPath?: string;
   #configDiagnostics: ConfigReferenceDiagnostic[];
 
   constructor(config: TokenamiConfig.Config, context: TokenamiDiagnosticContext = {}) {
     this.#config = config;
+    this.#matchToken = createTokenMatcher(config);
     this.#configPath = context.configPath;
     this.#configDiagnostics = getConfigReferenceDiagnostics(config);
     this.#compose = new ComposeMatcher(config.composeFunctions, (index, messageText) => {
@@ -108,7 +111,10 @@ class TokenamiDiagnostics {
       const nodeProperty = ts.isStringLiteral(node.name) ? node.name.text : null;
       const property = TokenamiConfig.TokenProperty.safeParse(nodeProperty);
       if (!property.success) return;
-      return this.#validateTokenamiProperty(property.output, node, sourceFile);
+      const errors = this.#validateTokenamiProperty(property.output, node, sourceFile);
+      if (errors) return errors;
+      const warning = this.#matchToken(property.output, node.initializer, sourceFile);
+      if (warning) return [warning];
     }
   }
 
