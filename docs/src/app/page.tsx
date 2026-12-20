@@ -96,7 +96,7 @@ function Navigation() {
 
   return (
     <nav className={navigationCn} style={navigationSx} aria-label="Main">
-      <a className={navLinkCn} style={navLinkSx} href="#intellisense">
+      <a className={navLinkCn} style={navLinkSx} href="#compare">
         Examples
       </a>
       <span className={navDividerCn} style={navDividerSx} aria-hidden="true"></span>
@@ -235,12 +235,12 @@ export default function Home() {
           </div>
         </div>
         <div className={contentCn} style={contentSx}>
-          <IntelliSense />
-          <Compilation />
           <Compare.Root>
             <Compare.Intro />
             <Compare.DocsLink />
           </Compare.Root>
+          <Compilation />
+          <IntelliSense />
           <Variants.Root>
             <Variants.Preview />
             <ButtonSource />

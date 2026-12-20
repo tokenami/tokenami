@@ -54,10 +54,11 @@ export function IntelliSense() {
       style={{
         '--display': 'grid',
         '--grid-template-columns': 'minmax(0, 0.82fr) minmax(0, 1fr)',
-        '--align-items': 'start',
+        '--align-items': 'center',
         '--gap': 'var(--fluid-gap-clamp_sm-xl)',
         '--fluid-gap-min': 7,
-        '--fluid-gap-max': 11,
+        '--fluid-gap-max': 20,
+        '--tablet_fluid-gap-max': 11,
         '--tablet_grid-template-columns': 'minmax(0, 1fr)',
       }}
     >
@@ -414,5 +415,5 @@ const row = css.compose({
   '--padding-inline': 2.5,
   '--padding-block': 1,
   '--border-radius': 'var(--radius_2xs)',
-  '--first-choice_background': 'var(--color_demo-highlight)',
+  '--first-choice_background': 'var(--color_hover)',
 })
