@@ -131,6 +131,18 @@ type Options<K extends ClassProp> = CreateCssOptions & {
   /** The framework's element attribute, defaulting to className. */
   classProp?: K;
 };
+// Framework style objects have optional properties. Inferred literals have required
+// keys, so they still go through the regular Tokenami override checks.
+type ForwardedStyle<S> = [S] extends [object | undefined] ? ({} extends S ? unknown : never) : never;
+type ForwardedProps<P, K extends ClassProp> = P &
+  Partial<Record<K, string | null | false>> &
+  (P extends { style?: infer S } ? ForwardedStyle<S> : never);
+type Css<K extends ClassProp> = {
+  <S extends object | undefined>(
+    ...styles: [TokenamiOverride, ...TokenamiOverride[], S] & ForwardedStyle<S>
+  ): Pick<Props, K | 'style'>;
+  (...styles: TokenamiOverride[]): Pick<Props, K | 'style'>;
+};
 type ComponentProps<K extends ClassProp> = {
   style?: TokenamiOverride;
 } & Partial<Record<K, string | null | false>>;
@@ -139,6 +151,7 @@ type ComponentArgs<T, P> = keyof T extends never
   ? [props?: P]
   : [variants?: Selection<T>, props?: P];
 type Composition<T, K extends ClassProp> = {
+  <P extends object>(...args: ComponentArgs<T, ForwardedProps<P, K>>): ComponentResult;
   <P extends object = {}>(...args: ComponentArgs<T, P & ComponentProps<K>>): ComponentResult;
 };
 type Input<T> = TokenamiProperties & {
@@ -336,7 +349,7 @@ export function createCss<K extends ClassProp = 'className'>(
     return entry;
   }
 
-  const css = memoizeStyles();
+  const css: Css<K> = memoizeStyles();
 
   function refresh(style: TokenamiOverride): TokenamiOverride {
     const sources = style && cache.get(style)?.sources;

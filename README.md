@@ -178,10 +178,10 @@ Add the generated CSS file to the `<head>` of your document:
 ## Get started
 
 ```tsx
-import { css, type Variants, type TokenamiStyle } from '@tokenami/css';
+import { css, type Variants } from '@tokenami/css';
 
 type ButtonVariants = Variants<typeof button>;
-type ButtonElementProps = TokenamiStyle<React.ComponentProps<'button'>>;
+type ButtonElementProps = React.ComponentProps<'button'>;
 interface ButtonProps extends ButtonElementProps, ButtonVariants {}
 
 function Button({ size = 'default', ...props }: ButtonProps) {
@@ -848,7 +848,9 @@ interface ButtonProps extends ButtonElementProps, Variants<typeof button> {}
 
 #### TokenamiStyle
 
-Components defined with `css.compose` can use `TokenamiStyle` to accept overrides as Tokenami properties on their `style` prop.
+You can forward a native style object with `button(props)` or `css(styles, props.style)` without changing your component’s props. If your framework also accepts CSS strings, narrow `style` to an object before forwarding it.
+
+Use `TokenamiStyle` when you want callers to pass Tokenami properties directly to your component’s `style` prop.
 
 ```tsx
 import { type TokenamiStyle, css } from '@tokenami/css';
