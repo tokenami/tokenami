@@ -828,7 +828,7 @@ For accurate type checking in CI, run both commands:
 tokenami check && tsc --noEmit
 ```
 
-`tokenami check` follows imports from files in your TypeScript or JavaScript project. To keep checks fast, it skips declaration files in `node_modules`. If a source file is reachable only through a dependency's declarations, add it to `include` in your `tsconfig.json` or `jsconfig.json`.
+`tokenami check` validates your Tokenami config and the JavaScript and TypeScript source files matched by its `include` and `exclude` patterns. It skips declaration files and doesn't follow imports. To check shared components, add their paths to `include` in your Tokenami config. You can run the check without a `tsconfig.json` or `jsconfig.json`.
 
 ## Troubleshooting
 

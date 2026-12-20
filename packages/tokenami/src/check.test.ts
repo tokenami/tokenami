@@ -39,21 +39,37 @@ function check(token: string, firstSelector: string, secondSelector: string, val
   return runCheck(cwd);
 }
 
-it('follows project imports outside tsconfig.include and skips dependency declarations', () => {
+it('checks only Tokenami source files, even when imports and tsconfig include other files', () => {
   const cwd = createProject();
-  const dependency = join(cwd, 'node_modules', 'pkg');
-  mkdirSync(dependency, { recursive: true });
-  writeFileSync(join(cwd, 'tsconfig.json'), JSON.stringify({ include: ['app.ts'] }));
-  writeFileSync(join(cwd, 'config.ts'), "export default () => ({ include: [], theme: {} })");
-  writeFileSync(join(cwd, 'app.ts'), "import './local'; import 'pkg';");
-  writeFileSync(join(cwd, 'local.ts'), "css({ '--hvoer_color': 'red' })");
-  writeFileSync(join(dependency, 'index.d.ts'), "import '../../external';");
-  writeFileSync(join(cwd, 'external.ts'), "css({ '--focsu_color': 'red' })");
+  mkdirSync(join(cwd, 'src'));
+  writeFileSync(join(cwd, 'tsconfig.json'), JSON.stringify({ include: ['outside.ts'] }));
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+      include: ['src/**/*'],
+      exclude: ['src/ignored.ts'],
+      theme: {},
+    })`
+  );
+  writeFileSync(join(cwd, 'src/app.tsx'), "import '../outside'; css({ '--hvoer_color': 'red' })");
+  for (const file of ['outside.ts', 'src/ignored.ts', 'src/types.d.ts', 'src/styles.css']) {
+    writeFileSync(join(cwd, file), "css({ '--focsu_color': 'red' })");
+  }
 
   const result = runCheck(cwd);
   expect(result.status).toBe(1);
   expect(result.stdout).toContain("Selector 'hvoer'");
   expect(result.stdout).not.toContain("Selector 'focsu'");
+});
+
+it('checks JavaScript without a tsconfig or jsconfig', () => {
+  const cwd = createProject();
+  writeFileSync(join(cwd, 'config.ts'), "export default () => ({ include: ['*.js'], theme: {} })");
+  writeFileSync(join(cwd, 'app.js'), "css({ '--hvoer_color': 'red' })");
+
+  const result = runCheck(cwd);
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain("Selector 'hvoer'");
 });
 
 it('rejects a misspelled style token without strict mode', () => {

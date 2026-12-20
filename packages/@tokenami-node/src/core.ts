@@ -222,10 +222,14 @@ function tagEnd(source: string, offset: number) {
   return -1;
 }
 
-async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<UsedTokens> {
+function findSourceFiles(cwd: string, config: Tokenami.Config) {
   const include = config.include as Writeable<typeof config.include>;
   const exclude = config.exclude as Writeable<typeof config.exclude>;
-  const entries = await glob(include, { cwd, onlyFiles: true, stats: false, ignore: exclude });
+  return glob(include, { cwd, onlyFiles: true, stats: false, ignore: exclude });
+}
+
+async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<UsedTokens> {
+  const entries = await findSourceFiles(cwd, config);
   const store = new TokenStore(config);
 
   entries.forEach((entry) => {
@@ -388,5 +392,5 @@ function findSheetComposeBlocks(fileContents: string, utilities: Tokenami.TokenP
   return blocks;
 }
 
-export { TokenStore, findUsedTokens };
+export { TokenStore, findSourceFiles, findUsedTokens };
 export type { UsedTokens, ComposeBlocks };
