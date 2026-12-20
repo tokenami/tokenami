@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import { describe, expect, it, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import type { Config } from '@tokenami/config';
-import { MATCHING_TOKEN } from './ts-plugin/error-codes';
+import { INVALID_VALUE, MATCHING_TOKEN } from './ts-plugin/error-codes';
 import { TokenamiDiagnostics } from './ts-plugin/diagnostics';
 import { TokenamiCompletions } from './ts-plugin/completions';
 import { createTSPlugin } from './ts-plugin/plugin';
@@ -543,6 +543,50 @@ describe('ts plugin', () => {
           { code: 2559 },
           { code: 2769 },
         ]);
+      });
+    });
+
+    describe('theme token quick fixes', () => {
+      it.each([
+        "'var(--color_accentt)'",
+        '`linear-gradient(var(--color_missing), var(--color_accentt, red))`',
+      ])('corrects only the suggested identifier in %s', (value) => {
+        const code = `const style = { '--background': ${value} }`;
+        const editor = createPluginTestContext(code);
+        const typo = '--color_accentt';
+        expect(editor.semanticDiagnostics()).toContainEqual(
+          expect.objectContaining({
+            start: code.indexOf(typo),
+            length: typo.length,
+            code: INVALID_VALUE,
+            messageText: "Unknown theme token 'color.accentt'. Did you mean 'var(--color_accent)'?",
+          })
+        );
+        expect(editor.fixesFor(typo, INVALID_VALUE)).toMatchObject([
+          {
+            description: 'Replace --color_accentt with --color_accent',
+            changes: [
+              {
+                textChanges: [
+                  {
+                    span: { start: code.indexOf(typo), length: typo.length },
+                    newText: '--color_accent',
+                  },
+                ],
+              },
+            ],
+          },
+        ]);
+      });
+
+      it('skips missing tokens, mismatched requests and escaped source offsets', () => {
+        const editor = createPluginTestContext(
+          "const style = { '--color': 'var(--color_missing)', '--background': 'var(--color_accentt)', '--border': '\\x20var(--color_accentt)' }"
+        );
+        expect(editor.fixesFor('--color_missing', INVALID_VALUE)).toEqual([]);
+        expect(editor.fixesFor('--color_accentt', MATCHING_TOKEN)).toEqual([]);
+        expect(editor.fixesFor('--color_accent', INVALID_VALUE)).toEqual([]);
+        expect(editor.fixesFor("'\\x20var(--color_accentt)'", INVALID_VALUE)).toEqual([]);
       });
     });
 

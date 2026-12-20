@@ -105,11 +105,13 @@ class TokenamiDiagnostics {
     return diagnostics.length ? diagnostics : undefined;
   }
 
-  getMatchingToken(value: ts.Node, file: ts.SourceFile) {
+  getTokenFix(value: ts.Node, file: ts.SourceFile, start: number, end: number) {
     const node = value.parent;
     if (!ts.isPropertyAssignment(node) || node.initializer !== value) return;
-    const diagnostic = this.#processNode(node, file)?.[0];
-    if (diagnostic?.code === ERROR_CODES.MATCHING_TOKEN) return diagnostic.token;
+    return this.#processNode(node, file)?.find(
+      (diagnostic) =>
+        diagnostic.start === start && diagnostic.length === end - start && diagnostic.token
+    );
   }
 
   #processNode(
