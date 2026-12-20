@@ -12,7 +12,7 @@ type Frame = {
   duration: number
   snapshot?: boolean
   input?: string
-  popup?: 'properties' | 'colors' | 'error' | 'resolved'
+  popup?: 'properties' | 'colors' | 'typo' | 'error' | 'resolved'
 }
 
 function type(chapter: Frame['chapter'], text: string, prefix = ''): Frame[] {
@@ -35,8 +35,13 @@ const frames: Frame[] = [
   },
   { chapter: 'Autocomplete', input: "'--color': 'var(--color_ink)',", duration: 1000 },
   ...type('Check tokens', 'background', "'--"),
-  ...type('Check tokens', 'var(--color_mint)', "'--background': `linear-gradient(\n    "),
-  { chapter: 'Check tokens', snapshot: true, popup: 'error', duration: 4200 },
+  ...type(
+    'Check tokens',
+    'var(--color_mint),\n    var(--color_corl)',
+    "'--background': `linear-gradient(\n    ",
+  ),
+  { chapter: 'Check tokens', snapshot: true, popup: 'typo', duration: 5400 },
+  { chapter: 'Check tokens', popup: 'error', duration: 2200 },
   ...type('Update config', "mint: '#9bcfbe',"),
   { chapter: 'Update config', snapshot: true, input: "mint: '#9bcfbe',", duration: 2400 },
   { chapter: 'Update config', popup: 'resolved', duration: 3600 },
@@ -71,9 +76,9 @@ export function IntelliSense() {
           system.
         </Demo.Description>
         <Demo.Description>
-          Your config powers IntelliSense as you type. Coding agents can run{' '}
-          <Code.Mention>tokenami check</Code.Mention> to catch invalid tokens, even inside a CSS
-          gradient.
+          IntelliSense suggests a Quick Fix for misspelt tokens. Coding agents can run{' '}
+          <Code.Mention>tokenami check</Code.Mention> to catch missing and misspelt tokens, even
+          inside a CSS gradient.
         </Demo.Description>
       </header>
       <Editor />
@@ -230,7 +235,19 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
   const [lineCn, lineSx] = lineNumber()
   const [caretCn, caretSx] = caret()
   const { chapter, input, popup } = frame
-  const value = input ?? "'--background': `linear-gradient(\n    var(--color_mint), coral\n  )`,"
+  const coral = popup === 'typo' ? '--color_corl' : '--color_coral'
+  const value =
+    input ??
+    `'--background': \`linear-gradient(
+    var(--color_mint),
+    var(${coral})
+  )\`,`
+  const errors = popup === 'typo' || popup === 'error'
+  const messages = []
+  if (errors) messages.push("Unknown theme token 'color.mint'.")
+  if (popup === 'typo')
+    messages.push("Unknown theme token 'color.corl'.\nDid you mean 'var(--color_coral)'?")
+  if (popup === 'resolved') messages.push('No errors')
   const button =
     chapter === 'Autocomplete'
       ? `${buttonStart}\n  ${input}`
@@ -256,14 +273,14 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
         '--counter-reset': 'ln',
         '--padding': 'var(--space_demo-code-inset)',
         '--padding-inline-start': 14,
-        '--height': 'calc(11lh + 3rem)',
+        '--min-height': 'calc(13lh + 3rem)',
         '--phone_padding-inline': 2.5,
         '--small-phone_font-size': 'var(--font-size_xs)',
       }}
     >
       <Code.Source
         renderLine={(text, content, i) => {
-          const [before, after] = text.split('--color_mint')
+          const [before, token, after] = text.split(/(--color_mint|--color_corl)/)
           const gradient = !config && text.includes('linear-gradient(')
           return (
             <Code.Line key={i} className={lineCn} style={lineSx}>
@@ -274,7 +291,7 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
                   {': '}
                   <Code.Token kind="string">{'`linear-gradient('}</Code.Token>
                 </>
-              ) : popup === 'error' && after !== undefined ? (
+              ) : errors && token ? (
                 <Code.Token kind="string">
                   {before}
                   <span
@@ -283,7 +300,7 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
                       '--text-underline-offset': '0.2em',
                     })}
                   >
-                    --color_mint
+                    {token}
                   </span>
                   {after}
                 </Code.Token>
@@ -304,14 +321,16 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
       >
         {source}
       </Code.Source>
-      {(popup === 'error' || popup === 'resolved') && (
+      {messages.map((message) => (
         <span
+          key={message}
           {...css({
             '--display': 'flex',
-            '--align-items': 'center',
+            '--align-items': 'baseline',
+            '--white-space': 'pre-wrap',
             '--gap': 2,
             '--margin-top': 1.5,
-            '--color': popup === 'error' ? 'var(--color_peach)' : 'var(--color_string)',
+            '--color': errors ? 'var(--color_peach)' : 'var(--color_string)',
           })}
         >
           <svg
@@ -325,11 +344,11 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
             {...css({ '--width': '1.1em', '--height': '1.1em', '--flex-shrink': 0 })}
           >
             <circle cx="10" cy="10" r="8.5" />
-            <path d={popup === 'error' ? 'M7 7l6 6m0-6-6 6' : 'm6 10 3 3 5-6'} />
+            <path d={errors ? 'M7 7l6 6m0-6-6 6' : 'm6 10 3 3 5-6'} />
           </svg>
-          {popup === 'error' ? "Unknown theme token 'color.mint'" : 'No errors'}
+          <span>{message}</span>
         </span>
-      )}
+      ))}
     </Code.Root>
   )
 }

@@ -5,7 +5,7 @@ import * as TokenamiConfig from '@tokenami/config';
 import * as tokenami from '../utils';
 import { isColorThemeEntry, isColorValue, replaceCssVarsWithFallback } from './common';
 import { LanguageServiceLogger } from './logger';
-import { FILE_NOT_FOUND, INVALID_CSS_ARGUMENT, MATCHING_TOKEN } from './error-codes';
+import { FILE_NOT_FOUND, INVALID_CSS_ARGUMENT, INVALID_VALUE, MATCHING_TOKEN } from './error-codes';
 import { TokenamiDiagnostics } from './diagnostics';
 import { TokenamiCompletions } from './completions';
 
@@ -205,33 +205,43 @@ class TokenamiPlugin {
     const service = this.#ctx.info.languageService;
     const original = service.getCodeFixesAtPosition(...args);
     const [fileName, start, end, codes, , preferences] = args;
-    if (!codes.includes(MATCHING_TOKEN)) return original;
+    if (!codes.includes(MATCHING_TOKEN) && !codes.includes(INVALID_VALUE)) return original;
     const file = service.getProgram()?.getSourceFile(fileName);
     if (!file) return original;
     const value = findNodeAtPosition(file, start);
-    if (!value || value.getStart(file) !== start || value.end !== end) return original;
-    const token = this.#diagnostics.getMatchingToken(value, file);
-    if (!token) return original;
+    if (!value || (!ts.isStringLiteralLike(value) && !ts.isNumericLiteral(value))) return original;
+    const diagnostic = this.#diagnostics.getTokenFix(value, file, start, end);
+    if (!diagnostic?.token || !codes.includes(diagnostic.code)) return original;
 
-    const quote = ts.isNumericLiteral(value)
-      ? preferences?.quotePreference === 'double'
-        ? '"'
-        : "'"
-      : file.text[start];
-    if (
-      !quote ||
-      token.includes(quote) ||
-      token.includes('\\') ||
-      (quote === '`' && token.includes('${'))
-    )
-      return original;
-    const newText = quote + token + quote;
+    const { token } = diagnostic;
+    const typo = diagnostic.code === INVALID_VALUE;
+    let newText: string;
+    if (typo) {
+      // The diagnostic covers only the identifier, including inside a var() fallback.
+      const identifier = token.match(/^var\((--[\w-]+)\)$/)?.[1];
+      if (!identifier) return original;
+      newText = identifier;
+    } else {
+      const quote = ts.isNumericLiteral(value)
+        ? preferences?.quotePreference === 'double'
+          ? '"'
+          : "'"
+        : file.text[start];
+      if (
+        !quote ||
+        token.includes(quote) ||
+        token.includes('\\') ||
+        (quote === '`' && token.includes('${'))
+      )
+        return original;
+      newText = quote + token + quote;
+    }
     const edit = { span: { start, length: end - start }, newText };
     return [
       ...original,
       {
-        fixName: 'tokenami.useMatchingToken',
-        description: `Replace ${value.getText(file)} with ${newText}`,
+        fixName: typo ? 'tokenami.correctToken' : 'tokenami.useMatchingToken',
+        description: `Replace ${file.text.slice(start, end)} with ${newText}`,
         changes: [{ fileName, textChanges: [edit] }],
       },
     ];

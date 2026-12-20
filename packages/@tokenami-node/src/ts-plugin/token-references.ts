@@ -20,7 +20,7 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
     if (value.type !== 'Value') return;
 
     const standalone = value.children.size === 1 && value.children.first;
-    const diagnostics: ts.Diagnostic[] = [];
+    const diagnostics: (ts.Diagnostic & { token?: string })[] = [];
     walk(value, {
       visit: 'Function',
       enter(fn) {
@@ -33,13 +33,16 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
         const { themeKey, token } = Tokenami.getTokenValueParts(ref.output);
         const scale = theme[themeKey];
         let messageText: string | undefined;
+        let suggestedToken: string | undefined;
         if (!scale || !Object.hasOwn(scale, token)) {
           // A selector property can also have the form --group_name.
           if (config.selectors?.[themeKey] || config.responsive?.[themeKey]) return;
           const suggestion = scale && Object.keys(scale).find((key) => isTypo(token, key));
           messageText = `Unknown theme token '${themeKey}.${token}'.`;
-          if (suggestion)
-            messageText += ` Did you mean '${Tokenami.tokenValue(themeKey, suggestion)}'?`;
+          if (suggestion) {
+            suggestedToken = Tokenami.tokenValue(themeKey, suggestion);
+            messageText += ` Did you mean '${suggestedToken}'?`;
+          }
         } else if (fn === standalone) {
           // A nested colour in a gradient need not be a surface token.
           // An explicit mapping takes precedence over alias expansion.
@@ -69,6 +72,7 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
           start: node.getStart(file) + (location ? 1 + location.start.offset : 0),
           length: location ? name.name.length : node.getWidth(file),
           messageText,
+          token: location ? suggestedToken : undefined,
         });
       },
     });
