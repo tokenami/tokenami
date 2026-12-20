@@ -12,7 +12,7 @@
     "build:css": "tokenami --output ./src/app/tokenami.css",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tokenami check; tsc --noEmit"
+    "typecheck": "tokenami check && tsc --noEmit"
   },
   "dependencies": {
     "@tokenami/css": "workspace:*",

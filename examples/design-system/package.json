@@ -40,7 +40,7 @@
     "preview": "vite build && vite preview",
     "icons:add": "pnpx @sly-cli/sly add remixicon",
     "icons:build": "icons build -i ./svg-icons -o ./src/components/icons --optimize",
-    "typecheck": "tokenami check; tsc --noEmit"
+    "typecheck": "tokenami check && tsc --noEmit"
   },
   "dependencies": {
     "@base-ui-components/react": "1.0.0-alpha.7",
