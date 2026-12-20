@@ -76,7 +76,7 @@ export function IntelliSense() {
           system.
         </Demo.Description>
         <Demo.Description>
-          IntelliSense suggests a Quick Fix for misspelt tokens. Coding agents can run{' '}
+          Your config powers IntelliSense as you type. Coding agents can run{' '}
           <Code.Mention>tokenami check</Code.Mention> to catch missing and misspelt tokens, even
           inside a CSS gradient.
         </Demo.Description>
