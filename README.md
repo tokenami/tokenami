@@ -234,10 +234,9 @@ It extracts what can live in the stylesheet, leaves dynamic values inline when n
 
 Tokenami uses CSS variables because they let inline styles do more than inline styles normally can.
 
-A variable like `--padding` maps directly to the CSS property you already know, while named selector
-prefixes like `--hover_color` and `--md_padding` add pseudo-classes and breakpoints. Tokenami can pass those values inline, then let the generated stylesheet handle when they apply.
+A variable like `--padding` maps directly to the CSS property you already know. Prefixes like `--hover_color` and `--md_padding` add pseudo-classes and breakpoints. Tokenami can pass those values inline, then let the generated stylesheet handle when they apply.
 
-Those selectors are powered by [CSS variable toggles](#user-content-selector-specificity), so selector complexity [does not turn into higher specificity](#user-content-selector-specificity).
+Tokenami [flattens the specificity of named selectors](#user-content-selector-specificity), so you can add conditions to a selector without changing its priority.
 
 And you do not have to type the whole var. Start writing `bord` and Tokenami will autocomplete the property for you.
 
@@ -676,7 +675,7 @@ function PreviewButton(props) {
 
 At the same breakpoint, the more specific arbitrary selector wins. For example, `&:hover:focus` overrides `&:hover`. Ties go to the selector that sorts last, so `&:hover` overrides `&:focus`.
 
-Named selectors take priority over arbitrary selectors at the same breakpoint. Their specificity follows your config order regardless of complexity.
+Named selectors take priority over arbitrary selectors at the same breakpoint. When two named selectors set the same property at that breakpoint, the one defined later in your config wins.
 
 For example, the [official design system](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-ds/src/config.ts) uses a `hover` selector that only applies with fine pointers and skips disabled elements:
 
@@ -684,9 +683,7 @@ For example, the [official design system](https://github.com/tokenami/tokenami/b
 hover: ['@media (hover: hover) and (pointer: fine)', '&:not(:disabled):hover'],
 ```
 
-That level of guard-railing would often push you toward higher-specificity CSS in other systems and make things harder for teams to maintain over time. In Tokenami it does not.
-
-What matters when multiple selectors match at once is the **order you define selectors in your config**. Selectors defined later override those that come before.
+Tokenami uses `:where()` to keep conditions like `:not(:disabled)` from adding specificity. For example, you can give `focus` priority over `hover` by defining it second.
 
 ```ts
 export default () => createConfig({
