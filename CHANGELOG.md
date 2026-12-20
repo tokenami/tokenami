@@ -1,3 +1,25 @@
+# v0.0.108 (Sun Dec 20 2026)
+
+#### 🚀 Enhancement
+
+- Offer Quick Fixes for misspelt theme tokens and demo them in Guardrails [#569](https://github.com/tokenami/tokenami/pull/569) ([@jjenzz](https://github.com/jjenzz))
+- Show the default compose function in generated configs [#565](https://github.com/tokenami/tokenami/pull/565) ([@jjenzz](https://github.com/jjenzz))
+- Use “Unknown theme token” in editor and CLI errors [#567](https://github.com/tokenami/tokenami/pull/567) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🏠 Housekeeping
+
+- Update deprecated VS Code TypeScript settings [#566](https://github.com/tokenami/tokenami/pull/566) ([@jjenzz](https://github.com/jjenzz))
+
+#### 📝 Documentation
+
+- Demo IntelliSense and theme token checks on docs homepage [#568](https://github.com/tokenami/tokenami/pull/568) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.107 (Sun Dec 20 2026)
 
 #### 💥 Breaking Change
