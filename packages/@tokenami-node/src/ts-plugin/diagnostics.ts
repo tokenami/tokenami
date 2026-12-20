@@ -3,6 +3,7 @@ import * as TokenamiConfig from '@tokenami/config';
 import * as pathe from 'pathe';
 import { getPropertyName, getReferenceTheme } from './common';
 import * as tokenami from '../utils';
+import { createTokenReferenceValidator } from './token-references';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
 import { Logger } from './logger';
@@ -26,11 +27,13 @@ class TokenamiDiagnostics {
   #config: TokenamiConfig.Config;
   #compose: ComposeMatcher;
   #configPath?: string;
+  #validateReferences: ReturnType<typeof createTokenReferenceValidator>;
   #configDiagnostics: ConfigReferenceDiagnostic[];
 
   constructor(config: TokenamiConfig.Config, context: TokenamiDiagnosticContext = {}) {
     this.#config = config;
     this.#configPath = context.configPath;
+    this.#validateReferences = createTokenReferenceValidator(config);
     this.#configDiagnostics = getConfigReferenceDiagnostics(config);
     this.#compose = new ComposeMatcher(config.composeFunctions, (index, messageText) => {
       this.#configDiagnostics.push({
@@ -119,6 +122,10 @@ class TokenamiDiagnostics {
   ): ts.Diagnostic[] | undefined {
     const { variants } = TokenamiConfig.getTokenPropertySplit(property);
     const parts = TokenamiConfig.getTokenPropertyParts(property, this.#config);
+    if (parts) {
+      const errors = this.#validateReferences(parts.alias, node.initializer, sourceFile);
+      if (errors) return errors;
+    }
 
     const isArbitrarySelector = variants.some(TokenamiConfig.getArbitrarySelector);
     if (!variants.length || parts || isArbitrarySelector) return;
