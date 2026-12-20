@@ -17,6 +17,7 @@ function check(token: string, firstSelector: string, secondSelector: string, val
     `const createConfig = (config) => config;
      export default () => createConfig({
        include: ['*.ts'],
+       properties: { color: ['color'] },
        theme: { color: { base: 'red', accent: 'var(--color_${token})' } },
        selectors: { hover: '&:hover', focus: '&:focus' },
      })`
@@ -45,6 +46,8 @@ it('reports config and source diagnostics together', () => {
   expect(result.stdout).toContain("Selector 'focsu'");
 });
 
-it('succeeds with a valid config and sources', () => {
-  expect(check('base', 'hover', 'focus').status).toBe(0);
+it('reports matching token warnings without failing the check', () => {
+  const result = check('base', 'hover', 'focus');
+  expect(result.stdout).toContain("Use 'var(--color_base)' instead of 'red'");
+  expect(result.status).toBe(0);
 });

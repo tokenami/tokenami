@@ -7,6 +7,7 @@ import * as tokenami from '../utils';
 import { createTokenReferenceValidator } from './token-references';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
+import { createTokenMatcher } from './matching-token';
 import { Logger } from './logger';
 import { supportedProperties } from '../supports';
 
@@ -28,12 +29,14 @@ type ConfigReferenceDiagnostic = {
 class TokenamiDiagnostics {
   #config: TokenamiConfig.Config;
   #compose: ComposeMatcher;
+  #matchToken: ReturnType<typeof createTokenMatcher>;
   #configPath?: string;
   #validateReferences: ReturnType<typeof createTokenReferenceValidator>;
   #configDiagnostics: ConfigReferenceDiagnostic[];
 
   constructor(config: TokenamiConfig.Config, context: TokenamiDiagnosticContext = {}) {
     this.#config = config;
+    this.#matchToken = createTokenMatcher(config);
     this.#configPath = context.configPath;
     this.#validateReferences = createTokenReferenceValidator(config);
     this.#configDiagnostics = getConfigReferenceDiagnostics(config);
@@ -102,6 +105,15 @@ class TokenamiDiagnostics {
     return diagnostics.length ? diagnostics : undefined;
   }
 
+  getMatchingToken(value: ts.Node, file: ts.SourceFile) {
+    const node = value.parent;
+    if (!ts.isPropertyAssignment(node) || node.initializer !== value) return;
+    const diagnostic = this.#processNode(node, file)?.[0];
+    if (diagnostic?.code === ERROR_CODES.MATCHING_TOKEN && 'token' in diagnostic) {
+      return diagnostic.token;
+    }
+  }
+
   #processNode(node: ts.Node, sourceFile: ts.SourceFile) {
     const isDiagnosticPrevented = this.#shouldSuppressDiagnosticForNode(node, sourceFile);
     if (isDiagnosticPrevented) return;
@@ -113,7 +125,10 @@ class TokenamiDiagnostics {
       const nodeProperty = ts.isStringLiteral(node.name) ? node.name.text : null;
       const property = TokenamiConfig.TokenProperty.safeParse(nodeProperty);
       if (!property.success) return;
-      return this.#validateTokenamiProperty(property.output, node, sourceFile);
+      const errors = this.#validateTokenamiProperty(property.output, node, sourceFile);
+      if (errors) return errors;
+      const warning = this.#matchToken(property.output, node.initializer, sourceFile);
+      if (warning) return [warning];
     }
   }
 
