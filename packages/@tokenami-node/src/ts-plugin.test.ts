@@ -484,6 +484,53 @@ describe('ts plugin', () => {
       });
     });
 
+    describe('CSS dimensions', () => {
+      it.each([
+        ['--margin', '8p', 'margin'],
+        ['--md_hover_margin', 'auto 1px 8pp', 'margin'],
+        ['--{&:hover}_transition-duration', '8px', 'transition-duration'],
+        ['--mx', '1s', 'margin-left'],
+      ])('reports invalid units on %s at the value', (key, value, property) => {
+        const source = `css({ '${key}': '${value}' })`;
+        const diagnostics = getDiagnosticsWithConfig(source, {
+          ...testConfig,
+          strict: false,
+          aliases: { mx: ['margin-left', 'margin-right'] },
+        });
+        expect(diagnostics).toHaveLength(1);
+        expect(diagnostics[0]).toMatchObject({
+          start: source.indexOf(`'${value}'`),
+          length: value.length + 2,
+          category: ts.DiagnosticCategory.Error,
+          messageText: `Invalid CSS value '${value}' for '${property}'. Check the units.`,
+        });
+      });
+
+      it('allows valid dimensions and leaves dynamic and experimental values alone', () => {
+        const diagnostics = getDiagnosticsWithConfig(
+          `
+          css({
+            '--margin': 'auto 8px -2rem 0',
+            '--width': '10cqw',
+            '--height': '100dvh',
+            '--padding': 4,
+            '--font-size': '1cap',
+            '--top': 'anchor-size(width)',
+            '--bottom': 'calc(100% - 4px)',
+            '--left': 'var(--external, 10px)',
+            '--right': offset,
+            '--gap': \`\${gap}px\`,
+            '---margin': '8p',
+            '--experimental': '8p',
+            '--constructor': '8p',
+          })
+        `,
+          { ...testConfig, aliases: {} }
+        );
+        expect(diagnostics).toEqual([]);
+      });
+    });
+
     describe('invalid usages', () => {
       it('errors on invalid responsive variant', () => {
         const diagnostics = ctx.diagnostics(`

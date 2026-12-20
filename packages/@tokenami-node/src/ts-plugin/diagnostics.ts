@@ -1,11 +1,13 @@
 import ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
 import * as pathe from 'pathe';
+import { lexer } from 'css-tree';
 import { getPropertyName, getReferenceTheme } from './common';
 import * as tokenami from '../utils';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
 import { Logger } from './logger';
+import { supportedProperties } from '../supports';
 
 /* -------------------------------------------------------------------------------------------------
  * TokenamiDiagnostics
@@ -120,8 +122,13 @@ class TokenamiDiagnostics {
     const { variants } = TokenamiConfig.getTokenPropertySplit(property);
     const parts = TokenamiConfig.getTokenPropertyParts(property, this.#config);
 
+    if (parts) {
+      if (TokenamiConfig.isCustomVariable(property)) return;
+      return this.#validateCssValue(parts.alias, node.initializer, sourceFile);
+    }
+
     const isArbitrarySelector = variants.some(TokenamiConfig.getArbitrarySelector);
-    if (!variants.length || parts || isArbitrarySelector) return;
+    if (!variants.length || isArbitrarySelector) return;
 
     const selector = variants.join('_');
     const isEmptyArbSelector = variants.includes('{}');
@@ -187,6 +194,35 @@ class TokenamiDiagnostics {
         const length = value.getWidth(sourceFile);
         return [{ ...diagnostic, start, length }];
       }
+    }
+  }
+
+  #validateCssValue(alias: string, node: ts.Expression, sourceFile: ts.SourceFile) {
+    if (!ts.isStringLiteralLike(node)) return;
+
+    // CSS grammar data can lag new keywords and functions. Check simple dimensions
+    // and shorthand lists only. Numeric grid multipliers are handled by Tokenami.
+    const value = node.text.trim();
+    if (!/\d[a-z]/i.test(value)) return;
+    if (!value.split(/\s+/).every((part) => /^(?:auto|[+.\d-][a-z\d.%+-]*)$/i.test(part))) return;
+
+    const properties = TokenamiConfig.getCSSPropertiesForAlias(alias, this.#config.aliases);
+    if (!Array.isArray(properties)) return;
+    for (const name of properties) {
+      if (!supportedProperties.has(name as TokenamiConfig.CSSProperty)) continue;
+      if (this.#config.customProperties?.[name]) continue;
+      const { error } = lexer.matchProperty(name, value);
+      if (error?.name !== 'SyntaxMatchError') continue;
+      return [
+        {
+          file: sourceFile,
+          start: node.getStart(sourceFile),
+          length: node.getWidth(sourceFile),
+          messageText: `Invalid CSS value '${value}' for '${name}'. Check the units.`,
+          category: ts.DiagnosticCategory.Error,
+          code: ERROR_CODES.INVALID_VALUE,
+        },
+      ];
     }
   }
 
