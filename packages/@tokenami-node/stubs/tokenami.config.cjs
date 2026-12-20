@@ -4,7 +4,7 @@ const aliases = {};
 
 module.exports = function config() {
   return createConfig({
-    strict: true,
+    strict: false,
     include: [],
     grid: '0.25rem',
     responsive: {

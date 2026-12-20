@@ -4,7 +4,7 @@ export const aliases = {} satisfies Aliases;
 
 export default function config() {
   return createConfig({
-    strict: true,
+    strict: false,
     include: [],
     grid: '0.25rem',
     responsive: {
