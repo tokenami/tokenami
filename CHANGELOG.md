@@ -1,3 +1,39 @@
+# v0.0.107 (Sun Dec 20 2026)
+
+#### 💥 Breaking Change
+
+- Fix arbitrary selector styles across SSR, hydration and client updates [#553](https://github.com/tokenami/tokenami/pull/553) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🚀 Enhancement
+
+- Forward native style objects without requiring TokenamiStyle [#564](https://github.com/tokenami/tokenami/pull/564) ([@jjenzz](https://github.com/jjenzz))
+- Suggest a matching theme token for one-off values [#561](https://github.com/tokenami/tokenami/pull/561) ([@jjenzz](https://github.com/jjenzz))
+- Validate static CSS values in the editor and tokenami check [#559](https://github.com/tokenami/tokenami/pull/559) ([@jjenzz](https://github.com/jjenzz))
+- Catch invalid theme token references even in loose mode [#560](https://github.com/tokenami/tokenami/pull/560) ([@jjenzz](https://github.com/jjenzz))
+- Order arbitrary selectors by specificity [#557](https://github.com/tokenami/tokenami/pull/557) ([@jjenzz](https://github.com/jjenzz))
+- Report diagnostics across all files in tokenami check [#551](https://github.com/tokenami/tokenami/pull/551) ([@jjenzz](https://github.com/jjenzz))
+- Enable strict mode by default in generated Tokenami configs [#554](https://github.com/tokenami/tokenami/pull/554) ([@jjenzz](https://github.com/jjenzz))
+- Support custom compose function names in extraction and diagnostics [#552](https://github.com/tokenami/tokenami/pull/552) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🐛 Bug Fix
+
+- Preserve app aliases when design systems load and refresh them on Vite HMR [#556](https://github.com/tokenami/tokenami/pull/556) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🏠 Housekeeping
+
+- Share property parsing across Tokenami diagnostics [#563](https://github.com/tokenami/tokenami/pull/563) ([@jjenzz](https://github.com/jjenzz))
+- Revert strict mode by default in generated configs [#558](https://github.com/tokenami/tokenami/pull/558) ([@jjenzz](https://github.com/jjenzz))
+
+#### 📝 Documentation
+
+- Clarify how named selector specificity works [#562](https://github.com/tokenami/tokenami/pull/562) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.106 (Sat Dec 19 2026)
 
 #### 🚀 Enhancement
