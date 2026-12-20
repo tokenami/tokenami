@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 import { describe, expect, it, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import type { Config } from '@tokenami/config';
+import { MATCHING_TOKEN } from './ts-plugin/error-codes';
 import { TokenamiDiagnostics } from './ts-plugin/diagnostics';
 import { TokenamiCompletions } from './ts-plugin/completions';
 import { createTSPlugin } from './ts-plugin/plugin';
@@ -43,6 +44,17 @@ function createPluginTestContext(code = '', relativePath = 'test.tsx', config = 
 
   return {
     semanticDiagnostics: () => plugin.getSemanticDiagnostics(fileName),
+    fixesFor(literal: string, codeNumber = MATCHING_TOKEN) {
+      const start = code.indexOf(literal);
+      return plugin.getCodeFixesAtPosition(
+        fileName,
+        start,
+        start + literal.length,
+        [codeNumber],
+        {},
+        {}
+      );
+    },
     diagnostics(input: string) {
       const sourceFile = createSourceFile(input);
       return diagnostics.getSemanticDiagnostics(sourceFile);
@@ -481,6 +493,42 @@ describe('ts plugin', () => {
             messageText: expect.stringContaining('var(--spacing_sm)'),
           },
         ]);
+      });
+
+      it.each([
+        ['--md_hover_px', "'0.5rem'", "'var(--spacing_sm)'"],
+        ['--padding', '"0.5rem"', '"var(--spacing_sm)"'],
+        ['--padding', '`0.5rem`', '`var(--spacing_sm)`'],
+        ['--font-weight', '700', "'var(--weight_bold)'"],
+      ])('offers a quick fix for %s with %s', (key, literal, replacement) => {
+        const code = `const style = { '${key}': ${literal} }`;
+        const editor = createPluginTestContext(code, 'test.tsx', config);
+        expect(
+          ts.getSupportedCodeFixes().filter((code) => code === String(MATCHING_TOKEN))
+        ).toHaveLength(1);
+        expect(editor.fixesFor(literal)).toMatchObject([
+          {
+            description: `Replace ${literal} with ${replacement}`,
+            changes: [
+              {
+                textChanges: [
+                  {
+                    span: { start: code.indexOf(literal), length: literal.length },
+                    newText: replacement,
+                  },
+                ],
+              },
+            ],
+          },
+        ]);
+      });
+
+      it('ignores stale, ambiguous and unrelated fix requests', () => {
+        const code = "const style = { '--padding': '8px', '--margin': '0.5rem' }";
+        const editor = createPluginTestContext(code, 'test.tsx', config);
+        expect(editor.fixesFor("'8px'")).toEqual([]);
+        expect(editor.fixesFor("'0.5")).toEqual([]);
+        expect(editor.fixesFor("'0.5rem'", 999999)).toEqual([]);
       });
 
       it('matches an external CSS variable and a numeric token', () => {

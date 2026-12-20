@@ -100,6 +100,15 @@ class TokenamiDiagnostics {
     return diagnostics.length ? diagnostics : undefined;
   }
 
+  getMatchingToken(value: ts.Node, file: ts.SourceFile) {
+    const node = value.parent;
+    if (!ts.isPropertyAssignment(node) || node.initializer !== value) return;
+    const diagnostic = this.#processNode(node, file)?.[0];
+    if (diagnostic?.code === ERROR_CODES.MATCHING_TOKEN && 'token' in diagnostic) {
+      return diagnostic.token;
+    }
+  }
+
   #processNode(node: ts.Node, sourceFile: ts.SourceFile) {
     const isDiagnosticPrevented = this.#shouldSuppressDiagnosticForNode(node, sourceFile);
     if (isDiagnosticPrevented) return;

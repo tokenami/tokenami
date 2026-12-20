@@ -23,11 +23,7 @@ export function createTokenMatcher(config: Tokenami.Config) {
     }
   }
 
-  return (
-    property: Tokenami.TokenProperty,
-    value: ts.Expression,
-    file: ts.SourceFile
-  ): ts.Diagnostic | undefined => {
+  return (property: Tokenami.TokenProperty, value: ts.Expression, file: ts.SourceFile) => {
     if (!config.properties && !config.customProperties) return;
     if (!ts.isStringLiteralLike(value) && !ts.isNumericLiteral(value)) return;
     const literal = value.text;
@@ -57,6 +53,7 @@ export function createTokenMatcher(config: Tokenami.Config) {
     }
     if (!match) return;
     return {
+      token: match,
       file,
       start: value.getStart(file),
       length: value.getWidth(file),
