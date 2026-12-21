@@ -712,8 +712,6 @@ With this configuration, passing `--padding: 4` would use the `grid` mapping to 
 
 Use `customProperties` to create your own properties for design system features. For example, you can define `gradient-from` and `gradient-to` so components can set both ends of a gradient with colour tokens.
 
-In the theme token, reference each property by its public name, such as `var(--gradient-from)`.
-
 ```ts
 export default () => createConfig({
   include: ['./src/**/*.{ts,tsx}'],
