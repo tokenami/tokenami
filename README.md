@@ -828,6 +828,8 @@ For accurate type checking in CI, run both commands:
 tokenami check && tsc --noEmit
 ```
 
+`tokenami check` validates your Tokenami config and the JavaScript and TypeScript source files matched by its `include` and `exclude` patterns.
+
 ## Troubleshooting
 
 Common questions and how to solve them. If you need additional support or encounter any issues, Need help? Join the [Discord server](https://discord.gg/CAU4HNR4XK).

@@ -6,7 +6,14 @@ import cac from 'cac';
 import * as fs from 'fs';
 import * as chokidar from 'chokidar';
 import * as pathe from 'pathe';
-import { findUsedTokens, generateSheet, TokenamiDiagnostics, utils, log } from '@tokenami/node';
+import {
+  findSourceFiles,
+  findUsedTokens,
+  generateSheet,
+  TokenamiDiagnostics,
+  utils,
+  log,
+} from '@tokenami/node';
 import pkgJson from './../package.json';
 
 type Writeable<T> = { -readonly [P in keyof T]: T[P] };
@@ -62,30 +69,8 @@ function run() {
     .command('check')
     .option('-c, --config [path]', 'Path to a custom config file')
     .action((flags) => {
-      const projectConfig = getProjectConfig(cwd);
-
-      if (!projectConfig) {
-        log.error('Could not find a valid tsconfig.json.');
-        return;
-      }
-
-      if (projectConfig.error) {
-        log.error(`Error reading tsconfig.json: ${projectConfig.error.messageText}`);
-        return;
-      }
-
-      const parsedConfig = ts.parseJsonConfigFileContent(
-        projectConfig.config,
-        ts.sys,
-        process.cwd()
-      );
-      const program = ts.createProgram({
-        rootNames: parsedConfig.fileNames,
-        options: parsedConfig.options,
-      });
-
-      const configPath = utils.getConfigPath(cwd, flags.config, projectConfig.type);
-      const config: Writeable<Tokenami.Config> = utils.getConfigAtPath(configPath);
+      const configPath = utils.getConfigPath(cwd, flags.config);
+      const config = utils.getConfigAtPath(configPath);
       const plugin = new TokenamiDiagnostics(config, { configPath });
       const formatHost: ts.FormatDiagnosticsHost = {
         getCanonicalFileName: (path) => path,
@@ -107,14 +92,17 @@ function run() {
       const configSourceFile = createSourceFile(configPath);
       if (configSourceFile) reportDiagnostics(configSourceFile);
 
-      for (const sourceFile of program.getSourceFiles()) {
-        if (sourceFile.isDeclarationFile || sourceFile.fileName.includes('node_modules')) {
-          continue;
-        }
-
-        if (pathe.normalize(sourceFile.fileName) === pathe.normalize(configPath)) continue;
-        reportDiagnostics(sourceFile);
-      }
+      return findSourceFiles(cwd, config)
+        .then((files) => {
+          for (const file of files) {
+            if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file) || /\.d\.[cm]?ts$/i.test(file)) continue;
+            const fileName = pathe.resolve(cwd, file);
+            if (fileName === configPath) continue;
+            const sourceFile = createSourceFile(fileName);
+            if (sourceFile) reportDiagnostics(sourceFile);
+          }
+        })
+        .catch((error) => log.error(error.message));
     });
 
   cli
@@ -208,33 +196,7 @@ function createSourceFile(fileName: string) {
   const contents = ts.sys.readFile(fileName);
   if (!contents) return null;
 
-  return ts.createSourceFile(
-    fileName,
-    contents,
-    ts.ScriptTarget.Latest,
-    true,
-    getScriptKind(fileName)
-  );
-}
-
-function getScriptKind(fileName: string) {
-  const extension = pathe.extname(fileName);
-
-  switch (extension) {
-    case '.ts':
-    case '.mts':
-    case '.cts':
-      return ts.ScriptKind.TS;
-    case '.tsx':
-      return ts.ScriptKind.TSX;
-    case '.jsx':
-      return ts.ScriptKind.JSX;
-    case '.js':
-    case '.mjs':
-    case '.cjs':
-    default:
-      return ts.ScriptKind.JS;
-  }
+  return ts.createSourceFile(fileName, contents, ts.ScriptTarget.Latest, true);
 }
 
 /* -------------------------------------------------------------------------------------------------

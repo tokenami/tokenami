@@ -460,6 +460,21 @@ describe('ts plugin', () => {
   describe('diagnostics', () => {
     const ctx = createPluginTestContext();
 
+    it('respects @ts-ignore on compose calls and individual token properties', () => {
+      const diagnostics = ctx.diagnostics(`
+        // @ts-ignore
+        css.compose({ ...base });
+        css({
+          // @ts-ignore
+          '--hvoer_color': 'red',
+          '--focsu_color': 'blue',
+        });
+      `);
+      expect(diagnostics).toMatchObject([
+        { messageText: expect.stringContaining("Selector 'focsu'") },
+      ]);
+    });
+
     describe('forwarded styles', () => {
       const declarations = `
         interface TokenamiProperties { '--display'?: string }
