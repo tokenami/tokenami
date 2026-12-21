@@ -4,7 +4,11 @@ import * as pathe from 'pathe';
 import { lexer } from 'css-tree';
 import { getPropertyName, getReferenceTheme } from './common';
 import * as tokenami from '../utils';
-import { createTokenReferenceValidator } from './token-references';
+import {
+  createTokenReferenceValidator,
+  getPrivateVariableError,
+  visitVariableReferences,
+} from './token-references';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
 import { createTokenMatcher } from './matching-token';
@@ -106,8 +110,8 @@ class TokenamiDiagnostics {
   }
 
   getTokenFix(value: ts.Node, file: ts.SourceFile, start: number, end: number) {
-    const node = value.parent;
-    if (!ts.isPropertyAssignment(node) || node.initializer !== value) return;
+    const node = ts.findAncestor(value, ts.isPropertyAssignment);
+    if (!node) return;
     return this.#processNode(node, file)?.find(
       (diagnostic) =>
         diagnostic.start === start && diagnostic.length === end - start && diagnostic.token
@@ -272,9 +276,23 @@ function getConfigReferenceDiagnostics(config: TokenamiConfig.Config) {
   const referenceTheme = getReferenceTheme(config.theme);
 
   for (const { path, value } of getConfigStringValues(config)) {
-    for (const reference of findConfigReferences(value)) {
-      const pathLabel = getConfigPathLabel(path);
+    const pathLabel = getConfigPathLabel(path);
+    if (value.includes('--_')) {
+      // Theme values can include additional declarations, e.g. ---via: var(--gradient-via).
+      visitVariableReferences(`value: ${value}`, 'declarationList', (name) => {
+        const error = getPrivateVariableError(name.name, pathLabel);
+        if (!error) return;
+        diagnostics.push({
+          path,
+          code: ERROR_CODES.INVALID_VALUE,
+          messageText: error,
+        });
+      });
+    }
 
+    // Grid accepts external CSS variables without a Tokenami property mapping.
+    if (path[0] === 'grid') continue;
+    for (const reference of findConfigReferences(value)) {
       if (reference.kind === 'token-value') {
         const { themeKey, token } = TokenamiConfig.getTokenValueParts(reference.value);
         const hasToken = referenceTheme[themeKey]?.[token] != null;
@@ -307,6 +325,7 @@ function getConfigStringValues(config: TokenamiConfig.Config) {
     ...walkConfigStringValues(config.theme, ['theme']),
     ...walkConfigStringValues(config.globalStyles, ['globalStyles']),
     ...walkConfigStringValues(config.keyframes, ['keyframes']),
+    ...walkConfigStringValues(config.grid, ['grid']),
   ];
 }
 
@@ -344,7 +363,7 @@ function findConfigReferences(input: string) {
   const references: ConfigReference[] = [];
 
   for (const value of tokenami.findTokens(input)) {
-    if (TokenamiConfig.isCustomVariable(value)) continue;
+    if (TokenamiConfig.isCustomVariable(value) || value.startsWith('--_')) continue;
 
     const tokenValue = TokenamiConfig.TokenValue.safeParse(`var(${value})`);
     if (tokenValue.success) {

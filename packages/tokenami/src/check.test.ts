@@ -79,6 +79,28 @@ it('rejects a misspelled style token without strict mode', () => {
   expect(result.stdout).toContain("Did you mean 'var(--color_base)'?");
 });
 
+it('checks static theme references in both branches of a conditional', () => {
+  const cwd = createProject();
+  writeFileSync(join(cwd, 'config.ts'), "export default () => ({ include: ['*.ts'], theme: {} })");
+  writeFileSync(
+    join(cwd, 'app.ts'),
+    "css({ '--color': active ? 'var(--color_missing)' : `var(--color_${tone}, var(--color_base))` })"
+  );
+
+  const result = runCheck(cwd);
+  expect(result.status).toBe(1);
+  expect(result.stdout.match(/Unknown theme token '[^']+'/g)).toEqual([
+    "Unknown theme token 'color.missing'",
+    "Unknown theme token 'color.base'",
+  ]);
+});
+
+it('fails on a private variable inside a fallback', () => {
+  const result = check('base', 'hover', 'focus', 'var(--color_base, var(--_accent))');
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain("Cannot reference private variable '--_accent'.");
+});
+
 it('reports config and source diagnostics together', () => {
   const result = check('missing', 'hvoer', 'focsu');
   expect(result.status).toBe(1);

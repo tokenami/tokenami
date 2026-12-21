@@ -230,6 +230,7 @@
     --morph_all: all cubic-bezier(.4, 0, .2, 1) .15s;
     --morph_colors: all cubic-bezier(.4, 0, .2, 1) 0s, color .15s, background-color .15s, border-color .15s, text-decoration-color .15s, fill .15s, stroke .15s;
     --offset_ring: var(---focus-ring-offset);
+    --pattern_dots: calc(.25rem * 5) calc(.25rem * 5);
     --radii_3xl: 1.5rem;
     --radii_base: .25rem;
     --radii_full: 9999px;

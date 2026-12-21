@@ -565,6 +565,9 @@ describe('ts plugin', () => {
       it.each([
         "'var(--color_accentt)'",
         '`linear-gradient(var(--color_missing), var(--color_accentt, red))`',
+        "true ? 'red' : 'var(--color_accentt)'",
+        '`var(--color_accentt, ${"red"})`',
+        '`linear-gradient(${"red"}, var(--color_accentt))`',
       ])('corrects only the suggested identifier in %s', (value) => {
         const code = `const style = { '--background': ${value} }`;
         const editor = createPluginTestContext(code);
@@ -592,6 +595,24 @@ describe('ts plugin', () => {
             ],
           },
         ]);
+      });
+
+      it('reports private variables without offering an inline replacement', () => {
+        const code = "const style = { '--color': 'var(--_accent)' }";
+        const editor = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          customProperties: { accent: ['color'] },
+        });
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          {
+            start: code.indexOf('--_accent'),
+            length: '--_accent'.length,
+            category: ts.DiagnosticCategory.Error,
+            code: INVALID_VALUE,
+            messageText: "Cannot reference private variable '--_accent'.",
+          },
+        ]);
+        expect(editor.fixesFor('--_accent', INVALID_VALUE)).toEqual([]);
       });
 
       it('skips missing tokens, mismatched requests and escaped source offsets', () => {
@@ -840,6 +861,39 @@ describe('ts plugin', () => {
         `);
         expect(diagnostics).toHaveLength(1);
         expect(diagnostics[0]?.messageText).toContain('Add an arbitrary selector or remove');
+      });
+
+      it('reports private references in config values and accepts public theme inputs', () => {
+        const values = {
+          theme: {
+            gradient: {
+              valid: 'linear-gradient(var(--gradient-from), var(--color_accent))',
+              invalid: 'var(---via); ---via: var(--_gradient-from)',
+            },
+            color: { accent: 'red' },
+          },
+          globalStyles: {
+            body: { color: 'var(--gradient-from, var(--_accent))', content: '"var(--_quoted)"' },
+          },
+          keyframes: { slide: { from: { left: 'calc(-1 * var(--_offset))' } } },
+          grid: 'var(--external, var(--_unit))',
+        };
+        const source = `createConfig(${JSON.stringify(values)})`;
+        const diagnostics = getDiagnosticsWithConfig(source, {
+          ...testConfig,
+          ...values,
+          customProperties: { 'gradient-from': ['color'] },
+        });
+
+        expect(diagnostics.map((error) => error.messageText)).toEqual([
+          "Cannot reference private variable '--_gradient-from' in 'theme.gradient.invalid'.",
+          "Cannot reference private variable '--_accent' in 'globalStyles.body.color'.",
+          "Cannot reference private variable '--_offset' in 'keyframes.slide.from.left'.",
+          "Cannot reference private variable '--_unit' in 'grid'.",
+        ]);
+        for (const error of diagnostics) {
+          expect(error.category).toBe(ts.DiagnosticCategory.Error);
+        }
       });
 
       it('errors on missing theme values referenced by config theme values', () => {

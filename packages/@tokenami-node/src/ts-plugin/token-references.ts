@@ -1,32 +1,62 @@
 import * as Tokenami from '@tokenami/config';
-import { parse, walk, type CssNode } from 'css-tree';
+import { parse, walk, type CssNode, type Identifier } from 'css-tree';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import { getReferenceTheme } from './common';
 import { INVALID_VALUE } from './error-codes';
 
+// A CSS identifier character keeps interpolated names intact and counts as a value
+// in compound styles, so a neighbouring token isn't treated as standalone.
+const INTERPOLATION = '\uFFFC';
+
+export function visitVariableReferences(
+  input: string,
+  context: 'value' | 'declarationList',
+  visit: (name: Identifier, standalone: boolean) => void
+) {
+  if (!input.match(/var\(/i)) return;
+
+  let value: CssNode;
+  try {
+    value = parse(input, { context, parseCustomProperty: true, positions: true });
+  } catch {
+    // The author may still be typing an incomplete value.
+    return;
+  }
+
+  const standalone = value.type === 'Value' && value.children.size === 1 && value.children.first;
+  walk(value, {
+    visit: 'Function',
+    enter(fn) {
+      const name = fn.children.first;
+      if (fn.name.toLowerCase() !== 'var' || name?.type !== 'Identifier') return;
+      if (Tokenami.isCustomVariable(name.name)) return;
+      visit(name, fn === standalone);
+    },
+  });
+}
+
+export function getPrivateVariableError(name: string, path?: string) {
+  if (!name.startsWith('--_')) return;
+  const location = path ? ` in '${path}'` : '';
+  const message = `Cannot reference private variable '${name}'${location}.`;
+  if (name === Tokenami.gridProperty())
+    return `${message} Use 'config.grid' to define a theme token.`;
+  return message;
+}
+
 export function createTokenReferenceValidator(config: Tokenami.Config) {
   const theme = getReferenceTheme(config.theme);
 
-  return (alias: string, node: ts.Expression, file: ts.SourceFile) => {
-    if (!ts.isStringLiteralLike(node) || !node.text.includes('var(')) return;
-
-    let value: CssNode;
-    try {
-      value = parse(node.text, { context: 'value', parseCustomProperty: true, positions: true });
-    } catch {
-      // The author may still be typing an incomplete value.
-      return;
-    }
-    if (value.type !== 'Value') return;
-
-    const standalone = value.children.size === 1 && value.children.first;
+  return (alias: string, initializer: ts.Expression, file: ts.SourceFile) => {
     const diagnostics: (ts.Diagnostic & { token?: string })[] = [];
-    walk(value, {
-      visit: 'Function',
-      enter(fn) {
-        const name = fn.children.first;
-        if (fn.name !== 'var' || name?.type !== 'Identifier') return;
-        if (Tokenami.isCustomVariable(name.name)) return;
+    for (const { node, value } of getStyleValues(initializer, file)) {
+      // Escapes in a JS string can shift CSS offsets relative to the source.
+      const offsetsMatch = value.length === node.getWidth(file) - 2;
+      visitVariableReferences(value, 'value', (name, standalone) => {
+        if (name.name.includes(INTERPOLATION)) return;
+        const privateError = getPrivateVariableError(name.name);
+        if (privateError) return report(privateError);
+
         const ref = Tokenami.TokenValue.safeParse(`var(${name.name})`);
         if (!ref.success) return;
 
@@ -43,7 +73,7 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
             suggestedToken = Tokenami.tokenValue(themeKey, suggestion);
             messageText += ` Did you mean '${suggestedToken}'?`;
           }
-        } else if (fn === standalone) {
+        } else if (standalone) {
           // A nested colour in a gradient need not be a surface token.
           // An explicit mapping takes precedence over alias expansion.
           const keys =
@@ -61,23 +91,56 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
             }
           }
         }
-        if (!messageText) return;
+        if (messageText) report(messageText, suggestedToken);
 
-        // Escapes in a JS string can shift CSS offsets relative to the source.
-        const location = node.text === node.getText(file).slice(1, -1) && name.loc;
-        diagnostics.push({
-          file,
-          category: ts.DiagnosticCategory.Error,
-          code: INVALID_VALUE,
-          start: node.getStart(file) + (location ? 1 + location.start.offset : 0),
-          length: location ? name.name.length : node.getWidth(file),
-          messageText,
-          token: location ? suggestedToken : undefined,
-        });
-      },
-    });
+        function report(messageText: string, suggestedToken?: string) {
+          const location = offsetsMatch && name.loc;
+          diagnostics.push({
+            file,
+            category: ts.DiagnosticCategory.Error,
+            code: INVALID_VALUE,
+            start: node.getStart(file) + (location ? 1 + location.start.offset : 0),
+            length: location ? name.name.length : node.getWidth(file),
+            messageText,
+            token: location ? suggestedToken : undefined,
+          });
+        }
+      });
+    }
     return diagnostics.length ? diagnostics : undefined;
   };
+}
+
+function* getStyleValues(
+  node: ts.Expression,
+  file: ts.SourceFile
+): Generator<{ node: ts.Expression; value: string }> {
+  if (ts.isConditionalExpression(node)) {
+    yield* getStyleValues(node.whenTrue, file);
+    yield* getStyleValues(node.whenFalse, file);
+    return;
+  }
+  if (
+    ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node)
+  ) {
+    yield* getStyleValues(node.expression, file);
+    return;
+  }
+  if (ts.isStringLiteralLike(node)) {
+    yield { node, value: node.text };
+    return;
+  }
+  if (!ts.isTemplateExpression(node)) return;
+
+  // Preserve the source width of each ${...} for diagnostics and quick fixes.
+  let value = node.head.text;
+  for (const span of node.templateSpans) {
+    const width = span.literal.getStart(file) - span.pos + 3;
+    value += INTERPOLATION.repeat(width) + span.literal.text;
+  }
+  yield { node, value };
 }
 
 // One insertion, deletion, replacement or transposition (e.g. txet → text).
