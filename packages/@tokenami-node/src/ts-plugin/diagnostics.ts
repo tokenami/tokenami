@@ -118,16 +118,15 @@ class TokenamiDiagnostics {
     node: ts.Node,
     sourceFile: ts.SourceFile
   ): (ts.Diagnostic & { token?: string })[] | undefined {
-    const isDiagnosticPrevented = this.#shouldSuppressDiagnosticForNode(node, sourceFile);
-    if (isDiagnosticPrevented) return;
-
     const styles = this.#compose.getStyles(node);
-    if (styles) return this.#validateComposeConfig(styles, sourceFile);
+    if (styles) {
+      if (this.#shouldSuppressDiagnosticForNode(node, sourceFile)) return;
+      return this.#validateComposeConfig(styles, sourceFile);
+    }
 
-    if (ts.isPropertyAssignment(node)) {
-      const nodeProperty = ts.isStringLiteral(node.name) ? node.name.text : null;
-      const property = TokenamiConfig.TokenProperty.safeParse(nodeProperty);
-      if (!property.success) return;
+    if (ts.isPropertyAssignment(node) && ts.isStringLiteral(node.name)) {
+      const property = TokenamiConfig.TokenProperty.safeParse(node.name.text);
+      if (!property.success || this.#shouldSuppressDiagnosticForNode(node, sourceFile)) return;
       const parts = TokenamiConfig.getTokenPropertyParts(property.output, this.#config);
       if (!parts) return this.#validateSelector(property.output, node, sourceFile);
 
