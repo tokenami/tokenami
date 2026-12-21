@@ -236,7 +236,7 @@ Tokenami styles follow a small naming pattern:
 - Prefix selectors with underscores (`--hover_padding`)
 - Prefix breakpoints the same way (`--md_padding`)
 - Combine them when needed (`--md_hover_padding`)
-- Use `---` for custom CSS variables
+- Use `---` for plain CSS variables and `--` for [custom properties](#user-content-custom-properties) registered with Tokenami
 
 ### Theming
 
@@ -710,23 +710,20 @@ With this configuration, passing `--padding: 4` would use the `grid` mapping to 
 
 ### Custom properties
 
-Create your own properties for design system features. For example, make gradient properties that use your colour tokens by adding them to the `customProperties` key:
+Register `gradient-from` and `gradient-to` in `customProperties` to accept colour tokens. Inside the gradient theme token, reference each property by its public name, such as `var(--gradient-from)`.
 
 ```ts
 export default () => createConfig({
+  include: ['./src/**/*.{ts,tsx}'],
+  themeSelector: () => ':root',
+  responsive: { md: '@media (min-width: 700px)' },
   theme: {
-    color: {
-      primary: '#f1f5f9',
-      secondary: '#334155',
-    },
+    color: { primary: '#f1f5f9', secondary: '#334155', accent: '#0ea5e9' },
     gradient: {
-      // use your custom properties to configure the gradient
       radial: 'radial-gradient(circle at top, var(--gradient-from), var(--gradient-to) 80%)',
     },
   },
-  properties: {
-    'background-image': ['gradient'],
-  },
+  properties: { 'background-image': ['gradient'] },
   customProperties: {
     'gradient-from': ['color'],
     'gradient-to': ['color'],
@@ -734,26 +731,23 @@ export default () => createConfig({
 });
 ```
 
-Then use the gradient properties:
+Set the colours and responsive overrides on a parent, then use the gradient token on a descendant.
 
 ```tsx
-const banner = css.compose({
-  '--background-image': 'var(--gradient_radial)',
-  '--gradient-from': 'var(--color_primary)',
-  '--gradient-to': 'var(--color_secondary)',
-});
-
-function Banner(props) {
-  const [className, style] = banner(props);
-  return <div {...props} className={className} style={style} />;
-}
+<section
+  {...css({
+    '--gradient-from': 'var(--color_primary)',
+    '--md_gradient-from': 'var(--color_accent)',
+    '--gradient-to': 'var(--color_secondary)',
+  })}
+>
+  <h1 {...css({ '--background-image': 'var(--gradient_radial)' })}>Welcome</h1>
+</section>
 ```
 
-Override a gradient color at a particular callsite:
+Tokenami resolves the theme token on the parent. The heading inherits a gradient that starts with `primary` and switches to `accent` at 700px.
 
-```tsx
-<Banner style={{ '--gradient-from': 'var(--color_secondary)' }} />
-```
+Writing `var(--gradient-from)` directly in a component's gradient string reads only the base value and misses `--md_gradient-from`. Keep the reference in the theme token. Names starting with `--_` are private to Tokenami.
 
 ### Custom compose functions
 
