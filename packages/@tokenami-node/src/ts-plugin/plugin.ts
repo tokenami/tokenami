@@ -209,7 +209,10 @@ class TokenamiPlugin {
     const file = service.getProgram()?.getSourceFile(fileName);
     if (!file) return original;
     const value = findNodeAtPosition(file, start);
-    if (!value || (!ts.isStringLiteralLike(value) && !ts.isNumericLiteral(value))) return original;
+    if (!value) return original;
+    const isLiteral =
+      ts.isStringLiteral(value) || ts.isTemplateLiteralToken(value) || ts.isNumericLiteral(value);
+    if (!isLiteral) return original;
     const diagnostic = this.#diagnostics.getTokenFix(value, file, start, end);
     if (!diagnostic?.token || !codes.includes(diagnostic.code)) return original;
 

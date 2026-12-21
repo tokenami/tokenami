@@ -4,6 +4,10 @@ import ts from 'typescript/lib/tsserverlibrary.js';
 import { getReferenceTheme } from './common';
 import { INVALID_VALUE } from './error-codes';
 
+// A CSS identifier character keeps interpolated names intact and counts as a value
+// in compound styles, so a neighbouring token isn't treated as standalone.
+const INTERPOLATION = '\uFFFC';
+
 export function visitVariableReferences(
   input: string,
   context: 'value' | 'declarationList',
@@ -46,16 +50,12 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
   return (alias: string, initializer: ts.Expression, file: ts.SourceFile) => {
     const diagnostics: (ts.Diagnostic & { token?: string })[] = [];
     for (const { node, value } of getStyleValues(initializer, file)) {
-      const directLiteral = node === initializer && ts.isStringLiteralLike(node);
-      if (!directLiteral && !value.includes('--_')) continue;
-
       // Escapes in a JS string can shift CSS offsets relative to the source.
       const offsetsMatch = value.length === node.getWidth(file) - 2;
       visitVariableReferences(value, 'value', (name, standalone) => {
+        if (name.name.includes(INTERPOLATION)) return;
         const privateError = getPrivateVariableError(name.name);
         if (privateError) return report(privateError);
-        // Only direct literals support theme validation and token fixes.
-        if (!directLiteral) return;
 
         const ref = Tokenami.TokenValue.safeParse(`var(${name.name})`);
         if (!ref.success) return;
@@ -134,11 +134,11 @@ function* getStyleValues(
   }
   if (!ts.isTemplateExpression(node)) return;
 
-  // Mask each ${...} with spaces so CSS offsets stay aligned and JS is never parsed as CSS.
+  // Preserve the source width of each ${...} for diagnostics and quick fixes.
   let value = node.head.text;
   for (const span of node.templateSpans) {
     const width = span.literal.getStart(file) - span.pos + 3;
-    value += ' '.repeat(width) + span.literal.text;
+    value += INTERPOLATION.repeat(width) + span.literal.text;
   }
   yield { node, value };
 }

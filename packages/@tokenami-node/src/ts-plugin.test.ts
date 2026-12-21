@@ -565,6 +565,9 @@ describe('ts plugin', () => {
       it.each([
         "'var(--color_accentt)'",
         '`linear-gradient(var(--color_missing), var(--color_accentt, red))`',
+        "true ? 'red' : 'var(--color_accentt)'",
+        '`var(--color_accentt, ${"red"})`',
+        '`linear-gradient(${"red"}, var(--color_accentt))`',
       ])('corrects only the suggested identifier in %s', (value) => {
         const code = `const style = { '--background': ${value} }`;
         const editor = createPluginTestContext(code);

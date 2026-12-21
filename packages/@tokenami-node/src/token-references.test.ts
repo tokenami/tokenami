@@ -124,8 +124,55 @@ it('checks both conditional branches and the static CSS in template literals', (
   expect(errors.map((error) => error.text)).toEqual([
     '--_gutter',
     '--_gutter',
+    '--space_md',
     '--_control-padding-y',
     '--_offset',
+  ]);
+});
+
+it.each([false, true])(
+  'checks theme references in branches and templates with strict=%s',
+  (strict) => {
+    const errors = check(
+      `css({
+        '--color': active ? 'var(--color_txet)' : 'var(--color_darkOnly)',
+        '--padding': compact ? 0 : \`var(--space_typo, \${spacing.md})\`,
+        '--background': \`linear-gradient(\${start}, var(--color_missing, var(--color_text)))\`,
+      })`,
+      strict
+    );
+    expect(errors).toEqual([
+      {
+        text: '--color_txet',
+        message: expect.stringContaining("Did you mean 'var(--color_text)'?"),
+      },
+      { text: '--space_typo', message: "Unknown theme token 'space.typo'." },
+      { text: '--color_missing', message: "Unknown theme token 'color.missing'." },
+    ]);
+  }
+);
+
+it('enforces property mappings only on standalone references in branches and templates', () => {
+  const errors = check(`css({
+    '--md_hover_fg': active ? 'var(--color_text)' : 'var(--radii_sm)',
+    '--accent': \`var(--radii_sm, \${fallback})\`,
+    '--background': \`\${image} var(--color_text)\`,
+  })`);
+  expect(errors).toHaveLength(2);
+  for (const error of errors) {
+    expect(error.text).toBe('--radii_sm');
+    expect(error.message).toContain('expects tokens from color');
+  }
+});
+
+it('skips dynamic token names while checking their static fallbacks', () => {
+  const errors = check(`css({
+    '--color': \`var(--color_brand-\${tone}, var(--color_missing))\`,
+    '--accent': \`var(--\${scale}_accent)\`,
+    '--background': \`var(--color_\${tone}-dark)\`,
+  })`);
+  expect(errors).toEqual([
+    { text: '--color_missing', message: "Unknown theme token 'color.missing'." },
   ]);
 });
 

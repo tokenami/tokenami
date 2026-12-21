@@ -110,8 +110,8 @@ class TokenamiDiagnostics {
   }
 
   getTokenFix(value: ts.Node, file: ts.SourceFile, start: number, end: number) {
-    const node = value.parent;
-    if (!ts.isPropertyAssignment(node) || node.initializer !== value) return;
+    const node = ts.findAncestor(value, ts.isPropertyAssignment);
+    if (!node) return;
     return this.#processNode(node, file)?.find(
       (diagnostic) =>
         diagnostic.start === start && diagnostic.length === end - start && diagnostic.token
