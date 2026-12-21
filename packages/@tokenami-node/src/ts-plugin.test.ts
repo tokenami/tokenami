@@ -594,6 +594,24 @@ describe('ts plugin', () => {
         ]);
       });
 
+      it('reports private variables without offering an inline replacement', () => {
+        const code = "const style = { '--color': 'var(--_accent)' }";
+        const editor = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          customProperties: { accent: ['color'] },
+        });
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          {
+            start: code.indexOf('--_accent'),
+            length: '--_accent'.length,
+            category: ts.DiagnosticCategory.Error,
+            code: INVALID_VALUE,
+            messageText: expect.stringContaining("'var(--accent)' in a theme value"),
+          },
+        ]);
+        expect(editor.fixesFor('--_accent', INVALID_VALUE)).toEqual([]);
+      });
+
       it('skips missing tokens, mismatched requests and escaped source offsets', () => {
         const editor = createPluginTestContext(
           "const style = { '--color': 'var(--color_missing)', '--background': 'var(--color_accentt)', '--border': '\\x20var(--color_accentt)' }"
@@ -840,6 +858,40 @@ describe('ts plugin', () => {
         `);
         expect(diagnostics).toHaveLength(1);
         expect(diagnostics[0]?.messageText).toContain('Add an arbitrary selector or remove');
+      });
+
+      it('reports private references in config values and accepts public theme inputs', () => {
+        const values = {
+          theme: {
+            gradient: {
+              valid: 'linear-gradient(var(--gradient-from), var(--color_accent))',
+              invalid: 'var(---via); ---via: var(--_gradient-from)',
+            },
+            color: { accent: 'red' },
+          },
+          globalStyles: {
+            body: { color: 'var(--gradient-from, var(--_accent))', content: '"var(--_quoted)"' },
+          },
+          keyframes: { slide: { from: { left: 'calc(-1 * var(--_offset))' } } },
+          grid: 'var(--external, var(--_unit))',
+        };
+        const source = `createConfig(${JSON.stringify(values)})`;
+        const diagnostics = getDiagnosticsWithConfig(source, {
+          ...testConfig,
+          ...values,
+          customProperties: { 'gradient-from': ['color'] },
+        });
+
+        expect(diagnostics.map((error) => error.messageText)).toEqual([
+          expect.stringContaining("Config value 'theme.gradient.invalid'"),
+          expect.stringContaining("Config value 'globalStyles.body.color'"),
+          expect.stringContaining("Config value 'keyframes.slide.from.left'"),
+          expect.stringContaining("Config value 'grid'"),
+        ]);
+        for (const error of diagnostics) {
+          expect(error.category).toBe(ts.DiagnosticCategory.Error);
+          expect(error.messageText).toContain('private to Tokenami');
+        }
       });
 
       it('errors on missing theme values referenced by config theme values', () => {

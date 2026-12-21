@@ -21,7 +21,7 @@ function check(code: string, strict = false) {
       'margin-top': ['radii'],
       'margin-block-start': ['grid'],
     },
-    customProperties: { accent: ['color'] },
+    customProperties: { accent: ['color'], 'control-font-size': [] },
   });
   return diagnostics.getSemanticDiagnostics(file).map((d) => ({
     text: code.slice(d.start!, d.start! + d.length!),
@@ -63,5 +63,71 @@ it('allows raw values, mode tokens, quoted content, property references and exte
     '--accent': 'var(--hover_color)',
     '--content': '"var(--color_unknown)"',
   })`)
+  ).toEqual([]);
+});
+
+it.each([false, true])('rejects private variables in styles with strict=%s', (strict) => {
+  const errors = check(
+    `css({
+      '--font': '500 var(--_control-font-size, 1rem)/1.5 sans-serif',
+      '--md_min-height': 'var(--_control-min-height, auto)',
+      '--margin-left': 'calc(-1 * var(--_workspace-panel-gutter, 0px))',
+      '---local': 'var(--accent, var( --_accent ))',
+    })`,
+    strict
+  );
+
+  expect(errors.map((error) => error.text)).toEqual([
+    '--_control-font-size',
+    '--_control-min-height',
+    '--_workspace-panel-gutter',
+    '--_accent',
+  ]);
+  expect(errors[0]?.message).toContain("'--_control-font-size' is private to Tokenami");
+  expect(errors[0]?.message).toContain("'var(--control-font-size)' in a theme value");
+  expect(errors[0]?.message).toContain('use that token in components');
+});
+
+it('ignores private names outside CSS variable references in Tokenami styles', () => {
+  expect(
+    check(`
+      const generated = ':root { --height: var(--_grid) }';
+      const style = { color: 'var(--_other)' };
+      css({
+        '--content': '"var(--_quoted)"',
+        '--background': 'var(--accent, var(--color_text)) /* var(--_comment) */',
+        '--color': 'var(---_local)',
+      });
+    `)
+  ).toEqual([]);
+});
+
+it('checks both conditional branches and the static CSS in template literals', () => {
+  const errors = check(`
+    css({
+      '--padding-inline': preview ? 0 : 'var(--_gutter)',
+      '--padding-inline-start': first ? 'calc(var(--_gutter, var(--space_md)) - 2px)' : 1.25,
+      '--padding-block': \`var(--_control-padding-y, \${spacing.md})\`,
+      '--margin': \`\${spacing.sm} var(--_offset)\`,
+    })
+  `);
+  expect(errors.map((error) => error.text)).toEqual([
+    '--_gutter',
+    '--_gutter',
+    '--_control-padding-y',
+    '--_offset',
+  ]);
+});
+
+it('ignores conditions, call arguments, interpolated JavaScript and quoted CSS', () => {
+  expect(
+    check(`
+      css({
+        '--padding': matches('var(--_test)') ? 0 : lookup('var(--_argument)'),
+        '--margin': \`\${lookup('var(--_argument)')}px\`,
+        '--content': \`"\${label} var(--_quoted)"\`,
+        '--color': \`var(--color_\${tone})\`,
+      })
+    `)
   ).toEqual([]);
 });
