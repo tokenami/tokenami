@@ -1,5 +1,6 @@
 import * as Tokenami from '@tokenami/config';
 import { stringify } from '@stitches/stringify';
+import { parse, walk } from 'css-tree';
 import { type ComposeBlocks, type UsedTokens } from './core';
 import * as utils from './utils';
 import { propsSelector, targetsAnotherElement } from './props-selector';
@@ -40,10 +41,10 @@ type CreateSheetParams = {
 };
 
 function createSheet(params: CreateSheetParams): string {
-  if (!params.tokens.properties.length) return '';
-
   const { config } = params;
-  const sheet = new Sheet(params.tokens.values, params.config);
+  const sheet = new Sheet(params.tokens.values, config);
+  if (!params.tokens.properties.length && !sheet.globalStyles) return '';
+
   const published = new Set(params.tokens.publishedUtilities);
   const propertyConfigsByCSSProperty = getPropertyConfigs(
     params.tokens.properties,
@@ -254,6 +255,7 @@ function renderRule({ wrappers, selectors, declaration }: Rule) {
 
 class Sheet {
   config: Tokenami.Config;
+  globalStyles: string;
   tokenValues: Tokenami.TokenValue[];
   resets: string[] = [];
   activations = new Map<string, string[]>();
@@ -261,19 +263,30 @@ class Sheet {
   gridProperties = new Set<Tokenami.TokenProperty>();
 
   constructor(tokenValues: Tokenami.TokenValue[], config: Tokenami.Config) {
-    this.tokenValues = tokenValues;
     this.config = config;
+    this.globalStyles = config.globalStyles ? stringify(config.globalStyles) : '';
+    this.tokenValues = tokenValues;
+    if (!this.globalStyles.includes('var(')) return;
+
+    const values = new Set(tokenValues);
+    const styles = parse(this.globalStyles, { parseCustomProperty: true });
+    walk(styles, {
+      visit: 'Function',
+      enter(fn) {
+        if (!this.declaration || fn.name !== 'var') return;
+        const name = fn.children.first;
+        if (name?.type !== 'Identifier') return;
+        const reference = Tokenami.TokenValue.safeParse(`var(${name.name})`);
+        if (reference.success) values.add(reference.output);
+      },
+    });
+    this.tokenValues = [...values];
   }
 
   addThemeInput(property: string, selector: string) {
     const targets = this.#themeInputs.get(property) ?? new Set<string>();
     for (const target of parseSelectorList(selector)) targets.add(target);
     this.#themeInputs.set(property, targets);
-  }
-
-  #generateGlobalStyles() {
-    if (!this.config.globalStyles) return '';
-    return `@layer global { ${stringify(this.config.globalStyles)} }`;
   }
 
   #generateTokenamiResets() {
@@ -456,7 +469,7 @@ class Sheet {
       ([selector, declarations]) => `${selector} { ${declarations.join(' ')} }`
     );
     return `
-      ${this.#generateGlobalStyles()}
+      ${this.globalStyles ? `@layer global { ${this.globalStyles} }` : ''}
       ${this.#generateTokenamiResets()}
       @layer tk { ${rules.join(' ')} }
       ${variables.length ? `@layer ${LAYERS.COMPONENTS} { ${variables.join(' ')} }` : ''}

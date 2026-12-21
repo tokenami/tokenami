@@ -1,13 +1,24 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, it, onTestFinished } from 'vitest';
 
-function check(token: string, firstSelector: string, secondSelector: string, value = 'red') {
+function createProject() {
   const cwd = mkdtempSync(join(tmpdir(), 'tokenami-check-'));
   onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
+  return cwd;
+}
 
+function runCheck(cwd: string) {
+  return spawnSync(process.execPath, [resolve('bin.js'), 'check', '--config', 'config.ts'], {
+    cwd,
+    encoding: 'utf8',
+  });
+}
+
+function check(token: string, firstSelector: string, secondSelector: string, value = 'red') {
+  const cwd = createProject();
   writeFileSync(
     join(cwd, 'tsconfig.json'),
     JSON.stringify({ compilerOptions: { noLib: true }, include: ['*.ts'] })
@@ -25,11 +36,41 @@ function check(token: string, firstSelector: string, secondSelector: string, val
   writeFileSync(join(cwd, 'a.ts'), `css({ '--${firstSelector}_color': '${value}' })`);
   writeFileSync(join(cwd, 'b.ts'), `css({ '--${secondSelector}_color': 'red' })`);
 
-  return spawnSync(process.execPath, [resolve('bin.js'), 'check', '--config', 'config.ts'], {
-    cwd,
-    encoding: 'utf8',
-  });
+  return runCheck(cwd);
 }
+
+it('checks only Tokenami source files, even when imports and tsconfig include other files', () => {
+  const cwd = createProject();
+  mkdirSync(join(cwd, 'src'));
+  writeFileSync(join(cwd, 'tsconfig.json'), JSON.stringify({ include: ['outside.ts'] }));
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+      include: ['src/**/*'],
+      exclude: ['src/ignored.ts'],
+      theme: {},
+    })`
+  );
+  writeFileSync(join(cwd, 'src/app.tsx'), "import '../outside'; css({ '--hvoer_color': 'red' })");
+  for (const file of ['outside.ts', 'src/ignored.ts', 'src/types.d.ts', 'src/styles.css']) {
+    writeFileSync(join(cwd, file), "css({ '--focsu_color': 'red' })");
+  }
+
+  const result = runCheck(cwd);
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain("Selector 'hvoer'");
+  expect(result.stdout).not.toContain("Selector 'focsu'");
+});
+
+it('checks JavaScript without a tsconfig or jsconfig', () => {
+  const cwd = createProject();
+  writeFileSync(join(cwd, 'config.ts'), "export default () => ({ include: ['*.js'], theme: {} })");
+  writeFileSync(join(cwd, 'app.js'), "css({ '--hvoer_color': 'red' })");
+
+  const result = runCheck(cwd);
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain("Selector 'hvoer'");
+});
 
 it('rejects a misspelled style token without strict mode', () => {
   const result = check('base', 'hover', 'focus', 'var(--color_bsae)');

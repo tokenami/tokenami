@@ -231,17 +231,21 @@ function readDirectory(path: string, options?: { withFileTypes: true }) {
     .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }
 
-async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<UsedTokens> {
+async function findSourceFiles(cwd: string, config: Tokenami.Config) {
   const include = config.include as Writeable<typeof config.include>;
   const exclude = config.exclude as Writeable<typeof config.exclude>;
   // First use breaks cascade ties. Walk one directory at a time in name order
   // so async completion cannot reorder siblings. A global sort would also
   // reorder explicit files, glob roots and parent files relative to children.
-  const entries = glob.sync(include, {
+  return glob.sync(include, {
     cwd,
     ignore: exclude,
     fs: { readdirSync: readDirectory },
   });
+}
+
+async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<UsedTokens> {
+  const entries = await findSourceFiles(cwd, config);
   const store = new TokenStore(config);
 
   entries.forEach((entry) => {
@@ -404,5 +408,5 @@ function findSheetComposeBlocks(fileContents: string, utilities: Tokenami.TokenP
   return blocks;
 }
 
-export { TokenStore, findUsedTokens };
+export { TokenStore, findSourceFiles, findUsedTokens };
 export type { UsedTokens, ComposeBlocks };

@@ -22,6 +22,49 @@ const testConfig: Config = {
 };
 
 describe('sheet', () => {
+  it('includes theme tokens used only in global styles alongside unrelated utilities', () => {
+    const sheet = createSheet({
+      config: {
+        include: [],
+        themeSelector: () => ':root',
+        theme: { color: { canvas: '#112233', unused: 'red' }, font: { body: 'monospace' } },
+        globalStyles: {
+          body: { background: 'var(--color_canvas)', fontFamily: 'var(--font_body)' },
+        },
+      },
+      tokens: {
+        properties: ['--display'],
+        utilities: ['--display'],
+        values: [],
+        composeBlocks: {},
+      },
+    });
+
+    expect(sheet).toMatch(/:root\s*{[^}]*--color_canvas:\s*#112233/);
+    expect(sheet).toMatch(/:root\s*{[^}]*--font_body:\s*monospace/);
+    expect(sheet).not.toContain('--color_unused');
+    expect(sheet).toContain('display: var(--display, revert-layer)');
+  });
+
+  it('renders global styles and their theme dependencies without any scanned tokens', () => {
+    const sheet = createSheet({
+      config: {
+        ...testConfig,
+        theme: { color: { text: 'var(--color_ink)', ink: 'black', unused: 'red' } },
+        globalStyles: {
+          body: { color: 'var(--external, var(--color_text))' },
+          'body::before': { content: '"var(--color_unused)"' },
+        },
+      },
+      tokens: { properties: [], utilities: [], values: [], composeBlocks: {} },
+    });
+
+    expect(sheet).toMatch(/body\s*{\s*color:\s*var\(--external, var\(--color_text\)\)/);
+    expect(sheet).toMatch(/--color_text:\s*var\(--color_ink\)/);
+    expect(sheet).toMatch(/--color_ink:\s*black/);
+    expect(sheet).not.toContain('--color_unused:');
+  });
+
   it('emits only used grid multipliers at the root, shared by aliases and variants', () => {
     const sheet = createSheet({
       config: {
