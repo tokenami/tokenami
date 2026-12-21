@@ -10,8 +10,8 @@ function createProject() {
   return cwd;
 }
 
-function runCheck(cwd: string) {
-  return spawnSync(process.execPath, [resolve('bin.js'), 'check', '--config', 'config.ts'], {
+function runCheck(cwd: string, config = 'config.ts') {
+  return spawnSync(process.execPath, [resolve('bin.js'), 'check', '--config', config], {
     cwd,
     encoding: 'utf8',
   });
@@ -60,16 +60,61 @@ it('checks only Tokenami source files, even when imports and tsconfig include ot
   expect(result.status).toBe(1);
   expect(result.stdout).toContain("Selector 'hvoer'");
   expect(result.stdout).not.toContain("Selector 'focsu'");
+  expect(result.stdout).toContain('Checked 1 file. Found 1 error.');
+});
+
+it('resolves source patterns from the working directory even with --config', () => {
+  const cwd = createProject();
+  const configDir = join(cwd, '.tokenami');
+  mkdirSync(configDir);
+  writeFileSync(
+    join(configDir, 'tokenami.config.ts'),
+    "export default () => ({ include: ['src/**/*.ts'], theme: {} })"
+  );
+  mkdirSync(join(cwd, 'src'));
+  writeFileSync(join(cwd, 'src/app.ts'), 'export const app = true');
+
+  const nested = runCheck(configDir, 'tokenami.config.ts');
+  expect(nested.status).toBe(1);
+  expect(nested.stderr).toContain('project root');
+  expect(nested.stderr).toContain('include');
+  expect(nested.stderr).toContain('exclude');
+  expect(nested.stdout).toContain('Checked 0 files. Found 1 error.');
+
+  const root = runCheck(cwd, '.tokenami/tokenami.config.ts');
+  expect(root.status).toBe(0);
+  expect(root.stdout).toContain('Checked 1 file. Found 0 errors.');
+});
+
+it('reports config errors even when no matched files qualify as sources', () => {
+  const cwd = createProject();
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+      include: ['*'],
+      exclude: ['ignored.js'],
+      theme: { color: { accent: 'var(--color_missing)' } },
+    })`
+  );
+  for (const file of ['ignored.js', 'types.d.ts', 'types.d.cts', 'types.d.mts', 'styles.css']) {
+    writeFileSync(join(cwd, file), '/* ignored */');
+  }
+
+  const result = runCheck(cwd);
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain('color.missing');
+  expect(result.stdout).toContain('Checked 0 files. Found 2 errors.');
 });
 
 it('checks JavaScript without a tsconfig or jsconfig', () => {
   const cwd = createProject();
   writeFileSync(join(cwd, 'config.ts'), "export default () => ({ include: ['*.js'], theme: {} })");
-  writeFileSync(join(cwd, 'app.js'), "css({ '--hvoer_color': 'red' })");
+  writeFileSync(join(cwd, 'app.js'), "css({ '--hvoer_color': 'red', '--focsu_color': 'blue' })");
 
   const result = runCheck(cwd);
   expect(result.status).toBe(1);
   expect(result.stdout).toContain("Selector 'hvoer'");
+  expect(result.stdout).toContain('Checked 1 file. Found 2 errors.');
 });
 
 it('rejects a misspelled style token without strict mode', () => {
@@ -85,10 +130,12 @@ it('reports config and source diagnostics together', () => {
   expect(result.stdout.match(/color\.missing/g)).toHaveLength(1);
   expect(result.stdout).toContain("Selector 'hvoer'");
   expect(result.stdout).toContain("Selector 'focsu'");
+  expect(result.stdout).toContain('Checked 2 files. Found 3 errors.');
 });
 
 it('reports matching token warnings without failing the check', () => {
   const result = check('base', 'hover', 'focus');
   expect(result.stdout).toContain("Use 'var(--color_base)' instead of 'red'");
+  expect(result.stdout).toContain('Checked 2 files. Found 0 errors.');
   expect(result.status).toBe(0);
 });
