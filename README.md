@@ -236,7 +236,7 @@ Tokenami styles follow a small naming pattern:
 - Prefix selectors with underscores (`--hover_padding`)
 - Prefix breakpoints the same way (`--md_padding`)
 - Combine them when needed (`--md_hover_padding`)
-- Use `---` for plain CSS variables and `--` for [custom properties](#user-content-custom-properties) registered with Tokenami
+- Use `---` for plain CSS variables and `--` for [custom properties](#user-content-custom-properties)
 
 ### Theming
 
@@ -710,7 +710,7 @@ With this configuration, passing `--padding: 4` would use the `grid` mapping to 
 
 ### Custom properties
 
-Register `gradient-from` and `gradient-to` in `customProperties` to accept colour tokens. Inside the gradient theme token, reference each property by its public name, such as `var(--gradient-from)`.
+Use `customProperties` to create your own properties for design system features. For example, you can define `gradient-from` and `gradient-to` so components can set both ends of a gradient with colour tokens.
 
 ```ts
 export default () => createConfig({
@@ -731,23 +731,23 @@ export default () => createConfig({
 });
 ```
 
-Set the colours and responsive overrides on a parent, then use the gradient token on a descendant.
+In the theme token, reference each property by its public name, such as `var(--gradient-from)`.
 
 ```tsx
-<section
+<h1
   {...css({
+    '--background-image': 'var(--gradient_radial)',
     '--gradient-from': 'var(--color_primary)',
-    '--md_gradient-from': 'var(--color_accent)',
     '--gradient-to': 'var(--color_secondary)',
+
+    '--md_gradient-from': 'var(--color_accent)',
   })}
 >
-  <h1 {...css({ '--background-image': 'var(--gradient_radial)' })}>Welcome</h1>
-</section>
+  Welcome
+</h1>
 ```
 
-Tokenami resolves the theme token on the parent. The heading inherits a gradient that starts with `primary` and switches to `accent` at 700px.
-
-Writing `var(--gradient-from)` directly in a component's gradient string reads only the base value and misses `--md_gradient-from`. Keep the reference in the theme token. Names starting with `--_` are private to Tokenami.
+At 700px, `--md_gradient-from` changes the gradient's starting colour from `primary` to `accent`.
 
 ### Custom compose functions
 
