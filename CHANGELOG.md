@@ -1,3 +1,44 @@
+# v0.0.109 (Mon Dec 21 2026)
+
+### Release Notes
+
+#### Speed up `tokenami check` by using Tokenami’s include and exclude patterns ([#570](https://github.com/tokenami/tokenami/pull/570))
+
+When upgrading, add any missing source directories to `include` and check that `exclude` doesn’t filter them out. For example, if your app in `src/` imports components from `shared/`, include both directories:
+
+```ts
+include: ['./src/**/*.{ts,tsx}', './shared/**/*.{ts,tsx}'],
+```
+
+Run `tokenami check` from the project root and verify the reported file count. Patterns resolve from the working directory even when you pass `--config`.
+
+---
+
+#### 🚀 Enhancement
+
+- Report authored references to private Tokenami variables [#574](https://github.com/tokenami/tokenami/pull/574) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🐛 Bug Fix
+
+- Exclude node_modules from `tokenami check` and its source count [#577](https://github.com/tokenami/tokenami/pull/577) ([@jjenzz](https://github.com/jjenzz))
+- Fail `tokenami check` when it checks no source files and report totals [#576](https://github.com/tokenami/tokenami/pull/576) ([@jjenzz](https://github.com/jjenzz))
+- Stabilize CSS generation and prevent Lightning CSS from dropping declarations [#571](https://github.com/tokenami/tokenami/pull/571) ([@jjenzz](https://github.com/jjenzz))
+- Emit theme tokens referenced only by global styles [#573](https://github.com/tokenami/tokenami/pull/573) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🏎 Performance
+
+- Speed up `tokenami check` by using Tokenami’s include and exclude patterns [#570](https://github.com/tokenami/tokenami/pull/570) ([@jjenzz](https://github.com/jjenzz))
+
+#### 📝 Documentation
+
+- Document responsive custom properties in theme tokens [#575](https://github.com/tokenami/tokenami/pull/575) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.108 (Sun Dec 20 2026)
 
 #### 🚀 Enhancement
