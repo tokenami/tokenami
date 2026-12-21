@@ -828,13 +828,13 @@
   }
 
   @layer l15 {
-    :is(.t1w6vm99, .t-3wytxl):where(.card) {
+    .t1w6vm99:where(.card), .t-3wytxl:where(.card) {
       padding: var(--_a-0026-002ecard_padding, revert-layer);
     }
   }
 
   @layer l16 {
-    :is(.txveysg, .t-179etug):where(.card) {
+    .txveysg:where(.card), .t-179etug:where(.card) {
       padding-inline-start: var(--_a-0026-002ecard_padding-inline-start, revert-layer);
     }
   }
@@ -852,7 +852,7 @@
   }
 
   @layer l19 {
-    :is(.t1lpqemu, .t-3wytxl):where(.card.active) {
+    .t1lpqemu:where(.card.active), .t-3wytxl:where(.card.active) {
       padding: var(--_a-0026-002ecard-002eactive_padding, revert-layer);
     }
   }
@@ -865,7 +865,7 @@
 
   @layer l21 {
     @media (hover: hover) and (pointer: fine) {
-      :is(.t34ni, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):hover), :is(.t34ni, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):focus-visible) {
+      .t34ni:where(:not(:disabled):hover), .t-1bcalz2:where(:not(:disabled):hover), .t-l6knf8:where(:not(:disabled):hover), .t-1lnhfl2:where(:not(:disabled):hover), .t34ni:where(:not(:disabled):focus-visible), .t-1bcalz2:where(:not(:disabled):focus-visible), .t-l6knf8:where(:not(:disabled):focus-visible), .t-1lnhfl2:where(:not(:disabled):focus-visible) {
         color: var(--hover_color, revert-layer);
       }
 
@@ -877,7 +877,7 @@
 
   @layer l22 {
     @media (hover: hover) and (pointer: fine) {
-      :is(.t1rsv, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):hover), :is(.t1rsv, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):focus-visible) {
+      .t1rsv:where(:not(:disabled):hover), .t-1bcalz2:where(:not(:disabled):hover), .t-l6knf8:where(:not(:disabled):hover), .t-1lnhfl2:where(:not(:disabled):hover), .t1rsv:where(:not(:disabled):focus-visible), .t-1bcalz2:where(:not(:disabled):focus-visible), .t-l6knf8:where(:not(:disabled):focus-visible), .t-1lnhfl2:where(:not(:disabled):focus-visible) {
         background-color: var(--hover_background-color, revert-layer);
       }
 

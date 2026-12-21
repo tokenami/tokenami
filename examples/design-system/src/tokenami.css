@@ -563,7 +563,7 @@
 
   @layer l8 {
     @media (hover: hover) and (pointer: fine) {
-      :is(.t34ni, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):hover), :is(.t34ni, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):focus-visible) {
+      .t34ni:where(:not(:disabled):hover), .t-1bcalz2:where(:not(:disabled):hover), .t-l6knf8:where(:not(:disabled):hover), .t-1lnhfl2:where(:not(:disabled):hover), .t34ni:where(:not(:disabled):focus-visible), .t-1bcalz2:where(:not(:disabled):focus-visible), .t-l6knf8:where(:not(:disabled):focus-visible), .t-1lnhfl2:where(:not(:disabled):focus-visible) {
         color: var(--hover_color, revert-layer);
       }
     }
@@ -571,7 +571,7 @@
 
   @layer l9 {
     @media (hover: hover) and (pointer: fine) {
-      :is(.t1rsv, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):hover), :is(.t1rsv, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):focus-visible) {
+      .t1rsv:where(:not(:disabled):hover), .t-1bcalz2:where(:not(:disabled):hover), .t-l6knf8:where(:not(:disabled):hover), .t-1lnhfl2:where(:not(:disabled):hover), .t1rsv:where(:not(:disabled):focus-visible), .t-1bcalz2:where(:not(:disabled):focus-visible), .t-l6knf8:where(:not(:disabled):focus-visible), .t-1lnhfl2:where(:not(:disabled):focus-visible) {
         background-color: var(--hover_background-color, revert-layer);
       }
 
