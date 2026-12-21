@@ -217,7 +217,6 @@
     --margin-block-start__calc: var(--_grid);
     --padding-inline-start__calc: var(--_grid);
     --anim_pulse: pulse 2s cubic-bezier(.4, 0, .6, 1) infinite;
-    --background-size_dots: calc(.25rem * 5) calc(.25rem * 5);
     --flex_1: 1 1 0%;
     --font_sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --leading_7: 1.75rem;
@@ -231,6 +230,7 @@
     --morph_all: all cubic-bezier(.4, 0, .2, 1) .15s;
     --morph_colors: all cubic-bezier(.4, 0, .2, 1) 0s, color .15s, background-color .15s, border-color .15s, text-decoration-color .15s, fill .15s, stroke .15s;
     --offset_ring: var(---focus-ring-offset);
+    --pattern_dots: calc(.25rem * 5) calc(.25rem * 5);
     --radii_3xl: 1.5rem;
     --radii_base: .25rem;
     --radii_full: 9999px;

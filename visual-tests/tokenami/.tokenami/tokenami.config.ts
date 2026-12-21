@@ -26,7 +26,7 @@ export default function config() {
       ...designSystem.theme,
       root: {
         ...designSystem.theme.root,
-        'background-size': { dots: `${dotSpacing} ${dotSpacing}` },
+        pattern: { dots: `${dotSpacing} ${dotSpacing}` },
       },
       modes: {
         root: {
