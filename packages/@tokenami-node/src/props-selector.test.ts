@@ -99,6 +99,80 @@ it('ranks each selector in a list independently, keeping nested lists intact', (
   expect(layers[2]).toContain(':where(#id)');
 });
 
+it('keeps both branches of a named selector together before Lightning CSS merges declarations', () => {
+  const heading = '& .text, &:where(article) :is(h2, h3)';
+  const project = { ...config, selectors: { heading } };
+  const styles = {
+    '--heading_font-weight': '700',
+    '--heading_line-height': '1',
+    '--heading_font-family': 'serif',
+    '--heading_margin-top': '37px',
+  };
+  const store = new TokenStore(project);
+  store.updateFile('heading.ts', `css.compose(${JSON.stringify(styles)})`);
+  const params = { config: project, tokens: store.getTokens() };
+  const cls = '.' + generateClassName(styles);
+  const list = `${cls} :where(.text),${cls}:where(:where(article)) :where(:is(h2,h3))`;
+  const sheet = createSheet(params);
+  const css = generate({ ...params, output: 'heading.css', minify: true });
+  const merged = css.split(`${list}{`)[1]?.split('}')[0];
+  for (const property of ['font-weight', 'line-height', 'font-family', 'margin-top']) {
+    expect(sheet).toContain(`${list} { ${property}: var(--heading_${property}, revert-layer); }`);
+    expect(merged).toContain(`${property}:var(--heading_${property},revert-layer)`);
+  }
+});
+
+it('keeps grouped theme inputs inside their queries and resolves each child independently', () => {
+  const project: Config = {
+    ...config,
+    selectors: { items: ['@media (hover: hover)', '& > span, & > strong'] },
+    customProperties: { tone: ['color'] },
+    theme: { color: { mixed: 'var(--tone)' } },
+  };
+  const store = new TokenStore(project);
+  store.updateFile(
+    'items.ts',
+    "css({ '--md_items_tone': 'red', '--color': 'var(--color_mixed)' })"
+  );
+  const sheet = createSheet({ config: project, tokens: store.getTokens() });
+  const cls = '.' + propertyClass('--md_items_tone');
+  const list = `${cls}>:where(span),${cls}>:where(strong)`;
+  expect(sheet).toContain(`:root :where(${list})`);
+  expect(sheet).toContain(
+    `@media (min-width: 30rem) { @media (hover: hover) { ${list} { --_tone: var(--md_items_tone, revert-layer);`
+  );
+});
+
+it('groups standard pseudo-elements without coupling a fallback to a vendor selector', () => {
+  const project = {
+    ...config,
+    selectors: { mixed: '& .label, &::-webkit-scrollbar', edges: '&::before, &::after' },
+  };
+  const store = new TokenStore(project);
+  store.updateFile('box.ts', "css({ '--mixed_color': 'red', '--edges_color': 'blue' })");
+  const sheet = createSheet({ config: project, tokens: store.getTokens() });
+  const cls = '.' + propertyClass('--edges_color');
+  expect(sheet).toContain(
+    `${cls}::before,${cls}::after { color: var(--edges_color, revert-layer); }`
+  );
+  expect(sheet).toContain(':where(.label) { color: var(--mixed_color, revert-layer); }');
+  expect(sheet).toContain('::-webkit-scrollbar { color: var(--mixed_color, revert-layer); }');
+});
+
+it('keeps each logical reset next to its own selector branch', () => {
+  const project = { ...config, selectors: { pair: '& > p, & > div' } };
+  const store = new TokenStore(project);
+  store.updateFile('box.ts', "css.compose({ '--pair_padding-inline': '8px' })");
+  const sheet = createSheet({ config: project, tokens: store.getTokens() });
+  const reset = '.' + resetClass('--pair_padding-inline');
+  for (const tag of ['p', 'div']) {
+    expect(sheet).toContain(
+      `>:where(${tag}) { padding-inline: var(--pair_padding-inline, revert-layer); } ` +
+        `${reset}>:where(${tag}) { padding-inline: revert-layer; }`
+    );
+  }
+});
+
 it('keeps short CSS identifiers stable when other properties are added', () => {
   const group = "css({ '--background-color': 'red', '--padding': 4 })";
   const id = propertyClass('--padding');

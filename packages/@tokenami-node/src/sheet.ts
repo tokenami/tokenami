@@ -164,8 +164,10 @@ function createSheet(params: CreateSheetParams): string {
     const media = getResponsiveSelectorFromConfig(prop.responsive, config);
     const selectors = getSelectorFromConfig(prop.selector, config);
     const arbitrary = prop.selector && Tokenami.hasArbitrarySelector(prop.selector);
-    for (const group of expandSelectorConfigs(selectors)) {
-      // Each branch of an arbitrary selector list competes on its own specificity.
+    // Arbitrary branches have independent priority. Logical resets must stay
+    // interleaved with their declarations.
+    const { groups, branches } = expandSelectorConfigs(selectors, !arbitrary && !reset);
+    for (const group of groups) {
       const condition = arbitrary ? group[0]! : '';
       const scope = JSON.stringify([prop.order, prop.layer, priority, prop.selector, condition]);
       let layer = layers.get(scope);
@@ -185,15 +187,19 @@ function createSheet(params: CreateSheetParams): string {
       const declarations = layer.queries.get(query) ?? [];
       group.reverse();
       const emit = (targets: string[], value: string) => {
-        let rule = `${property}: ${value};`;
-        for (const selector of group) {
+        const resolve = (selector: string) => {
           // Theme values resolve on the originating element before inheritance.
           let target = propsSelector(selector, targets);
           if (prop.isCustom && !target.startsWith('@')) {
             target = removePseudoElementSelector(target);
             sheet.addThemeInput(property, target);
           }
-          rule = `${target} { ${rule} }`;
+          return target;
+        };
+        let rule = `${property}: ${value};`;
+        if (branches) rule = `${branches.map(resolve).join(',')} { ${rule} }`;
+        for (const selector of group) {
+          rule = `${resolve(selector)} { ${rule} }`;
         }
         declarations.push(rule);
       };
@@ -591,8 +597,14 @@ function getSelectorFromConfig(
  * expandSelectorConfigs
  * -----------------------------------------------------------------------------------------------*/
 
-function expandSelectorConfigs(selectorConfig: string[]) {
+function expandSelectorConfigs(selectorConfig: string[], canGroup: boolean) {
   const parts = selectorConfig.map(parseSelectorList);
+  const last = parts.at(-1);
+  // Lightning CSS 1.29.1 can lose a declaration when merging repeated A, B
+  // rule pairs. Keep the innermost list together within its existing wrappers.
+  // An unsupported pseudo-element could invalidate the entire selector list.
+  const branches =
+    canGroup && last && last.length > 1 && last.every(canShareRule) ? parts.pop() : undefined;
   let results: string[][] = [[]];
 
   for (const group of parts) {
@@ -605,7 +617,14 @@ function expandSelectorConfigs(selectorConfig: string[]) {
     results = res;
   }
 
-  return results;
+  return { groups: results, branches };
+}
+
+function canShareRule(selector: string) {
+  return (
+    !selector.startsWith('@') &&
+    !/::(?!(before|after|first-line|first-letter|placeholder|marker)$)/.test(selector)
+  );
 }
 
 function parseSelectorList(selector: string) {
