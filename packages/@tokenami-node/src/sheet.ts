@@ -189,9 +189,12 @@ function createSheet(params: CreateSheetParams): string {
       const emit = (targets: string[], value: string) => {
         const [selector = '', ...wrappers] = group.map((condition) => {
           // Theme values resolve on the originating element before inheritance.
-          let target = propsSelector(condition, targets);
-          if (prop.isCustom && !target.startsWith('@')) {
-            target = removePseudoElementSelector(target);
+          const origin = prop.isCustom && !condition.startsWith('@');
+          const target = propsSelector(
+            origin ? removePseudoElementSelector(condition) : condition,
+            targets
+          );
+          if (origin) {
             sheet.addThemeInput(property, target);
           }
           return target;

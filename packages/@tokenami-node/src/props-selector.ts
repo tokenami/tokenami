@@ -11,6 +11,9 @@ export function propsSelector(selector: string, selectors: string[]) {
   if (ast.type !== 'Selector' || !selector.includes('&')) {
     throw new Error(`Selector '${selector}' must include '&'`);
   }
+  // Each & separates two fragments. Keep earlier compounds grouped so
+  // only classes on the element being matched become separate selectors.
+  const fragments: string[] = [];
   let result = '';
   let condition = '';
   for (const node of ast.children) {
@@ -21,13 +24,25 @@ export function propsSelector(selector: string, selectors: string[]) {
     ) {
       if (condition) result += `:where(${condition})`;
       condition = '';
-      result += node.type === 'NestingSelector' ? target : generate(node);
+      if (node.type === 'NestingSelector') {
+        fragments.push(result);
+        result = '';
+      } else {
+        result += generate(node);
+        if (node.type === 'Combinator' && fragments.length) {
+          fragments.push(result);
+          result = fragments.join(target);
+          fragments.length = 0;
+        }
+      }
     } else {
       condition += generate(node);
     }
   }
   if (condition) result += `:where(${condition})`;
-  return result;
+  if (!fragments.length) return result;
+  fragments.push(result);
+  return selectors.map((selector) => fragments.join(selector)).join(',');
 }
 
 // A combinator before & constrains the source. One after & changes the

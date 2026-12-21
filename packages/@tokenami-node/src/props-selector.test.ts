@@ -1,3 +1,4 @@
+import { propsSelector } from './props-selector';
 import { supportedProperties } from './supports';
 import { generate } from './generate';
 import { expect, it } from 'vitest';
@@ -893,4 +894,37 @@ it('extracts and reimports a component containing only custom variables', () => 
   const app = new TokenStore(config);
   app.updateFile('library.css', sheet);
   expect(app.getTokens().composeBlocks).toEqual({ ['.' + name]: { '---size': '1rem' } });
+});
+
+it.each([
+  ['&:hover', '.a:where(:hover),.b:where(:hover)'],
+  ['&::before', '.a::before,.b::before'],
+  ['& svg', ':is(.a,.b) :where(svg)'],
+  ['& + &', ':is(.a,.b)+.a,:is(.a,.b)+.b'],
+  ['&&', '.a.a,.b.b'],
+])('expands grouped classes only in the final compound of %s', (selector, expected) => {
+  expect(propsSelector(selector, ['.a', '.b'])).toBe(expected);
+});
+
+it('resolves every grouped theme input on the originating element', () => {
+  const project: Config = {
+    ...config,
+    selectors: { before: '&:hover::before' },
+    customProperties: { tone: ['color'] },
+    theme: { color: { mixed: 'var(--tone)' } },
+  };
+  const store = new TokenStore(project);
+  store.updateFile(
+    'box.ts',
+    `
+    css.compose({ '--before_tone': 'red' })
+    css.compose({ '--before_tone': 'blue' })
+    css({ '--color': 'var(--color_mixed)' })
+  `
+  );
+  const sheet = createSheet({ config: project, tokens: store.getTokens() });
+  const red = generateClassName({ '--before_tone': 'red' });
+  const blue = generateClassName({ '--before_tone': 'blue' });
+  expect(sheet).toContain(`.${red}:where(:hover),.${blue}:where(:hover) { --_tone:`);
+  expect(sheet).not.toContain('::before');
 });
