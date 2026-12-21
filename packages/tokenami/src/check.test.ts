@@ -63,6 +63,41 @@ it('checks only Tokenami source files, even when imports and tsconfig include ot
   expect(result.stdout).toContain('Checked 1 file. Found 1 error.');
 });
 
+it('skips dependencies matched by broad globs while preserving project exclusions', () => {
+  const cwd = createProject();
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    "export default () => ({ include: ['**/*.{js,ts}'], exclude: ['ignored.ts'], theme: {} })"
+  );
+  for (const dir of ['node_modules/lib', 'packages/ui/node_modules/lib']) {
+    mkdirSync(join(cwd, dir), { recursive: true });
+    writeFileSync(join(cwd, dir, 'index.js'), "css({ '--hvoer_color': 'red' })");
+  }
+  writeFileSync(join(cwd, 'ignored.ts'), "css({ '--focsu_color': 'red' })");
+  writeFileSync(join(cwd, 'node_modules-helper.ts'), 'export const app = true');
+
+  const result = runCheck(cwd);
+  expect(result.status).toBe(0);
+  expect(result.stdout).toContain('Checked 1 file. Found 0 errors.');
+});
+
+it('reports no source files when only a hoisted dependency matches', () => {
+  const root = createProject();
+  const cwd = join(root, 'app');
+  mkdirSync(cwd);
+  mkdirSync(join(root, 'node_modules/lib'), { recursive: true });
+  writeFileSync(join(root, 'node_modules/lib/index.js'), 'export const lib = true');
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    "export default () => ({ include: ['../node_modules/lib/*.js'], theme: {} })"
+  );
+
+  const result = runCheck(cwd);
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain('No JS or TS source files checked');
+  expect(result.stdout).toContain('Checked 0 files. Found 1 error.');
+});
+
 it('resolves source patterns from the working directory even with --config', () => {
   const cwd = createProject();
   const configDir = join(cwd, '.tokenami');

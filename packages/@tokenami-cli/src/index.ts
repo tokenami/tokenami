@@ -92,14 +92,16 @@ function run() {
       const configSourceFile = createSourceFile(configPath);
       const configErrors = configSourceFile ? reportDiagnostics(configSourceFile) : 0;
 
-      return findSourceFiles(cwd, config)
+      const exclude = [...(config.exclude ?? []), '**/node_modules/**'];
+      return findSourceFiles(cwd, { ...config, exclude })
         .then((files) => {
           let fileCount = 0;
           let errorCount = configErrors;
           for (const file of files) {
             if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file) || /\.d\.[cm]?ts$/i.test(file)) continue;
             const fileName = pathe.resolve(cwd, file);
-            if (fileName === configPath) continue;
+            // The glob exclusion doesn't match paths that start with ../.
+            if (fileName === configPath || fileName.includes('/node_modules/')) continue;
             const sourceFile = createSourceFile(fileName);
             if (!sourceFile) continue;
             errorCount += reportDiagnostics(sourceFile);
