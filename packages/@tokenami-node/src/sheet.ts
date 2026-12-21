@@ -23,13 +23,15 @@ type PropertyConfig = ReturnType<typeof Tokenami.getTokenPropertyParts> & {
   isCustom: boolean;
 };
 
+type Rule = { wrappers: string[]; selectors: string[]; declaration: string };
+
 type Layer = {
   prop: PropertyConfig;
   priority: number;
   condition: string;
   namedIndex: number;
   specificity: Specificity;
-  queries: Map<string, string[]>;
+  queries: Map<string, Rule[]>;
 };
 
 type CreateSheetParams = {
@@ -164,10 +166,8 @@ function createSheet(params: CreateSheetParams): string {
     const media = getResponsiveSelectorFromConfig(prop.responsive, config);
     const selectors = getSelectorFromConfig(prop.selector, config);
     const arbitrary = prop.selector && Tokenami.hasArbitrarySelector(prop.selector);
-    // Arbitrary branches have independent priority. Logical resets must stay
-    // interleaved with their declarations.
-    const { groups, branches } = expandSelectorConfigs(selectors, !arbitrary && !reset);
-    for (const group of groups) {
+    for (const group of expandSelectorConfigs(selectors)) {
+      // Each branch of an arbitrary selector list competes on its own specificity.
       const condition = arbitrary ? group[0]! : '';
       const scope = JSON.stringify([prop.order, prop.layer, priority, prop.selector, condition]);
       let layer = layers.get(scope);
@@ -184,33 +184,43 @@ function createSheet(params: CreateSheetParams): string {
       // Share the outer query within this layer without moving any rule
       // across a cascade boundary.
       const query = media || (group[0]?.startsWith('@') && group.shift()) || '';
-      const declarations = layer.queries.get(query) ?? [];
+      const queryRules = layer.queries.get(query) ?? [];
       group.reverse();
       const emit = (targets: string[], value: string) => {
-        const resolve = (selector: string) => {
+        const [selector = '', ...wrappers] = group.map((condition) => {
           // Theme values resolve on the originating element before inheritance.
-          let target = propsSelector(selector, targets);
+          let target = propsSelector(condition, targets);
           if (prop.isCustom && !target.startsWith('@')) {
             target = removePseudoElementSelector(target);
             sheet.addThemeInput(property, target);
           }
           return target;
-        };
-        let rule = `${property}: ${value};`;
-        if (branches) rule = `${branches.map(resolve).join(',')} { ${rule} }`;
-        for (const selector of group) {
-          rule = `${resolve(selector)} { ${rule} }`;
+        });
+        const declaration = `${property}: ${value};`;
+        const previous = queryRules.at(-1);
+        // Lightning CSS 1.29.1 can drop declarations when merging repeated A, B
+        // pairs. Only join adjacent rules within this layer and query. A reset
+        // between branches must still precede the next branch's declaration.
+        if (
+          previous?.declaration === declaration &&
+          previous.wrappers.length === wrappers.length &&
+          wrappers.every((wrapper, i) => wrapper === previous.wrappers[i]) &&
+          canShareRule(selector) &&
+          canShareRule(previous.selectors[0])
+        ) {
+          previous.selectors.push(selector);
+        } else {
+          queryRules.push({ wrappers, selectors: selector ? [selector] : [], declaration });
         }
-        declarations.push(rule);
       };
       emit(active, `var(${key}, revert-layer)`);
       if (reset) emit(['.' + reset], 'revert-layer');
-      layer.queries.set(query, declarations);
+      layer.queries.set(query, queryRules);
     }
   }
   for (const layer of [...layers.values()].sort(compareLayers)) {
-    const blocks = Array.from(layer.queries, ([query, declarations]) => {
-      const body = declarations.join(' ');
+    const blocks = Array.from(layer.queries, ([query, queryRules]) => {
+      const body = queryRules.map(renderRule).join(' ');
       return query ? `${query} { ${body} }` : body;
     });
     // Minifiers can merge adjacent anonymous layers. A unique name keeps
@@ -218,6 +228,21 @@ function createSheet(params: CreateSheetParams): string {
     rules.push(`@layer l${rules.length} { ${blocks.join(' ')} }`);
   }
   return sheet.render(rules, composeBlocks);
+}
+
+function canShareRule(selector = '') {
+  // An unsupported pseudo-element could invalidate the entire selector list.
+  return (
+    !!selector &&
+    !selector.startsWith('@') &&
+    !/::(?!(before|after|first-line|first-letter|placeholder|marker)$)/.test(selector)
+  );
+}
+
+function renderRule({ wrappers, selectors, declaration }: Rule) {
+  let rule = selectors.length ? `${selectors.join(',')} { ${declaration} }` : declaration;
+  for (const wrapper of wrappers) rule = `${wrapper} { ${rule} }`;
+  return rule;
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -597,14 +622,8 @@ function getSelectorFromConfig(
  * expandSelectorConfigs
  * -----------------------------------------------------------------------------------------------*/
 
-function expandSelectorConfigs(selectorConfig: string[], canGroup: boolean) {
+function expandSelectorConfigs(selectorConfig: string[]) {
   const parts = selectorConfig.map(parseSelectorList);
-  const last = parts.at(-1);
-  // Lightning CSS 1.29.1 can lose a declaration when merging repeated A, B
-  // rule pairs. Keep the innermost list together within its existing wrappers.
-  // An unsupported pseudo-element could invalidate the entire selector list.
-  const branches =
-    canGroup && last && last.length > 1 && last.every(canShareRule) ? parts.pop() : undefined;
   let results: string[][] = [[]];
 
   for (const group of parts) {
@@ -617,14 +636,7 @@ function expandSelectorConfigs(selectorConfig: string[], canGroup: boolean) {
     results = res;
   }
 
-  return { groups: results, branches };
-}
-
-function canShareRule(selector: string) {
-  return (
-    !selector.startsWith('@') &&
-    !/::(?!(before|after|first-line|first-letter|placeholder|marker)$)/.test(selector)
-  );
+  return results;
 }
 
 function parseSelectorList(selector: string) {

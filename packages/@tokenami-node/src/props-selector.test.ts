@@ -159,16 +159,34 @@ it('groups standard pseudo-elements without coupling a fallback to a vendor sele
   expect(sheet).toContain('::-webkit-scrollbar { color: var(--mixed_color, revert-layer); }');
 });
 
-it('keeps each logical reset next to its own selector branch', () => {
-  const project = { ...config, selectors: { pair: '& > p, & > div' } };
+it('keeps a parent reset before a nested component’s own logical declaration', () => {
+  const project = { ...config, selectors: { pair: '& > div, &' } };
   const store = new TokenStore(project);
-  store.updateFile('box.ts', "css.compose({ '--pair_padding-inline': '8px' })");
+  const defaults = { '--pair_padding-inline': '8px' };
+  store.updateFile('box.ts', `css.compose(${JSON.stringify(defaults)})`);
   const sheet = createSheet({ config: project, tokens: store.getTokens() });
   const reset = '.' + resetClass('--pair_padding-inline');
-  for (const tag of ['p', 'div']) {
+  const component = '.' + generateClassName(defaults);
+  // Both branches can match the same child. Moving the parent's reset
+  // after the child's own rule rolls back its 8px padding.
+  expect(sheet).toContain(
+    `${reset}>:where(div) { padding-inline: revert-layer; } ` +
+      `${component} { padding-inline: var(--pair_padding-inline, revert-layer); }`
+  );
+});
+
+it('groups adjacent branches only within the same wrapper', () => {
+  const project: Config = {
+    ...config,
+    selectors: { items: ['&:hover, &:focus', '& > span, & > strong'] },
+  };
+  const store = new TokenStore(project);
+  store.updateFile('items.ts', "css({ '--items_color': 'red' })");
+  const sheet = createSheet({ config: project, tokens: store.getTokens() });
+  const cls = '.' + propertyClass('--items_color');
+  for (const state of ['hover', 'focus']) {
     expect(sheet).toContain(
-      `>:where(${tag}) { padding-inline: var(--pair_padding-inline, revert-layer); } ` +
-        `${reset}>:where(${tag}) { padding-inline: revert-layer; }`
+      `${cls}:where(:${state}) { ${cls}>:where(span),${cls}>:where(strong) { color: var(--items_color, revert-layer); }`
     );
   }
 });
