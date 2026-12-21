@@ -86,6 +86,18 @@ it.each([false, true])('rejects private variables in styles with strict=%s', (st
   expect(errors[0]?.message).toBe("Cannot reference private variable '--_control-font-size'.");
 });
 
+it('suggests config.grid only for the private grid variable', () => {
+  const errors = check(`css({ '--background-size': 'calc(var(--_grid) * 5) var(--_grid-size)' })`);
+  expect(errors).toEqual([
+    {
+      text: '--_grid',
+      message:
+        "Cannot reference private variable '--_grid'. Use 'config.grid' to define a theme token.",
+    },
+    { text: '--_grid-size', message: "Cannot reference private variable '--_grid-size'." },
+  ]);
+});
+
 it('ignores private names outside CSS variable references in Tokenami styles', () => {
   expect(
     check(`

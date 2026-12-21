@@ -217,6 +217,7 @@
     --margin-block-start__calc: var(--_grid);
     --padding-inline-start__calc: var(--_grid);
     --anim_pulse: pulse 2s cubic-bezier(.4, 0, .6, 1) infinite;
+    --background-size_dots: calc(.25rem * 5) calc(.25rem * 5);
     --flex_1: 1 1 0%;
     --font_sans: ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
     --leading_7: 1.75rem;

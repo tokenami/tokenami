@@ -34,7 +34,10 @@ export function visitVariableReferences(
 export function getPrivateVariableError(name: string, path?: string) {
   if (!name.startsWith('--_')) return;
   const location = path ? ` in '${path}'` : '';
-  return `Cannot reference private variable '${name}'${location}.`;
+  const message = `Cannot reference private variable '${name}'${location}.`;
+  if (name === Tokenami.gridProperty())
+    return `${message} Use 'config.grid' to define a theme token.`;
+  return message;
 }
 
 export function createTokenReferenceValidator(config: Tokenami.Config) {

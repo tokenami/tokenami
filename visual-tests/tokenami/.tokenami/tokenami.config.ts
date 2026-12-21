@@ -5,6 +5,7 @@ export { aliases } from '@tokenami/example-design-system/config';
 
 export default function config() {
   const designSystem = dsConfig();
+  const dotSpacing = `calc(${designSystem.grid} * 5)`;
   return createConfig({
     ...designSystem,
     include: [
@@ -23,6 +24,10 @@ export default function config() {
     },
     theme: {
       ...designSystem.theme,
+      root: {
+        ...designSystem.theme.root,
+        'background-size': { dots: `${dotSpacing} ${dotSpacing}` },
+      },
       modes: {
         root: {
           ...designSystem.theme.modes.root,

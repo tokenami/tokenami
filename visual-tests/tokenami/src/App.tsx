@@ -29,8 +29,7 @@ export default function Index() {
       {...css({
         '--min-height': 'var(--size_screen-h)',
         '---radial-gradient': 'radial-gradient(circle, #000000 1px, rgba(0, 0, 0, 0) 1px)',
-        '---grid-bg-size': 'calc(var(--_grid) * 5)',
-        '--background-size': 'var(---grid-bg-size) var(---grid-bg-size)',
+        '--background-size': 'var(--background-size_dots)',
         '--background-image': 'var(---radial-gradient)',
         '--background-color': 'var(--color_indigo6)',
         '--background-position-x': 1,
