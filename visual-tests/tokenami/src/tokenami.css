@@ -174,6 +174,11 @@
 }
 
 @layer tkb {
+  .t1x5xdcp {
+    --_a-0026-002ecz8r_padding: initial;
+    --_a-0026-002ec15dk_padding: initial;
+  }
+
   @keyframes pulse {
     0%, 100% {
       opacity: 1;
@@ -440,6 +445,20 @@
 
 @layer tk {
   @layer l0 {
+    .t-1lnhfl2 {
+      --_fluid-width-min: var(--fluid-width-min, revert-layer);
+      --_fluid-width-max: var(--fluid-width-max, revert-layer);
+    }
+
+    .tblo, .t-1ogdlr, .t-1xxebsz {
+      --_gradient-from: var(--gradient-from, revert-layer);
+    }
+
+    .t-1ogdlr {
+      --_gradient-to: var(--gradient-to, revert-layer);
+      --_gradient-to-stop: var(--gradient-to-stop, revert-layer);
+    }
+
     .t449, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2, .t-1ux6shz, .t-w0pljz, .t-7y9rw, .t-4wx3yh, .t-18cw9b7 {
       color: var(--color, revert-layer);
     }
@@ -555,22 +574,6 @@
   }
 
   @layer l1 {
-    .t-1lnhfl2 {
-      --_fluid-width-min: var(--fluid-width-min, revert-layer);
-      --_fluid-width-max: var(--fluid-width-max, revert-layer);
-    }
-
-    .tblo, .t-1ogdlr, .t-1xxebsz {
-      --_gradient-from: var(--gradient-from, revert-layer);
-    }
-
-    .t-1ogdlr {
-      --_gradient-to: var(--gradient-to, revert-layer);
-      --_gradient-to-stop: var(--gradient-to-stop, revert-layer);
-    }
-  }
-
-  @layer l2 {
     .tteb {
       font-family: var(--font-family, revert-layer);
     }
@@ -640,7 +643,7 @@
     }
   }
 
-  @layer l3 {
+  @layer l2 {
     .t-1ux6shz {
       font-variant-numeric: var(--font-variant-numeric, revert-layer);
     }
@@ -660,7 +663,7 @@
     }
   }
 
-  @layer l4 {
+  @layer l3 {
     .tghi, .t-rsrug1, .t-l6knf8, .t-1lnhfl2, .t-22kwkv, .t-1ogdlr, .t-ekpl22, .t-9lese8, .t-11nf25i, .t-18cw9b7 {
       inline-size: var(--inline-size, revert-layer);
     }
@@ -670,7 +673,7 @@
     }
   }
 
-  @layer l5 {
+  @layer l4 {
     .tg8v, .t-1bcalz2, .t-22kwkv, .t-i982rj {
       padding-block: var(--padding-block, revert-layer);
     }
@@ -696,7 +699,7 @@
     }
   }
 
-  @layer l6 {
+  @layer l5 {
     .t6rs, .t-remajh, .t-i982rj {
       padding-block-start: var(--padding-block-start, revert-layer);
     }
@@ -726,7 +729,7 @@
     }
   }
 
-  @layer l7 {
+  @layer l6 {
     .tved, .t-9lese8 {
       border-block-width: var(--border-block-width, revert-layer);
     }
@@ -744,7 +747,7 @@
     }
   }
 
-  @layer l8 {
+  @layer l7 {
     @media (width >= 48rem) {
       .ta9q5 {
         display: var(--md_display, revert-layer);
@@ -764,7 +767,7 @@
     }
   }
 
-  @layer l9 {
+  @layer l8 {
     @media (width >= 96rem) {
       .tdain {
         font-size: var(--xxl_font-size, revert-layer);
@@ -772,7 +775,7 @@
     }
   }
 
-  @layer l10 {
+  @layer l9 {
     @media (width >= 48rem) {
       .tnz2y {
         font-size: var(--md_font-size, revert-layer);
@@ -780,7 +783,7 @@
     }
   }
 
-  @layer l11 {
+  @layer l10 {
     @media (width >= 48rem) {
       .tcc3f {
         inline-size: var(--md_inline-size, revert-layer);
@@ -792,7 +795,7 @@
     }
   }
 
-  @layer l12 {
+  @layer l11 {
     @media (width >= 48rem) {
       .t-4gdkwi {
         padding-inline: var(--md_padding-inline, revert-layer);
@@ -804,7 +807,7 @@
     }
   }
 
-  @layer l13 {
+  @layer l12 {
     @media (width >= 48rem) {
       .t-4gdkwi {
         padding-inline-start: var(--md_padding-inline-start, revert-layer);
@@ -812,19 +815,55 @@
     }
   }
 
+  @layer l13 {
+    .t101jtu8:where(:where(.card)) {
+      padding: var(--_a-0026-003awhere-0028-002ecard-0029_padding, revert-layer);
+    }
+  }
+
   @layer l14 {
-    .tb9767m:where(:focus:hover) {
-      background-color: var(--\{\&\;focus\;hover\}_background-color, revert-layer);
+    .t1x5xdcp:where(.c15dk) {
+      padding: var(--_a-0026-002ec15dk_padding, revert-layer);
     }
   }
 
   @layer l15 {
-    .t-195itkj:where([data-selected]) {
-      background-color: var(--\{\&\[data-selected\]\}_background-color, revert-layer);
+    :is(.t1w6vm99, .t-3wytxl):where(.card) {
+      padding: var(--_a-0026-002ecard_padding, revert-layer);
     }
   }
 
   @layer l16 {
+    :is(.txveysg, .t-179etug):where(.card) {
+      padding-inline-start: var(--_a-0026-002ecard_padding-inline-start, revert-layer);
+    }
+  }
+
+  @layer l17 {
+    .t1x5xdcp:where(.cz8r) {
+      padding: var(--_a-0026-002ecz8r_padding, revert-layer);
+    }
+  }
+
+  @layer l18 {
+    .t-195itkj:where([data-selected]) {
+      background-color: var(--_a-0026-005bdata-002dselected-005d_background-color, revert-layer);
+    }
+  }
+
+  @layer l19 {
+    :is(.t1lpqemu, .t-3wytxl):where(.card.active) {
+      padding: var(--_a-0026-002ecard-002eactive_padding, revert-layer);
+    }
+  }
+
+  @layer l20 {
+    .t16tztiq:where(:focus:hover) {
+      background-color: var(--_a-0026-003afocus-003ahover_background-color, revert-layer);
+    }
+  }
+
+  @layer l21 {
     @media (hover: hover) and (pointer: fine) {
       :is(.t34ni, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):hover), :is(.t34ni, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):focus-visible) {
         color: var(--hover_color, revert-layer);
@@ -836,7 +875,7 @@
     }
   }
 
-  @layer l17 {
+  @layer l22 {
     @media (hover: hover) and (pointer: fine) {
       :is(.t1rsv, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):hover), :is(.t1rsv, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):focus-visible) {
         background-color: var(--hover_background-color, revert-layer);
@@ -848,7 +887,7 @@
     }
   }
 
-  @layer l18 {
+  @layer l23 {
     @media (hover: hover) and (pointer: fine) {
       .t-qh8o6z:where(:not(:disabled):hover), .t-qh8o6z:where(:not(:disabled):focus-visible) {
         block-size: var(--hover_block-size, revert-layer);
@@ -856,32 +895,38 @@
     }
   }
 
-  @layer l19 {
+  @layer l24 {
+    .t-3wytxl:where(:not(:disabled):focus) {
+      padding: var(--focus_padding, revert-layer);
+    }
+  }
+
+  @layer l25 {
     .t-1lnhfl2:where(:has(:focus-visible):focus-within) {
       outline: var(--focus-within_outline, revert-layer);
       outline-offset: var(--focus-within_outline-offset, revert-layer);
     }
   }
 
-  @layer l20 {
+  @layer l26 {
     :where([data-theme="dark"]) .t26nu {
       color: var(--dark_color, revert-layer);
     }
   }
 
-  @layer l21 {
+  @layer l27 {
     :where([data-theme="light"]) .tj426 {
       color: var(--light_color, revert-layer);
     }
   }
 
-  @layer l22 {
+  @layer l28 {
     .t37os:after {
       content: var(--after_content, revert-layer);
     }
   }
 
-  @layer l23 {
+  @layer l29 {
     .thc8y {
       --_gradient-from: var(--before_gradient-from, revert-layer);
     }
@@ -911,19 +956,19 @@
     }
   }
 
-  @layer l24 {
+  @layer l30 {
     .ta74s::selection {
       color: var(--selection_color, revert-layer);
     }
   }
 
-  @layer l25 {
+  @layer l31 {
     .ttv3m::selection {
       background-color: var(--selection_background-color, revert-layer);
     }
   }
 
-  @layer l26 {
+  @layer l32 {
     @media (hover: hover) and (pointer: fine) {
       .t-195itkj:where(:has(:where(a[href], button, input, select, textarea, [tabindex="0"]):not([tabindex="-1"]):not([disabled])):hover), .t-195itkj:where(:has(:focus-visible):focus-within) {
         background-color: var(--hover-within_background-color, revert-layer);
@@ -931,7 +976,7 @@
     }
   }
 
-  @layer l27 {
+  @layer l33 {
     @media (hover: hover) and (pointer: fine) {
       :where(.group:hover) .t77f2 {
         color: var(--group-hover_color, revert-layer);
@@ -939,13 +984,13 @@
     }
   }
 
-  @layer l28 {
+  @layer l34 {
     .t-473huy::-webkit-scrollbar {
       display: var(--webkit-scrollbar_display, revert-layer);
     }
   }
 
-  @layer l29 {
+  @layer l35 {
     .t-1xxebsz > :where(p) {
       --_gradient-to: var(--child-p_gradient-to, revert-layer);
     }
@@ -955,31 +1000,31 @@
     }
   }
 
-  @layer l30 {
+  @layer l36 {
     .t3ok2 > :where(p) {
       background-color: var(--child-p_background-color, revert-layer);
     }
   }
 
-  @layer l31 {
+  @layer l37 {
     .tvgpi > :where(p) {
       padding-inline: var(--child-p_padding-inline, revert-layer);
     }
   }
 
-  @layer l32 {
+  @layer l38 {
     .ti0ai :where(p) {
       background-color: var(--prose-p_background-color, revert-layer);
     }
   }
 
-  @layer l33 {
+  @layer l39 {
     .tyk6s :where(.card) {
       background-color: var(--prose-card_background-color, revert-layer);
     }
   }
 
-  @layer l34 {
+  @layer l40 {
     @media (width >= 48rem) {
       .tyh9n:after {
         content: var(--md_after_content, revert-layer);
@@ -1187,7 +1232,7 @@
   .t-195itkj {
     --isolation: isolate;
     --hover-within_background-color: var(--color_gray3);
-    --\{\&\[data-selected\]\}_background-color: var(--color_gray4);
+    --_a-0026-005bdata-002dselected-005d_background-color: var(--color_gray4);
   }
 
   .t-18cw9b7 {
@@ -1279,5 +1324,15 @@
 
   .t-troag1 {
     --font-size: 15px;
+  }
+
+  .t-3wytxl {
+    --_a-0026-002ecard-002eactive_padding: 8px;
+    --_a-0026-002ecard_padding: 2px;
+    --focus_padding: 6px;
+  }
+
+  .t-179etug {
+    --_a-0026-002ecard_padding-inline-start: 9px;
   }
 }

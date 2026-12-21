@@ -557,7 +557,7 @@
 
   @layer l7 {
     .t-195itkj:where([data-selected]) {
-      background-color: var(--\{\&\[data-selected\]\}_background-color, revert-layer);
+      background-color: var(--_a-0026-005bdata-002dselected-005d_background-color, revert-layer);
     }
   }
 
@@ -781,7 +781,7 @@
   .t-195itkj {
     --isolation: isolate;
     --hover-within_background-color: var(--color_gray3);
-    --\{\&\[data-selected\]\}_background-color: var(--color_gray4);
+    --_a-0026-005bdata-002dselected-005d_background-color: var(--color_gray4);
   }
 
   .t-195itkj, .t-9lese8 {

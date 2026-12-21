@@ -222,10 +222,26 @@ function tagEnd(source: string, offset: number) {
   return -1;
 }
 
-function findSourceFiles(cwd: string, config: Tokenami.Config) {
+function readDirectory(path: string): string[];
+function readDirectory(path: string, options: { withFileTypes: true }): fs.Dirent[];
+function readDirectory(path: string, options?: { withFileTypes: true }) {
+  if (!options) return fs.readdirSync(path).sort();
+  return fs
+    .readdirSync(path, options)
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+async function findSourceFiles(cwd: string, config: Tokenami.Config) {
   const include = config.include as Writeable<typeof config.include>;
   const exclude = config.exclude as Writeable<typeof config.exclude>;
-  return glob(include, { cwd, onlyFiles: true, stats: false, ignore: exclude });
+  // First use breaks cascade ties. Walk one directory at a time in name order
+  // so async completion cannot reorder siblings. A global sort would also
+  // reorder explicit files, glob roots and parent files relative to children.
+  return glob.sync(include, {
+    cwd,
+    ignore: exclude,
+    fs: { readdirSync: readDirectory },
+  });
 }
 
 async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<UsedTokens> {

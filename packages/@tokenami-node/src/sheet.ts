@@ -24,13 +24,15 @@ type PropertyConfig = ReturnType<typeof Tokenami.getTokenPropertyParts> & {
   isCustom: boolean;
 };
 
+type Rule = { wrappers: string[]; selectors: string[]; declaration: string };
+
 type Layer = {
   prop: PropertyConfig;
   priority: number;
   condition: string;
   namedIndex: number;
   specificity: Specificity;
-  queries: Map<string, string[]>;
+  queries: Map<string, Rule[]>;
 };
 
 type CreateSheetParams = {
@@ -183,29 +185,43 @@ function createSheet(params: CreateSheetParams): string {
       // Share the outer query within this layer without moving any rule
       // across a cascade boundary.
       const query = media || (group[0]?.startsWith('@') && group.shift()) || '';
-      const declarations = layer.queries.get(query) ?? [];
+      const queryRules = layer.queries.get(query) ?? [];
       group.reverse();
       const emit = (targets: string[], value: string) => {
-        let rule = `${property}: ${value};`;
-        for (const selector of group) {
+        const [selector = '', ...wrappers] = group.map((condition) => {
           // Theme values resolve on the originating element before inheritance.
-          let target = propsSelector(selector, targets);
+          let target = propsSelector(condition, targets);
           if (prop.isCustom && !target.startsWith('@')) {
             target = removePseudoElementSelector(target);
             sheet.addThemeInput(property, target);
           }
-          rule = `${target} { ${rule} }`;
+          return target;
+        });
+        const declaration = `${property}: ${value};`;
+        const previous = queryRules.at(-1);
+        // Lightning CSS 1.29.1 can drop declarations when merging repeated A, B
+        // pairs. Only join adjacent rules within this layer and query. A reset
+        // between branches must still precede the next branch's declaration.
+        if (
+          previous?.declaration === declaration &&
+          previous.wrappers.length === wrappers.length &&
+          wrappers.every((wrapper, i) => wrapper === previous.wrappers[i]) &&
+          canShareRule(selector) &&
+          canShareRule(previous.selectors[0])
+        ) {
+          previous.selectors.push(selector);
+        } else {
+          queryRules.push({ wrappers, selectors: selector ? [selector] : [], declaration });
         }
-        declarations.push(rule);
       };
       emit(active, `var(${key}, revert-layer)`);
       if (reset) emit(['.' + reset], 'revert-layer');
-      layer.queries.set(query, declarations);
+      layer.queries.set(query, queryRules);
     }
   }
   for (const layer of [...layers.values()].sort(compareLayers)) {
-    const blocks = Array.from(layer.queries, ([query, declarations]) => {
-      const body = declarations.join(' ');
+    const blocks = Array.from(layer.queries, ([query, queryRules]) => {
+      const body = queryRules.map(renderRule).join(' ');
       return query ? `${query} { ${body} }` : body;
     });
     // Minifiers can merge adjacent anonymous layers. A unique name keeps
@@ -213,6 +229,21 @@ function createSheet(params: CreateSheetParams): string {
     rules.push(`@layer l${rules.length} { ${blocks.join(' ')} }`);
   }
   return sheet.render(rules, composeBlocks);
+}
+
+function canShareRule(selector = '') {
+  // An unsupported pseudo-element could invalidate the entire selector list.
+  return (
+    !!selector &&
+    !selector.startsWith('@') &&
+    !/::(?!(before|after|first-line|first-letter|placeholder|marker)$)/.test(selector)
+  );
+}
+
+function renderRule({ wrappers, selectors, declaration }: Rule) {
+  let rule = selectors.length ? `${selectors.join(',')} { ${declaration} }` : declaration;
+  for (const wrapper of wrappers) rule = `${wrapper} { ${rule} }`;
+  return rule;
 }
 
 /* -------------------------------------------------------------------------------------------------
