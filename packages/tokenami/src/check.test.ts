@@ -82,7 +82,7 @@ it('rejects a misspelled style token without strict mode', () => {
 it('fails on a private variable inside a fallback', () => {
   const result = check('base', 'hover', 'focus', 'var(--color_base, var(--_accent))');
   expect(result.status).toBe(1);
-  expect(result.stdout).toContain("'--_accent' is private to Tokenami");
+  expect(result.stdout).toContain("Cannot reference private variable '--_accent'.");
 });
 
 it('reports config and source diagnostics together', () => {

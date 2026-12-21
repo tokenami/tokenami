@@ -606,7 +606,7 @@ describe('ts plugin', () => {
             length: '--_accent'.length,
             category: ts.DiagnosticCategory.Error,
             code: INVALID_VALUE,
-            messageText: expect.stringContaining("'var(--accent)' in a theme value"),
+            messageText: "Cannot reference private variable '--_accent'.",
           },
         ]);
         expect(editor.fixesFor('--_accent', INVALID_VALUE)).toEqual([]);
@@ -883,14 +883,13 @@ describe('ts plugin', () => {
         });
 
         expect(diagnostics.map((error) => error.messageText)).toEqual([
-          expect.stringContaining("Config value 'theme.gradient.invalid'"),
-          expect.stringContaining("Config value 'globalStyles.body.color'"),
-          expect.stringContaining("Config value 'keyframes.slide.from.left'"),
-          expect.stringContaining("Config value 'grid'"),
+          "Cannot reference private variable '--_gradient-from' in 'theme.gradient.invalid'.",
+          "Cannot reference private variable '--_accent' in 'globalStyles.body.color'.",
+          "Cannot reference private variable '--_offset' in 'keyframes.slide.from.left'.",
+          "Cannot reference private variable '--_unit' in 'grid'.",
         ]);
         for (const error of diagnostics) {
           expect(error.category).toBe(ts.DiagnosticCategory.Error);
-          expect(error.messageText).toContain('private to Tokenami');
         }
       });
 

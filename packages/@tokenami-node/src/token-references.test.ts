@@ -83,9 +83,7 @@ it.each([false, true])('rejects private variables in styles with strict=%s', (st
     '--_workspace-panel-gutter',
     '--_accent',
   ]);
-  expect(errors[0]?.message).toContain("'--_control-font-size' is private to Tokenami");
-  expect(errors[0]?.message).toContain("'var(--control-font-size)' in a theme value");
-  expect(errors[0]?.message).toContain('use that token in components');
+  expect(errors[0]?.message).toBe("Cannot reference private variable '--_control-font-size'.");
 });
 
 it('ignores private names outside CSS variable references in Tokenami styles', () => {

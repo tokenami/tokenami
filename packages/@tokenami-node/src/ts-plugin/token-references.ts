@@ -31,15 +31,10 @@ export function visitVariableReferences(
   });
 }
 
-export function getPrivateVariableError(
-  name: string,
-  customProperties: Tokenami.Config['customProperties']
-) {
+export function getPrivateVariableError(name: string, path?: string) {
   if (!name.startsWith('--_')) return;
-  const property = name.slice(3);
-  const configured = customProperties && Object.hasOwn(customProperties, property);
-  const publicName = configured ? `'var(--${property})'` : 'the public name';
-  return `'${name}' is private to Tokenami. For custom properties, reference ${publicName} in a theme value, then use that token in components.`;
+  const location = path ? ` in '${path}'` : '';
+  return `Cannot reference private variable '${name}'${location}.`;
 }
 
 export function createTokenReferenceValidator(config: Tokenami.Config) {
@@ -54,7 +49,7 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
       // Escapes in a JS string can shift CSS offsets relative to the source.
       const offsetsMatch = value.length === node.getWidth(file) - 2;
       visitVariableReferences(value, 'value', (name, standalone) => {
-        const privateError = getPrivateVariableError(name.name, config.customProperties);
+        const privateError = getPrivateVariableError(name.name);
         if (privateError) return report(privateError);
         // Only direct literals support theme validation and token fixes.
         if (!directLiteral) return;

@@ -280,12 +280,12 @@ function getConfigReferenceDiagnostics(config: TokenamiConfig.Config) {
     if (value.includes('--_')) {
       // Theme values can include additional declarations, e.g. ---via: var(--gradient-via).
       visitVariableReferences(`value: ${value}`, 'declarationList', (name) => {
-        const error = getPrivateVariableError(name.name, config.customProperties);
+        const error = getPrivateVariableError(name.name, pathLabel);
         if (!error) return;
         diagnostics.push({
           path,
           code: ERROR_CODES.INVALID_VALUE,
-          messageText: `Config value '${pathLabel}' is invalid. ${error}`,
+          messageText: error,
         });
       });
     }
