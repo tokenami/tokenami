@@ -814,13 +814,13 @@ function Dot({ fill = ink }: { fill?: TokenValue<'color'> }) {
 
 Tokenami uses widened types during development for better performance. When you run `tsc` in the command line, it uses these widened types and won't show Tokenami type errors.
 
-For accurate type checking in CI, run both commands:
+For accurate type checking in CI, run both commands from the project root:
 
 ```sh
 tokenami check && tsc --noEmit
 ```
 
-`tokenami check` validates your Tokenami config and the JavaScript and TypeScript source files matched by its `include` and `exclude` patterns.
+`tokenami check` validates your Tokenami config and the JavaScript and TypeScript source files matched by its `include` and `exclude` patterns. It resolves these patterns relative to the working directory. The `--config` option selects the config file without changing that directory.
 
 ## Troubleshooting
 

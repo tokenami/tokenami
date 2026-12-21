@@ -79,28 +79,44 @@ function run() {
       };
       const reportDiagnostics = (sourceFile: ts.SourceFile) => {
         const diagnostics = plugin.getSemanticDiagnostics(sourceFile);
-        if (diagnostics.length > 0) {
-          console.log(ts.formatDiagnosticsWithColorAndContext(diagnostics, formatHost));
-          if (
-            diagnostics.some((diagnostic) => diagnostic.category === ts.DiagnosticCategory.Error)
-          ) {
-            process.exitCode = 1;
-          }
-        }
+        if (!diagnostics.length) return 0;
+
+        const message = ts.formatDiagnosticsWithColorAndContext(diagnostics, formatHost);
+        console.log(message);
+        const errors = diagnostics.filter(
+          ({ category }) => category === ts.DiagnosticCategory.Error
+        );
+        return errors.length;
       };
 
       const configSourceFile = createSourceFile(configPath);
-      if (configSourceFile) reportDiagnostics(configSourceFile);
+      const configErrors = configSourceFile ? reportDiagnostics(configSourceFile) : 0;
 
       return findSourceFiles(cwd, config)
         .then((files) => {
+          let fileCount = 0;
+          let errorCount = configErrors;
           for (const file of files) {
             if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file) || /\.d\.[cm]?ts$/i.test(file)) continue;
             const fileName = pathe.resolve(cwd, file);
             if (fileName === configPath) continue;
             const sourceFile = createSourceFile(fileName);
-            if (sourceFile) reportDiagnostics(sourceFile);
+            if (!sourceFile) continue;
+            errorCount += reportDiagnostics(sourceFile);
+            fileCount++;
           }
+
+          if (fileCount === 0) {
+            console.error(
+              'No JS or TS source files checked. Run tokenami check from the project root and verify your include and exclude patterns.'
+            );
+            errorCount++;
+          }
+
+          const checked = formatCount(fileCount, 'file');
+          const errors = formatCount(errorCount, 'error');
+          console.log(`Checked ${checked}. Found ${errors}.`);
+          if (errorCount > 0) process.exitCode = 1;
         })
         .catch((error) => log.error(error.message));
     });
@@ -197,6 +213,10 @@ function createSourceFile(fileName: string) {
   if (!contents) return null;
 
   return ts.createSourceFile(fileName, contents, ts.ScriptTarget.Latest, true);
+}
+
+function formatCount(count: number, noun: string) {
+  return `${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`;
 }
 
 /* -------------------------------------------------------------------------------------------------
