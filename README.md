@@ -224,7 +224,7 @@ Tokenami uses CSS variables because they let inline styles do more than inline s
 
 A variable like `--padding` maps directly to the CSS property you already know. Prefixes like `--hover_color` and `--md_padding` add pseudo-classes and breakpoints. Tokenami can pass those values inline, then let the generated stylesheet handle when they apply.
 
-Tokenami [flattens the specificity of named selectors](#user-content-selector-specificity), so selector complexity does not translate into higher specificity.
+Tokenami [flattens the specificity of named selectors](#user-content-arbitrary-selectors), so selector complexity does not translate into higher specificity.
 
 And you do not have to type the whole var. Start writing `bord` and Tokenami will autocomplete the property for you.
 
@@ -353,8 +353,6 @@ Use arbitrary selectors as an escape hatch for one-off styles on the current ele
 ```tsx
 <article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
 ```
-
-#### Selector specificity
 
 Arbitrary selectors take priority over named selectors at the same breakpoint. For example, if both `--hover_color` and `--{&.active:hover}_color` match, the latter wins. When two named selectors set the same property at that breakpoint, the one defined later in your config wins.
 
