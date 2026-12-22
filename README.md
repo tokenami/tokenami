@@ -354,7 +354,7 @@ Use arbitrary selectors as an escape hatch for one-off styles on the current ele
 <article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
 ```
 
-Arbitrary selectors take priority over named selectors at the same breakpoint. For example, if both `--hover_color` and `--{&.active:hover}_color` match, the latter wins. When two named selectors set the same property at that breakpoint, the one defined later in your config wins.
+Arbitrary selectors take priority over named selectors at the same breakpoint. For example, if `hover` is defined as `&:hover`, `--{&:hover}_color` overrides `--hover_color`. When two named selectors set the same property at that breakpoint, the one defined later in your config wins.
 
 Tokenami uses `:where()` to keep conditions like `:not(:disabled)` from adding specificity. In the [named selectors example](#user-content-named-selectors), `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
 
