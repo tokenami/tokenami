@@ -62,4 +62,4 @@ function specificity(node: CssNode): Specificity {
   return total;
 }
 
-const LEGACY_PSEUDO_ELEMENTS = new Set(['before', 'after', 'first-line', 'first-letter']);
+export const LEGACY_PSEUDO_ELEMENTS = new Set(['before', 'after', 'first-line', 'first-letter']);
