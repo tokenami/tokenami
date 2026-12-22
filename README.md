@@ -821,7 +821,7 @@ Tokenami uses widened types during development for better performance. When you 
 For accurate type checking in CI, run both commands from the project root:
 
 ```sh
-tokenami check && tsc --noEmit
+tokenami check --fix && tsc --noEmit
 ```
 
 - `tokenami check` validates your config and the JavaScript and TypeScript files selected by its `include` and `exclude` patterns. It reports warnings and errors without changing files. Errors cause the command to fail.
