@@ -354,7 +354,7 @@ Use arbitrary selectors as an escape hatch for one-off styles on the current ele
 <article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
 ```
 
-The TypeScript plugin suggests a named selector when it finds a unique match in your config. For example, if you define `'hover-focus': '&:hover:focus'`, the quick fix changes `--{&:focus:hover}_color` to `--hover-focus_color`. Check for competing styles before applying the fix because named selectors take priority.
+The TypeScript plugin suggests a named selector when it finds a unique match in your config. For example, if you define `'hover-focus': '&:hover:focus'`, the quick fix changes `--{&:focus:hover}_color` to `--hover-focus_color`.
 
 #### Selector specificity
 
