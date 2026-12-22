@@ -10,6 +10,7 @@ import {
   INVALID_CSS_ARGUMENT,
   INVALID_VALUE,
   MATCHING_SELECTOR,
+  SELECTOR_ORDER,
   MATCHING_TOKEN,
 } from './error-codes';
 import { TokenamiDiagnostics } from './diagnostics';
@@ -19,6 +20,7 @@ const FIX_NAMES = new Map([
   [INVALID_VALUE, 'tokenami.correctToken'],
   [MATCHING_TOKEN, 'tokenami.useMatchingToken'],
   [MATCHING_SELECTOR, 'tokenami.useMatchingSelector'],
+  [SELECTOR_ORDER, 'tokenami.orderSelector'],
 ]);
 
 type ModeValues = Record<string, string>;
@@ -56,9 +58,7 @@ function registerMatchingFixes(typescript: typeof ts) {
     };
   };
   const supported = typescript.getSupportedCodeFixes();
-  const errorCodes = [MATCHING_TOKEN, MATCHING_SELECTOR].filter(
-    (code) => !supported.includes(String(code))
-  );
+  const errorCodes = [...FIX_NAMES.keys()].filter((code) => !supported.includes(String(code)));
   if (errorCodes.length) codefix?.registerCodeFix?.({ errorCodes, getCodeActions: () => [] });
 }
 

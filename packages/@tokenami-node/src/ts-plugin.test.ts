@@ -5,7 +5,12 @@ import { fileURLToPath } from 'url';
 import { describe, expect, it, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import type { Config } from '@tokenami/config';
-import { INVALID_VALUE, MATCHING_SELECTOR, MATCHING_TOKEN } from './ts-plugin/error-codes';
+import {
+  INVALID_VALUE,
+  MATCHING_SELECTOR,
+  MATCHING_TOKEN,
+  SELECTOR_ORDER,
+} from './ts-plugin/error-codes';
 import { TokenamiDiagnostics } from './ts-plugin/diagnostics';
 import { TokenamiCompletions } from './ts-plugin/completions';
 import { createTSPlugin } from './ts-plugin/plugin';
@@ -790,6 +795,13 @@ describe('ts plugin', () => {
           'enabled',
         ],
         ["'--{&_em}_color'", "'--em_color'", '& em', 'em'],
+        ["'--{&:not(.a):not(_.b)}_color'", "'--named_color'", '&:not(.a):not(.b)', 'named'],
+        [
+          "'--{&:nth-child(2n+1):nth-child(2n_+_3)}_color'",
+          "'--named_color'",
+          '&:nth-child(2n+1):nth-child(2n+3)',
+          'named',
+        ],
         ["'--{&:active}_color'", "'--active_color'", '&[data-active]', 'active'],
         ["'--{&:focus-visible}_color'", "'--focus-visible_color'", '&:focus', 'focus-visible'],
       ])('suggests and replaces only the key for %s', (key, replacement, selector, name) => {
@@ -864,7 +876,7 @@ describe('ts plugin', () => {
       });
 
       it('ignores selector names that split into multiple variants', () => {
-        const key = "'--{&:hover:focus}_color'";
+        const key = "'--{&:focus:hover}_color'";
         const code = `const style = { ${key}: 'red' }`;
         const selectors = { hover_focus: '&:hover:focus' };
         const editor = createPluginTestContext(code, 'test.tsx', { ...testConfig, selectors });
@@ -901,6 +913,41 @@ describe('ts plugin', () => {
           );
           expect(editor.fixesFor("'--{&:hover}_color'", MATCHING_SELECTOR)).toEqual([]);
         }
+      });
+
+      it.each([
+        ['--{&:hover:focus}_color', '--{&:focus:hover}_color'],
+        ['--{&:not(_.b):not(.a)}_color', '--{&:not(.a):not(_.b)}_color'],
+        ['--md_{&:not(:disabled):hover}_color', '--md_{&:hover:not(:disabled)}_color'],
+        [
+          '--{&:hover:active_>_span:hover:focus::before}_color',
+          '--{&:active:hover_>_span:focus:hover::before}_color',
+        ],
+      ])('orders %s without a named selector', (key, ordered) => {
+        const code = `const style = { '${key}': 'red' }`;
+        const editor = createPluginTestContext(code, 'test.tsx', { ...testConfig, selectors: {} });
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          {
+            category: ts.DiagnosticCategory.Warning,
+            code: SELECTOR_ORDER,
+            messageText: 'Name this selector or sort its conditions alphabetically to reduce stylesheet size',
+          },
+        ]);
+        expect(editor.fixesFor(`'${key}'`, SELECTOR_ORDER)).toMatchObject([
+          {
+            description: `Use '${ordered}'`,
+            changes: [{ textChanges: [{ newText: `'${ordered}'` }] }],
+          },
+        ]);
+        expect(editor.diagnostics(code.replace(key, ordered))).toEqual([]);
+      });
+
+      it('does not reorder into an existing key', () => {
+        const editor = createPluginTestContext(
+          "const style = { '--{&:hover:focus}_color': 'red', '--{&:focus:hover}_color': 'blue' }"
+        );
+        expect(editor.semanticDiagnostics()).toMatchObject([{ code: SELECTOR_ORDER }]);
+        expect(editor.fixesFor("'--{&:hover:focus}_color'", SELECTOR_ORDER)).toEqual([]);
       });
 
       it('accepts arbitrary selectors', () => {
