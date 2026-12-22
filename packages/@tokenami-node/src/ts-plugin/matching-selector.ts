@@ -71,10 +71,11 @@ export function createSelectorMatcher(config: Tokenami.Config) {
 
   // Reserve simple pseudo-classes only after indexing equivalent selectors.
   // A design system may add conditions such as a fine-pointer media query.
+  const reserved = new Map<string, string[]>();
   for (const name of Object.keys(config.selectors ?? {})) {
     if (!/^[a-zA-Z][a-zA-Z0-9-]*$/.test(name)) continue;
     const key = selectorKey(`&:${name}`);
-    if (!names.has(key)) names.set(key, [name]);
+    reserved.set(key, [name]);
   }
 
   return (selector: string | undefined, node: ts.PropertyAssignment, file: ts.SourceFile) => {
@@ -82,7 +83,9 @@ export function createSelectorMatcher(config: Tokenami.Config) {
     const source = decodeArbitrarySelector(selector);
     if (!source) return;
     const ordered = orderSelector(source);
-    const matches = names.get(selectorKey(ordered));
+    const key = selectorKey(ordered);
+    const equivalent = names.get(key);
+    const matches = equivalent ?? reserved.get(key);
     let variant: string | undefined;
     let diagnostic: Pick<ts.Diagnostic, 'category' | 'code' | 'messageText'>;
     if (matches) {
@@ -113,6 +116,7 @@ export function createSelectorMatcher(config: Tokenami.Config) {
         return key && ts.isStringLiteralLike(key) && key.text === replacement;
       });
     return {
+      editorOnly: !!matches && !equivalent,
       token: duplicate ? undefined : replacement,
       file,
       start: node.name.getStart(file),

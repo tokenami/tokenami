@@ -32,7 +32,7 @@ type ConfigReferenceDiagnostic = {
 };
 
 export function getDiagnosticEdit(
-  diagnostic: ts.Diagnostic & { token?: string },
+  diagnostic: ts.Diagnostic & { token?: string; editorOnly?: boolean },
   quotePreference?: ts.UserPreferences['quotePreference']
 ): ts.TextChange | undefined {
   const { token, file, start, length, code } = diagnostic;
@@ -94,11 +94,9 @@ class TokenamiDiagnostics {
         if (configDiagnostics) diagnostics.push(...configDiagnostics);
       }
 
-      const processNode = this.#processNode.bind(this);
-      ts.forEachChild(sourceFile, function nextNode(node: ts.Node): void {
-        const nodeDiagnostics = processNode(node, sourceFile);
-        if (nodeDiagnostics) diagnostics.push(...nodeDiagnostics);
-        ts.forEachChild(node, nextNode);
+      this.#visit(sourceFile, (node) => {
+        const results = this.#processNode(node, sourceFile);
+        if (results) diagnostics.push(...results);
       });
     }
 
@@ -133,39 +131,50 @@ class TokenamiDiagnostics {
     return diagnostics.length ? diagnostics : undefined;
   }
 
+  #visit(file: ts.SourceFile, visit: (node: ts.Node) => void) {
+    ts.forEachChild(file, function next(node) {
+      visit(node);
+      ts.forEachChild(node, next);
+    });
+  }
+
   getFixes(file: ts.SourceFile) {
     const edits: ts.TextChange[] = [];
     // Two different keys can independently suggest the same new key.
-    const destinations = new Map<string, ts.TextChange | null>();
-    const visit = (node: ts.Node) => {
+    const destinations = new Map<string, { edit: ts.TextChange; original: string } | null>();
+    const references = new Set<string>();
+    this.#visit(file, (node) => {
+      // Renaming a declaration would leave lookups by the old key behind.
+      if (
+        ts.isStringLiteralLike(node) &&
+        node.text.startsWith('--') &&
+        !(ts.isPropertyAssignment(node.parent) && node.parent.name === node)
+      ) {
+        references.add(node.text);
+      }
       if (ts.isPropertyAssignment(node)) {
         for (const diagnostic of this.#processNode(node, file) ?? []) {
+          if (diagnostic.editorOnly) continue;
           const edit = getDiagnosticEdit(diagnostic);
           if (!edit) continue;
-          if (diagnostic.code === ERROR_CODES.INVALID_VALUE) {
-            // A single edit can be an entirely different size, e.g. xl versus l.
-            // Keep the editor suggestion but require longer names for bulk fixes.
-            const { start, length } = edit.span;
-            const original = file.text.slice(start, start + length);
-            const prefix = original.indexOf('_') + 1;
-            if (Math.min(original.length, edit.newText.length) - prefix < 4) continue;
-          }
           if (
             diagnostic.code === ERROR_CODES.MATCHING_SELECTOR ||
             diagnostic.code === ERROR_CODES.SELECTOR_ORDER
           ) {
+            if (!ts.isStringLiteral(node.name)) continue;
             const key = node.parent.pos + ':' + diagnostic.token;
-            destinations.set(key, destinations.has(key) ? null : edit);
+            destinations.set(
+              key,
+              destinations.has(key) ? null : { edit, original: node.name.text }
+            );
           } else {
             edits.push(edit);
           }
         }
       }
-      ts.forEachChild(node, visit);
-    };
-    visit(file);
-    for (const edit of destinations.values()) {
-      if (edit) edits.push(edit);
+    });
+    for (const fix of destinations.values()) {
+      if (fix && !references.has(fix.original)) edits.push(fix.edit);
     }
     return edits.sort((a, b) => b.span.start - a.span.start);
   }
@@ -182,7 +191,7 @@ class TokenamiDiagnostics {
   #processNode(
     node: ts.Node,
     sourceFile: ts.SourceFile
-  ): (ts.Diagnostic & { token?: string })[] | undefined {
+  ): (ts.Diagnostic & { token?: string; editorOnly?: boolean })[] | undefined {
     const styles = this.#compose.getStyles(node);
     if (styles) {
       if (this.#shouldSuppressDiagnosticForNode(node, sourceFile)) return;

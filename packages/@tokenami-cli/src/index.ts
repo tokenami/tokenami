@@ -70,6 +70,13 @@ function run() {
     .option('--fix', 'Apply available fixes for errors and warnings')
     .option('-c, --config [path]', 'Path to a custom config file')
     .action((flags) => {
+      if (cli.args.length || flags['--']?.length) {
+        console.error(
+          'tokenami check does not accept file arguments. Use include and exclude in your config.'
+        );
+        process.exitCode = 1;
+        return;
+      }
       const configPath = utils.getConfigPath(cwd, flags.config);
       const config = utils.getConfigAtPath(configPath);
       const plugin = new TokenamiDiagnostics(config, { configPath });

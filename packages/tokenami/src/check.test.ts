@@ -214,7 +214,9 @@ it('fails when an arbitrary selector matches a named selector', () => {
 
 it('warns about non-alphabetical conditions when there is no named match', () => {
   const result = check('base', '{&:hover:focus}', '{&:focus:hover}');
-  expect(result.stdout).toContain('Name this selector or sort its conditions alphabetically to reduce stylesheet size');
+  expect(result.stdout).toContain(
+    'Name this selector or sort its conditions alphabetically to reduce stylesheet size'
+  );
   expect(result.stdout).toContain('Checked 2 files. Found 0 errors.');
   expect(result.status).toBe(0);
 });
@@ -327,4 +329,46 @@ it('preserves literal replacement characters and continues after an unsafe file'
   expect(result.stdout).toContain('color.missing');
   expect(result.stdout).toContain('color.basee');
   expect(result.stdout).toContain('Checked 3 files. Fixed 1 issue. Found 3 errors.');
+});
+
+it.each([
+  ['numeric steps', "css({ '--color': 'var(--color_blue-50)' })", 'blue-500'],
+  ['reserved names', "css({ '--{&:open}_color': 'red' })", "named selector 'open'"],
+  [
+    'key lookups',
+    "const s = { '--{&:hover}_color': 'red' }; s['--{&:hover}_color']",
+    "named selector 'hover'",
+  ],
+])('leaves %s for manual review', (_, source, suggestion) => {
+  const cwd = createProject();
+  const file = join(cwd, 'app.ts');
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+    include: ['app.ts'], selectors: { open: '&[data-state=open]', hover: '&:hover' },
+    theme: { color: { 'blue-100': '#eee', 'blue-500': '#555', 'blue-900': '#111' } }
+  })`
+  );
+  writeFileSync(file, source);
+  const result = runCheck(cwd, 'config.ts', '--fix');
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain(suggestion);
+  expect(readFileSync(file, 'utf8')).toBe(source);
+});
+
+it('rejects file arguments before fixing any files', () => {
+  const cwd = createProject();
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+    include: ['*.ts'], theme: {}, selectors: { hover: '&:hover' }
+  })`
+  );
+  const source = "css({ '--{&:hover}_color': 'red' })";
+  const files = ['app.ts', 'other.ts'].map((name) => join(cwd, name));
+  for (const file of files) writeFileSync(file, source);
+  const result = runCheck(cwd, 'config.ts', '--fix', 'app.ts');
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain('does not accept file arguments');
+  for (const file of files) expect(readFileSync(file, 'utf8')).toBe(source);
 });

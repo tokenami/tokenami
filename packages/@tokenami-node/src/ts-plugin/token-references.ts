@@ -48,7 +48,7 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
   const theme = getReferenceTheme(config.theme);
 
   return (alias: string, initializer: ts.Expression, file: ts.SourceFile) => {
-    const diagnostics: (ts.Diagnostic & { token?: string })[] = [];
+    const diagnostics: (ts.Diagnostic & { token?: string; editorOnly?: boolean })[] = [];
     for (const { node, value } of getStyleValues(initializer, file)) {
       // Escapes in a JS string can shift CSS offsets relative to the source.
       const offsetsMatch = value.length === node.getWidth(file) - 2;
@@ -64,6 +64,7 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
         const scale = theme[themeKey];
         let messageText: string | undefined;
         let suggestedToken: string | undefined;
+        let editorOnly = false;
         if (!scale || !Object.hasOwn(scale, token)) {
           // A selector property can also have the form --group_name.
           if (config.selectors?.[themeKey] || config.responsive?.[themeKey]) return;
@@ -71,6 +72,10 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
           const suggestion = candidates.length === 1 ? candidates[0] : undefined;
           messageText = `Unknown theme token '${themeKey}.${token}'.`;
           if (suggestion) {
+            // Short names and changes to a numeric step need manual review.
+            editorOnly =
+              Math.min(token.length, suggestion.length) < 4 ||
+              token.match(/\d+/g)?.join(',') !== suggestion.match(/\d+/g)?.join(',');
             suggestedToken = Tokenami.tokenValue(themeKey, suggestion);
             messageText += ` Did you mean '${suggestedToken}'?`;
           }
@@ -92,9 +97,9 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
             }
           }
         }
-        if (messageText) report(messageText, suggestedToken);
+        if (messageText) report(messageText, suggestedToken, editorOnly);
 
-        function report(messageText: string, suggestedToken?: string) {
+        function report(messageText: string, suggestedToken?: string, editorOnly = false) {
           const location = offsetsMatch && name.loc;
           diagnostics.push({
             file,
@@ -103,6 +108,7 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
             start: node.getStart(file) + (location ? 1 + location.start.offset : 0),
             length: location ? name.name.length : node.getWidth(file),
             messageText,
+            editorOnly,
             token: location ? suggestedToken : undefined,
           });
         }
