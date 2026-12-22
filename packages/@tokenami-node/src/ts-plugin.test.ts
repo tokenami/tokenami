@@ -802,7 +802,7 @@ describe('ts plugin', () => {
             ...span,
             code: MATCHING_SELECTOR,
             category: ts.DiagnosticCategory.Warning,
-            messageText: expect.stringContaining(replacement.slice(1, -1)),
+            messageText: `Use the named selector '${name}' instead.`,
           },
         ]);
         expect(ts.getSupportedCodeFixes()).toContain(String(MATCHING_SELECTOR));

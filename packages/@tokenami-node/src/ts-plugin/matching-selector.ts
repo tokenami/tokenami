@@ -61,7 +61,7 @@ export function createSelectorMatcher(config: Tokenami.Config) {
       length: node.name.getWidth(file),
       category: ts.DiagnosticCategory.Warning,
       code: MATCHING_SELECTOR,
-      messageText: `Use '${replacement}' to reuse the named selector '${name}'.`,
+      messageText: `Use the named selector '${name}' instead.`,
     };
   };
 }
