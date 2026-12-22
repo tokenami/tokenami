@@ -45,6 +45,14 @@ export function createSelectorMatcher(config: Tokenami.Config) {
     else names.set(key, [name]);
   }
 
+  // Reserve simple pseudo-classes only after indexing equivalent selectors.
+  // A design system may add conditions such as a fine-pointer media query.
+  for (const name of Object.keys(config.selectors ?? {})) {
+    if (!/^[a-zA-Z][a-zA-Z0-9-]*$/.test(name)) continue;
+    const key = selectorKey(`&:${name}`);
+    if (!names.has(key)) names.set(key, [name]);
+  }
+
   return (selector: string | undefined, node: ts.PropertyAssignment, file: ts.SourceFile) => {
     if (!selector || !names.size || !ts.isStringLiteral(node.name)) return;
     const arbitrary = Tokenami.getArbitrarySelector(selector);

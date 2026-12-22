@@ -790,6 +790,8 @@ describe('ts plugin', () => {
           'enabled',
         ],
         ["'--{&_em}_color'", "'--em_color'", '& em', 'em'],
+        ["'--{&:active}_color'", "'--active_color'", '&[data-active]', 'active'],
+        ["'--{&:focus-visible}_color'", "'--focus-visible_color'", '&:focus', 'focus-visible'],
       ])('suggests and replaces only the key for %s', (key, replacement, selector, name) => {
         const code = `const style = { ${key}: 'red' }`;
         const editor = createPluginTestContext(code, 'test.tsx', {
@@ -830,6 +832,32 @@ describe('ts plugin', () => {
             selectors: { state: typeof selector === 'string' ? selector : [...selector] },
           })
         ).toEqual([]);
+      });
+
+      it('reserves a simple pseudo-class even when the selector has a media query', () => {
+        const key = "'--md_{&:hover}_color'";
+        const code = `const style = { ${key}: 'red' }`;
+        const editor = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          selectors: { hover: ['@media (pointer: fine)', '&:not(:disabled):hover'] },
+        });
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          { code: MATCHING_SELECTOR, category: ts.DiagnosticCategory.Error },
+        ]);
+        expect(editor.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
+          { changes: [{ textChanges: [{ newText: "'--md_hover_color'" }] }] },
+        ]);
+        for (const selector of ['&:disabled:hover', '&.hover', '&_button:hover', '&::hover', '&:hover:not(:disabled)']) {
+          expect(editor.diagnostics(code.replace('&:hover', selector))).toEqual([]);
+        }
+      });
+
+      it('prefers an equivalent selector over a matching name', () => {
+        const code = "css({ '--{&:active}_color': 'red' })";
+        expect(getDiagnosticsWithConfig(code, {
+          ...testConfig,
+          selectors: { active: '&[data-active]', pressed: '&:active' },
+        })).toMatchObject([{ messageText: "Use the named selector 'pressed' instead." }]);
       });
 
       it('reports ambiguous names and duplicate keys without offering unsafe fixes', () => {

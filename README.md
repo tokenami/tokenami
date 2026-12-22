@@ -354,7 +354,7 @@ Use arbitrary selectors as an escape hatch for one-off styles on the current ele
 <article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
 ```
 
-The TypeScript plugin and `tokenami check` report an error when an arbitrary selector matches a named selector in your config. For example, if you define `'hover-focus': '&:hover:focus'`, the quick fix changes `--{&:focus:hover}_color` to `--hover-focus_color`.
+The TypeScript plugin and `tokenami check` report an error when an arbitrary selector matches a named selector in your config. For example, if you define `'hover-focus': '&:hover:focus'`, the quick fix changes `--{&:focus:hover}_color` to `--hover-focus_color`. If no equivalent selector exists, a named selector also reserves the matching single pseudo-class. For example, use `--hover_color` instead of `--{&:hover}_color` even when your config limits `hover` to fine pointers. This name check leaves compound selectors such as `&:disabled:hover` alone.
 
 #### Selector specificity
 
