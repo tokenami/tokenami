@@ -356,8 +356,6 @@ Use arbitrary selectors as an escape hatch for one-off styles on the current ele
 
 The TypeScript plugin and `tokenami check` report an error when an arbitrary selector matches a named selector in your config. For example, if you define `'hover-focus': '&:hover:focus'`, the quick fix changes `--{&:focus:hover}_color` to `--hover-focus_color`.
 
-When no named selector matches, order conditions on the same element alphabetically. For example, use `--{&:focus:hover}_color` instead of `--{&:hover:focus}_color` so both usages share one CSS rule. The editor offers a quick fix and `tokenami check` reports out-of-order conditions as warnings.
-
 #### Selector specificity
 
 Named selectors take priority over arbitrary selectors at the same breakpoint. When two named selectors set the same property at that breakpoint, the one defined later in your config wins.
