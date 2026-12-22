@@ -41,8 +41,35 @@ jobs:
           PERCY_PULL_REQUEST: ${{ github.event.pull_request.number }}
           PERCY_TARGET_BRANCH: ${{ github.base_ref }}
 
-  size:
+  changes:
     if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      css: ${{ steps.diff.outputs.css }}
+    steps:
+      - uses: actions/checkout@v3
+        with:
+          fetch-depth: 0
+      - id: diff
+        name: Check CSS bundle inputs
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          # Size Limit measures @tokenami/css, which imports @tokenami/config.
+          files=$(git diff --name-only --no-renames "$BASE...$HEAD_SHA" -- \
+            packages/@tokenami-{css,config}/{src,package.json,tsconfig.json,tsup.config.ts} \
+            ':!**/*.test.ts' ':!packages/@tokenami-css/src/test-utils.ts' \
+            package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.json turbo.json .npmrc .nvmrc)
+          if [[ -n "$files" ]]; then
+            echo "css=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  size:
+    needs: changes
+    if: ${{ needs.changes.outputs.css == 'true' }}
     runs-on: ubuntu-latest
     env:
       CI_JOB_NUMBER: 1
