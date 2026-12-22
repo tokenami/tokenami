@@ -44,6 +44,7 @@
   - [Breakpoints](#user-content-breakpoints)
   - [Animation](#user-content-animation)
 - [Advanced usage](#user-content-advanced-usage)
+  - [Source files](#user-content-source-files)
   - [Property aliases](#user-content-property-aliases)
   - [Theming properties](#user-content-theming-properties)
   - [Custom properties](#user-content-custom-properties)
@@ -643,6 +644,10 @@ const notification = css.compose({
 
 Tokenami has some advanced features that can help you build more powerful design systems.
 
+### Source files
+
+Use `include` in your config to select files to scan and `exclude` to skip files. Tokenami resolves `include` and `exclude` patterns relative to the working directory.
+
 ### Property aliases
 
 Aliases give properties shorter names. Export them from your config and pass the same aliases to [createCss](#user-content-createcss).
@@ -825,7 +830,7 @@ tokenami check --fix && tsc --noEmit
 ```
 
 - `tokenami check` validates your config and the files selected by its `include` and `exclude` patterns.
-- `tokenami check --config <path>` uses the specified config file. Tokenami resolves `include` and `exclude` patterns relative to the working directory.
+- `tokenami check --config <path>` uses the specified config file.
 - `tokenami check --fix` applies available Quick Fixes for warnings and errors in matching source files.
 
 ## Troubleshooting
