@@ -369,6 +369,6 @@ it('rejects file arguments before fixing any files', () => {
   for (const file of files) writeFileSync(file, source);
   const result = runCheck(cwd, 'config.ts', '--fix', 'app.ts');
   expect(result.status).toBe(1);
-  expect(result.stderr).toContain('does not accept file arguments');
+  expect(result.stderr).toContain("Unexpected argument 'app.ts'.");
   for (const file of files) expect(readFileSync(file, 'utf8')).toBe(source);
 });

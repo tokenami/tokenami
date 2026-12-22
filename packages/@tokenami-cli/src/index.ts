@@ -70,10 +70,9 @@ function run() {
     .option('--fix', 'Apply available fixes for errors and warnings')
     .option('-c, --config [path]', 'Path to a custom config file')
     .action((flags) => {
-      if (cli.args.length || flags['--']?.length) {
-        console.error(
-          'tokenami check does not accept file arguments. Use include and exclude in your config.'
-        );
+      const argument = cli.args[0] ?? flags['--']?.[0];
+      if (argument !== undefined) {
+        console.error(`Unexpected argument '${argument}'.`);
         process.exitCode = 1;
         return;
       }
