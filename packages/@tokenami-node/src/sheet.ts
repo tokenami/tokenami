@@ -30,7 +30,7 @@ type Layer = {
   prop: PropertyConfig;
   priority: number;
   condition: string;
-  namedIndex: number;
+  selectorIndex: number;
   specificity: Specificity;
   queries: Map<string, Rule[]>;
 };
@@ -178,8 +178,14 @@ function createSheet(params: CreateSheetParams): string {
           specificity = getSpecificity(condition);
           specificities.set(condition, specificity);
         }
-        const namedIndex = prop.selector ? named.indexOf(prop.selector) : -1;
-        layer = { prop, priority, condition, namedIndex, specificity, queries: new Map() };
+        // All arbitrary conditions follow the configured selectors and tie on this
+        // index so specificity and selector text determine their relative order.
+        const selectorIndex = arbitrary
+          ? named.length
+          : prop.selector
+          ? named.indexOf(prop.selector)
+          : -1;
+        layer = { prop, priority, condition, selectorIndex, specificity, queries: new Map() };
         layers.set(scope, layer);
       }
       // Share the outer query within this layer without moving any rule
@@ -565,8 +571,7 @@ function getPropertyConfigs(
 function compareLayers(a: Layer, b: Layer) {
   return (
     a.prop.order - b.prop.order ||
-    // Arbitrary selectors have index -1. Named selectors keep their config order.
-    a.namedIndex - b.namedIndex ||
+    a.selectorIndex - b.selectorIndex ||
     compareSpecificity(a.specificity, b.specificity) ||
     compareText(a.condition, b.condition) ||
     compareText(a.prop.selector ?? '', b.prop.selector ?? '') ||

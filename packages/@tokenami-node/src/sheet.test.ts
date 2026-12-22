@@ -415,7 +415,7 @@ describe('sheet', () => {
     }
   });
 
-  it('orders named selector overrides after arbitrary selector overrides', () => {
+  it('orders arbitrary selector overrides after named selector overrides', () => {
     const sheet1 = createSheet({
       config: testConfig,
       tokens: {
@@ -436,9 +436,9 @@ describe('sheet', () => {
     });
 
     for (const sheet of [sheet1, sheet2]) {
-      const first = sheet.indexOf(`color: var(${parseProperty('--{&:hover}_color')},`);
+      const first = sheet.indexOf('color: var(--hover_color,');
       expect(first).toBeGreaterThan(-1);
-      expect(sheet.indexOf('color: var(--hover_color,')).toBeGreaterThan(first);
+      expect(sheet.indexOf(`color: var(${parseProperty('--{&:hover}_color')},`)).toBeGreaterThan(first);
     }
   });
 

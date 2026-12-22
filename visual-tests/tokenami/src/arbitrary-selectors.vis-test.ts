@@ -18,7 +18,7 @@ async function render(page: Page, props: ReturnType<typeof css>, classes = 'card
   return page.locator('body > .card').last();
 }
 
-test('composed arbitrary selectors respect specificity and yield to named selectors', async ({
+test('composed arbitrary selectors take priority over named selectors', async ({
   page,
 }) => {
   const card = css.compose({
@@ -30,7 +30,11 @@ test('composed arbitrary selectors respect specificity and yield to named select
   const element = await render(page, { className, style });
   await expect(element).toHaveCSS('padding-left', '8px');
   await element.focus();
-  await expect(element).toHaveCSS('padding-left', '6px');
+  await expect(element).toHaveCSS('padding-left', '8px');
+  await element.evaluate((el) => el.classList.remove('active'));
+  await expect(element).toHaveCSS('padding-left', '2px');
+  await element.evaluate((el) => el.classList.remove('card'));
+  await expect(page.locator('body > :focus')).toHaveCSS('padding-left', '6px');
 });
 
 test('an arbitrary shorthand replaces a composed longhand on the same condition', async ({
