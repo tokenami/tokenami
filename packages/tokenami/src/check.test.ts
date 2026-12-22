@@ -197,6 +197,13 @@ it('fails when an arbitrary selector matches a named selector', () => {
   expect(result.status).toBe(1);
 });
 
+it('requires alphabetical conditions when there is no named match', () => {
+  const result = check('base', '{&:hover:focus}', '{&:focus:hover}');
+  expect(result.stdout).toContain('Order selector conditions alphabetically.');
+  expect(result.stdout).toContain('Checked 2 files. Found 1 error.');
+  expect(result.status).toBe(1);
+});
+
 it('reports matching token warnings without failing the check', () => {
   const result = check('base', 'hover', 'focus');
   expect(result.stdout).toContain("Use 'var(--color_base)' instead of 'red'");

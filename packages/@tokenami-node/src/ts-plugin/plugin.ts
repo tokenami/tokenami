@@ -10,6 +10,7 @@ import {
   INVALID_CSS_ARGUMENT,
   INVALID_VALUE,
   MATCHING_SELECTOR,
+  SELECTOR_ORDER,
   MATCHING_TOKEN,
 } from './error-codes';
 import { TokenamiDiagnostics } from './diagnostics';
@@ -50,7 +51,7 @@ function registerMatchingFixes(typescript: typeof ts) {
     };
   };
   const supported = typescript.getSupportedCodeFixes();
-  const errorCodes = [MATCHING_TOKEN, MATCHING_SELECTOR].filter(
+  const errorCodes = [MATCHING_TOKEN, MATCHING_SELECTOR, SELECTOR_ORDER].filter(
     (code) => !supported.includes(String(code))
   );
   if (errorCodes.length) codefix?.registerCodeFix?.({ errorCodes, getCodeActions: () => [] });
@@ -216,6 +217,7 @@ class TokenamiPlugin {
     const [fileName, start, end, codes, , preferences] = args;
     if (
       !codes.includes(MATCHING_SELECTOR) &&
+      !codes.includes(SELECTOR_ORDER) &&
       !codes.includes(MATCHING_TOKEN) &&
       !codes.includes(INVALID_VALUE)
     )
@@ -258,11 +260,14 @@ class TokenamiPlugin {
     return [
       ...original,
       {
-        fixName: selectorFix
-          ? 'tokenami.useMatchingSelector'
-          : typo
-          ? 'tokenami.correctToken'
-          : 'tokenami.useMatchingToken',
+        fixName:
+          diagnostic.code === SELECTOR_ORDER
+            ? 'tokenami.orderSelector'
+            : selectorFix
+            ? 'tokenami.useMatchingSelector'
+            : typo
+            ? 'tokenami.correctToken'
+            : 'tokenami.useMatchingToken',
         description: `Use '${typo ? newText : token}'`,
         changes: [{ fileName, textChanges: [edit] }],
       },
