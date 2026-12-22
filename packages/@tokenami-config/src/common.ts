@@ -164,12 +164,33 @@ function getTokenPropertyName(property: TokenProperty) {
 // includes its trailing underscore so the runtime can reuse it as written.
 const SELECTOR_PROPERTY = /^([^_{]+_)?\{([^}]*)\}_(.*)$/s;
 
+// The runtime and compiler need the same key without shipping a CSS parser.
+// Keep simple functional arguments intact and skip unfamiliar syntax entirely.
+function normalizeSelector(selector: string) {
+  if (/::|:(?:before|after|first-line|first-letter)\b/i.test(selector)) return selector;
+  const tokens = selector.match(/[.#:][a-z0-9-]+(?:\([.#:a-z0-9-]+\))?|[a-z0-9&_+>~-]+/gi);
+  if (tokens?.join('') !== selector) return selector;
+
+  // Underscores (spaces), combinators and nesting points separate compounds.
+  const conditions: string[] = [];
+  let result = '';
+  for (const token of tokens) {
+    if (/^[.#:]/.test(token)) {
+      conditions.push(token);
+    } else {
+      result += conditions.sort().join('') + token;
+      conditions.length = 0;
+    }
+  }
+  return result + conditions.sort().join('');
+}
+
 // Only the CSS prefix and alias are needed to expand a property at runtime.
 function splitPropertyAlias(key: string): [scope: string, alias: string] {
   const match = SELECTOR_PROPERTY.exec(key.slice(2));
   if (match) {
     const [, prefix = '', selector, alias] = match;
-    return [`--${prefix}${encodeSelector(selector!)}_`, alias!];
+    return [`--${prefix}${encodeSelector(normalizeSelector(selector!))}_`, alias!];
   }
   const start = key.lastIndexOf('_') + 1;
   return start ? [escapeProperty(key.slice(0, start)), key.slice(start)] : ['--', key.slice(2)];
@@ -453,6 +474,7 @@ export {
   stringifyProperty,
   escapeProperty,
   getTokenPropertyName,
+  normalizeSelector,
   splitPropertyAlias,
   splitPropertyName,
   isCustomVariable,

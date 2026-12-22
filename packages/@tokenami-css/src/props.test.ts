@@ -168,6 +168,15 @@ it('uses the same classes for merged, separate and forwarded styles', () => {
   expect(component({ style: forwarded })[0]).toBe(individual);
 });
 
+it('shares inline styles and classes across reordered arbitrary conditions', () => {
+  const css = createCss({});
+  const first = { '--{&:hover:focus}_color': 'red' };
+  const second = { '--{&:focus:hover}_color': 'blue' };
+  expect(css(first as {})).toEqual(css({ '--{&:focus:hover}_color': 'red' } as {}));
+  expect(css(first as {}, second as {})).toEqual(css(second as {}));
+  expect(css(second as {}, first as {})).toEqual(css(first as {}));
+});
+
 it('keeps arbitrary selector hashes stable alongside native inline styles', () => {
   const css = createCss({});
   const input = { '--{&:hover}_background-color': 'red', opacity: 0.5 } as {};

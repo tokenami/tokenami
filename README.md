@@ -354,6 +354,8 @@ Use arbitrary selectors as an escape hatch for one-off styles on the current ele
 <article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
 ```
 
+Tokenami shares one CSS utility for reordered conditions on the same element, such as `--{&:hover:focus}_color` and `--{&:focus:hover}_color`. If you supply both, the last value wins. Selectors with attributes, escapes, nested functions or pseudo-elements keep their original order.
+
 #### Selector specificity
 
 Named selectors take priority over arbitrary selectors at the same breakpoint. When two named selectors set the same property at that breakpoint, the one defined later in your config wins.

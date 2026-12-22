@@ -527,6 +527,8 @@ function getPropertyConfigs(
   for (const property of tokenProperties) {
     const parts = Tokenami.getTokenPropertyParts(property, config);
     if (!parts) continue;
+    const arbitrary = Tokenami.getArbitrarySelector(parts.selector);
+    if (arbitrary) parts.selector = `{${Tokenami.normalizeSelector(arbitrary)}}`;
 
     const names = Tokenami.getCSSPropertiesForAlias(parts.alias, config.aliases);
     // A local alias can have the same name as a published CSS property.

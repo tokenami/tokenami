@@ -62,6 +62,42 @@ it('flattens conditions in config order and keeps pseudo-elements outside :where
   expect(sheet).not.toContain('--focus:');
 });
 
+it('emits one utility for reordered conditions regardless of source order', () => {
+  const first = '--md_{&:hover:focus}_color';
+  const second = '--md_{&:focus:hover}_color';
+  const sheet = compile(`css({ '${first}': 'red' }); css({ '${second}': 'blue' })`);
+  expect(sheet).toEqual(compile(`css({ '${second}': 'blue' })`));
+  expect(sheet).toEqual(compile(`css({ '${first}': 'red' })`));
+  expect(sheet.match(/color: var\(/g)).toHaveLength(1);
+  expect(sheet).toContain(':where(:focus:hover)');
+  expect(sheet).toContain('.' + propertyClass(first));
+  expect(sheet).toContain('var(' + parseProperty(second) + ',');
+});
+
+it.each([
+  ['&:hover:not(:disabled)', '&:not(:disabled):hover'],
+  ['&_span:focus:hover', '&_span:hover:focus'],
+  ['&.active:focus', '&:focus.active'],
+])('shares a variable for %s and %s', (first, second) => {
+  expect(parseProperty(`--{${first}}_color`)).toBe(parseProperty(`--{${second}}_color`));
+});
+
+it('keeps utility keys distinct across elements, arguments and pseudo-elements', () => {
+  const selectors = [
+    '&:hover_span:focus',
+    '&:focus_span:hover',
+    '&:hover::before',
+    '&::before:hover',
+    '&:before:hover',
+    '&:hover:not(:focus)',
+    '&:focus:not(:hover)',
+    '&[title=":hover:focus"]',
+    '&[title=":focus:hover"]',
+  ];
+  const keys = selectors.map((selector) => parseProperty(`--{${selector}}_color`));
+  expect(new Set(keys).size).toBe(keys.length);
+});
+
 it('orders arbitrary conditions by specificity, then selector text, in either source order', () => {
   const keys = [
     '--{&:where(#id)}_color',
@@ -863,6 +899,7 @@ it.each([
 it.each([true, false])('reimports encoded arbitrary conditions (minify=%s)', (minify) => {
   const source = new TokenStore(config);
   source.updateFile('lib.tsx', "css({'--{&:hover}_background-color':'red'})");
+  source.updateFile('state.tsx', "css({'--{&:hover:focus}_color':'blue'})");
   const key = '--{&[data-label="a;b"]:hover}_color';
   source.updateFile('label.tsx', `css({ '${key}': 'red' })`);
   const defaults = { '--md_{&_em[data-label="x"]}_color': 'blue' };
@@ -874,6 +911,7 @@ it.each([true, false])('reimports encoded arbitrary conditions (minify=%s)', (mi
   expect(tokens.composeBlocks).toEqual({ ['.' + generateClassName(defaults)]: defaults });
   const rebuilt = createSheet({ tokens, config });
   expect(rebuilt).toContain(':where(:hover)');
+  expect(rebuilt).toContain('.' + propertyClass('--{&:focus:hover}_color'));
   expect(rebuilt).toContain('[data-label="a;b"]:hover');
   expect(rebuilt).toContain(parseProperty(key));
 });
