@@ -415,12 +415,12 @@ describe('sheet', () => {
     }
   });
 
-  it('orders named selector overrides after arbitrary selector overrides', () => {
+  it('orders arbitrary selector overrides after named selector overrides', () => {
     const sheet1 = createSheet({
       config: testConfig,
       tokens: {
-        properties: ['--hover_color', '--{&:hover}_color'],
-        utilities: ['--hover_color', '--{&:hover}_color'],
+        properties: ['--focus_color', '--{&.card}_color'],
+        utilities: ['--focus_color', '--{&.card}_color'],
         values: [],
         composeBlocks: {},
       },
@@ -428,17 +428,17 @@ describe('sheet', () => {
     const sheet2 = createSheet({
       config: testConfig,
       tokens: {
-        properties: ['--{&:hover}_color', '--hover_color'],
-        utilities: ['--{&:hover}_color', '--hover_color'],
+        properties: ['--{&.card}_color', '--focus_color'],
+        utilities: ['--{&.card}_color', '--focus_color'],
         values: [],
         composeBlocks: {},
       },
     });
 
     for (const sheet of [sheet1, sheet2]) {
-      const first = sheet.indexOf(`color: var(${parseProperty('--{&:hover}_color')},`);
+      const first = sheet.indexOf('color: var(--focus_color,');
       expect(first).toBeGreaterThan(-1);
-      expect(sheet.indexOf('color: var(--hover_color,')).toBeGreaterThan(first);
+      expect(sheet.indexOf(`color: var(${parseProperty('--{&.card}_color')},`)).toBeGreaterThan(first);
     }
   });
 

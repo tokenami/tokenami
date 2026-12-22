@@ -556,12 +556,6 @@
   }
 
   @layer l7 {
-    .t-195itkj:where([data-selected]) {
-      background-color: var(--_a-0026-005bdata-002dselected-005d_background-color, revert-layer);
-    }
-  }
-
-  @layer l8 {
     @media (hover: hover) and (pointer: fine) {
       :is(.t34ni, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):hover), :is(.t34ni, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):focus-visible) {
         color: var(--hover_color, revert-layer);
@@ -569,7 +563,7 @@
     }
   }
 
-  @layer l9 {
+  @layer l8 {
     @media (hover: hover) and (pointer: fine) {
       :is(.t1rsv, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):hover), :is(.t1rsv, .t-1bcalz2, .t-l6knf8, .t-1lnhfl2):where(:not(:disabled):focus-visible) {
         background-color: var(--hover_background-color, revert-layer);
@@ -581,26 +575,26 @@
     }
   }
 
-  @layer l10 {
+  @layer l9 {
     .t-1lnhfl2:where(:has(:focus-visible):focus-within) {
       outline: var(--focus-within_outline, revert-layer);
       outline-offset: var(--focus-within_outline-offset, revert-layer);
     }
   }
 
-  @layer l11 {
+  @layer l10 {
     :where([data-theme="dark"]) .t26nu {
       color: var(--dark_color, revert-layer);
     }
   }
 
-  @layer l12 {
+  @layer l11 {
     :where([data-theme="light"]) .tj426 {
       color: var(--light_color, revert-layer);
     }
   }
 
-  @layer l13 {
+  @layer l12 {
     @media (hover: hover) and (pointer: fine) {
       .t-195itkj:where(:has(:where(a[href], button, input, select, textarea, [tabindex="0"]):not([tabindex="-1"]):not([disabled])):hover), .t-195itkj:where(:has(:focus-visible):focus-within) {
         background-color: var(--hover-within_background-color, revert-layer);
@@ -608,7 +602,7 @@
     }
   }
 
-  @layer l14 {
+  @layer l13 {
     @media (hover: hover) and (pointer: fine) {
       :where(.group:hover) .t77f2 {
         color: var(--group-hover_color, revert-layer);
@@ -616,9 +610,15 @@
     }
   }
 
-  @layer l15 {
+  @layer l14 {
     .t-473huy::-webkit-scrollbar {
       display: var(--webkit-scrollbar_display, revert-layer);
+    }
+  }
+
+  @layer l15 {
+    .t-195itkj:where([data-selected]) {
+      background-color: var(--_a-0026-005bdata-002dselected-005d_background-color, revert-layer);
     }
   }
 }

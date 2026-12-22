@@ -64,17 +64,17 @@ it('flattens conditions in config order and keeps pseudo-elements outside :where
 
 it('orders arbitrary conditions by specificity, then selector text, in either source order', () => {
   const keys = [
+    '--hover_color',
+    '--focus_color',
     '--{&:where(#id)}_color',
     '--{&_span}_color',
     '--{&:focus}_color',
     '--{&:hover}_color',
     '--{&:hover:focus}_color',
     '--{&#id}_color',
-    '--hover_color',
-    '--focus_color',
+    '--md_hover_color',
     '--md_{&:focus}_color',
     '--md_{&:focus:hover}_color',
-    '--md_hover_color',
   ] as const;
   for (const order of [keys, [...keys].reverse()]) {
     const styles = Object.fromEntries(order.map((key) => [key, 'red']));
