@@ -197,11 +197,11 @@ it('fails when an arbitrary selector matches a named selector', () => {
   expect(result.status).toBe(1);
 });
 
-it('requires alphabetical conditions when there is no named match', () => {
+it('warns about non-alphabetical conditions when there is no named match', () => {
   const result = check('base', '{&:hover:focus}', '{&:focus:hover}');
-  expect(result.stdout).toContain('Order selector conditions alphabetically.');
-  expect(result.stdout).toContain('Checked 2 files. Found 1 error.');
-  expect(result.status).toBe(1);
+  expect(result.stdout).toContain('Sort selector conditions alphabetically to avoid duplicate CSS rules and keep your stylesheet smaller.');
+  expect(result.stdout).toContain('Checked 2 files. Found 0 errors.');
+  expect(result.status).toBe(0);
 });
 
 it('reports matching token warnings without failing the check', () => {

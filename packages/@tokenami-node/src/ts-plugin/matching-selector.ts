@@ -86,10 +86,10 @@ export function createSelectorMatcher(config: Tokenami.Config) {
       file,
       start: node.name.getStart(file),
       length: node.name.getWidth(file),
-      category: ts.DiagnosticCategory.Error,
+      category: matches ? ts.DiagnosticCategory.Error : ts.DiagnosticCategory.Warning,
       code: matches ? MATCHING_SELECTOR : SELECTOR_ORDER,
       messageText: !matches
-        ? 'Order selector conditions alphabetically.'
+        ? 'Sort selector conditions alphabetically to avoid duplicate CSS rules and keep your stylesheet smaller.'
         : name
         ? `Use the named selector '${name}' instead.`
         : `Use one of the named selectors '${matches.join("', '")}' instead.`,

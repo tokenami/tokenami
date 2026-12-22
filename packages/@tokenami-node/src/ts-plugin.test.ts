@@ -869,9 +869,9 @@ describe('ts plugin', () => {
         const editor = createPluginTestContext(code, 'test.tsx', { ...testConfig, selectors: {} });
         expect(editor.semanticDiagnostics()).toMatchObject([
           {
-            category: ts.DiagnosticCategory.Error,
+            category: ts.DiagnosticCategory.Warning,
             code: SELECTOR_ORDER,
-            messageText: 'Order selector conditions alphabetically.',
+            messageText: 'Sort selector conditions alphabetically to avoid duplicate CSS rules and keep your stylesheet smaller.',
           },
         ]);
         expect(editor.fixesFor(`'${key}'`, SELECTOR_ORDER)).toMatchObject([
