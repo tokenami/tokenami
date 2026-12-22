@@ -809,6 +809,7 @@ describe('ts plugin', () => {
         expect(editor.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
           {
             fixName: 'tokenami.useMatchingSelector',
+            description: `Use '${replacement.slice(1, -1)}'`,
             changes: [{ textChanges: [{ span, newText: replacement }] }],
           },
         ]);

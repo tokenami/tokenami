@@ -253,17 +253,19 @@ class TokenamiPlugin {
         return original;
       newText = quote + token + quote;
     }
+    const selectorFix = diagnostic.code === MATCHING_SELECTOR;
     const edit = { span: { start, length: end - start }, newText };
     return [
       ...original,
       {
-        fixName:
-          diagnostic.code === MATCHING_SELECTOR
-            ? 'tokenami.useMatchingSelector'
-            : typo
-            ? 'tokenami.correctToken'
-            : 'tokenami.useMatchingToken',
-        description: `Replace ${file.text.slice(start, end)} with ${newText}`,
+        fixName: selectorFix
+          ? 'tokenami.useMatchingSelector'
+          : typo
+          ? 'tokenami.correctToken'
+          : 'tokenami.useMatchingToken',
+        description: selectorFix
+          ? `Use '${token}'`
+          : `Replace ${file.text.slice(start, end)} with ${newText}`,
         changes: [{ fileName, textChanges: [edit] }],
       },
     ];
