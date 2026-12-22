@@ -795,6 +795,8 @@ describe('ts plugin', () => {
           'enabled',
         ],
         ["'--{&_em}_color'", "'--em_color'", '& em', 'em'],
+        ["'--{&:active}_color'", "'--active_color'", '&[data-active]', 'active'],
+        ["'--{&:focus-visible}_color'", "'--focus-visible_color'", '&:focus', 'focus-visible'],
       ])('suggests and replaces only the key for %s', (key, replacement, selector, name) => {
         const code = `const style = { ${key}: 'red' }`;
         const editor = createPluginTestContext(code, 'test.tsx', {
@@ -825,6 +827,9 @@ describe('ts plugin', () => {
       it.each([
         ['&:hover_>_span', '& > span:hover'],
         ['&:hover::before', '&::before:hover'],
+        ['&:hover:BEFORE', '&:BEFORE:hover'],
+        ['&', ''],
+        ['&', []],
         ['&:hover', ['@media (hover: hover)', '&:hover']],
         ['&:hover:not(:focus)', '&:focus:not(:hover)'],
       ] as const)('keeps distinct conditions for %s', (arbitrary, selector) => {
@@ -837,6 +842,49 @@ describe('ts plugin', () => {
         ).toEqual([]);
       });
 
+      it('reserves a simple pseudo-class even when the selector has a media query', () => {
+        const key = "'--md_{&:hover}_color'";
+        const code = `const style = { ${key}: 'red' }`;
+        const editor = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          selectors: { hover: ['@media (pointer: fine)', '&:not(:disabled):hover'] },
+        });
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          { code: MATCHING_SELECTOR, category: ts.DiagnosticCategory.Error },
+        ]);
+        expect(editor.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
+          { changes: [{ textChanges: [{ newText: "'--md_hover_color'" }] }] },
+        ]);
+        for (const selector of ['&:disabled:hover', '&.hover', '&_button:hover', '&::hover', '&:hover:not(:disabled)']) {
+          expect(editor.diagnostics(code.replace('&:hover', selector))).toEqual([]);
+        }
+      });
+
+      it('prefers an equivalent selector over a matching name', () => {
+        const code = "css({ '--{&:active}_color': 'red' })";
+        expect(getDiagnosticsWithConfig(code, {
+          ...testConfig,
+          selectors: { active: '&[data-active]', pressed: '&:active' },
+        })).toMatchObject([{ messageText: "Use the named selector 'pressed' instead." }]);
+      });
+
+      it('ignores selector names that split into multiple variants', () => {
+        const key = "'--{&:focus:hover}_color'";
+        const code = `const style = { ${key}: 'red' }`;
+        const selectors = { hover_focus: '&:hover:focus' };
+        const editor = createPluginTestContext(code, 'test.tsx', { ...testConfig, selectors });
+        expect(editor.semanticDiagnostics()).toEqual([]);
+        expect(editor.fixesFor(key, MATCHING_SELECTOR)).toEqual([]);
+
+        const valid = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          selectors: { ...selectors, 'hover-focus': '&:hover:focus' },
+        });
+        expect(valid.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
+          { changes: [{ textChanges: [{ newText: "'--hover-focus_color'" }] }] },
+        ]);
+      });
+
       it('reports ambiguous names and duplicate keys without offering unsafe fixes', () => {
         const code = "css({ '--{&:hover}_color': 'red' })";
         const ambiguous = createPluginTestContext(code, 'test.tsx', {
@@ -846,7 +894,10 @@ describe('ts plugin', () => {
         const duplicate = createPluginTestContext(
           "css({ '--{&:hover}_color': 'red', '--hover_color': 'blue' })"
         );
-        for (const editor of [ambiguous, duplicate]) {
+        const computed = createPluginTestContext(
+          "css({ '--{&:hover}_color': 'red', [`--hover_color`]: 'blue' })"
+        );
+        for (const editor of [ambiguous, duplicate, computed]) {
           expect(editor.semanticDiagnostics()).toContainEqual(
             expect.objectContaining({
               code: MATCHING_SELECTOR,
