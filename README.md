@@ -346,9 +346,7 @@ Prefix the property with the selector name and an underscore.
 </button>
 ```
 
-When two named selectors set the same property at the same breakpoint, the one defined later in your config wins.
-
-Tokenami uses `:where()` to keep conditions like `:not(:disabled)` from adding specificity. In the example above, `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
+When two named selectors set the same property at the same breakpoint, the one defined later in your config wins. In the example above, `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
 
 ### Arbitrary selectors
 
