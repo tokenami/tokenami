@@ -79,7 +79,14 @@ function run() {
         getNewLine: () => ts.sys.newLine,
       };
       const reportDiagnostics = (sourceFile: ts.SourceFile) => {
-        const diagnostics = plugin.getSemanticDiagnostics(sourceFile);
+        const { parsed, offset } = parseForCheck(sourceFile);
+        const diagnostics = plugin.getSemanticDiagnostics(parsed);
+        if (offset) {
+          for (const diagnostic of diagnostics) {
+            diagnostic.file = sourceFile;
+            if (diagnostic.start !== undefined) diagnostic.start -= offset;
+          }
+        }
         if (!diagnostics.length) return 0;
 
         const message = ts.formatDiagnosticsWithColorAndContext(diagnostics, formatHost);
@@ -106,9 +113,18 @@ function run() {
             if (fileName === configPath || fileName.includes('/node_modules/')) continue;
             let sourceFile = createSourceFile(fileName);
             if (flags.fix && sourceFile) {
-              const result = applyFixes(plugin, sourceFile);
-              fixed += result.count;
-              sourceFile = result.file;
+              try {
+                const result = applyFixes(plugin, sourceFile);
+                fixed += result.count;
+                sourceFile = result.file;
+              } catch (error) {
+                console.error(
+                  `Cannot safely update ${fileName}. ${
+                    error instanceof Error ? error.message : error
+                  }`
+                );
+                errorCount++;
+              }
             }
             if (!sourceFile) continue;
             errorCount += reportDiagnostics(sourceFile);
@@ -218,20 +234,31 @@ function getProjectConfig(cwd: string) {
   return null;
 }
 
+// TypeScript treats U+FFFD in the first 256 characters as a binary file.
+// Parse past that probe while keeping edits and diagnostics in source coordinates.
+function parseForCheck(file: ts.SourceFile) {
+  if (!file.text.slice(0, 256).includes('\uFFFD')) return { parsed: file, offset: 0 };
+  const offset = 256;
+  const text = ' '.repeat(offset) + file.text;
+  return { parsed: ts.createSourceFile(file.fileName, text, ts.ScriptTarget.Latest, true), offset };
+}
+
 function applyFixes(plugin: TokenamiDiagnostics, original: ts.SourceFile) {
   let file = original;
   let count = 0;
   // A token typo can hide a selector diagnostic until the value is valid.
   for (let pass = 0; pass < 2; pass++) {
-    const edits = plugin.getFixes(file);
+    const { parsed, offset } = parseForCheck(file);
+    const edits = plugin.getFixes(parsed);
     if (!edits.length) break;
     let end = file.text.length;
     const pieces: string[] = [];
     for (const { span, newText } of edits) {
-      const after = span.start + span.length;
+      const start = span.start - offset;
+      const after = start + span.length;
       if (after > end) continue;
       pieces.push(file.text.slice(after, end), newText);
-      end = span.start;
+      end = start;
       count++;
     }
     pieces.push(file.text.slice(0, end));
@@ -241,12 +268,10 @@ function applyFixes(plugin: TokenamiDiagnostics, original: ts.SourceFile) {
   if (count) {
     // TypeScript strips the BOM when reading. Preserve it and avoid overwriting
     // a file whose contents or encoding differ from what we checked.
-    const contents = fs.readFileSync(file.fileName, 'utf8');
-    const bom = contents.startsWith('\uFEFF') ? '\uFEFF' : '';
-    if (contents !== bom + original.text || contents.includes('\uFFFD')) {
-      throw new Error(
-        `Cannot safely update ${file.fileName}. Check the file contents and encoding.`
-      );
+    const contents = fs.readFileSync(file.fileName);
+    const bom = contents.subarray(0, 3).equals(Buffer.from('\uFEFF')) ? '\uFEFF' : '';
+    if (!contents.equals(Buffer.from(bom + original.text))) {
+      throw new Error('Check the file contents and encoding.');
     }
     fs.writeFileSync(file.fileName, bom + file.text);
   }

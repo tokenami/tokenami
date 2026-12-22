@@ -96,3 +96,36 @@ export function createSelectorMatcher(config: Tokenami.Config) {
     };
   };
 }
+
+// Naming a selector raises its priority over other arbitrary conditions.
+// Index each declaration by the longhands it can affect at this breakpoint.
+export function competingSelectors(object: ts.ObjectLiteralExpression, config: Tokenami.Config) {
+  const conflicts = new Set<ts.ObjectLiteralElementLike>();
+  const owners = new Map<string, ts.ObjectLiteralElementLike>();
+  for (const prop of object.properties) {
+    if (!prop.name) continue;
+    const name =
+      ts.isComputedPropertyName(prop.name) && ts.isStringLiteralLike(prop.name.expression)
+        ? prop.name.expression.text
+        : getPropertyName(prop.name);
+    if (!name?.includes('{')) continue;
+    const key = Tokenami.TokenProperty.safeParse(name);
+    if (!key.success) continue;
+    const parts = Tokenami.getTokenPropertyParts(key.output, config);
+    if (!parts || !Tokenami.getArbitrarySelector(parts.selector)) continue;
+    const properties = new Set(Tokenami.getCSSPropertiesForAlias(parts.alias, config.aliases));
+    for (const property of properties) {
+      const longhands = Tokenami.mapShorthandToLonghands.get(property as Tokenami.CSSProperty);
+      for (const longhand of longhands ?? []) properties.add(longhand);
+      const scope = (parts.responsive ?? '') + ':' + property;
+      const previous = owners.get(scope);
+      if (previous) {
+        conflicts.add(previous);
+        conflicts.add(prop);
+      } else {
+        owners.set(scope, prop);
+      }
+    }
+  }
+  return conflicts;
+}

@@ -29,7 +29,8 @@
     "build:css": "tokenami -o src/app/tokenami.css",
     "start": "next start",
     "typecheck": "pnpm run typecheck:tokenami && pnpm run typecheck:tsc",
-    "typecheck:tokenami": "tokenami check --fix",
+    "typecheck:tokenami": "tokenami check",
+    "fix:tokenami": "tokenami check --fix",
     "typecheck:tsc": "tsc --noEmit"
   }
 }
