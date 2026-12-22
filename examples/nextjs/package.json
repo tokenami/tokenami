@@ -14,8 +14,8 @@
     "lint": "next lint",
     "typecheck": "pnpm run typecheck:tokenami && pnpm run typecheck:tsc",
     "typecheck:tokenami": "tokenami check",
-    "fix:tokenami": "tokenami check --fix",
-    "typecheck:tsc": "tsc --noEmit"
+    "typecheck:tsc": "tsc --noEmit",
+    "fix:tokenami": "tokenami check --fix"
   },
   "dependencies": {
     "@tokenami/css": "workspace:*",
