@@ -34,34 +34,47 @@ function selectorKey(selector: string) {
 }
 
 export function createSelectorMatcher(config: Tokenami.Config) {
-  const names = new Map<string, string | null>();
+  const names = new Map<string, string[]>();
   for (const [name, definition] of Object.entries(config.selectors ?? {})) {
     if (Array.isArray(definition) && definition.length !== 1) continue;
     const selector = typeof definition === 'string' ? definition : definition[0];
     if (!selector) continue;
     const key = selectorKey(selector);
-    names.set(key, names.has(key) ? null : name);
+    const matches = names.get(key);
+    if (matches) matches.push(name);
+    else names.set(key, [name]);
   }
 
   return (selector: string | undefined, node: ts.PropertyAssignment, file: ts.SourceFile) => {
     if (!selector || !names.size || !ts.isStringLiteral(node.name)) return;
     const arbitrary = Tokenami.getArbitrarySelector(selector);
     if (!arbitrary) return;
-    const name = names.get(selectorKey(arbitrary.replace(/_/g, ' ')));
-    if (!name) return;
-    const replacement = node.name.text.replace(selector, () => name);
-    if (
-      node.parent.properties.some((prop) => prop.name && getPropertyName(prop.name) === replacement)
-    )
-      return;
+    const matches = names.get(selectorKey(arbitrary.replace(/_/g, ' ')));
+    if (!matches) return;
+    const name = matches.length === 1 ? matches[0] : undefined;
+    const replacement = name && node.name.text.replace(selector, () => name);
+    const duplicate =
+      replacement &&
+      node.parent.properties.some((prop) => {
+        if (!prop.name) return false;
+        if (ts.isComputedPropertyName(prop.name)) {
+          return (
+            ts.isStringLiteralLike(prop.name.expression) &&
+            prop.name.expression.text === replacement
+          );
+        }
+        return getPropertyName(prop.name) === replacement;
+      });
     return {
-      token: replacement,
+      token: duplicate ? undefined : replacement,
       file,
       start: node.name.getStart(file),
       length: node.name.getWidth(file),
-      category: ts.DiagnosticCategory.Warning,
+      category: ts.DiagnosticCategory.Error,
       code: MATCHING_SELECTOR,
-      messageText: `Use the named selector '${name}' instead.`,
+      messageText: name
+        ? `Use the named selector '${name}' instead.`
+        : `Use one of the named selectors '${matches.join("', '")}' instead.`,
     };
   };
 }

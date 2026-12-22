@@ -190,6 +190,13 @@ it('reports config and source diagnostics together', () => {
   expect(result.stdout).toContain('Checked 2 files. Found 3 errors.');
 });
 
+it('fails when an arbitrary selector matches a named selector', () => {
+  const result = check('base', '{&:hover}', 'focus');
+  expect(result.stdout).toContain("Use the named selector 'hover' instead.");
+  expect(result.stdout).toContain('Checked 2 files. Found 1 error.');
+  expect(result.status).toBe(1);
+});
+
 it('reports matching token warnings without failing the check', () => {
   const result = check('base', 'hover', 'focus');
   expect(result.stdout).toContain("Use 'var(--color_base)' instead of 'red'");

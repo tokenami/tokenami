@@ -801,7 +801,7 @@ describe('ts plugin', () => {
           {
             ...span,
             code: MATCHING_SELECTOR,
-            category: ts.DiagnosticCategory.Warning,
+            category: ts.DiagnosticCategory.Error,
             messageText: `Use the named selector '${name}' instead.`,
           },
         ]);
@@ -832,17 +832,24 @@ describe('ts plugin', () => {
         ).toEqual([]);
       });
 
-      it('skips ambiguous names and duplicate keys', () => {
+      it('reports ambiguous names and duplicate keys without offering unsafe fixes', () => {
         const code = "css({ '--{&:hover}_color': 'red' })";
-        expect(
-          getDiagnosticsWithConfig(code, {
-            ...testConfig,
-            selectors: { hover: '&:hover', over: '&:hover' },
-          })
-        ).toEqual([]);
-        expect(
-          ctx.diagnostics("css({ '--{&:hover}_color': 'red', '--hover_color': 'blue' })")
-        ).toEqual([]);
+        const ambiguous = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          selectors: { hover: '&:hover', over: '&:hover' },
+        });
+        const duplicate = createPluginTestContext(
+          "css({ '--{&:hover}_color': 'red', '--hover_color': 'blue' })"
+        );
+        for (const editor of [ambiguous, duplicate]) {
+          expect(editor.semanticDiagnostics()).toContainEqual(
+            expect.objectContaining({
+              code: MATCHING_SELECTOR,
+              category: ts.DiagnosticCategory.Error,
+            })
+          );
+          expect(editor.fixesFor("'--{&:hover}_color'", MATCHING_SELECTOR)).toEqual([]);
+        }
       });
 
       it('accepts arbitrary selectors', () => {
