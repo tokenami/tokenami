@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import { describe, expect, it, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import type { Config } from '@tokenami/config';
-import { INVALID_VALUE, MATCHING_TOKEN } from './ts-plugin/error-codes';
+import { INVALID_VALUE, MATCHING_SELECTOR, MATCHING_TOKEN } from './ts-plugin/error-codes';
 import { TokenamiDiagnostics } from './ts-plugin/diagnostics';
 import { TokenamiCompletions } from './ts-plugin/completions';
 import { createTSPlugin } from './ts-plugin/plugin';
@@ -582,7 +582,7 @@ describe('ts plugin', () => {
         );
         expect(editor.fixesFor(typo, INVALID_VALUE)).toMatchObject([
           {
-            description: 'Replace --color_accentt with --color_accent',
+            description: "Use '--color_accent'",
             changes: [
               {
                 textChanges: [
@@ -649,6 +649,22 @@ describe('ts plugin', () => {
         },
       };
 
+      it('offers independent fixes for the selector and theme value', () => {
+        const key = "'--md_{&:hover}_px'";
+        const code = `const style = { ${key}: '0.5rem' }`;
+        const editor = createPluginTestContext(code, 'test.tsx', config);
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          { code: MATCHING_SELECTOR },
+          { code: MATCHING_TOKEN },
+        ]);
+        expect(editor.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
+          { changes: [{ textChanges: [{ newText: "'--md_hover_px'" }] }] },
+        ]);
+        expect(editor.fixesFor("'0.5rem'")).toMatchObject([
+          { changes: [{ textChanges: [{ newText: "'var(--spacing_sm)'" }] }] },
+        ]);
+      });
+
       it('reports an invalid selector without suggesting a token for the alias', () => {
         const code = "const style = { '--hvoer_px': '0.5rem' }";
         const editor = createPluginTestContext(code, 'test.tsx', config);
@@ -684,7 +700,7 @@ describe('ts plugin', () => {
         ).toHaveLength(1);
         expect(editor.fixesFor(literal)).toMatchObject([
           {
-            description: `Replace ${literal} with ${replacement}`,
+            description: `Use '${replacement.slice(1, -1)}'`,
             changes: [
               {
                 textChanges: [
@@ -757,6 +773,134 @@ describe('ts plugin', () => {
           css({ '--md_hover_color': 'white' });
         `);
         expect(diagnostics).toHaveLength(0);
+      });
+
+      it.each([
+        ["'--{&:hover}_color'", "'--hover_color'", '&:hover', 'hover'],
+        [
+          '"--md_{&:focus:hover}_color"',
+          '"--md_hover-focus_color"',
+          '&:hover:focus',
+          'hover-focus',
+        ],
+        [
+          "'--{&:not(:disabled):hover}_color'",
+          "'--enabled_color'",
+          '&:hover:not(:disabled)',
+          'enabled',
+        ],
+        ["'--{&_em}_color'", "'--em_color'", '& em', 'em'],
+        ["'--{&:active}_color'", "'--active_color'", '&[data-active]', 'active'],
+        ["'--{&:focus-visible}_color'", "'--focus-visible_color'", '&:focus', 'focus-visible'],
+      ])('suggests and replaces only the key for %s', (key, replacement, selector, name) => {
+        const code = `const style = { ${key}: 'red' }`;
+        const editor = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          selectors: { [name]: selector },
+        });
+        const span = { start: code.indexOf(key), length: key.length };
+        expect(editor.diagnostics(code)).toMatchObject([
+          {
+            ...span,
+            code: MATCHING_SELECTOR,
+            category: ts.DiagnosticCategory.Error,
+            messageText: `Use the named selector '${name}' instead.`,
+          },
+        ]);
+        expect(ts.getSupportedCodeFixes()).toContain(String(MATCHING_SELECTOR));
+        expect(editor.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
+          {
+            fixName: 'tokenami.useMatchingSelector',
+            description: `Use '${replacement.slice(1, -1)}'`,
+            changes: [{ textChanges: [{ span, newText: replacement }] }],
+          },
+        ]);
+        expect(editor.fixesFor(key)).toEqual([]);
+        expect(editor.diagnostics(code.replace(key, replacement))).toEqual([]);
+      });
+
+      it.each([
+        ['&:hover_>_span', '& > span:hover'],
+        ['&:hover::before', '&::before:hover'],
+        ['&:hover:BEFORE', '&:BEFORE:hover'],
+        ['&', ''],
+        ['&', []],
+        ['&:hover', ['@media (hover: hover)', '&:hover']],
+        ['&:hover:not(:focus)', '&:focus:not(:hover)'],
+      ] as const)('keeps distinct conditions for %s', (arbitrary, selector) => {
+        const code = `css({ '--{${arbitrary}}_color': 'red' })`;
+        expect(
+          getDiagnosticsWithConfig(code, {
+            ...testConfig,
+            selectors: { state: typeof selector === 'string' ? selector : [...selector] },
+          })
+        ).toEqual([]);
+      });
+
+      it('reserves a simple pseudo-class even when the selector has a media query', () => {
+        const key = "'--md_{&:hover}_color'";
+        const code = `const style = { ${key}: 'red' }`;
+        const editor = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          selectors: { hover: ['@media (pointer: fine)', '&:not(:disabled):hover'] },
+        });
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          { code: MATCHING_SELECTOR, category: ts.DiagnosticCategory.Error },
+        ]);
+        expect(editor.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
+          { changes: [{ textChanges: [{ newText: "'--md_hover_color'" }] }] },
+        ]);
+        for (const selector of ['&:disabled:hover', '&.hover', '&_button:hover', '&::hover', '&:hover:not(:disabled)']) {
+          expect(editor.diagnostics(code.replace('&:hover', selector))).toEqual([]);
+        }
+      });
+
+      it('prefers an equivalent selector over a matching name', () => {
+        const code = "css({ '--{&:active}_color': 'red' })";
+        expect(getDiagnosticsWithConfig(code, {
+          ...testConfig,
+          selectors: { active: '&[data-active]', pressed: '&:active' },
+        })).toMatchObject([{ messageText: "Use the named selector 'pressed' instead." }]);
+      });
+
+      it('ignores selector names that split into multiple variants', () => {
+        const key = "'--{&:hover:focus}_color'";
+        const code = `const style = { ${key}: 'red' }`;
+        const selectors = { hover_focus: '&:hover:focus' };
+        const editor = createPluginTestContext(code, 'test.tsx', { ...testConfig, selectors });
+        expect(editor.semanticDiagnostics()).toEqual([]);
+        expect(editor.fixesFor(key, MATCHING_SELECTOR)).toEqual([]);
+
+        const valid = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          selectors: { ...selectors, 'hover-focus': '&:hover:focus' },
+        });
+        expect(valid.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
+          { changes: [{ textChanges: [{ newText: "'--hover-focus_color'" }] }] },
+        ]);
+      });
+
+      it('reports ambiguous names and duplicate keys without offering unsafe fixes', () => {
+        const code = "css({ '--{&:hover}_color': 'red' })";
+        const ambiguous = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          selectors: { hover: '&:hover', over: '&:hover' },
+        });
+        const duplicate = createPluginTestContext(
+          "css({ '--{&:hover}_color': 'red', '--hover_color': 'blue' })"
+        );
+        const computed = createPluginTestContext(
+          "css({ '--{&:hover}_color': 'red', [`--hover_color`]: 'blue' })"
+        );
+        for (const editor of [ambiguous, duplicate, computed]) {
+          expect(editor.semanticDiagnostics()).toContainEqual(
+            expect.objectContaining({
+              code: MATCHING_SELECTOR,
+              category: ts.DiagnosticCategory.Error,
+            })
+          );
+          expect(editor.fixesFor("'--{&:hover}_color'", MATCHING_SELECTOR)).toEqual([]);
+        }
       });
 
       it('accepts arbitrary selectors', () => {

@@ -18,6 +18,15 @@ const CSS_VARIABLE_REGEX = /--(?:[\w-]+|\{[^\{\}]*\})+/g;
 
 type ProjectType = keyof typeof DEFAULT_PATHS;
 
+function decodeArbitrarySelector(selector: string | undefined) {
+  return Tokenami.getArbitrarySelector(selector)?.replace(/_/g, ' ');
+}
+
+function getSelectorFromConfig(name: string | undefined, config: Tokenami.Config): string[] {
+  const selector = decodeArbitrarySelector(name) || (name && config.selectors?.[name]);
+  return selector ? (Array.isArray(selector) ? selector : [selector]) : ['&'];
+}
+
 /* -------------------------------------------------------------------------------------------------
  * getConfigPath
  * -----------------------------------------------------------------------------------------------*/
@@ -276,6 +285,8 @@ function lazyJiti(options: Options = {}) {
 }
 
 export {
+  decodeArbitrarySelector,
+  getSelectorFromConfig,
   mergedConfigs,
   getConfigPath,
   getConfigAtPath,
