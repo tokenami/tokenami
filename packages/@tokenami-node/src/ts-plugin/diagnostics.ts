@@ -11,6 +11,7 @@ import {
 } from './token-references';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
+import { createSelectorMatcher } from './matching-selector';
 import { createTokenMatcher } from './matching-token';
 import { Logger } from './logger';
 import { supportedProperties } from '../supports';
@@ -33,6 +34,7 @@ type ConfigReferenceDiagnostic = {
 class TokenamiDiagnostics {
   #config: TokenamiConfig.Config;
   #compose: ComposeMatcher;
+  #matchSelector: ReturnType<typeof createSelectorMatcher>;
   #matchToken: ReturnType<typeof createTokenMatcher>;
   #configPath?: string;
   #validateReferences: ReturnType<typeof createTokenReferenceValidator>;
@@ -40,6 +42,7 @@ class TokenamiDiagnostics {
 
   constructor(config: TokenamiConfig.Config, context: TokenamiDiagnosticContext = {}) {
     this.#config = config;
+    this.#matchSelector = createSelectorMatcher(config);
     this.#matchToken = createTokenMatcher(config);
     this.#configPath = context.configPath;
     this.#validateReferences = createTokenReferenceValidator(config);
@@ -144,6 +147,8 @@ class TokenamiDiagnostics {
       }
 
       const warning = this.#matchToken(alias, node.initializer, sourceFile);
+      const selector = this.#matchSelector(parts.selector, node, sourceFile);
+      if (selector) return warning ? [selector, warning] : [selector];
       if (warning) return [warning];
     }
   }

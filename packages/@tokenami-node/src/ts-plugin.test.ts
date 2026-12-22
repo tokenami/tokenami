@@ -5,7 +5,7 @@ import { fileURLToPath } from 'url';
 import { describe, expect, it, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import type { Config } from '@tokenami/config';
-import { INVALID_VALUE, MATCHING_TOKEN } from './ts-plugin/error-codes';
+import { INVALID_VALUE, MATCHING_SELECTOR, MATCHING_TOKEN } from './ts-plugin/error-codes';
 import { TokenamiDiagnostics } from './ts-plugin/diagnostics';
 import { TokenamiCompletions } from './ts-plugin/completions';
 import { createTSPlugin } from './ts-plugin/plugin';
@@ -649,6 +649,22 @@ describe('ts plugin', () => {
         },
       };
 
+      it('offers independent fixes for the selector and theme value', () => {
+        const key = "'--md_{&:hover}_px'";
+        const code = `const style = { ${key}: '0.5rem' }`;
+        const editor = createPluginTestContext(code, 'test.tsx', config);
+        expect(editor.semanticDiagnostics()).toMatchObject([
+          { code: MATCHING_SELECTOR },
+          { code: MATCHING_TOKEN },
+        ]);
+        expect(editor.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
+          { changes: [{ textChanges: [{ newText: "'--md_hover_px'" }] }] },
+        ]);
+        expect(editor.fixesFor("'0.5rem'")).toMatchObject([
+          { changes: [{ textChanges: [{ newText: "'var(--spacing_sm)'" }] }] },
+        ]);
+      });
+
       it('reports an invalid selector without suggesting a token for the alias', () => {
         const code = "const style = { '--hvoer_px': '0.5rem' }";
         const editor = createPluginTestContext(code, 'test.tsx', config);
@@ -757,6 +773,75 @@ describe('ts plugin', () => {
           css({ '--md_hover_color': 'white' });
         `);
         expect(diagnostics).toHaveLength(0);
+      });
+
+      it.each([
+        ["'--{&:hover}_color'", "'--hover_color'", '&:hover', 'hover'],
+        [
+          '"--md_{&:focus:hover}_color"',
+          '"--md_hover-focus_color"',
+          '&:hover:focus',
+          'hover-focus',
+        ],
+        [
+          "'--{&:not(:disabled):hover}_color'",
+          "'--enabled_color'",
+          '&:hover:not(:disabled)',
+          'enabled',
+        ],
+        ["'--{&_em}_color'", "'--em_color'", '& em', 'em'],
+      ])('suggests and replaces only the key for %s', (key, replacement, selector, name) => {
+        const code = `const style = { ${key}: 'red' }`;
+        const editor = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          selectors: { [name]: selector },
+        });
+        const span = { start: code.indexOf(key), length: key.length };
+        expect(editor.diagnostics(code)).toMatchObject([
+          {
+            ...span,
+            code: MATCHING_SELECTOR,
+            category: ts.DiagnosticCategory.Warning,
+            messageText: expect.stringContaining(replacement.slice(1, -1)),
+          },
+        ]);
+        expect(ts.getSupportedCodeFixes()).toContain(String(MATCHING_SELECTOR));
+        expect(editor.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
+          {
+            fixName: 'tokenami.useMatchingSelector',
+            changes: [{ textChanges: [{ span, newText: replacement }] }],
+          },
+        ]);
+        expect(editor.fixesFor(key)).toEqual([]);
+        expect(editor.diagnostics(code.replace(key, replacement))).toEqual([]);
+      });
+
+      it.each([
+        ['&:hover_>_span', '& > span:hover'],
+        ['&:hover::before', '&::before:hover'],
+        ['&:hover', ['@media (hover: hover)', '&:hover']],
+        ['&:hover:not(:focus)', '&:focus:not(:hover)'],
+      ] as const)('keeps distinct conditions for %s', (arbitrary, selector) => {
+        const code = `css({ '--{${arbitrary}}_color': 'red' })`;
+        expect(
+          getDiagnosticsWithConfig(code, {
+            ...testConfig,
+            selectors: { state: typeof selector === 'string' ? selector : [...selector] },
+          })
+        ).toEqual([]);
+      });
+
+      it('skips ambiguous names and duplicate keys', () => {
+        const code = "css({ '--{&:hover}_color': 'red' })";
+        expect(
+          getDiagnosticsWithConfig(code, {
+            ...testConfig,
+            selectors: { hover: '&:hover', over: '&:hover' },
+          })
+        ).toEqual([]);
+        expect(
+          ctx.diagnostics("css({ '--{&:hover}_color': 'red', '--hover_color': 'blue' })")
+        ).toEqual([]);
       });
 
       it('accepts arbitrary selectors', () => {

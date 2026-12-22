@@ -5,7 +5,13 @@ import * as TokenamiConfig from '@tokenami/config';
 import * as tokenami from '../utils';
 import { isColorThemeEntry, isColorValue, replaceCssVarsWithFallback } from './common';
 import { LanguageServiceLogger } from './logger';
-import { FILE_NOT_FOUND, INVALID_CSS_ARGUMENT, INVALID_VALUE, MATCHING_TOKEN } from './error-codes';
+import {
+  FILE_NOT_FOUND,
+  INVALID_CSS_ARGUMENT,
+  INVALID_VALUE,
+  MATCHING_SELECTOR,
+  MATCHING_TOKEN,
+} from './error-codes';
 import { TokenamiDiagnostics } from './diagnostics';
 import { TokenamiCompletions } from './completions';
 
@@ -37,14 +43,17 @@ function missingEnvDiagnostic(file: ts.SourceFile): ts.Diagnostic {
 
 // VS Code asks tsserver for fixable codes before requesting project-specific fixes.
 // The registry is internal, so leave diagnostics available if it isn't exposed.
-function registerMatchingTokenFix(typescript: typeof ts) {
+function registerMatchingFixes(typescript: typeof ts) {
   const { codefix } = typescript as typeof ts & {
     codefix?: {
       registerCodeFix?(fix: { errorCodes: number[]; getCodeActions(): ts.CodeFixAction[] }): void;
     };
   };
-  if (typescript.getSupportedCodeFixes().includes(String(MATCHING_TOKEN))) return;
-  codefix?.registerCodeFix?.({ errorCodes: [MATCHING_TOKEN], getCodeActions: () => [] });
+  const supported = typescript.getSupportedCodeFixes();
+  const errorCodes = [MATCHING_TOKEN, MATCHING_SELECTOR].filter(
+    (code) => !supported.includes(String(code))
+  );
+  if (errorCodes.length) codefix?.registerCodeFix?.({ errorCodes, getCodeActions: () => [] });
 }
 
 const createTSPlugin = (mod: { typescript: typeof ts }) => ({
@@ -81,7 +90,7 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
       return new TokenamiPlugin(config, { info, logger, configPath });
     }
 
-    registerMatchingTokenFix(mod.typescript);
+    registerMatchingFixes(mod.typescript);
     let plugin = loadPlugin(true);
     function reload() {
       try {
@@ -205,7 +214,12 @@ class TokenamiPlugin {
     const service = this.#ctx.info.languageService;
     const original = service.getCodeFixesAtPosition(...args);
     const [fileName, start, end, codes, , preferences] = args;
-    if (!codes.includes(MATCHING_TOKEN) && !codes.includes(INVALID_VALUE)) return original;
+    if (
+      !codes.includes(MATCHING_SELECTOR) &&
+      !codes.includes(MATCHING_TOKEN) &&
+      !codes.includes(INVALID_VALUE)
+    )
+      return original;
     const file = service.getProgram()?.getSourceFile(fileName);
     if (!file) return original;
     const value = findNodeAtPosition(file, start);
@@ -243,7 +257,12 @@ class TokenamiPlugin {
     return [
       ...original,
       {
-        fixName: typo ? 'tokenami.correctToken' : 'tokenami.useMatchingToken',
+        fixName:
+          diagnostic.code === MATCHING_SELECTOR
+            ? 'tokenami.useMatchingSelector'
+            : typo
+            ? 'tokenami.correctToken'
+            : 'tokenami.useMatchingToken',
         description: `Replace ${file.text.slice(start, end)} with ${newText}`,
         changes: [{ fileName, textChanges: [edit] }],
       },
