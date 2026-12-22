@@ -77,8 +77,8 @@ export function IntelliSense() {
         </Demo.Description>
         <Demo.Description>
           Your config powers IntelliSense as you type. Coding agents can run{' '}
-          <Code.Mention>tokenami check</Code.Mention> to catch missing and misspelt tokens, even
-          inside a CSS gradient.
+          <Code.Mention>tokenami check --fix</Code.Mention> to flag missing tokens and correct
+          typos, even inside a CSS gradient.
         </Demo.Description>
       </header>
       <Editor />

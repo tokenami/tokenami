@@ -12,8 +12,8 @@
     "build:css": "tokenami --output ./src/app/tokenami.css",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "pnpm run \"/^typecheck:/\"",
-    "typecheck:tokenami": "tokenami check",
+    "typecheck": "pnpm run typecheck:tokenami && pnpm run typecheck:tsc",
+    "typecheck:tokenami": "tokenami check --fix",
     "typecheck:tsc": "tsc --noEmit"
   },
   "dependencies": {

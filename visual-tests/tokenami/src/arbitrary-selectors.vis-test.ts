@@ -22,7 +22,7 @@ test('composed arbitrary selectors respect specificity and yield to named select
   page,
 }) => {
   const card = css.compose({
-    '--{&.card.active}_padding': '8px',
+    '--{&.active.card}_padding': '8px',
     '--{&.card}_padding': '2px',
     '--focus_padding': '6px',
   } as {});
@@ -52,7 +52,7 @@ test('a more specific arbitrary shorthand beats a less specific longhand', async
   const element = await render(
     page,
     css({
-      '--{&.card.active}_padding': '8px',
+      '--{&.active.card}_padding': '8px',
       '--{&.card}_padding-inline-start': '2px',
     } as {}),
     'card'
@@ -68,7 +68,7 @@ test('initial rolls back only the most specific arbitrary condition', async ({ p
     css({
       '--padding': '1px',
       '--{&.card}_padding': '2px',
-      '--{&.card.active}_padding': 'initial',
+      '--{&.active.card}_padding': 'initial',
     } as {})
   );
   await expect(element).toHaveCSS('padding-left', '2px');
