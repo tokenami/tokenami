@@ -871,7 +871,7 @@ describe('ts plugin', () => {
           {
             category: ts.DiagnosticCategory.Warning,
             code: SELECTOR_ORDER,
-            messageText: 'Sort selector conditions alphabetically to avoid duplicate CSS rules and keep your stylesheet smaller.',
+            messageText: 'Name this selector or sort its conditions alphabetically to reduce stylesheet size',
           },
         ]);
         expect(editor.fixesFor(`'${key}'`, SELECTOR_ORDER)).toMatchObject([
