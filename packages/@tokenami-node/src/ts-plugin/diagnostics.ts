@@ -31,6 +31,27 @@ type ConfigReferenceDiagnostic = {
   code: number;
 };
 
+export function getDiagnosticEdit(
+  diagnostic: ts.Diagnostic & { token?: string },
+  quotePreference?: ts.UserPreferences['quotePreference']
+): ts.TextChange | undefined {
+  const { token, file, start, length, code } = diagnostic;
+  if (!file || !token || start === undefined || length === undefined) return;
+  const span = { start, length };
+  if (code === ERROR_CODES.INVALID_VALUE) {
+    // A typo covers only the identifier, including inside a var() fallback.
+    const identifier = token.match(/^var\((--[\w-]+)\)$/)?.[1];
+    if (identifier) return { span, newText: identifier };
+    return;
+  }
+  const first = file.text[start];
+  if (!first) return;
+  const quote = /[0-9.]/.test(first) ? (quotePreference === 'double' ? '"' : "'") : first;
+  if (token.includes(quote) || token.includes('\\') || (quote === '`' && token.includes('${')))
+    return;
+  return { span, newText: quote + token + quote };
+}
+
 class TokenamiDiagnostics {
   #config: TokenamiConfig.Config;
   #compose: ComposeMatcher;
@@ -110,6 +131,35 @@ class TokenamiDiagnostics {
     });
 
     return diagnostics.length ? diagnostics : undefined;
+  }
+
+  getFixes(file: ts.SourceFile) {
+    const edits: ts.TextChange[] = [];
+    // Two different keys can independently suggest the same new key.
+    const destinations = new Map<string, ts.TextChange | null>();
+    const visit = (node: ts.Node) => {
+      if (ts.isPropertyAssignment(node)) {
+        for (const diagnostic of this.#processNode(node, file) ?? []) {
+          const edit = getDiagnosticEdit(diagnostic);
+          if (!edit) continue;
+          if (
+            diagnostic.code === ERROR_CODES.MATCHING_SELECTOR ||
+            diagnostic.code === ERROR_CODES.SELECTOR_ORDER
+          ) {
+            const key = node.parent.pos + ':' + diagnostic.token;
+            destinations.set(key, destinations.has(key) ? null : edit);
+          } else {
+            edits.push(edit);
+          }
+        }
+      }
+      ts.forEachChild(node, visit);
+    };
+    visit(file);
+    for (const edit of destinations.values()) {
+      if (edit) edits.push(edit);
+    }
+    return edits.sort((a, b) => b.span.start - a.span.start);
   }
 
   getTokenFix(value: ts.Node, file: ts.SourceFile, start: number, end: number) {

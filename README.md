@@ -826,6 +826,8 @@ tokenami check && tsc --noEmit
 
 `tokenami check` validates your Tokenami config and the JavaScript and TypeScript source files matched by its `include` and `exclude` patterns. It resolves these patterns relative to the working directory. The `--config` option selects the config file without changing that directory.
 
+Run `tokenami check --fix` to apply available Quick Fixes for warnings and errors in matching source files. It can replace literal values with theme tokens, correct token typos, use named selectors and sort arbitrary selector conditions. Review the changes, especially where named selectors take priority over other styles. The command reports remaining diagnostics and exits with an error if any errors remain. Without `--fix`, the check leaves files unchanged.
+
 ## Troubleshooting
 
 Common questions and how to solve them. If you need additional support or encounter any issues, Need help? Join the [Discord server](https://discord.gg/CAU4HNR4XK).

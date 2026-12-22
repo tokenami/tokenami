@@ -67,7 +67,8 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
         if (!scale || !Object.hasOwn(scale, token)) {
           // A selector property can also have the form --group_name.
           if (config.selectors?.[themeKey] || config.responsive?.[themeKey]) return;
-          const suggestion = scale && Object.keys(scale).find((key) => isTypo(token, key));
+          const candidates = scale ? Object.keys(scale).filter((key) => isTypo(token, key)) : [];
+          const suggestion = candidates.length === 1 ? candidates[0] : undefined;
           messageText = `Unknown theme token '${themeKey}.${token}'.`;
           if (suggestion) {
             suggestedToken = Tokenami.tokenValue(themeKey, suggestion);
