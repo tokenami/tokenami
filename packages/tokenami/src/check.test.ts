@@ -273,7 +273,7 @@ it('leaves short scale typos for manual review', () => {
   expect(readFileSync(file, 'utf8')).toBe(source);
 });
 
-it('skips competing arbitrary selectors including aliases and nested longhands', () => {
+it('uses named selectors even when other conditions affect the same property', () => {
   const cwd = createProject();
   const file = join(cwd, 'app.ts');
   writeFileSync(
@@ -283,14 +283,14 @@ it('skips competing arbitrary selectors including aliases and nested longhands',
     responsive: { md: '@media (min-width: 40rem)' }, aliases: { p: ['padding'] }
   })`
   );
-  const conflicts = `css({ '--{&:hover}_color': 'red', '--{&.active:hover}_color': 'blue' });
-css({ '--{&:hover}_p': '1px', '--{&.active:hover}_padding-inline-start': '2px' });`;
-  const independent = `css({ '--{&:hover}_color': 'red', '--md_{&.active:hover}_color': 'blue' });`;
-  writeFileSync(file, conflicts + independent);
+  const source = `css({ '--{&:hover}_color': 'red', '--{&.active:hover}_color': 'blue' });
+css({ '--{&:hover}_p': '1px', '--{&.active:hover}_padding-inline-start': '2px' });
+css({ '--{&:hover}_color': 'red', '--md_{&.active:hover}_color': 'blue' });`;
+  writeFileSync(file, source);
   const result = runCheck(cwd, 'config.ts', '--fix');
-  expect(result.status).toBe(1);
-  expect(result.stdout).toContain('Fixed 1 issue. Found 2 errors.');
-  expect(readFileSync(file, 'utf8')).toBe(conflicts + independent.replace('{&:hover}', 'hover'));
+  expect(result.status).toBe(0);
+  expect(result.stdout).toContain('Fixed 3 issues. Found 0 errors.');
+  expect(readFileSync(file, 'utf8')).toBe(source.replaceAll('{&:hover}', 'hover'));
 });
 
 it('preserves literal replacement characters and continues after an unsafe file', () => {

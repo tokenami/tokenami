@@ -11,7 +11,7 @@ import {
 } from './token-references';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
-import { createSelectorMatcher, competingSelectors } from './matching-selector';
+import { createSelectorMatcher } from './matching-selector';
 import { createTokenMatcher } from './matching-token';
 import { Logger } from './logger';
 import { supportedProperties } from '../supports';
@@ -137,7 +137,6 @@ class TokenamiDiagnostics {
     const edits: ts.TextChange[] = [];
     // Two different keys can independently suggest the same new key.
     const destinations = new Map<string, ts.TextChange | null>();
-    const conflicts = new Map<ts.ObjectLiteralExpression, Set<ts.ObjectLiteralElementLike>>();
     const visit = (node: ts.Node) => {
       if (ts.isPropertyAssignment(node)) {
         for (const diagnostic of this.#processNode(node, file) ?? []) {
@@ -150,14 +149,6 @@ class TokenamiDiagnostics {
             const original = file.text.slice(start, start + length);
             const prefix = original.indexOf('_') + 1;
             if (Math.min(original.length, edit.newText.length) - prefix < 4) continue;
-          }
-          if (diagnostic.code === ERROR_CODES.MATCHING_SELECTOR) {
-            let competing = conflicts.get(node.parent);
-            if (!competing) {
-              competing = competingSelectors(node.parent, this.#config);
-              conflicts.set(node.parent, competing);
-            }
-            if (competing.has(node)) continue;
           }
           if (
             diagnostic.code === ERROR_CODES.MATCHING_SELECTOR ||
