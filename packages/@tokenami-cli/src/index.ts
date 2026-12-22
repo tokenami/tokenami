@@ -79,14 +79,7 @@ function run() {
         getNewLine: () => ts.sys.newLine,
       };
       const reportDiagnostics = (sourceFile: ts.SourceFile) => {
-        const { parsed, offset } = parseForCheck(sourceFile);
-        const diagnostics = plugin.getSemanticDiagnostics(parsed);
-        if (offset) {
-          for (const diagnostic of diagnostics) {
-            diagnostic.file = sourceFile;
-            if (diagnostic.start !== undefined) diagnostic.start -= offset;
-          }
-        }
+        const diagnostics = plugin.getSemanticDiagnostics(sourceFile);
         if (!diagnostics.length) return 0;
 
         const message = ts.formatDiagnosticsWithColorAndContext(diagnostics, formatHost);
@@ -234,31 +227,20 @@ function getProjectConfig(cwd: string) {
   return null;
 }
 
-// TypeScript treats U+FFFD in the first 256 characters as a binary file.
-// Parse past that probe while keeping edits and diagnostics in source coordinates.
-function parseForCheck(file: ts.SourceFile) {
-  if (!file.text.slice(0, 256).includes('\uFFFD')) return { parsed: file, offset: 0 };
-  const offset = 256;
-  const text = ' '.repeat(offset) + file.text;
-  return { parsed: ts.createSourceFile(file.fileName, text, ts.ScriptTarget.Latest, true), offset };
-}
-
 function applyFixes(plugin: TokenamiDiagnostics, original: ts.SourceFile) {
   let file = original;
   let count = 0;
   // A token typo can hide a selector diagnostic until the value is valid.
   for (let pass = 0; pass < 2; pass++) {
-    const { parsed, offset } = parseForCheck(file);
-    const edits = plugin.getFixes(parsed);
+    const edits = plugin.getFixes(file);
     if (!edits.length) break;
     let end = file.text.length;
     const pieces: string[] = [];
     for (const { span, newText } of edits) {
-      const start = span.start - offset;
-      const after = start + span.length;
+      const after = span.start + span.length;
       if (after > end) continue;
       pieces.push(file.text.slice(after, end), newText);
-      end = start;
+      end = span.start;
       count++;
     }
     pieces.push(file.text.slice(0, end));

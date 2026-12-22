@@ -302,8 +302,6 @@ it('preserves literal replacement characters and continues after an unsafe file'
   })`
   );
   const source = "css({ '--color': 'var(--color_basee)' });\n// " + 'a'.repeat(256);
-  const early = "// \uFFFD\ncss({ '--color': 'var(--color_basee)' });";
-  writeFileSync(join(cwd, 'early.ts'), early);
   const unsafe = Buffer.concat([Buffer.from(source), Buffer.from([0xff])]);
   writeFileSync(join(cwd, 'a.ts'), source + '\uFFFD');
   writeFileSync(join(cwd, 'b.ts'), unsafe);
@@ -311,10 +309,9 @@ it('preserves literal replacement characters and continues after an unsafe file'
   const result = runCheck(cwd, 'config.ts', '--fix');
   expect(result.status).toBe(1);
   expect(readFileSync(join(cwd, 'a.ts'), 'utf8')).toBe(source.replace('basee', 'base') + '\uFFFD');
-  expect(readFileSync(join(cwd, 'early.ts'), 'utf8')).toBe(early.replace('basee', 'base'));
   expect(readFileSync(join(cwd, 'b.ts'))).toEqual(unsafe);
   expect(result.stderr).toContain('Cannot safely update');
   expect(result.stdout).toContain('color.missing');
   expect(result.stdout).toContain('color.basee');
-  expect(result.stdout).toContain('Checked 4 files. Fixed 2 issues. Found 3 errors.');
+  expect(result.stdout).toContain('Checked 3 files. Fixed 1 issue. Found 3 errors.');
 });
