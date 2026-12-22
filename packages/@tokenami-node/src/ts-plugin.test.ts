@@ -822,6 +822,9 @@ describe('ts plugin', () => {
       it.each([
         ['&:hover_>_span', '& > span:hover'],
         ['&:hover::before', '&::before:hover'],
+        ['&:hover:BEFORE', '&:BEFORE:hover'],
+        ['&', ''],
+        ['&', []],
         ['&:hover', ['@media (hover: hover)', '&:hover']],
         ['&:hover:not(:focus)', '&:focus:not(:hover)'],
       ] as const)('keeps distinct conditions for %s', (arbitrary, selector) => {
@@ -860,6 +863,23 @@ describe('ts plugin', () => {
         })).toMatchObject([{ messageText: "Use the named selector 'pressed' instead." }]);
       });
 
+      it('ignores selector names that split into multiple variants', () => {
+        const key = "'--{&:hover:focus}_color'";
+        const code = `const style = { ${key}: 'red' }`;
+        const selectors = { hover_focus: '&:hover:focus' };
+        const editor = createPluginTestContext(code, 'test.tsx', { ...testConfig, selectors });
+        expect(editor.semanticDiagnostics()).toEqual([]);
+        expect(editor.fixesFor(key, MATCHING_SELECTOR)).toEqual([]);
+
+        const valid = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          selectors: { ...selectors, 'hover-focus': '&:hover:focus' },
+        });
+        expect(valid.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
+          { changes: [{ textChanges: [{ newText: "'--hover-focus_color'" }] }] },
+        ]);
+      });
+
       it('reports ambiguous names and duplicate keys without offering unsafe fixes', () => {
         const code = "css({ '--{&:hover}_color': 'red' })";
         const ambiguous = createPluginTestContext(code, 'test.tsx', {
@@ -869,7 +889,10 @@ describe('ts plugin', () => {
         const duplicate = createPluginTestContext(
           "css({ '--{&:hover}_color': 'red', '--hover_color': 'blue' })"
         );
-        for (const editor of [ambiguous, duplicate]) {
+        const computed = createPluginTestContext(
+          "css({ '--{&:hover}_color': 'red', [`--hover_color`]: 'blue' })"
+        );
+        for (const editor of [ambiguous, duplicate, computed]) {
           expect(editor.semanticDiagnostics()).toContainEqual(
             expect.objectContaining({
               code: MATCHING_SELECTOR,

@@ -1,7 +1,8 @@
 import * as Tokenami from '@tokenami/config';
 import { generate, parse } from 'css-tree';
 import ts from 'typescript/lib/tsserverlibrary.js';
-import { getPropertyName } from './common';
+import { LEGACY_PSEUDO_ELEMENTS } from '../specificity';
+import { decodeArbitrarySelector, getSelectorFromConfig } from '../utils';
 import { MATCHING_SELECTOR } from './error-codes';
 
 // Only reorder adjacent conditions on the same element. Keep functional
@@ -18,7 +19,7 @@ function selectorKey(selector: string) {
         child.type === 'IdSelector' ||
         child.type === 'AttributeSelector' ||
         (child.type === 'PseudoClassSelector' &&
-          !/^(before|after|first-line|first-letter)$/i.test(child.name));
+          !LEGACY_PSEUDO_ELEMENTS.has(child.name.toLowerCase()));
       if (condition) {
         conditions.push(generate(child));
       } else {
@@ -36,9 +37,11 @@ function selectorKey(selector: string) {
 export function createSelectorMatcher(config: Tokenami.Config) {
   const names = new Map<string, string[]>();
   for (const [name, definition] of Object.entries(config.selectors ?? {})) {
-    if (Array.isArray(definition) && definition.length !== 1) continue;
-    const selector = typeof definition === 'string' ? definition : definition[0];
-    if (!selector) continue;
+    // Underscores separate variants, so the name must occupy a single segment.
+    if (!name || name.includes('_') || !definition) continue;
+    const selectors = getSelectorFromConfig(name, config);
+    const [selector] = selectors;
+    if (!selector || selectors.length !== 1) continue;
     const key = selectorKey(selector);
     const matches = names.get(key);
     if (matches) matches.push(name);
@@ -55,23 +58,18 @@ export function createSelectorMatcher(config: Tokenami.Config) {
 
   return (selector: string | undefined, node: ts.PropertyAssignment, file: ts.SourceFile) => {
     if (!selector || !names.size || !ts.isStringLiteral(node.name)) return;
-    const arbitrary = Tokenami.getArbitrarySelector(selector);
+    const arbitrary = decodeArbitrarySelector(selector);
     if (!arbitrary) return;
-    const matches = names.get(selectorKey(arbitrary.replace(/_/g, ' ')));
+    const matches = names.get(selectorKey(arbitrary));
     if (!matches) return;
     const name = matches.length === 1 ? matches[0] : undefined;
     const replacement = name && node.name.text.replace(selector, () => name);
     const duplicate =
       replacement &&
       node.parent.properties.some((prop) => {
-        if (!prop.name) return false;
-        if (ts.isComputedPropertyName(prop.name)) {
-          return (
-            ts.isStringLiteralLike(prop.name.expression) &&
-            prop.name.expression.text === replacement
-          );
-        }
-        return getPropertyName(prop.name) === replacement;
+        const key =
+          prop.name && ts.isComputedPropertyName(prop.name) ? prop.name.expression : prop.name;
+        return key && ts.isStringLiteralLike(key) && key.text === replacement;
       });
     return {
       token: duplicate ? undefined : replacement,

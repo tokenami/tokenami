@@ -15,6 +15,12 @@ import {
 import { TokenamiDiagnostics } from './diagnostics';
 import { TokenamiCompletions } from './completions';
 
+const FIX_NAMES = new Map([
+  [INVALID_VALUE, 'tokenami.correctToken'],
+  [MATCHING_TOKEN, 'tokenami.useMatchingToken'],
+  [MATCHING_SELECTOR, 'tokenami.useMatchingSelector'],
+]);
+
 type ModeValues = Record<string, string>;
 
 function missingEnvDiagnostic(file: ts.SourceFile): ts.Diagnostic {
@@ -214,12 +220,7 @@ class TokenamiPlugin {
     const service = this.#ctx.info.languageService;
     const original = service.getCodeFixesAtPosition(...args);
     const [fileName, start, end, codes, , preferences] = args;
-    if (
-      !codes.includes(MATCHING_SELECTOR) &&
-      !codes.includes(MATCHING_TOKEN) &&
-      !codes.includes(INVALID_VALUE)
-    )
-      return original;
+    if (!codes.some((code) => FIX_NAMES.has(code))) return original;
     const file = service.getProgram()?.getSourceFile(fileName);
     if (!file) return original;
     const value = findNodeAtPosition(file, start);
@@ -230,6 +231,8 @@ class TokenamiPlugin {
     const diagnostic = this.#diagnostics.getTokenFix(value, file, start, end);
     if (!diagnostic?.token || !codes.includes(diagnostic.code)) return original;
 
+    const fixName = FIX_NAMES.get(diagnostic.code);
+    if (!fixName) return original;
     const { token } = diagnostic;
     const typo = diagnostic.code === INVALID_VALUE;
     let newText: string;
@@ -253,16 +256,11 @@ class TokenamiPlugin {
         return original;
       newText = quote + token + quote;
     }
-    const selectorFix = diagnostic.code === MATCHING_SELECTOR;
     const edit = { span: { start, length: end - start }, newText };
     return [
       ...original,
       {
-        fixName: selectorFix
-          ? 'tokenami.useMatchingSelector'
-          : typo
-          ? 'tokenami.correctToken'
-          : 'tokenami.useMatchingToken',
+        fixName,
         description: `Use '${typo ? newText : token}'`,
         changes: [{ fileName, textChanges: [edit] }],
       },
