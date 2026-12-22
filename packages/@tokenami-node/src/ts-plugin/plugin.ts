@@ -58,9 +58,7 @@ function registerMatchingFixes(typescript: typeof ts) {
     };
   };
   const supported = typescript.getSupportedCodeFixes();
-  const errorCodes = [MATCHING_TOKEN, MATCHING_SELECTOR, SELECTOR_ORDER].filter(
-    (code) => !supported.includes(String(code))
-  );
+  const errorCodes = [...FIX_NAMES.keys()].filter((code) => !supported.includes(String(code)));
   if (errorCodes.length) codefix?.registerCodeFix?.({ errorCodes, getCodeActions: () => [] });
 }
 
