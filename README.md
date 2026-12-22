@@ -826,7 +826,7 @@ tokenami check --fix && tsc --noEmit
 
 - `tokenami check` validates your config and the files selected by its `include` and `exclude` patterns.
 - `tokenami check --config <path>` uses the specified config file. Tokenami resolves `include` and `exclude` patterns relative to the working directory.
-- `tokenami check --fix` applies available Quick Fixes for warnings and errors in matching source files. It can replace literal values with theme tokens, correct token typos, use named selectors and sort arbitrary selector conditions. It reports any remaining issues and fails if errors remain. Review selector changes because named selectors take priority over arbitrary selectors.
+- `tokenami check --fix` applies available Quick Fixes for warnings and errors in matching source files.
 
 ## Troubleshooting
 
