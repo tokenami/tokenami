@@ -13,7 +13,14 @@ function orderSelector(selector: string) {
     if (ast.type !== 'Selector') return selector;
     let result = '';
     let cursor = 0;
-    const conditions: string[] = [];
+    // Ignore formatting when comparing conditions, but preserve it in the edit.
+    const conditions: { key: string; text: string }[] = [];
+    function flush() {
+      conditions.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
+      for (const condition of conditions) result += condition.text;
+      conditions.length = 0;
+    }
+
     for (const child of ast.children) {
       if (!child.loc) return selector;
       const { start, end } = child.loc;
@@ -24,15 +31,16 @@ function orderSelector(selector: string) {
         (child.type === 'PseudoClassSelector' &&
           !LEGACY_PSEUDO_ELEMENTS.has(child.name.toLowerCase()));
       if (!condition || start.offset !== cursor) {
-        result += conditions.sort().join('') + selector.slice(cursor, start.offset);
-        conditions.length = 0;
+        flush();
+        result += selector.slice(cursor, start.offset);
       }
       const text = selector.slice(start.offset, end.offset);
-      if (condition) conditions.push(text);
+      if (condition) conditions.push({ key: generate(child), text });
       else result += text;
       cursor = end.offset;
     }
-    return result + conditions.sort().join('') + selector.slice(cursor);
+    flush();
+    return result + selector.slice(cursor);
   } catch {
     // Fall back to exact matches for syntax the parser doesn't support.
     return selector;
@@ -74,10 +82,28 @@ export function createSelectorMatcher(config: Tokenami.Config) {
     const source = decodeArbitrarySelector(selector);
     if (!source) return;
     const ordered = orderSelector(source);
-    const matches = names.size ? names.get(selectorKey(ordered)) : undefined;
-    if (!matches && ordered === source) return;
-    const name = matches?.length === 1 ? matches[0] : undefined;
-    const variant = matches ? name : `{${ordered.replace(/ /g, '_')}}`;
+    const matches = names.get(selectorKey(ordered));
+    let variant: string | undefined;
+    let diagnostic: Pick<ts.Diagnostic, 'category' | 'code' | 'messageText'>;
+    if (matches) {
+      variant = matches.length === 1 ? matches[0] : undefined;
+      diagnostic = {
+        category: ts.DiagnosticCategory.Error,
+        code: MATCHING_SELECTOR,
+        messageText: variant
+          ? `Use the named selector '${variant}' instead.`
+          : `Use one of the named selectors '${matches.join("', '")}' instead.`,
+      };
+    } else {
+      if (ordered === source) return;
+      variant = `{${ordered.replace(/ /g, '_')}}`;
+      diagnostic = {
+        category: ts.DiagnosticCategory.Warning,
+        code: SELECTOR_ORDER,
+        messageText:
+          'Name this selector or sort its conditions alphabetically to reduce stylesheet size',
+      };
+    }
     const replacement = variant && node.name.text.replace(selector, () => variant);
     const duplicate =
       replacement &&
@@ -91,13 +117,7 @@ export function createSelectorMatcher(config: Tokenami.Config) {
       file,
       start: node.name.getStart(file),
       length: node.name.getWidth(file),
-      category: matches ? ts.DiagnosticCategory.Error : ts.DiagnosticCategory.Warning,
-      code: matches ? MATCHING_SELECTOR : SELECTOR_ORDER,
-      messageText: !matches
-        ? 'Name this selector or sort its conditions alphabetically to reduce stylesheet size'
-        : name
-        ? `Use the named selector '${name}' instead.`
-        : `Use one of the named selectors '${matches.join("', '")}' instead.`,
+      ...diagnostic,
     };
   };
 }

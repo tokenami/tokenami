@@ -795,6 +795,13 @@ describe('ts plugin', () => {
           'enabled',
         ],
         ["'--{&_em}_color'", "'--em_color'", '& em', 'em'],
+        ["'--{&:not(.a):not(_.b)}_color'", "'--named_color'", '&:not(.a):not(.b)', 'named'],
+        [
+          "'--{&:nth-child(2n+1):nth-child(2n_+_3)}_color'",
+          "'--named_color'",
+          '&:nth-child(2n+1):nth-child(2n+3)',
+          'named',
+        ],
         ["'--{&:active}_color'", "'--active_color'", '&[data-active]', 'active'],
         ["'--{&:focus-visible}_color'", "'--focus-visible_color'", '&:focus', 'focus-visible'],
       ])('suggests and replaces only the key for %s', (key, replacement, selector, name) => {
@@ -910,6 +917,7 @@ describe('ts plugin', () => {
 
       it.each([
         ['--{&:hover:focus}_color', '--{&:focus:hover}_color'],
+        ['--{&:not(_.b):not(.a)}_color', '--{&:not(.a):not(_.b)}_color'],
         ['--md_{&:not(:disabled):hover}_color', '--md_{&:hover:not(:disabled)}_color'],
         [
           '--{&:hover:active_>_span:hover:focus::before}_color',

@@ -214,9 +214,7 @@ it('fails when an arbitrary selector matches a named selector', () => {
 
 it('warns about non-alphabetical conditions when there is no named match', () => {
   const result = check('base', '{&:hover:focus}', '{&:focus:hover}');
-  expect(result.stdout).toContain(
-    'Name this selector or sort its conditions alphabetically to reduce stylesheet size'
-  );
+  expect(result.stdout).toContain('Name this selector or sort its conditions alphabetically to reduce stylesheet size');
   expect(result.stdout).toContain('Checked 2 files. Found 0 errors.');
   expect(result.status).toBe(0);
 });
