@@ -121,7 +121,7 @@ function createSheet(params: CreateSheetParams): string {
       let target = '.' + id;
       if (keys.size > 1) {
         const selector = properties.get(key)?.prop.selector;
-        const conditions = getSelectorFromConfig(selector, config);
+        const conditions = utils.getSelectorFromConfig(selector, config);
         if (
           conditions.some((condition) => parseSelectorList(condition).some(targetsAnotherElement))
         ) {
@@ -165,7 +165,7 @@ function createSheet(params: CreateSheetParams): string {
     }
     const property = prop.isCustom ? CUSTOM_PROP_PREFIX + name : name;
     const media = getResponsiveSelectorFromConfig(prop.responsive, config);
-    const selectors = getSelectorFromConfig(prop.selector, config);
+    const selectors = utils.getSelectorFromConfig(prop.selector, config);
     const arbitrary = prop.selector && Tokenami.hasArbitrarySelector(prop.selector);
     for (const group of expandSelectorConfigs(selectors)) {
       // Each branch of an arbitrary selector list competes on its own specificity.
@@ -180,11 +180,7 @@ function createSheet(params: CreateSheetParams): string {
         }
         // All arbitrary conditions follow the configured selectors and tie on this
         // index so specificity and selector text determine their relative order.
-        const selectorIndex = arbitrary
-          ? named.length
-          : prop.selector
-          ? named.indexOf(prop.selector)
-          : -1;
+        const selectorIndex = arbitrary ? named.length : named.indexOf(prop.selector ?? '');
         layer = { prop, priority, condition, selectorIndex, specificity, queries: new Map() };
         layers.set(scope, layer);
       }
@@ -620,20 +616,6 @@ function getResponsiveSelectorFromConfig(
   tokenamiConfig: Tokenami.Config
 ) {
   return responsiveSelector && tokenamiConfig.responsive?.[responsiveSelector];
-}
-
-/* -------------------------------------------------------------------------------------------------
- * getSelectorFromConfig
- * -----------------------------------------------------------------------------------------------*/
-
-function getSelectorFromConfig(
-  propertySelector: PropertyConfig['selector'],
-  tokenamiConfig: Tokenami.Config
-): string[] {
-  const arbitrarySelector = Tokenami.getArbitrarySelector(propertySelector);
-  const configSelector = propertySelector && tokenamiConfig.selectors?.[propertySelector];
-  const selector = arbitrarySelector?.replace(/_/g, ' ') || configSelector;
-  return selector ? (Array.isArray(selector) ? selector : [selector]) : ['&'];
 }
 
 /* -------------------------------------------------------------------------------------------------

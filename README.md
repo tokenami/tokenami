@@ -356,7 +356,9 @@ Use arbitrary selectors as an escape hatch for one-off styles on the current ele
 <article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
 ```
 
-Arbitrary selectors take priority over named selectors at the same breakpoint. For example, if `hover` is defined as `&:hover`, `--{&:hover}_color` overrides `--hover_color`.
+The TypeScript plugin and `tokenami check` report an error when an arbitrary selector matches a named selector in your config. For example, if you define `'hover-focus': '&:hover:focus'`, the quick fix changes `--{&:focus:hover}_color` to `--hover-focus_color`.
+
+Arbitrary selectors take priority over named selectors at the same breakpoint. For example, when a focused element has the `card` class, `--{&.card}_color` overrides `--focus_color` even though `.card` and `:focus` have equal specificity.
 
 When two arbitrary selectors set the same property at the same breakpoint, the more specific one wins. For example, `&:hover:focus` overrides `&:hover`. If both arbitrary selectors have equal specificity, the one that sorts last wins, so `&:hover` overrides `&:focus`. If you need a different order, use [named selectors](#user-content-named-selectors).
 

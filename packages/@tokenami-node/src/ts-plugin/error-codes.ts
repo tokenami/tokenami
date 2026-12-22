@@ -4,3 +4,4 @@ export const EXPECT_EXTRACTABLE_COMPOSE = 2790;
 export const FILE_NOT_FOUND = 6053;
 export const MATCHING_TOKEN = 100001;
 export const INVALID_CSS_ARGUMENT = 100002;
+export const MATCHING_SELECTOR = 100003;
