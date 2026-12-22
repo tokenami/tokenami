@@ -582,7 +582,7 @@ describe('ts plugin', () => {
         );
         expect(editor.fixesFor(typo, INVALID_VALUE)).toMatchObject([
           {
-            description: 'Replace --color_accentt with --color_accent',
+            description: "Use '--color_accent'",
             changes: [
               {
                 textChanges: [
@@ -700,7 +700,7 @@ describe('ts plugin', () => {
         ).toHaveLength(1);
         expect(editor.fixesFor(literal)).toMatchObject([
           {
-            description: `Replace ${literal} with ${replacement}`,
+            description: `Use '${replacement.slice(1, -1)}'`,
             changes: [
               {
                 textChanges: [

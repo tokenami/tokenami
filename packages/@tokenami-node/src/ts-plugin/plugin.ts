@@ -263,9 +263,7 @@ class TokenamiPlugin {
           : typo
           ? 'tokenami.correctToken'
           : 'tokenami.useMatchingToken',
-        description: selectorFix
-          ? `Use '${token}'`
-          : `Replace ${file.text.slice(start, end)} with ${newText}`,
+        description: `Use '${typo ? newText : token}'`,
         changes: [{ fileName, textChanges: [edit] }],
       },
     ];
