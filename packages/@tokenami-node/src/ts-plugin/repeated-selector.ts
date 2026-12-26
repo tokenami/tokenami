@@ -1,5 +1,6 @@
 import type ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
+import type { createSelectorMatcher } from './matching-selector';
 import type { ComposeMatcher } from '../compose-matcher';
 import { isTokenPropertyAssignment, mayContainTokenProperty } from './common';
 import { REPEATED_ARBITRARY_SELECTOR } from './error-codes';
@@ -109,13 +110,14 @@ export class RepeatedSelectors {
     private typescript: typeof ts,
     private config: TokenamiConfig.Config,
     private compose: ComposeMatcher,
+    private suggestion: ReturnType<typeof createSelectorMatcher>['suggestion'],
     private suppressed: (node: ts.Node, file: ts.SourceFile) => boolean,
     refresh?: () => void
   ) {
     this.#refreshDiagnostics = refresh;
   }
 
-  getWarnings(file: ts.SourceFile, files: readonly ts.SourceFile[], excluded: Set<string>) {
+  getWarnings(file: ts.SourceFile, files: readonly ts.SourceFile[]) {
     const warnings: ts.Diagnostic[] = [];
     if (this.#pendingBatch) return warnings;
     const sites = this.#getSites(file);
@@ -123,7 +125,6 @@ export class RepeatedSelectors {
     this.#updateSelectorIndex(files);
     if (this.#pendingBatch) return warnings;
     for (const site of sites) {
-      if (excluded.has(site.selector)) continue;
       const uses = this.#selectorIndex.get(site.selector);
       if (!uses?.[1]) continue;
       const first = uses[0]!;
@@ -151,7 +152,7 @@ export class RepeatedSelectors {
           ? TokenamiConfig.getTokenPropertyParts(property.output, this.config)
           : null;
         const selector = TokenamiConfig.getArbitrarySelector(parts?.selector);
-        if (selector) record(node, selector);
+        if (selector && parts && !this.suggestion(parts)) record(node, selector);
       }
 
       this.typescript.forEachChild(node, visit);

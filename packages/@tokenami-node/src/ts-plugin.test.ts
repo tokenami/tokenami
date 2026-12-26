@@ -2264,3 +2264,22 @@ it('accepts equivalent shared names and flags extra selector constraints', () =>
     },
   ]);
 });
+
+it('counts only selector uses without a more specific suggestion in both scans', () => {
+  const diagnostics = new TokenamiDiagnostics({
+    ...testConfig,
+    queries: { ...testConfig.queries, compact: '@media (width < 20rem)' },
+    selectors: { compact: '&[data-compact]' },
+  });
+  const plain = "css({ '--{&[data-compact]}_color': 'red' });";
+  const scoped = "css({ '--md_{&[data-compact]}_color': 'blue' });";
+  for (const [source, count] of [[plain + scoped, 0], [scoped + plain + plain, 2]] as const) {
+    const file = createSourceFile(source);
+    const editor = diagnostics.getSemanticDiagnostics(file, [file]);
+    const cli = Array.from(diagnostics.getProjectDiagnostics([file])).flat();
+    const warnings = (items: ts.Diagnostic[]) =>
+      items.filter((item) => item.code === REPEATED_ARBITRARY_SELECTOR).map((item) => item.start);
+    expect(warnings(cli)).toHaveLength(count);
+    expect(warnings(editor)).toEqual(warnings(cli));
+  }
+});
