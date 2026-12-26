@@ -1,21 +1,26 @@
 # Tokenami
 
-> Tokenami is a utility-first CSS library for dynamic UIs and type-safe design systems. It compiles styles from CSS custom properties. You write the components and choose how their styles are generated.
+> Tokenami is a utility-first CSS library for building type-safe design systems. Define a theme, style elements directly and compose reusable styles as patterns emerge.
 
-## Writing styles
+### Start with the theme
 
-- Use `css.compose()` for every reusable styled component, including individual parts of compound components. Place each declaration at module scope immediately below the component that uses it. Tokenami extracts the base styles into a class shared by instances.
-- Prefer the `variants` API for recurring choices such as size, tone, kind and boolean states. In React, define one component and pass the choice as a prop. Avoid factories that return a component per variant.
-- For a one-off layout on a native element, use `{...css({ '--display': 'grid', '--gap': 4 })}`. Different gap values share one stylesheet rule, `gap: var(--gap)`.
-- For a one-off override on a component typed with `TokenamiStyle`, pass the style object directly, e.g. `<Button style={{ '--padding-inline': 6 }} />`. When a component defines variants, pass them first and the remaining props second. Use `button({}, props)` to keep the defaults. With no variants, use `button(props)`. Destructure `[className, style]` and set both attributes after spreading the component’s props.
-- Read the project's Tokenami config before choosing values. Reuse its tokens, grid, aliases, selectors and breakpoints. Where a property is themed, use a configured token. For example, use a border preset for the entire border shorthand.
-- Merge styles with separate arguments to `css(base, override)`. Use literal property names and avoid object spreads and computed keys in style objects. For dynamic values, vary the value of a literal property such as `'--hover_color': accent`.
-- Check existing selectors before adding one. When components share a relationship and state, give their parents a shared class and reuse a named selector such as `parent-hover` (`.parent:hover > &`). Keep distinct selectors when the class identifies a meaningful state or theme, e.g. `.dark:hover &` and `.light:hover &`.
-- Keep selectors specific to a single component or feature inline as arbitrary selectors. When the same relationship recurs across components, consider naming it.
+- Read the project’s Tokenami config and existing components first. Group repeated values into theme scales, such as colour, typography and spacing. Define as many scales as your design system needs and map properties to them in `properties`.
+- Reuse configured tokens, grid units, aliases and breakpoints. Reserve arbitrary values for genuine exceptions.
+- Type configurable values against a scale. For example, add `'gradient-from': ['color']` to `customProperties`, use `var(--gradient-from)` in a gradient token and set `--gradient-from` to a colour token on the element.
+- Limit global styles to shared defaults such as resets and base typography.
+- When migrating an existing UI, preserve its appearance and behaviour while identifying reusable design tokens and component patterns.
 
-## React example
+### Style the element directly
 
-This site enables grid spacing and uses `@/css`, its configured helper from `@tokenami/css`. React uses the default `className` key. Set `classProp: 'class'` in the second argument to `createCss` for frameworks that use `class`.
+- For one-offs and layout, use inline `css()`, e.g. `<div {...css({ '--display': 'grid', '--gap': 4 })} />` with grid spacing enabled. Avoid extra wrappers and components that only forward styles.
+- Merge styles with `css(base, override)`. Later values win. Keep property names literal and vary the values. Avoid computed keys and object spreads inside style objects.
+- For reusable styles, including individual compound component parts, define a module-level `css.compose()` recipe just below its component. Use typed `variants` for recurring choices and app-owned states such as size, tone or selection. Pass props to one component instead of creating a component per variant.
+- Use selectors for browser states such as hover and focus, or states exposed by third-party components through attributes such as `data-state`. Avoid depending on internal markup.
+- Check existing selectors first. For recurring relationships, define reusable selectors such as `'group-hover': '.group:hover &'` and `'peer-checked': '.peer:checked ~ &'`. Mark the ancestor or preceding sibling with the matching class and put `--group-hover_color` or `--peer-checked_color` on the element that changes. Keep unique selectors inline as arbitrary selectors.
+
+### React example
+
+Use the project’s configured helper (here `@/css`). For recipes with variants, pass variant choices first and the remaining props second. For recipes without variants, use `button(props)`.
 
 ```tsx
 import type { ComponentProps } from 'react'
@@ -40,11 +45,21 @@ const button = css.compose({
 })
 ```
 
+Callers can override styles directly, e.g. `<Button style={{ '--padding-inline': 6 }}>Save</Button>`.
+
+### Verify changes
+
+Enable `strict: true` in `tokenami.config.ts` to prevent arbitrary values for properties covered by your design system.
+
+Run both `tsc --noEmit` and `tokenami check`. Tokenami uses widened types during development for performance, so `tsc` alone can miss styling errors.
+
 ## Documentation
 
-- [Installation](https://github.com/tokenami/tokenami#installation) and [setup](https://github.com/tokenami/tokenami#get-started) cover the CLI, config and generated stylesheet.
-- [Components](https://github.com/tokenami/tokenami#components) covers composition, variants, overrides and extending styles.
-- [One-off styles](https://github.com/tokenami/tokenami#one-off-styles) explains utility rules and merging styles.
-- [Design systems](https://github.com/tokenami/tokenami#design-systems) covers themes, global styles and breakpoints.
-- [Advanced usage](https://github.com/tokenami/tokenami#advanced-usage) covers named selectors, aliases and property scales.
-- [TypeScript integration](https://github.com/tokenami/tokenami#typescript-integration) covers utility types and CI checks.
+- [Full guide](https://raw.githubusercontent.com/tokenami/tokenami/main/README.md): The complete Tokenami README in Markdown.
+- [Installation](https://github.com/tokenami/tokenami#installation): Install packages, configure Tokenami and load the generated stylesheet.
+- [Get started](https://github.com/tokenami/tokenami#get-started): Build a button with variants.
+- [Components](https://github.com/tokenami/tokenami#components): Compose, override and extend reusable styles.
+- [One-off styles](https://github.com/tokenami/tokenami#one-off-styles): Apply and merge inline styles.
+- [Design systems](https://github.com/tokenami/tokenami#design-systems): Configure themes, global styles and breakpoints.
+- [Advanced usage](https://github.com/tokenami/tokenami#advanced-usage): Define aliases, property scales and custom properties.
+- [TypeScript integration](https://github.com/tokenami/tokenami#typescript-integration): Use utility types and run checks in CI.
