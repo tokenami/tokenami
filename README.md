@@ -321,12 +321,12 @@ export default () => createConfig({
 
 ### Named selectors
 
-Prefer named selectors for a predictable cascade. Define them in your config and use `&` for the current element. Tokenami includes [common selectors](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-node/stubs/tokenami.config.ts#L38) to get you started.
+Named selectors are reusable CSS selectors defined in your config. Tokenami includes [common selectors](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-node/stubs/tokenami.config.ts#L38) to get you started. Use `&` for the current element.
 
 ```ts
 export default () => createConfig({
   selectors: {
-    'parent-hover': '.parent:hover > &',
+    'parent-hover': ['@media (hover: hover) and (pointer: fine)', '.parent:hover > &'],
     hover: ['@media (hover: hover) and (pointer: fine)', '&:not(:disabled):hover'],
     focus: '&:focus',
   },
@@ -348,15 +348,17 @@ Prefix the property with the selector name and an underscore.
 
 When two named selectors set the same property at the same breakpoint, the one defined later in your config wins. In the example above, `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
 
+For styles that depend on another element, name the selector after the relationship and state. For example, any direct child of a hovered `.parent` can use `--parent-hover_color`.
+
 ### Arbitrary selectors
 
-Use arbitrary selectors as an escape hatch for one-off styles on the current element or its descendants. Use `&` for the current element and `_` for a space.
+Arbitrary selectors are one-off CSS selectors written directly in a property name. Wrap the selector in braces, using `&` for the current element and `_` for a space.
 
 ```tsx
 <article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
 ```
 
-Prefer a [named selector](#user-content-named-selectors) when one exists. The TypeScript plugin will error and suggest a quick fix.
+Prefer a [named selector](#user-content-named-selectors) when one exists. The TypeScript plugin will error and suggest a quick fix. If you find yourself repeating an arbitrary selector across components, consider adding it to your config.
 
 At the same breakpoint, arbitrary selectors take priority over named selectors. Among arbitrary selectors, the most specific wins. Ties go to the last selector in alphabetical order.
 
