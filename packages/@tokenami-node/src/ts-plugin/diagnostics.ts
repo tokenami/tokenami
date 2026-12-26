@@ -85,14 +85,14 @@ class TokenamiDiagnostics {
         this.#repeated.collectSites(file).filter((site) => !excluded.has(site.selector)),
         diagnostics
       );
-      yield diagnostics;
+      yield diagnostics.filter(isReported);
     }
   }
 
   getSemanticDiagnostics(sourceFile: ts.SourceFile, files?: readonly ts.SourceFile[]) {
     const { diagnostics, excluded } = this.#fileDiagnostics(sourceFile);
     if (files) diagnostics.push(...this.#repeated.getWarnings(sourceFile, files, excluded));
-    return diagnostics;
+    return diagnostics.filter(isReported);
   }
 
   #fileDiagnostics(sourceFile: ts.SourceFile) {
@@ -291,18 +291,24 @@ class TokenamiDiagnostics {
   }
 
   #shouldSuppressDiagnosticForNode(node: ts.Node, sourceFile: ts.SourceFile) {
-    if (!sourceFile) return false;
-    const lineStarts = sourceFile.getLineStarts();
-    const nodeStartPos = node.getStart(sourceFile);
-    const nodeStartLine = sourceFile.getLineAndCharacterOfPosition(nodeStartPos).line;
-    if (nodeStartLine > 0) {
-      const previousLineStartPos = lineStarts[nodeStartLine - 1] || 0;
-      const previousLineEndPos = lineStarts[nodeStartLine] || 0;
-      const previousLineText = sourceFile.text.substring(previousLineStartPos, previousLineEndPos);
-      return /\/\/ @ts-ignore/.test(previousLineText);
-    }
-    return false;
+    return /\/\/ @ts-ignore/.test(getPreviousLineText(sourceFile, node.getStart(sourceFile)));
   }
+}
+
+function getPreviousLineText(file: ts.SourceFile, start: number) {
+  const line = file.getLineAndCharacterOfPosition(start).line;
+  if (!line) return '';
+  const starts = file.getLineStarts();
+  return file.text.slice(starts[line - 1], starts[line]);
+}
+
+// A cross-file warning can be emitted while scanning a later file.
+function isReported({ file, start }: ts.Diagnostic) {
+  return !file || start == null || !isIgnoredLine(file, start);
+}
+
+function isIgnoredLine(file: ts.SourceFile, start: number) {
+  return /^\s*\/\/\s*tokenami-ignore-next-line(?:\s|$)/.test(getPreviousLineText(file, start));
 }
 
 function getConfigReferenceDiagnostics(config: TokenamiConfig.Config) {

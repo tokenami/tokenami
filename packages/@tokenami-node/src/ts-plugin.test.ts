@@ -608,6 +608,17 @@ describe('ts plugin', () => {
       expect(editor.warnings('c.ts')).toEqual([]);
     });
 
+    it('suppresses only the annotated repeated selector in the editor', ({ onTestFinished }) => {
+      mockBatches(onTestFinished);
+      const style = "export const style = { '--{&_svg}_color': 'blue' }";
+      const editor = createPluginTestContext(style, 'first.ts');
+      editor.setFile('second.ts', `// tokenami-ignore-next-line\n${style}`);
+      editor.semanticDiagnostics();
+      vi.runAllTimers();
+      expect(editor.warnings('first.ts')).toHaveLength(1);
+      expect(editor.warnings('second.ts')).toEqual([]);
+    });
+
     it('counts each configured compose call once across base and variant styles', ({
       onTestFinished,
     }) => {
@@ -1763,3 +1774,28 @@ describe('ts plugin', () => {
     });
   });
 });
+
+it('keeps TypeScript errors and later Tokenami errors in the editor', () => {
+  const ctx = createPluginTestContext(`
+    // tokenami-ignore-next-line
+    const invalid: number = { '--hvoer_color': 'red' };
+    const other = { '--focsu_color': 'red' };
+  `);
+  const diagnostics = ctx.semanticDiagnostics();
+  expect(diagnostics.some((d) => d.code === 2322)).toBe(true);
+  expect(diagnostics.map((d) => d.messageText).join(' ')).toContain("Selector 'focsu'");
+  expect(diagnostics.map((d) => d.messageText).join(' ')).not.toContain("Selector 'hvoer'");
+});
+
+it.each(['// toknami-ignore-next-line', '// tokenami-ignore-next-line\n'])(
+  'keeps diagnostics after a misspelling or blank line (%j)',
+  (comment) => {
+    const ctx = createPluginTestContext(`${comment}\nconst styles = { '--hvoer_color': 'red' };`);
+    expect(
+      ctx
+        .semanticDiagnostics()
+        .map((d) => d.messageText)
+        .join(' ')
+    ).toContain("Selector 'hvoer'");
+  }
+);

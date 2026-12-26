@@ -325,3 +325,46 @@ it('ignores repeated properties at one site, different scopes and suppressed use
   expect(result.status).toBe(0);
   expect(result.stdout).not.toContain('Repeated arbitrary selector');
 });
+
+it('applies tokenami-ignore-next-line to the original location of a cross-file warning', () => {
+  const style = "css({ '--{&_svg}_color': 'blue' })";
+  const result = checkSources('base', `// tokenami-ignore-next-line\n${style}`, style);
+  expect(result.status).toBe(0);
+  const output = stripVTControlCharacters(result.stdout);
+  expect(output.match(/Repeated arbitrary selector/g)).toHaveLength(1);
+  expect(output).toContain('b.ts:1:7 - warning');
+  expect(output).toContain('a.ts:2:7');
+});
+
+it('ignores only the next line in config and source files', () => {
+  const cwd = createProject();
+  writeFileSync(join(cwd, 'tsconfig.json'), JSON.stringify({ include: ['*.ts'] }));
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `
+    const createConfig = (config) => config;
+    export default () => createConfig({
+      include: ['*.ts'],
+      properties: { color: ['color'] },
+      theme: { color: {
+        // tokenami-ignore-next-line
+        accent: 'var(--color_missing)',
+      } },
+      selectors: { hover: '&:hover' },
+    });
+  `
+  );
+  const source = join(cwd, 'a.ts');
+  const ignored = `// tokenami-ignore-next-line
+css({ '--hvoer_color': 'red' });`;
+  writeFileSync(source, ignored);
+  const result = runCheck(cwd);
+  expect(result.status).toBe(0);
+  expect(result.stdout).not.toContain('color.missing');
+  expect(result.stdout).not.toContain("Selector 'hvoer'");
+
+  writeFileSync(source, ignored + "\ncss({ '--focsu_color': 'red' });");
+  const next = runCheck(cwd);
+  expect(next.status).toBe(1);
+  expect(next.stdout).toContain("Selector 'focsu'");
+});
