@@ -41,7 +41,7 @@
   - [Using the official system](#user-content-using-the-official-system)
   - [Building your own system](#user-content-building-your-own-system)
   - [Global styles](#user-content-global-styles)
-  - [Queries](#user-content-queries)
+  - [Breakpoints and queries](#user-content-breakpoints-and-queries)
   - [Animation](#user-content-animation)
 - [Advanced usage](#user-content-advanced-usage)
   - [Property aliases](#user-content-property-aliases)
@@ -591,9 +591,9 @@ export default () => createConfig({
 });
 ```
 
-### Queries
+### Breakpoints and queries
 
-Use `queries` to name CSS at-rules such as `@media` and `@container`. A query controls when a style applies. A selector determines which elements it applies to.
+Define breakpoints in your `queries` config. You can also use queries for container sizes, motion preferences and other media features.
 
 ```ts
 export default () => createConfig({
