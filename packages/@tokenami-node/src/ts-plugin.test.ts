@@ -552,19 +552,23 @@ describe('ts plugin', () => {
     }
   );
 
-  it.each(['ts', 'js'])('watches local .%s config imports and removes obsolete watchers', (ext) => {
+  it.each(['ts', 'js', 'cjs'])('tracks .%s imports across config edits', (ext) => {
     const cwd = realpathSync(createTokenamiProject(testConfig));
     onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
     writeFileSync(join(cwd, 'package.json'), '{"type":"module"}');
-    const config = join(cwd, `.tokenami/tokenami.config.${ext}`);
+    const config = join(cwd, ext === 'js' ? '.tokenami/tokenami.config.js' : '.tokenami/tokenami.config.ts');
+    const exportValue = ext === 'cjs' ? 'module.exports =' : 'export default';
     const theme = join(cwd, `theme.${ext}`);
     const colors = join(cwd, `colors.${ext}`);
     writeFileSync(
       config,
       `import theme from '../theme.${ext}'; export default () => ({ include: [], theme });`
     );
-    writeFileSync(theme, `import color from './colors.${ext}'; export default { color };`);
-    writeFileSync(colors, "export default { accent: 'red' };");
+    const source = ext === 'cjs'
+      ? "module.exports = { color: require('./colors.cjs') };"
+      : `import color from './colors.${ext}'; export default { color };`;
+    writeFileSync(theme, source);
+    writeFileSync(colors, `${exportValue} { accent: 'red' };`);
 
     const watchers = new Map<string, ts.FileWatcherCallback>();
     const watcher = vi.spyOn(ts.sys, 'watchFile').mockImplementation((path, callback) => {
@@ -582,20 +586,20 @@ describe('ts plugin', () => {
     const ctx = open();
     expect(ctx.semanticDiagnostics()).toEqual([]);
     expect(watchers.has(colors)).toBe(true);
-    writeFileSync(colors, "export default { primary: 'red' };");
+    writeFileSync(colors, `${exportValue} { primary: 'red' };`);
     watchers.get(colors)?.(colors, ts.FileWatcherEventKind.Changed);
     expect(ctx.semanticDiagnostics()).toMatchObject([
       { messageText: expect.stringContaining('accent') },
     ]);
 
-    writeFileSync(theme, "export default { color: { accent: 'blue' } };");
+    writeFileSync(theme, `${exportValue} { color: { accent: 'blue' } };`);
     watchers.get(theme)?.(theme, ts.FileWatcherEventKind.Changed);
     expect(ctx.semanticDiagnostics()).toEqual([]);
     expect(watchers.has(colors)).toBe(false);
     ctx.dispose();
     expect(watchers.size).toBe(0);
 
-    writeFileSync(theme, "export default { color: { primary: 'blue' } };");
+    writeFileSync(theme, `${exportValue} { color: { primary: 'blue' } };`);
     const reopened = open();
     onTestFinished(reopened.dispose);
     expect(reopened.semanticDiagnostics()).toMatchObject([

@@ -1,5 +1,4 @@
 import type ts from 'typescript/lib/tsserverlibrary.js';
-import { createRequire } from 'node:module';
 import * as pathe from 'pathe';
 import * as culori from 'culori';
 import * as TokenamiConfig from '@tokenami/config';
@@ -68,21 +67,6 @@ function registerMatchingFixes(typescript: typeof ts) {
   if (errorCodes.length) codefix?.registerCodeFix?.({ errorCodes, getCodeActions: () => [] });
 }
 
-const configRequire = createRequire(__filename);
-
-function getConfigDependencies(root: string) {
-  const files = new Set<string>([root]);
-  for (const path of files) {
-    for (const child of configRequire.cache[path]?.children ?? []) {
-      if (child.filename && !pathe.normalize(child.filename).includes('/node_modules/')) {
-        files.add(child.filename);
-      }
-    }
-  }
-  files.delete(root);
-  return files;
-}
-
 const createTSPlugin = (mod: { typescript: typeof ts }) => ({
   create(info: ts.server.PluginCreateInfo) {
     const logger = new LanguageServiceLogger(info);
@@ -100,33 +84,16 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
       },
     };
 
-    const dependencies = new Map<string, ts.FileWatcher | undefined>();
-    function watchDependencies(files = new Set<string>()) {
-      for (const [path, watcher] of dependencies) {
-        if (files.has(path)) continue;
-        watcher?.close();
-        delete configRequire.cache[path];
-        dependencies.delete(path);
-      }
-      for (const path of files) {
-        if (dependencies.has(path)) continue;
-        dependencies.set(path, sys.watchFile?.(path, () => reload(), 500));
-      }
-    }
+    const loader = tokenami.createConfigLoader(mod.typescript, () => reload());
 
     function loadPlugin() {
       const path = paths.find((file) => sys.fileExists(file));
       if (path) configPath = path;
       if (!path || !sys.fileExists(envPath)) {
-        watchDependencies();
+        loader.dispose();
         return path ? missingEnv : {};
       }
-      // Keep Jiti's module graph so we can track transitive imports across edits.
-      const root = configRequire.resolve(configPath);
-      delete configRequire.cache[root];
-      for (const file of dependencies.keys()) delete configRequire.cache[file];
-      const config = tokenami.getConfigAtPath(configPath, { cache: true, trackImports: true });
-      watchDependencies(getConfigDependencies(root));
+      const config = loader.load(configPath);
       try {
         updateEnvFile(configPath, sys);
       } catch (e) {
@@ -162,7 +129,7 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
       if (plugin instanceof TokenamiPlugin) plugin.dispose();
       for (const watcher of configWatchers) watcher?.close();
       envWatcher?.close();
-      watchDependencies();
+      loader.dispose();
       info.languageService.dispose();
     };
     return proxy;

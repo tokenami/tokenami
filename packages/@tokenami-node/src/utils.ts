@@ -4,6 +4,7 @@ import createJiti from 'jiti';
 import { transform } from 'sucrase';
 import * as pathe from 'pathe';
 import * as fs from 'fs';
+import { createRequire } from 'node:module';
 import { supportedProperties } from './supports';
 
 const DEFAULT_PATHS = {
@@ -52,12 +53,11 @@ function getConfigPaths(cwd: string, path?: string) {
 
 function getConfigAtPath(
   path: string,
-  opts: { cache: boolean; trackImports?: boolean } = { cache: true }
+  opts: { cache: boolean } = { cache: true }
 ): Tokenami.Config {
   const ext = pathe.extname(path);
   const config = (() => {
-    // Native ESM imports bypass require.cache, so the editor needs Jiti for .js too.
-    if (opts.trackImports || ['.mjs', '.ts', '.cts', '.mts'].includes(ext)) {
+    if (['.mjs', '.ts', '.cts', '.mts'].includes(ext)) {
       return lazyJiti({ cache: opts.cache })(path);
     }
 
@@ -69,13 +69,70 @@ function getConfigAtPath(
     }
   })();
 
-  const exported = config.default ?? config;
+  return resolveConfig(path, config);
+}
+
+function resolveConfig(path: string, config: unknown): Tokenami.Config {
+  const exported =
+    config && typeof config === 'object' && 'default' in config ? config.default : config;
   if (typeof exported !== 'function') {
     throw new TypeError(
       `Expected ${path} to export a function returning the Tokenami config. Use () => createConfig(...).`
     );
   }
   return exported();
+}
+
+// Jiti delegates CommonJS and JSON to Node. Those imports can be missing from
+// module.children, but both loaders populate the same cache during synchronous evaluation.
+function createConfigLoader(
+  { sys, WatchFileKind }: Pick<typeof ts, 'sys' | 'WatchFileKind'>,
+  onChange: (file: string) => void
+) {
+  const watchers = new Map<string, ts.FileWatcher>();
+  const require = createRequire(__filename);
+
+  function load(path: string) {
+    const root = require.resolve(path);
+    delete require.cache[root];
+    const existing = new Set(Object.keys(require.cache));
+    const imports = new Set<string>();
+    let config: Tokenami.Config;
+    try {
+      const module = lazyJiti({ cache: true })(root);
+      config = resolveConfig(path, module);
+    } finally {
+      // Leave unrelated modules alone and avoid sharing stale imports across projects.
+      for (const file of Object.keys(require.cache)) {
+        if (existing.has(file)) continue;
+        if (file !== root && pathe.normalize(file).includes('/node_modules/')) continue;
+        delete require.cache[file];
+        if (file !== root) imports.add(file);
+      }
+    }
+
+    for (const [file, watcher] of watchers) {
+      if (imports.has(file)) continue;
+      watcher.close();
+      watchers.delete(file);
+    }
+    for (const file of imports) {
+      if (watchers.has(file)) continue;
+      // File system events can miss edits immediately after a watcher is registered.
+      const watcher = sys.watchFile?.(file, onChange, 500, {
+        watchFile: WatchFileKind.DynamicPriorityPolling,
+      });
+      if (watcher) watchers.set(file, watcher);
+    }
+    return config;
+  }
+
+  function dispose() {
+    for (const watcher of watchers.values()) watcher.close();
+    watchers.clear();
+  }
+
+  return { load, dispose };
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -291,6 +348,7 @@ export {
   getConfigPath,
   getConfigPaths,
   getConfigAtPath,
+  createConfigLoader,
   getTypeDefsPath,
   generateConfig,
   generateTypeDefs,
