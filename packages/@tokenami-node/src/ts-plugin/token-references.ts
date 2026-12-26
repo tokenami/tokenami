@@ -2,7 +2,7 @@ import * as Tokenami from '@tokenami/config';
 import { parse, walk, type CssNode, type Identifier } from 'css-tree';
 import type ts from 'typescript/lib/tsserverlibrary.js';
 import { unwrapExpression } from '../expressions';
-import { getPropertyScales } from './common';
+import { getPropertyScales, type TokenamiDiagnostic } from './common';
 import { INVALID_VALUE } from './error-codes';
 
 // A CSS identifier character keeps interpolated names intact and counts as a value
@@ -51,7 +51,7 @@ export function createTokenReferenceValidator(
   typescript: typeof ts
 ) {
   return (alias: string, initializer: ts.Expression, file: ts.SourceFile) => {
-    const diagnostics: (ts.Diagnostic & { token?: string })[] = [];
+    const diagnostics: TokenamiDiagnostic[] = [];
     for (const { node, value } of getStyleValues(typescript, initializer, file)) {
       // Escapes in a JS string can shift CSS offsets relative to the source.
       const offsetsMatch = value.length === node.getWidth(file) - 2;
@@ -66,7 +66,7 @@ export function createTokenReferenceValidator(
         const { themeKey, token } = Tokenami.getTokenValueParts(ref.output);
         const scale = theme[themeKey];
         let messageText: string | undefined;
-        let suggestedToken: string | undefined;
+        let suggestedToken: Tokenami.TokenValue | undefined;
         if (!scale || !Object.hasOwn(scale, token)) {
           // A selector property can also have the form --group_name.
           if (config.selectors?.[themeKey] || config.queries?.[themeKey]) return;
@@ -89,8 +89,15 @@ export function createTokenReferenceValidator(
         }
         if (messageText) report(messageText, suggestedToken);
 
-        function report(messageText: string, suggestedToken?: string) {
+        function report(messageText: string, suggestedToken?: Tokenami.TokenValue) {
           const location = offsetsMatch && name.loc;
+          // Only the identifier is underlined, even inside a var() fallback.
+          const identifier =
+            location && suggestedToken && Tokenami.getTokenValueParts(suggestedToken).property;
+          const fix =
+            identifier && /^--[\w-]+$/.test(identifier)
+              ? { text: identifier, quote: false }
+              : undefined;
           diagnostics.push({
             file,
             category: typescript.DiagnosticCategory.Error,
@@ -98,7 +105,7 @@ export function createTokenReferenceValidator(
             start: node.getStart(file) + (location ? 1 + location.start.offset : 0),
             length: location ? name.name.length : node.getWidth(file),
             messageText,
-            token: location ? suggestedToken : undefined,
+            fix,
           });
         }
       });

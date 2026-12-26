@@ -9,6 +9,10 @@ import {
 } from '@tokenami/config';
 import { getThemeFromConfig } from '../utils';
 
+export type TokenamiDiagnostic = ts.Diagnostic & {
+  fix?: { text: string; quote: boolean };
+};
+
 /* -----------------------------------------------------------------------------------------------
  * isColorValue
  * ---------------------------------------------------------------------------------------------*/
