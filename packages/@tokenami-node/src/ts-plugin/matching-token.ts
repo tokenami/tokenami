@@ -1,6 +1,7 @@
 import * as Tokenami from '@tokenami/config';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import { getThemeFromConfig } from '../utils';
+import { getPropertyScales } from './common';
 import { MATCHING_TOKEN } from './error-codes';
 
 // Index only substitutions that preserve the value in every theme mode.
@@ -29,14 +30,8 @@ export function createTokenMatcher(config: Tokenami.Config) {
     const literal = value.text;
     if (!literal || /^(initial|unset|inherit|revert|revert-layer)$/i.test(literal)) return;
     if (Tokenami.TokenValue.safeParse(literal).success) return;
-    const names =
-      config.customProperties?.[alias] || config.properties?.[alias]
-        ? [alias]
-        : Tokenami.getCSSPropertiesForAlias(alias, config.aliases);
-    if (!Array.isArray(names)) return;
     let match: string | undefined;
-    for (const name of names) {
-      const scales = config.customProperties?.[name] ?? config.properties?.[name];
+    for (const scales of getPropertyScales(alias, config)) {
       if (!Array.isArray(scales)) return;
       if (ts.isNumericLiteral(value) && scales.includes('grid')) return;
       let candidate: string | undefined;
