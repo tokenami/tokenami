@@ -2055,6 +2055,20 @@ describe('ts plugin', () => {
         ]);
       });
 
+      it('checks later variants after a valid nested object', () => {
+        const source = 'css.compose({ variants: { size: { sm: {}, lg: { ...shared } } } })';
+        expect(ctx.diagnostics(source)).toMatchObject([
+          { start: source.indexOf('...shared'), length: '...shared'.length },
+        ]);
+      });
+
+      it('allows plain template literals but rejects interpolation in compose', () => {
+        const source = "css.compose({ '--color': `red`, '--width': `${size}px` })";
+        expect(ctx.diagnostics(source)).toMatchObject([
+          { start: source.indexOf('`${size}px`'), length: '`${size}px`'.length },
+        ]);
+      });
+
       it('errors on spread assignments in compose', () => {
         const diagnostics = ctx.diagnostics(`
           const base = { '--color': 'red' };

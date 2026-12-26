@@ -9,7 +9,7 @@ import {
   getPrivateVariableError,
   visitVariableReferences,
 } from './token-references';
-import { ComposeMatcher } from '../compose-matcher';
+import { ComposeMatcher, getLiteralValue } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
 import { createSelectorScan, type RecordSelector, RepeatedSelectors } from './repeated-selector';
 import { createSelectorMatcher } from './matching-selector';
@@ -264,22 +264,14 @@ class TokenamiDiagnostics {
       }
 
       if (this.#ts.isObjectLiteralExpression(value)) {
-        return this.#validateComposeConfig(value, sourceFile);
-      } else if (
-        value.getText(sourceFile).length > 0 &&
-        !this.#ts.isIdentifier(key) &&
-        !this.#ts.isStringLiteral(value) &&
-        !this.#ts.isNumericLiteral(value) &&
-        !(
-          this.#ts.isPrefixUnaryExpression(value) &&
-          value.operator === this.#ts.SyntaxKind.MinusToken &&
-          this.#ts.isNumericLiteral(value.operand)
-        )
-      ) {
-        const start = value.getStart(sourceFile);
-        const length = value.getWidth(sourceFile);
-        return [{ ...diagnostic, start, length }];
+        const error = this.#validateComposeConfig(value, sourceFile);
+        if (error) return error;
+        continue;
       }
+
+      if (this.#ts.isIdentifier(key) || getLiteralValue(this.#ts, value) !== undefined) continue;
+      const length = value.getWidth(sourceFile);
+      if (length) return [{ ...diagnostic, start: value.getStart(sourceFile), length }];
     }
   }
 
