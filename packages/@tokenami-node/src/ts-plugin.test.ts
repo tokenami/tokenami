@@ -4,7 +4,7 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { describe, expect, it, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
-import type { Config } from '@tokenami/config';
+import { TokenProperty, type Config } from '@tokenami/config';
 import {
   INVALID_VALUE,
   MATCHING_SELECTOR,
@@ -606,6 +606,18 @@ describe('ts plugin', () => {
       expect(editor.warnings('b.ts')[0]?.relatedInformation?.[0]?.file?.fileName).toMatch(/c\.ts$/);
       editor.removeFile('b.ts');
       expect(editor.warnings('c.ts')).toEqual([]);
+    });
+
+    it('parses each selector property once during a project check', ({ onTestFinished }) => {
+      const plugin = new TokenamiDiagnostics(testConfig);
+      const key = '--{&_svg}_color';
+      const file = createSourceFile(`css({ '${key}': 'blue' }); css({ '${key}': 'green' })`);
+      const parse = vi.spyOn(TokenProperty, 'safeParse');
+      onTestFinished(() => parse.mockRestore());
+
+      const [diagnostics] = plugin.getProjectDiagnostics([file]);
+      expect(diagnostics?.filter((d) => d.code === REPEATED_ARBITRARY_SELECTOR)).toHaveLength(2);
+      expect(parse.mock.calls.filter(([input]) => input === key)).toHaveLength(2);
     });
 
     it('reuses first-use files when project warnings alternate between selectors', () => {

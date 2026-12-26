@@ -3,6 +3,8 @@ import * as TokenamiConfig from '@tokenami/config';
 import type { ComposeMatcher } from '../compose-matcher';
 import { REPEATED_ARBITRARY_SELECTOR } from './error-codes';
 
+export type RecordSelector = (node: ts.PropertyAssignment, selector: string) => void;
+
 type SelectorSite = {
   selector: string;
   file: ts.SourceFile;
@@ -134,47 +136,69 @@ export class RepeatedSelectors {
     return sites;
   }
 
-  collectSites(file: ts.SourceFile) {
+  // The CLI supplies its diagnostic visitor so each property is parsed only once.
+  // Background indexing in the editor only needs the selector portion of a key.
+  collectSites(file: ts.SourceFile, check?: (node: ts.Node, record: RecordSelector) => void) {
     const sites: SelectorSite[] = [];
-    if (file.isDeclarationFile || file.fileName.includes('/node_modules/')) return sites;
-    if (!file.text.includes('--') && !/\\[ux]/.test(file.text)) return sites;
+    if (!check && (file.isDeclarationFile || file.fileName.includes('/node_modules/')))
+      return sites;
+    if (!check && !file.text.includes('--') && !/\\[ux]/.test(file.text)) return sites;
 
-    // A compose definition shares one scope across its base and nested variants.
-    // An independent call inside it starts its own scope.
-    const visit = (node: ts.Node, composed?: Set<string>, seen?: Set<string>) => {
-      if (ts.isCallExpression(node)) {
-        const styles = this.compose.getStyles(node);
-        ts.forEachChild(node, (child) =>
-          visit(child, styles && child === node.arguments[0] ? new Set() : undefined)
-        );
-        return;
+    let scope: ts.ObjectLiteralExpression | undefined;
+    let composed: ts.ObjectLiteralExpression | undefined;
+    const seen = new Map<ts.ObjectLiteralExpression, Set<string>>();
+    const record: RecordSelector = (node, selector) => {
+      if (!scope || this.suppressed(node, file)) return;
+      let selectors = seen.get(scope);
+      if (!selectors) {
+        selectors = new Set();
+        seen.set(scope, selectors);
       }
-      if (ts.isObjectLiteralExpression(node)) seen = composed ?? new Set();
-      if (
-        seen &&
+      if (selectors.has(selector)) return;
+      selectors.add(selector);
+      sites.push({
+        selector,
+        file,
+        start: node.name.getStart(file),
+        length: node.name.getWidth(file),
+      });
+    };
+
+    const visit = (node: ts.Node) => {
+      if (check) check(node, record);
+      else if (
         ts.isPropertyAssignment(node) &&
         ts.isStringLiteral(node.name) &&
-        TokenamiConfig.hasArbitrarySelector(node.name.text) &&
-        !this.suppressed(node, file)
+        TokenamiConfig.hasArbitrarySelector(node.name.text)
       ) {
         const property = TokenamiConfig.TokenProperty.safeParse(node.name.text);
         const parts = property.success
           ? TokenamiConfig.getTokenPropertyParts(property.output, this.config)
           : null;
         const selector = TokenamiConfig.getArbitrarySelector(parts?.selector);
-        if (selector && !seen.has(selector)) {
-          seen.add(selector);
-          sites.push({
-            selector,
-            file,
-            start: node.name.getStart(file),
-            length: node.name.getWidth(file),
-          });
-        }
+        if (selector) record(node, selector);
       }
-      ts.forEachChild(node, (child) => visit(child, composed, seen));
+
+      // A compose definition shares one scope across its base and nested variants.
+      // An independent call inside it starts its own scope.
+      if (ts.isCallExpression(node)) {
+        const outer = composed;
+        const styles = this.compose.getStyles(node);
+        ts.forEachChild(node, (child) => {
+          composed = child === node.arguments[0] ? styles : undefined;
+          visit(child);
+        });
+        composed = outer;
+      } else if (ts.isObjectLiteralExpression(node)) {
+        const outer = scope;
+        scope = composed ?? node;
+        ts.forEachChild(node, visit);
+        scope = outer;
+      } else {
+        ts.forEachChild(node, visit);
+      }
     };
-    visit(file);
+    ts.forEachChild(file, visit);
     return sites;
   }
 

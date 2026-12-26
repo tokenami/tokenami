@@ -11,7 +11,7 @@ import {
 } from './token-references';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
-import { createSelectorScan, RepeatedSelectors } from './repeated-selector';
+import { createSelectorScan, type RecordSelector, RepeatedSelectors } from './repeated-selector';
 import { createSelectorMatcher } from './matching-selector';
 import { createTokenMatcher } from './matching-token';
 import { Logger } from './logger';
@@ -83,12 +83,7 @@ class TokenamiDiagnostics {
   *getProjectDiagnostics(files: Iterable<ts.SourceFile>) {
     const scan = createSelectorScan();
     for (const file of files) {
-      const { diagnostics, excluded } = this.#fileDiagnostics(file);
-      scan(
-        this.#repeated.collectSites(file).filter((site) => !excluded.has(site.selector)),
-        diagnostics
-      );
-      yield diagnostics;
+      yield this.#fileDiagnostics(file, scan).diagnostics;
     }
   }
 
@@ -98,25 +93,29 @@ class TokenamiDiagnostics {
     return diagnostics;
   }
 
-  #fileDiagnostics(sourceFile: ts.SourceFile) {
+  #fileDiagnostics(sourceFile: ts.SourceFile, scan?: ReturnType<typeof createSelectorScan>) {
     const diagnostics: ts.Diagnostic[] = [];
     const excluded = new Set<string>();
     if (this.#configDiagnostics.length) {
       const configDiagnostics = this.#validateConfig(sourceFile, this.#configDiagnostics);
       if (configDiagnostics) diagnostics.push(...configDiagnostics);
     }
-    const visit = (node: ts.Node) => {
-      const nodeDiagnostics = this.#processNode(node, sourceFile, excluded);
+    const check = (node: ts.Node, record?: RecordSelector) => {
+      const nodeDiagnostics = this.#processNode(node, sourceFile, excluded, record);
       if (nodeDiagnostics) diagnostics.push(...nodeDiagnostics);
-      ts.forEachChild(node, visit);
     };
-    ts.forEachChild(sourceFile, visit);
-    return {
-      diagnostics: diagnostics.filter(
-        ({ start }) => start == null || !isIgnoredLine(sourceFile, start)
-      ),
-      excluded,
-    };
+    const sites = scan && this.#repeated.collectSites(sourceFile, check);
+    if (!sites) {
+      ts.forEachChild(sourceFile, function visit(node) {
+        check(node);
+        ts.forEachChild(node, visit);
+      });
+    }
+    const reported = diagnostics.filter(
+      ({ start }) => start == null || !isIgnoredLine(sourceFile, start)
+    );
+    if (scan && sites) scan(sites, reported);
+    return { diagnostics: reported, excluded };
   }
 
   #validateConfig(
@@ -159,7 +158,8 @@ class TokenamiDiagnostics {
   #processNode(
     node: ts.Node,
     sourceFile: ts.SourceFile,
-    excluded?: Set<string>
+    excluded?: Set<string>,
+    record?: RecordSelector
   ): (ts.Diagnostic & { token?: string })[] | undefined {
     const styles = this.#compose.getStyles(node);
     if (styles) {
@@ -176,6 +176,10 @@ class TokenamiDiagnostics {
       // Check for a more specific selector suggestion even if a value error wins below.
       const selector = this.#matchSelector(parts.selector, node, sourceFile);
       if (selector) excluded?.add(TokenamiConfig.getArbitrarySelector(parts.selector)!);
+      else if (record && parts.selector) {
+        const arbitrary = TokenamiConfig.getArbitrarySelector(parts.selector);
+        if (arbitrary) record(node, arbitrary);
+      }
       const { alias } = parts;
       const referenceErrors = this.#validateReferences(alias, node.initializer, sourceFile);
       if (referenceErrors) return referenceErrors;
