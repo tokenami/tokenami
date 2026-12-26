@@ -629,10 +629,6 @@ A property accepts at most one query and one selector. If a name appears in both
 - `--motion-safe_hover_animation` pairs that query with the hover selector.
 - `--md_motion-safe_animation` pairs the medium viewport query with the motion preference selector.
 
-When two queries apply to the same property, the one listed later in `queries` wins. For example, list `motion-reduce` after `md` if `--motion-reduce_animation` should override `--md_animation`. For two selectors under the same query, the later entry in `selectors` wins.
-
-If you use the same name in both maps, both definitions must match. For example, a `print` query of `'@media print'` can pair with a `print` selector of `['@media print', '&']`. The editor and `tokenami check` report conflicting definitions, including those inherited from a preset. If you want a class-based `prefers-dark` selector, omit the preset's `prefers-dark` query or use a different selector name.
-
 ### Animation
 
 Add keyframes to your config and reference them in your theme:
