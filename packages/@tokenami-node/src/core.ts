@@ -334,7 +334,7 @@ function getPublishedUtility(value: csstree.Declaration['value']) {
   if (fn?.type !== 'Function' || fn.name !== 'var') return;
   const property = fn.children.first;
   const fallback = fn.children.last;
-  if (property?.type !== 'Identifier' || !property.name.startsWith('--')) return;
+  if (property?.type !== 'Identifier' || !Tokenami.isTokenProperty(property.name)) return;
   if (fallback?.type !== 'Value' || fallback.children.size !== 1) return;
   const keyword = fallback.children.first;
   if (keyword?.type !== 'Identifier' || keyword.name !== 'revert-layer') return;
@@ -375,7 +375,7 @@ function findSheetComposeBlocks(fileContents: string, utilities: Tokenami.TokenP
           // can receive its defaults from several different selector lists.
           const styles: ComposeBlock = {};
           for (const decl of rule.block.children) {
-            if (decl.type !== 'Declaration' || !decl.property.startsWith('--')) continue;
+            if (decl.type !== 'Declaration' || !Tokenami.isTokenProperty(decl.property)) continue;
             const { start, end } = decl.value.loc!;
             styles[Tokenami.stringifyProperty(decl.property)] = fileContents
               .slice(start.offset, end.offset)

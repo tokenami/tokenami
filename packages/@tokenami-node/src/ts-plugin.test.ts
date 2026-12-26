@@ -695,6 +695,23 @@ describe('ts plugin', () => {
       ]);
     });
 
+    it('checks escaped property prefixes', () => {
+      const source = String.raw`css({ '\x2d\u002dhvoer_color': 'red' });`;
+      expect(ctx.diagnostics(source)).toMatchObject([
+        { messageText: expect.stringContaining("Selector 'hvoer'") },
+      ]);
+    });
+
+    it('checks compose aliases in files without token keys', () => {
+      const diagnostics = getDiagnosticsWithConfig('styled({ ...base })', {
+        ...testConfig,
+        composeFunctions: ['styled'],
+      });
+      expect(diagnostics).toMatchObject([
+        { messageText: expect.stringContaining('statically extractable') },
+      ]);
+    });
+
     function mockBatches(onTestFinished: (fn: () => void) => void) {
       vi.useFakeTimers({ toFake: ['setImmediate', 'clearImmediate'] });
       onTestFinished(() => {
@@ -1497,6 +1514,34 @@ describe('ts plugin', () => {
     });
 
     describe('invalid usages', () => {
+      it('ignores keys with a double hyphen in the middle', () => {
+        const file = createSourceFile(`
+          clsx({ 'btn--primary_large': on, 'btn--{&_svg}_color': on });
+          css({ '--{&_svg}_color': 'red' });
+        `);
+        const plugin = new TokenamiDiagnostics(testConfig);
+        expect(plugin.getSemanticDiagnostics(file, [file])).toEqual([]);
+      });
+
+      it('checks the query before an arbitrary selector', () => {
+        const diagnostics = ctx.diagnostics(`
+          css({ '--mdd_{&:focus}_color': 'red', '--md_{&:focus}_color': 'blue' });
+        `);
+        expect(diagnostics).toMatchObject([
+          { messageText: expect.stringContaining("Selector 'mdd_{&:focus}' does not exist") },
+        ]);
+      });
+
+      it('checks queries before arbitrary selectors in config references', () => {
+        const diagnostics = getDiagnosticsWithConfig('createConfig({})', {
+          ...testConfig,
+          theme: { color: { accent: 'var(--mdd_{&:focus}_color)' } },
+        });
+        expect(diagnostics).toMatchObject([
+          { messageText: expect.stringContaining("selector 'mdd_{&:focus}' does not exist") },
+        ]);
+      });
+
       it('errors on invalid query variant', () => {
         const diagnostics = ctx.diagnostics(`
           css({ '--invalidbp_padding': 10 });
