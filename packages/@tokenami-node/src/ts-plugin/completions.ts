@@ -76,10 +76,10 @@ class TokenamiCompletions {
   #_validProperties: string[];
   #_themeMeta: ThemeMeta;
 
-  constructor(config: TokenamiConfig.Config) {
+  constructor(config: TokenamiConfig.Config, theme = getReferenceTheme(config.theme)) {
     this.#config = config;
     this.#_validProperties = Array.from(tokenami.getValidProperties(this.#config));
-    this.#_themeMeta = this.#computeThemeMeta();
+    this.#_themeMeta = this.#computeThemeMeta(theme);
     this.#selectorEntries = Object.entries(this.#config.selectors || {});
     this.#base = this.#getBaseCompletions();
     const selectors = this.#getSelectorConfigEntries();
@@ -227,9 +227,8 @@ class TokenamiCompletions {
     return result;
   }
 
-  #computeThemeMeta(): ThemeMeta {
+  #computeThemeMeta(flatTheme: TokenamiConfig.Theme): ThemeMeta {
     const colorKeys = new Set<string>();
-    const flatTheme = getReferenceTheme(this.#config.theme);
     const tokenValueOrders = new Map<TokenamiConfig.TokenValue, number>();
 
     for (const [themeKey, tokens] of Object.entries(flatTheme)) {

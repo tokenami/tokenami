@@ -45,9 +45,10 @@ export function getPrivateVariableError(name: string, path?: string) {
   return message;
 }
 
-export function createTokenReferenceValidator(config: Tokenami.Config) {
-  const theme = getReferenceTheme(config.theme);
-
+export function createTokenReferenceValidator(
+  config: Tokenami.Config,
+  theme = getReferenceTheme(config.theme)
+) {
   return (alias: string, initializer: ts.Expression, file: ts.SourceFile) => {
     const diagnostics: (ts.Diagnostic & { token?: string })[] = [];
     for (const { node, value } of getStyleValues(initializer, file)) {
