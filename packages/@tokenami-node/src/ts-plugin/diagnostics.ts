@@ -60,7 +60,10 @@ class TokenamiDiagnostics {
     this.#repeated = new RepeatedSelectors(
       config,
       this.#compose,
-      (node, file) => this.isConfigFile(file) || this.#shouldSuppressDiagnosticForNode(node, file),
+      (node, file) =>
+        this.isConfigFile(file) ||
+        this.#shouldSuppressDiagnosticForNode(node, file) ||
+        isIgnoredLine(file, node.getStart(file)),
       context.refreshDiagnostics
     );
     context.logger?.log('Setting up diagnostics');
@@ -85,14 +88,14 @@ class TokenamiDiagnostics {
         this.#repeated.collectSites(file).filter((site) => !excluded.has(site.selector)),
         diagnostics
       );
-      yield diagnostics.filter(isReported);
+      yield diagnostics;
     }
   }
 
   getSemanticDiagnostics(sourceFile: ts.SourceFile, files?: readonly ts.SourceFile[]) {
     const { diagnostics, excluded } = this.#fileDiagnostics(sourceFile);
     if (files) diagnostics.push(...this.#repeated.getWarnings(sourceFile, files, excluded));
-    return diagnostics.filter(isReported);
+    return diagnostics;
   }
 
   #fileDiagnostics(sourceFile: ts.SourceFile) {
@@ -108,7 +111,12 @@ class TokenamiDiagnostics {
       ts.forEachChild(node, visit);
     };
     ts.forEachChild(sourceFile, visit);
-    return { diagnostics, excluded };
+    return {
+      diagnostics: diagnostics.filter(
+        ({ start }) => start == null || !isIgnoredLine(sourceFile, start)
+      ),
+      excluded,
+    };
   }
 
   #validateConfig(
@@ -300,11 +308,6 @@ function getPreviousLineText(file: ts.SourceFile, start: number) {
   if (!line) return '';
   const starts = file.getLineStarts();
   return file.text.slice(starts[line - 1], starts[line]);
-}
-
-// A cross-file warning can be emitted while scanning a later file.
-function isReported({ file, start }: ts.Diagnostic) {
-  return !file || start == null || !isIgnoredLine(file, start);
 }
 
 function isIgnoredLine(file: ts.SourceFile, start: number) {

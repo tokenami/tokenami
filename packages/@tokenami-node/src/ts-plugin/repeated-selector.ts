@@ -77,7 +77,6 @@ export function createSelectorScan() {
         });
         continue;
       }
-      // The ignore filter needs a real SourceFile, including getLineStarts().
       const relatedFile = remember(
         recentFiles.get(first.fileName) ??
           ts.createSourceFile(first.fileName, first.text, ts.ScriptTarget.Latest)

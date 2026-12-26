@@ -326,14 +326,29 @@ it('ignores repeated properties at one site, different scopes and suppressed use
   expect(result.stdout).not.toContain('Repeated arbitrary selector');
 });
 
-it('applies tokenami-ignore-next-line to the original location of a cross-file warning', () => {
+it('excludes ignored selectors from cross-file repeat counts', () => {
   const style = "css({ '--{&_svg}_color': 'blue' })";
   const result = checkSources('base', `// tokenami-ignore-next-line\n${style}`, style);
   expect(result.status).toBe(0);
+  expect(result.stdout).not.toContain('Repeated arbitrary selector');
+});
+
+it('links only unignored properties when the first property in an object is ignored', () => {
+  const result = checkSources(
+    'base',
+    `css({
+  // tokenami-ignore-next-line
+  '--{&_svg}_color': 'blue',
+  '--{&_svg}_width': '1px',
+})`,
+    "css({ '--{&_svg}_color': 'blue' })"
+  );
+  expect(result.status).toBe(0);
   const output = stripVTControlCharacters(result.stdout);
-  expect(output.match(/Repeated arbitrary selector/g)).toHaveLength(1);
+  expect(output.match(/Repeated arbitrary selector/g)).toHaveLength(2);
+  expect(output).toContain('a.ts:4:3 - warning');
   expect(output).toContain('b.ts:1:7 - warning');
-  expect(output).toContain('a.ts:2:7');
+  expect(output).not.toContain('a.ts:3:3');
 });
 
 it('ignores only the next line in config and source files', () => {

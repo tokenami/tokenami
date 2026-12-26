@@ -624,15 +624,31 @@ describe('ts plugin', () => {
       expect(warnings[1]?.relatedInformation?.[0]?.file).toBe(b);
     });
 
-    it('suppresses only the annotated repeated selector in the editor', ({ onTestFinished }) => {
+    it('updates the repeat count when a selector is ignored or restored', ({ onTestFinished }) => {
       mockBatches(onTestFinished);
       const style = "export const style = { '--{&_svg}_color': 'blue' }";
-      const editor = createPluginTestContext(style, 'first.ts');
-      editor.setFile('second.ts', `// tokenami-ignore-next-line\n${style}`);
-      editor.semanticDiagnostics();
+      const ignored = `// tokenami-ignore-next-line\n${style}`;
+      const editor = createPluginTestContext(ignored, 'first.ts');
+      editor.setFile('second.ts', style);
+      editor.semanticDiagnostics('second.ts');
       vi.runAllTimers();
-      expect(editor.warnings('first.ts')).toHaveLength(1);
+      expect(editor.refreshDiagnostics).toHaveBeenCalledTimes(1);
+      expect(editor.warnings('first.ts')).toEqual([]);
       expect(editor.warnings('second.ts')).toEqual([]);
+
+      editor.setFile('first.ts', style);
+      expect(editor.warnings('second.ts')).toHaveLength(1);
+      editor.setFile('first.ts', ignored);
+      expect(editor.warnings('second.ts')).toEqual([]);
+
+      editor.setFile('third.ts', style);
+      expect(editor.warnings('first.ts')).toEqual([]);
+      expect(editor.warnings('second.ts')[0]?.relatedInformation?.[0]?.file?.fileName).toMatch(
+        /third\.ts$/
+      );
+      expect(editor.warnings('third.ts')[0]?.relatedInformation?.[0]?.file?.fileName).toMatch(
+        /second\.ts$/
+      );
     });
 
     it('counts each configured compose call once across base and variant styles', ({
