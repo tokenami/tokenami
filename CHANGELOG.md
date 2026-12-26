@@ -1,9 +1,3 @@
-# Unreleased
-
-#### 💥 Breaking Change
-
-- Rename `responsive` to `queries` in your Tokenami config. Existing property names such as `--md_padding` stay the same.
-
 # v0.0.109 (Mon Dec 21 2026)
 
 ### Release Notes
