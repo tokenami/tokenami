@@ -2,7 +2,7 @@
 
 > Tokenami is a utility-first CSS library for building type-safe design systems. Define a theme, style elements directly and compose reusable styles as patterns emerge.
 
-## Start with the theme
+### Start with the theme
 
 - Read the project’s Tokenami config and existing components first. Group repeated values into theme scales, such as colour, typography and spacing. Define as many scales as your design system needs and map properties to them in `properties`.
 - Reuse configured tokens, grid units, aliases and breakpoints. Reserve arbitrary values for genuine exceptions.
@@ -10,7 +10,7 @@
 - Limit global styles to shared defaults such as resets and base typography.
 - When migrating an existing UI, preserve its appearance and behaviour while identifying reusable design tokens and component patterns.
 
-## Style the element directly
+### Style the element directly
 
 - For one-offs and layout, use inline `css()`, e.g. `<div {...css({ '--display': 'grid', '--gap': 4 })} />` with grid spacing enabled. Avoid extra wrappers and components that only forward styles.
 - Merge styles with `css(base, override)`. Later values win. Keep property names literal and vary the values. Avoid computed keys and object spreads inside style objects.
@@ -18,7 +18,7 @@
 - Use selectors for browser states such as hover and focus, or states exposed by third-party components through attributes such as `data-state`. Avoid depending on internal markup.
 - Check existing selectors first. For recurring relationships, define reusable selectors such as `'group-hover': '.group:hover &'` and `'peer-checked': '.peer:checked ~ &'`. Mark the ancestor or preceding sibling with the matching class and put `--group-hover_color` or `--peer-checked_color` on the element that changes. Keep unique selectors inline as arbitrary selectors.
 
-## React example
+### React example
 
 Use the project’s configured helper (here `@/css`). For recipes with variants, pass variant choices first and the remaining props second. For recipes without variants, use `button(props)`.
 
@@ -47,7 +47,7 @@ const button = css.compose({
 
 Callers can override styles directly, e.g. `<Button style={{ '--padding-inline': 6 }}>Save</Button>`.
 
-## Verify changes
+### Verify changes
 
 Enable `strict: true` in `tokenami.config.ts` to prevent arbitrary values for properties covered by your design system.
 
@@ -55,9 +55,11 @@ Run both `tsc --noEmit` and `tokenami check`. Tokenami uses widened types during
 
 ## Documentation
 
-- [Installation](https://github.com/tokenami/tokenami#installation) and [setup](https://github.com/tokenami/tokenami#get-started) cover the CLI, config and generated stylesheet.
-- [Components](https://github.com/tokenami/tokenami#components) covers composition, variants, overrides and extending styles.
-- [One-off styles](https://github.com/tokenami/tokenami#one-off-styles) explains utility rules and merging styles.
-- [Design systems](https://github.com/tokenami/tokenami#design-systems) covers themes, global styles and breakpoints.
-- [Advanced usage](https://github.com/tokenami/tokenami#advanced-usage) covers named selectors, aliases and property scales.
-- [TypeScript integration](https://github.com/tokenami/tokenami#typescript-integration) covers utility types and CI checks.
+- [Full guide](https://raw.githubusercontent.com/tokenami/tokenami/main/README.md): The complete Tokenami README in Markdown.
+- [Installation](https://github.com/tokenami/tokenami#installation): Install packages, configure Tokenami and load the generated stylesheet.
+- [Get started](https://github.com/tokenami/tokenami#get-started): Build a button with variants.
+- [Components](https://github.com/tokenami/tokenami#components): Compose, override and extend reusable styles.
+- [One-off styles](https://github.com/tokenami/tokenami#one-off-styles): Apply and merge inline styles.
+- [Design systems](https://github.com/tokenami/tokenami#design-systems): Configure themes, global styles and breakpoints.
+- [Advanced usage](https://github.com/tokenami/tokenami#advanced-usage): Define aliases, property scales and custom properties.
+- [TypeScript integration](https://github.com/tokenami/tokenami#typescript-integration): Use utility types and run checks in CI.
