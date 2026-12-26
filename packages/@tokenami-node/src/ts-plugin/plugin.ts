@@ -341,17 +341,18 @@ class TokenamiPlugin {
     preferences: ts.UserPreferences,
     data: ts.CompletionEntryData
   ) {
-    const original = this.#ctx.info.languageService.getCompletionEntryDetails(
-      fileName,
-      position,
-      entryName,
-      formatOptions,
-      source,
-      preferences,
-      data
-    );
-
     const entry = this.#completionsForPosition?.[entryName];
+    const original = entry?.name.startsWith('$')
+      ? undefined
+      : this.#ctx.info.languageService.getCompletionEntryDetails(
+          fileName,
+          position,
+          entryName,
+          formatOptions,
+          source,
+          preferences,
+          data
+        );
     if (!entry) return original;
 
     const selector: string | undefined = (entry as any).details?.selector;

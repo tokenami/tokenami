@@ -17,11 +17,7 @@ interface ValueCompletionEntry extends CompletionEntry {
 
 type CompletionEntries = { [entryName: string]: CompletionEntry };
 type SelectorCompletionEntries = { [entryName: string]: SelectorCompletionEntry };
-type ValueCompletionEntries = {
-  [originalEntryName: string]: {
-    [entryName: string]: ValueCompletionEntry;
-  };
-};
+type ValueCompletionEntries = Record<string, ValueCompletionEntry>;
 
 type ThemeMeta = {
   colorThemeKeys: Set<string>;
@@ -104,18 +100,27 @@ class TokenamiCompletions {
     return quoted;
   }
 
-  valueSearch(original: ts.CompletionEntry[], quote = false): ValueCompletionEntries[string] {
-    const result: ValueCompletionEntries[string] = {};
-
+  valueSearch(original: ts.CompletionEntry[], quote = false): ValueCompletionEntries {
+    const values = new Map<
+      TokenamiConfig.TokenValue,
+      { themeKey: string; token: string; index: number }
+    >();
+    const counts = new Map<string, number>();
     for (const [index, entry] of original.entries()) {
-      const entryName = entry.name.replace(/['"]/g, '');
-      const tokenValue = TokenamiConfig.TokenValue.safeParse(entryName);
-      if (!tokenValue.success) continue;
+      const entryName = entry.name.replace(/^(['"])(.*)\1$/, '$2');
+      const parsed = TokenamiConfig.TokenValue.safeParse(entryName);
+      if (!parsed.success || values.has(parsed.output)) continue;
+      const { themeKey, token } = TokenamiConfig.getTokenValueParts(parsed.output);
+      values.set(parsed.output, { themeKey, token, index });
+      counts.set(token, (counts.get(token) ?? 0) + 1);
+    }
 
-      const { themeKey, token } = TokenamiConfig.getTokenValueParts(tokenValue.output);
-      const name = `$${token}`;
+    // TypeScript requests details by name. Qualify only ambiguous suggestions.
+    const result: ValueCompletionEntries = {};
+    for (const [entryName, { themeKey, token, index }] of values) {
+      const name = counts.get(token) === 1 ? `$${token}` : `$${themeKey}_${token}`;
       const isColor = this.#_themeMeta.colorThemeKeys.has(themeKey);
-      const order = this.#_themeMeta.tokenValueOrders.get(tokenValue.output);
+      const order = this.#_themeMeta.tokenValueOrders.get(entryName);
 
       result[name] = {
         name,
@@ -137,7 +142,7 @@ class TokenamiCompletions {
 
     const { themeKey, token, replacementSpan } = input;
     const { tokenValueOrders, colorThemeKeys } = this.#_themeMeta;
-    const results: ValueCompletionEntries[string] = {};
+    const results: ValueCompletionEntries = {};
     for (const [value, order] of tokenValueOrders) {
       const parts = TokenamiConfig.getTokenValueParts(value);
       const sameCategory = parts.themeKey === themeKey;
