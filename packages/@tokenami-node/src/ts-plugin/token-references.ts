@@ -1,8 +1,8 @@
 import * as Tokenami from '@tokenami/config';
 import { parse, walk, type CssNode, type Identifier } from 'css-tree';
-import ts from 'typescript/lib/tsserverlibrary.js';
+import type ts from 'typescript/lib/tsserverlibrary.js';
 import { unwrapExpression } from '../expressions';
-import { getPropertyScales, getReferenceTheme } from './common';
+import { getPropertyScales } from './common';
 import { INVALID_VALUE } from './error-codes';
 
 // A CSS identifier character keeps interpolated names intact and counts as a value
@@ -47,11 +47,12 @@ export function getPrivateVariableError(name: string, path?: string) {
 
 export function createTokenReferenceValidator(
   config: Tokenami.Config,
-  theme = getReferenceTheme(config.theme)
+  theme: Tokenami.Theme,
+  typescript: typeof ts
 ) {
   return (alias: string, initializer: ts.Expression, file: ts.SourceFile) => {
     const diagnostics: (ts.Diagnostic & { token?: string })[] = [];
-    for (const { node, value } of getStyleValues(initializer, file)) {
+    for (const { node, value } of getStyleValues(typescript, initializer, file)) {
       // Escapes in a JS string can shift CSS offsets relative to the source.
       const offsetsMatch = value.length === node.getWidth(file) - 2;
       visitVariableReferences(value, 'value', (name, standalone) => {
@@ -92,7 +93,7 @@ export function createTokenReferenceValidator(
           const location = offsetsMatch && name.loc;
           diagnostics.push({
             file,
-            category: ts.DiagnosticCategory.Error,
+            category: typescript.DiagnosticCategory.Error,
             code: INVALID_VALUE,
             start: node.getStart(file) + (location ? 1 + location.start.offset : 0),
             length: location ? name.name.length : node.getWidth(file),
@@ -107,20 +108,21 @@ export function createTokenReferenceValidator(
 }
 
 function* getStyleValues(
+  typescript: typeof ts,
   expression: ts.Expression,
   file: ts.SourceFile
 ): Generator<{ node: ts.Expression; value: string }> {
-  const node = unwrapExpression(expression);
-  if (ts.isConditionalExpression(node)) {
-    yield* getStyleValues(node.whenTrue, file);
-    yield* getStyleValues(node.whenFalse, file);
+  const node = unwrapExpression(typescript, expression);
+  if (typescript.isConditionalExpression(node)) {
+    yield* getStyleValues(typescript, node.whenTrue, file);
+    yield* getStyleValues(typescript, node.whenFalse, file);
     return;
   }
-  if (ts.isStringLiteralLike(node)) {
+  if (typescript.isStringLiteralLike(node)) {
     yield { node, value: node.text };
     return;
   }
-  if (!ts.isTemplateExpression(node)) return;
+  if (!typescript.isTemplateExpression(node)) return;
 
   // Preserve the source width of each ${...} for diagnostics and quick fixes.
   let value = node.head.text;

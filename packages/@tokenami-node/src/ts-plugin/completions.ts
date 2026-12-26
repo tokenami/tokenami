@@ -24,14 +24,17 @@ type ThemeMeta = {
   tokenValueOrders: Map<TokenamiConfig.TokenValue, number>;
 };
 
-function getThemeValueInput(node: ts.Node, position: number) {
-  if (!ts.isStringLiteral(node) && !ts.isTemplateLiteralToken(node)) return;
+function getThemeValueInput(typescript: typeof ts, node: ts.Node, position: number) {
+  if (!typescript.isStringLiteral(node) && !typescript.isTemplateLiteralToken(node)) return;
   const path: string[] = [];
   let current: ts.Node = node;
-  if (ts.isTemplateHead(node)) current = node.parent;
-  if (ts.isTemplateMiddleOrTemplateTail(node)) current = node.parent.parent;
-  while (ts.isPropertyAssignment(current.parent) && current.parent.initializer === current) {
-    const name = getPropertyName(current.parent.name);
+  if (typescript.isTemplateHead(node)) current = node.parent;
+  if (typescript.isTemplateMiddleOrTemplateTail(node)) current = node.parent.parent;
+  while (
+    typescript.isPropertyAssignment(current.parent) &&
+    current.parent.initializer === current
+  ) {
+    const name = getPropertyName(typescript, current.parent.name);
     if (!name) return;
     path.unshift(name);
     current = current.parent.parent;
@@ -76,7 +79,11 @@ class TokenamiCompletions {
   #_validProperties: string[];
   #_themeMeta: ThemeMeta;
 
-  constructor(config: TokenamiConfig.Config, theme = getReferenceTheme(config.theme)) {
+  constructor(
+    config: TokenamiConfig.Config,
+    theme = getReferenceTheme(config.theme),
+    private typescript = ts
+  ) {
     this.#config = config;
     this.#_validProperties = Array.from(tokenami.getValidProperties(this.#config));
     this.#_themeMeta = this.#computeThemeMeta(theme);
@@ -115,7 +122,7 @@ class TokenamiCompletions {
       result[entryName] = {
         name: `$${token}`,
         source: entryName,
-        kind: ts.ScriptElementKind.string,
+        kind: this.typescript.ScriptElementKind.string,
         kindModifiers: isColor ? 'color' : themeKey,
         sortText: this.#createSortText(`${themeKey + (order ?? index)}`),
         insertText: quote ? `"${entryName}"` : entryName,
@@ -128,7 +135,7 @@ class TokenamiCompletions {
   }
 
   themeValueSearch(node: ts.Node, position: number) {
-    const input = getThemeValueInput(node, position);
+    const input = getThemeValueInput(this.typescript, node, position);
     if (!input) return;
 
     const { themeKey, token, replacementSpan } = input;
@@ -141,7 +148,7 @@ class TokenamiCompletions {
 
       results[value] = {
         name: value,
-        kind: ts.ScriptElementKind.string,
+        kind: this.typescript.ScriptElementKind.string,
         kindModifiers: colorThemeKeys.has(parts.themeKey) ? 'color' : parts.themeKey,
         sortText: this.#createSortText(`${sameCategory ? 0 : 1}:${parts.themeKey}:${order}`),
         filterText: `${parts.token} ${value}`,
@@ -254,8 +261,8 @@ class TokenamiCompletions {
   }
 
   #createPropertyEntry(name: string, sortText = this.#createSortText(name)): CompletionEntry {
-    const kind = ts.ScriptElementKind.memberVariableElement;
-    const kindModifiers = ts.ScriptElementKindModifier.optionalModifier;
+    const kind = this.typescript.ScriptElementKind.memberVariableElement;
+    const kindModifiers = this.typescript.ScriptElementKindModifier.optionalModifier;
     const isSelector = name.slice(-1) === '_';
     const filterText = isSelector ? name.slice(0, -1) : name;
     const insertText = name.replace('{}', '{${1}}');

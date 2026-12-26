@@ -1,4 +1,4 @@
-import ts from 'typescript/lib/tsserverlibrary.js';
+import type ts from 'typescript/lib/tsserverlibrary.js';
 import * as culori from 'culori';
 import { getCSSPropertiesForAlias, type Config, type Theme } from '@tokenami/config';
 import { getThemeFromConfig } from '../utils';
@@ -41,8 +41,12 @@ function replaceCssVarsWithFallback(value: string) {
 
 /* ---------------------------------------------------------------------------------------------- */
 
-function getPropertyName(name: ts.PropertyName) {
-  if (ts.isIdentifier(name) || ts.isStringLiteral(name) || ts.isNumericLiteral(name)) {
+function getPropertyName(typescript: typeof ts, name: ts.PropertyName) {
+  if (
+    typescript.isIdentifier(name) ||
+    typescript.isStringLiteral(name) ||
+    typescript.isNumericLiteral(name)
+  ) {
     return name.text;
   }
 }
