@@ -2,7 +2,12 @@ import ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
 import * as pathe from 'pathe';
 import { lexer } from 'css-tree';
-import { getPropertyName, getReferenceTheme } from './common';
+import {
+  getPropertyName,
+  getReferenceTheme,
+  isTokenPropertyAssignment,
+  mayContainTokenProperty,
+} from './common';
 import * as tokenami from '../utils';
 import {
   createTokenReferenceValidator,
@@ -105,19 +110,17 @@ class TokenamiDiagnostics {
   }
 
   #fileDiagnostics(sourceFile: ts.SourceFile, scan?: ReturnType<typeof createSelectorScan>) {
-    const diagnostics: ts.Diagnostic[] = [];
+    const diagnostics = this.#validateConfig(sourceFile);
     const excluded = new Set<string>();
-    if (this.#configDiagnostics.length) {
-      const configDiagnostics = this.#validateConfig(sourceFile, this.#configDiagnostics);
-      if (configDiagnostics) diagnostics.push(...configDiagnostics);
-    }
     const collector = scan && this.#repeated.createCollector(sourceFile);
     const visit = (node: ts.Node) => {
       const nodeDiagnostics = this.#processNode(node, sourceFile, excluded, collector?.record);
       if (nodeDiagnostics) diagnostics.push(...nodeDiagnostics);
       this.#ts.forEachChild(node, visit);
     };
-    this.#ts.forEachChild(sourceFile, visit);
+    if (mayContainTokenProperty(sourceFile.text) || this.#compose.mayContainCall(sourceFile.text)) {
+      this.#ts.forEachChild(sourceFile, visit);
+    }
     const reported = diagnostics.filter(
       ({ start }) => start == null || !isIgnoredLine(sourceFile, start)
     );
@@ -125,17 +128,15 @@ class TokenamiDiagnostics {
     return { diagnostics: reported, excluded };
   }
 
-  #validateConfig(
-    sourceFile: ts.SourceFile,
-    configDiagnostics: ConfigDiagnostic[]
-  ): ts.Diagnostic[] | undefined {
-    if (this.#configPath && !this.isConfigFile(sourceFile)) return;
+  #validateConfig(sourceFile: ts.SourceFile): ts.Diagnostic[] {
+    if (!this.#configDiagnostics.length) return [];
+    if (this.#configPath && !this.isConfigFile(sourceFile)) return [];
 
     const config = getCreateConfigObject(this.#ts, sourceFile);
-    if (!config && !this.#configPath) return;
+    if (!config && !this.#configPath) return [];
 
     const initializers = config && getConfigInitializerMap(this.#ts, config);
-    const diagnostics = configDiagnostics.map((diagnostic) => {
+    return this.#configDiagnostics.map((diagnostic) => {
       const pathKey = getConfigPathLabel(diagnostic.path);
       const alternate = diagnostic.alternatePath && getConfigPathLabel(diagnostic.alternatePath);
       const initializer =
@@ -154,8 +155,6 @@ class TokenamiDiagnostics {
         code: diagnostic.code,
       };
     });
-
-    return diagnostics.length ? diagnostics : undefined;
   }
 
   getTokenFix(value: ts.Node, file: ts.SourceFile, start: number, end: number) {
@@ -179,7 +178,7 @@ class TokenamiDiagnostics {
       return this.#validateComposeConfig(styles, sourceFile);
     }
 
-    if (this.#ts.isPropertyAssignment(node) && this.#ts.isStringLiteral(node.name)) {
+    if (isTokenPropertyAssignment(this.#ts, node)) {
       const property = TokenamiConfig.TokenProperty.safeParse(node.name.text);
       if (!property.success || this.#shouldSuppressDiagnosticForNode(node, sourceFile)) return;
       const parts = TokenamiConfig.getTokenPropertyParts(property.output, this.#config);
@@ -213,8 +212,7 @@ class TokenamiDiagnostics {
     sourceFile: ts.SourceFile
   ): ts.Diagnostic[] | undefined {
     const { variants } = TokenamiConfig.getTokenPropertySplit(property);
-    const isArbitrarySelector = variants.some(TokenamiConfig.getArbitrarySelector);
-    if (!variants.length || isArbitrarySelector) return;
+    if (!variants.length) return;
 
     const selector = variants.join('_');
     const isEmptyArbSelector = variants.includes('{}');
@@ -453,14 +451,13 @@ function getInvalidTokenProperty(
   validProperties: ReadonlySet<string>
 ) {
   const { alias, variants } = TokenamiConfig.getTokenPropertySplit(property);
-  const isArbitrarySelector = variants.some(TokenamiConfig.getArbitrarySelector);
   const parts = TokenamiConfig.getTokenPropertyParts(property, config);
 
   if (!validProperties.has(alias)) {
     return `property '${alias}' does not exist in the Tokenami config`;
   }
 
-  if (isArbitrarySelector || !variants.length || parts) return;
+  if (!variants.length || parts) return;
 
   return `selector '${variants.join('_')}' does not exist in the Tokenami config`;
 }

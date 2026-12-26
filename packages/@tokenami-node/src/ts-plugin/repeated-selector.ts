@@ -1,6 +1,7 @@
 import type ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
 import type { ComposeMatcher } from '../compose-matcher';
+import { isTokenPropertyAssignment, mayContainTokenProperty } from './common';
 import { REPEATED_ARBITRARY_SELECTOR } from './error-codes';
 
 export type RecordSelector = (node: ts.PropertyAssignment, selector: string) => void;
@@ -138,12 +139,11 @@ export class RepeatedSelectors {
     const { sites, record } = this.createCollector(file);
     this.#selectorSites.set(file, sites);
     if (file.isDeclarationFile || file.fileName.includes('/node_modules/')) return sites;
-    if (!file.text.includes('--') && !/\\[ux]/.test(file.text)) return sites;
+    if (!mayContainTokenProperty(file.text)) return sites;
 
     const visit = (node: ts.Node) => {
       if (
-        this.typescript.isPropertyAssignment(node) &&
-        this.typescript.isStringLiteral(node.name) &&
+        isTokenPropertyAssignment(this.typescript, node) &&
         TokenamiConfig.hasArbitrarySelector(node.name.text)
       ) {
         const property = TokenamiConfig.TokenProperty.safeParse(node.name.text);

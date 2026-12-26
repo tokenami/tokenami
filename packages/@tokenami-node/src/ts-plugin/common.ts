@@ -41,6 +41,22 @@ function replaceCssVarsWithFallback(value: string) {
 
 /* ---------------------------------------------------------------------------------------------- */
 
+function mayContainTokenProperty(text: string) {
+  // Escape sequences and line continuations can hide either leading hyphen.
+  return text.includes('--') || text.includes('\\');
+}
+
+function isTokenPropertyAssignment(
+  typescript: typeof ts,
+  node: ts.Node
+): node is ts.PropertyAssignment & { name: ts.StringLiteral } {
+  return (
+    typescript.isPropertyAssignment(node) &&
+    typescript.isStringLiteral(node.name) &&
+    node.name.text.startsWith('--')
+  );
+}
+
 function getPropertyName(typescript: typeof ts, name: ts.PropertyName) {
   if (
     typescript.isIdentifier(name) ||
@@ -76,6 +92,8 @@ export {
   getPropertyScales,
   getReferenceTheme,
   getPropertyName,
+  isTokenPropertyAssignment,
+  mayContainTokenProperty,
   isColorValue,
   isColorThemeEntry,
   replaceCssVarsWithFallback,
