@@ -258,6 +258,30 @@ describe('ts plugin', () => {
   });
 
   it.each([
+    ['pad', '"--padding": ${1}'],
+    ["pad: '4px'", '"--padding"'],
+  ])('completes the unquoted key at the end of pad in %s', (property, insertText) => {
+    const code = `
+      interface TokenamiStyle {}
+      declare function css(style: TokenamiStyle): void;
+      css({ '--color': 'var(--color_accent)', ${property} })
+    `;
+    const ctx = createPluginTestContext(code);
+    const result = ctx.completionInfoAfter('pad');
+    expect(result?.entries.find((entry) => entry.name === '--padding')?.insertText).toBe(insertText);
+    expect(result?.optionalReplacementSpan).toEqual({ start: code.indexOf('pad'), length: 3 });
+    ctx.dispose();
+  });
+
+  it('leaves computed keys to TypeScript', () => {
+    const ctx = createPluginTestContext(
+      "interface TokenamiStyle {} const style: TokenamiStyle = { [pad]: '4px' }"
+    );
+    expect(ctx.completionsAfter('pad').some((entry) => entry.name === '--padding')).toBe(false);
+    ctx.dispose();
+  });
+
+  it.each([
     ['col', '"--{${1}}_${2}": ${3}'],
     ["'col'", '--{${1}}_'],
   ])('inserts an arbitrary selector at %s', (key, insertText) => {

@@ -293,16 +293,17 @@ class TokenamiPlugin {
     const sourceFile = program?.getSourceFile(fileName);
     if (!sourceFile) return original();
 
-    const node = findNodeAtPosition(ts, sourceFile, position);
-    if (!node) return original();
+    const cursorNode = findNodeAtPosition(ts, sourceFile, position);
+    if (!cursorNode) return original();
 
     if (this.#diagnostics.isConfigFile(sourceFile)) {
-      const results = this.#completions.themeValueSearch(node, position);
+      const results = this.#completions.themeValueSearch(cursorNode, position);
       if (results) return this.#completionInfo(results);
     }
 
-    const kind = this.#getCompletionKind(node, fileName, position);
-    if (!kind) return original();
+    const context = this.#getCompletionContext(cursorNode, fileName, position);
+    if (!context) return original();
+    const { node, kind } = context;
 
     const literal = ts.isStringLiteralLike(node) ? node : undefined;
     const span = literal
@@ -314,8 +315,8 @@ class TokenamiPlugin {
       ? { start: node.getStart(), length: node.getWidth() }
       : undefined;
 
-    if (kind === 'property') {
-      const results = this.#completions.propertySearch(literal?.text ?? node.getText(), !literal);
+    if (kind !== 'value') {
+      const results = this.#completions.propertySearch(literal?.text ?? node.getText(), kind);
       return this.#completionInfo(results, span);
     }
 
@@ -418,20 +419,31 @@ class TokenamiPlugin {
     return { ...original, documentation: [{ text, kind: 'markdown' }] };
   }
 
-  #getCompletionKind(node: ts.Node, fileName: string, position: number) {
+  #getCompletionContext(node: ts.Node, fileName: string, position: number) {
     const ts = this.#ctx.typescript;
     const objLit = ts.findAncestor(node, ts.isObjectLiteralExpression);
+    const value = { kind: 'value', node } as const;
     if (!objLit) {
-      return ts.isStringLiteralLike(node) && this.#isTokenValueContext(node) ? 'value' : null;
+      return ts.isStringLiteralLike(node) && this.#isTokenValueContext(node) ? value : null;
     }
 
     const prop = objLit.properties.find((p) => p.getStart() <= position && position <= p.getEnd());
-    if (!prop) return null;
+    if (!prop?.name) return null;
     const isTokenami = this.#isTokenamiObject(objLit, fileName);
-    if (!ts.isPropertyAssignment(prop) || position < prop.name.end) {
-      return isTokenami ? 'property' : null;
+    if (position > prop.name.end) {
+      if (!ts.isPropertyAssignment(prop)) return null;
+      return isTokenami || this.#isTokenValueContext(prop.initializer) ? value : null;
     }
-    return isTokenami || this.#isTokenValueContext(prop.initializer) ? 'value' : null;
+    if (!isTokenami) return null;
+    if (ts.isShorthandPropertyAssignment(prop)) {
+      return { kind: 'shorthand', node: prop.name } as const;
+    }
+    if (!ts.isPropertyAssignment(prop)) return null;
+    if (ts.isIdentifier(prop.name)) return { kind: 'unquoted', node: prop.name } as const;
+    if (ts.isStringLiteral(prop.name) && position < prop.name.end) {
+      return { kind: 'quoted', node: prop.name } as const;
+    }
+    return null;
   }
 
   #isTokenValueContext(node: ts.Expression): boolean {

@@ -94,14 +94,17 @@ class TokenamiCompletions {
     this.#selectorSnippets = this.#getVariantCompletions([...selectors, ...queries]);
   }
 
-  propertySearch(input: string, quote = false): CompletionEntries {
+  propertySearch(
+    input: string,
+    kind: 'quoted' | 'unquoted' | 'shorthand' = 'quoted'
+  ): CompletionEntries {
     const variants = this.variantSearch(input);
     const results = TokenamiConfig.hasVariants(input) ? variants : { ...this.#base, ...variants };
-    if (!quote) return results;
+    if (kind === 'quoted') return results;
 
     const quoted: CompletionEntries = {};
     for (const [name, entry] of Object.entries(results)) {
-      const insertText = quoteProperty(entry);
+      const insertText = kind === 'shorthand' ? shorthandSnippet(entry) : `"${entry.insertText}"`;
       quoted[name] = { ...entry, insertText, isSnippet: true };
     }
     return quoted;
@@ -291,7 +294,7 @@ function matchesProperty(property: string, search: string) {
   return false;
 }
 
-function quoteProperty(entry: CompletionEntry) {
+function shorthandSnippet(entry: CompletionEntry) {
   const { name, insertText } = entry;
   if (!name.endsWith('_')) return `"${insertText}": \${1}`;
   if (name.includes('{}')) return `"${insertText}\${2}": \${3}`;
