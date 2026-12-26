@@ -149,7 +149,6 @@ class TokenamiPlugin {
   #config: TokenamiConfig.Config;
   #ctx: TokenamiPluginContext;
   #completions: TokenamiCompletions;
-  #quotedCompletions: TokenamiCompletions;
   #completionsForPosition: { [entryName: string]: ts.CompletionEntry } | null = null;
 
   constructor(config: TokenamiConfig.Config, context: TokenamiPluginContext) {
@@ -159,11 +158,7 @@ class TokenamiPlugin {
       ...context,
       refreshDiagnostics: () => context.info.project.refreshDiagnostics(),
     });
-    this.#completions = new TokenamiCompletions(config, context);
-    this.#quotedCompletions = new TokenamiCompletions(config, {
-      insertFormatter: quotedInsertFormatter,
-      logger: context.logger,
-    });
+    this.#completions = new TokenamiCompletions(config);
   }
 
   dispose() {
@@ -302,7 +297,6 @@ class TokenamiPlugin {
     if (!kind) return original();
 
     const literal = ts.isStringLiteralLike(node) ? node : undefined;
-    const completions = literal ? this.#completions : this.#quotedCompletions;
     const span = literal
       ? {
           start: literal.getStart() + 1,
@@ -313,12 +307,12 @@ class TokenamiPlugin {
       : undefined;
 
     if (kind === 'property') {
-      const results = completions.propertySearch(literal?.text ?? node.getText());
+      const results = this.#completions.propertySearch(literal?.text ?? node.getText(), !literal);
       return this.#completionInfo(results, span);
     }
 
     const result = original();
-    const results = completions.valueSearch(result?.entries ?? []);
+    const results = this.#completions.valueSearch(result?.entries ?? [], !literal);
     // Preserve TypeScript's own suggestions for non-token unions (e.g. CSS.Properties).
     if (!Object.keys(results).length) return result;
     return this.#completionInfo(results, span);
@@ -494,16 +488,6 @@ function updateEnvFile(configPath: string) {
   if (!envFileContent) throw new Error('Cannot read tokenami.env.d.ts file');
   const updatedEnvFileContent = tokenami.generateTypeDefs(configPath, '../stubs/tokenami.env.d.ts');
   ts.sys.writeFile(envFilePath, updatedEnvFileContent);
-}
-
-/* -----------------------------------------------------------------------------------------------
- * quotedInsertFormatter
- * ---------------------------------------------------------------------------------------------*/
-
-function quotedInsertFormatter(name: string, options?: { type: 'value' | 'property' }) {
-  if (options?.type === 'value') return `"${name}"`;
-  if (name.slice(-1) === '_') return `"${name}\${1}": \${2}`;
-  return `"${name}": \${1}`;
 }
 
 /* -----------------------------------------------------------------------------------------------
