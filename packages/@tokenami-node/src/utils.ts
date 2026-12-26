@@ -52,11 +52,12 @@ function getConfigPaths(cwd: string, path?: string) {
 
 function getConfigAtPath(
   path: string,
-  opts: { cache: boolean } = { cache: true }
+  opts: { cache: boolean; trackImports?: boolean } = { cache: true }
 ): Tokenami.Config {
   const ext = pathe.extname(path);
   const config = (() => {
-    if (['.mjs', '.ts', '.cts', '.mts'].includes(ext)) {
+    // Native ESM imports bypass require.cache, so the editor needs Jiti for .js too.
+    if (opts.trackImports || ['.mjs', '.ts', '.cts', '.mts'].includes(ext)) {
       return lazyJiti({ cache: opts.cache })(path);
     }
 
