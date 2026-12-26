@@ -4,7 +4,7 @@
 
 ## Start with the theme
 
-- Read the project’s Tokenami config and existing components first. When starting from scratch, group repeated values into theme scales for colour, typography, spacing and borders. Map properties to scales in `properties`.
+- Read the project’s Tokenami config and existing components first. Group repeated values into theme scales, such as colour, typography and spacing. Define as many scales as your design system needs and map properties to them in `properties`.
 - Reuse configured tokens, grid units, aliases and breakpoints. Reserve arbitrary values for genuine exceptions.
 - Type configurable values against a scale. For example, add `'gradient-from': ['color']` to `customProperties`, use `var(--gradient-from)` in a gradient token and set `--gradient-from` to a colour token on the element.
 - Limit global styles to shared defaults such as resets and base typography.
