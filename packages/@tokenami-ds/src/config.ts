@@ -47,16 +47,29 @@ const colorMix = <P extends string, C extends string>(property: P, color: C) => 
   return `color-mix(in var(--color-space, srgb), var(--${property}-color), ${color} calc(var(--${property}-percent) * 1%))`;
 };
 
+const mediaQueries = {
+  'prefers-dark': '@media (prefers-color-scheme: dark)',
+  'prefers-light': '@media (prefers-color-scheme: light)',
+  portrait: '@media (orientation: portrait)',
+  landscape: '@media (orientation: landscape)',
+  'motion-safe': '@media (prefers-reduced-motion: no-preference)',
+  'motion-reduce': '@media (prefers-reduced-motion: reduce)',
+  'contrast-more': '@media (contrast: more)',
+  'contrast-less': '@media (contrast: less)',
+  print: '@media print',
+};
+
 export default function dsConfig() {
   return createConfig({
     include: [],
     grid: rem(BASE_GRID_SIZE),
-    responsive: {
+    queries: {
       sm: remBreakpoint(BP_SM),
       md: remBreakpoint(BP_MD),
       lg: remBreakpoint(BP_LG),
       xl: remBreakpoint(BP_XL),
       xxl: remBreakpoint(BP_2XL),
+      ...mediaQueries,
     },
     keyframes: {
       spin: {
@@ -1253,15 +1266,15 @@ export default function dsConfig() {
       },
     },
     selectors: {
-      'prefers-dark': ['@media (prefers-color-scheme: dark)', '&'],
-      'prefers-light': ['@media (prefers-color-scheme: light)', '&'],
-      portrait: ['@media (orientation: portrait)', '&'],
-      landscape: ['@media (orientation: landscape)', '&'],
-      'motion-safe': ['@media (prefers-reduced-motion: no-preference)', '&'],
-      'motion-reduce': ['@media (prefers-reduced-motion: reduce)', '&'],
-      'contrast-more': ['@media (contrast: more)', '&'],
-      'contrast-less': ['@media (contrast: less)', '&'],
-      print: ['@media print', '&'],
+      'prefers-dark': [mediaQueries['prefers-dark'], '&'],
+      'prefers-light': [mediaQueries['prefers-light'], '&'],
+      portrait: [mediaQueries.portrait, '&'],
+      landscape: [mediaQueries.landscape, '&'],
+      'motion-safe': [mediaQueries['motion-safe'], '&'],
+      'motion-reduce': [mediaQueries['motion-reduce'], '&'],
+      'contrast-more': [mediaQueries['contrast-more'], '&'],
+      'contrast-less': [mediaQueries['contrast-less'], '&'],
+      print: [mediaQueries.print, '&'],
       hover: ['@media (hover: hover) and (pointer: fine)', '&:not(:disabled):hover'],
       focus: ['&:not(:disabled):focus'],
       'focus-within': '&:focus-within',

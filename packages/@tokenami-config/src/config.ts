@@ -15,7 +15,7 @@ type Theme = { [themeKey: string]: { [themeToken: string]: string | number } };
 type ThemeMode<T = Theme> = { [mode: string]: T };
 type ThemeModes<T = Theme> = { root: Theme; modes: ThemeMode<T> };
 type ThemeConfig = Theme | ThemeModes;
-type Responsive = { [atRule: string]: string };
+type Queries = { [atRule: string]: string };
 type Selector = string | string[];
 type Selectors = { [name: string]: Selector };
 type Aliases = Record<string, (keyof CSSPropertiesWithVendor)[]>;
@@ -53,7 +53,7 @@ interface Config<
   keyframes?: { [name: string]: { [step: string]: CSS.Properties } };
   themeSelector: (mode: string) => Selector;
   theme: T & ExactTheme<T> & ExactThemeModes<T['modes']>;
-  responsive?: Responsive;
+  queries?: Queries;
   selectors?: Selectors;
   aliases?: Aliases;
   properties?: P & ExactProperties<P, T>;
@@ -82,7 +82,7 @@ function createConfig<
   P extends Properties,
   CP extends CustomProperties
 >(config: ExactConfig<Config, C> & Config<T, P, CP>): C {
-  return config as any;
+  return config as C;
 }
 
 /* ---------------------------------------------------------------------------------------------- */

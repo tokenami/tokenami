@@ -101,7 +101,7 @@ const headlineCode = css.compose({
 })
 
 const variable = css.compose({
-  '--motion_transition': 'color .2s',
+  '--motion-safe_transition': 'color .2s',
   '--font-size': 'var(--font-size_relative)',
   variants: {
     ink: {

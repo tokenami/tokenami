@@ -236,7 +236,7 @@ describe('sheet', () => {
       config: {
         ...testConfig,
         selectors: { child: '& > span', before: '&::before' },
-        responsive: { md: '@media (min-width: 40rem)' },
+        queries: { md: '@media (min-width: 40rem)' },
         customProperties: { tone: ['color'] },
         theme: { color: { mixed: 'var(--tone)' } },
       },

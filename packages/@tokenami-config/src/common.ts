@@ -201,7 +201,7 @@ function getTokenPropertySplit(property: TokenProperty) {
 
 type PropertyParts = {
   alias: string;
-  responsive?: string;
+  query?: string;
   selector?: string;
   variant?: string;
 };
@@ -209,14 +209,13 @@ type PropertyParts = {
 function getTokenPropertyParts(tokenProperty: TokenProperty, config: Config): PropertyParts | null {
   const { alias, variants } = getTokenPropertySplit(tokenProperty);
   const [firstVariant, secondVariant] = variants;
-  const firstSelector = getValidSelector(firstVariant, config);
-  const secondSelector = getValidSelector(secondVariant, config);
-  const responsive = getValidResponsive(firstVariant, config);
-  const selector = firstSelector || secondSelector;
-  const validVariant = [responsive, selector].filter(Boolean).join('_');
+  const query = getValidQuery(firstVariant, config);
+  // A name in both maps is a query unless it follows another query.
+  const selector = getValidSelector(query ? secondVariant : firstVariant, config);
+  const validVariant = [query, selector].filter(Boolean).join('_');
   const variantProp = variantProperty(validVariant, alias);
   if (firstVariant && variantProp !== tokenProperty) return null;
-  return { alias, responsive, selector, variant: validVariant };
+  return { alias, query, selector, variant: validVariant };
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -230,13 +229,12 @@ function getValidSelector(selector: string | undefined, config: Config) {
 }
 
 /* -------------------------------------------------------------------------------------------------
- * getValidResponsive
+ * getValidQuery
  * -----------------------------------------------------------------------------------------------*/
 
-function getValidResponsive(responsive: string | undefined, config: Config) {
-  if (!responsive) return;
-  const configResponsive = config.responsive?.[responsive!];
-  return configResponsive && responsive;
+function getValidQuery(query: string | undefined, config: Config) {
+  if (!query) return;
+  return config.queries?.[query] && query;
 }
 
 /* -------------------------------------------------------------------------------------------------

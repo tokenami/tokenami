@@ -23,7 +23,7 @@ const testConfig: Config = {
   include: [],
   themeSelector: () => '',
   theme: { color: { accent: '#ff0000' } },
-  responsive: {
+  queries: {
     md: '@media (min-width: 768px)',
     lg: '@media (min-width: 1024px)',
   },
@@ -209,6 +209,16 @@ describe('ts plugin', () => {
       expect(result['--color']).toBeUndefined();
     }
   );
+
+  it('completes queries with selectors', () => {
+    const motion = '@media (prefers-reduced-motion: no-preference)';
+    const completions = new TokenamiCompletions(
+      { ...testConfig, queries: { motion } },
+      { logger: { log: () => {}, error: () => {} } }
+    );
+    const result = completions.variantSearch('--motion_hover_trans');
+    expect(result['--motion_hover_transform']?.details.selector).toEqual([motion, '&:hover']);
+  });
 
   it('sorts token value completions by theme config order', () => {
     const completions = new TokenamiCompletions(
@@ -1026,7 +1036,7 @@ describe('ts plugin', () => {
         expect(diagnostics).toHaveLength(0);
       });
 
-      it('accepts valid responsive variants', () => {
+      it('accepts valid query variants', () => {
         const diagnostics = ctx.diagnostics(`
           css({ '--md_padding': 10, '--lg_color': 'red' });
         `);
@@ -1040,7 +1050,7 @@ describe('ts plugin', () => {
         expect(diagnostics).toHaveLength(0);
       });
 
-      it('accepts valid responsive + selector combinations', () => {
+      it('accepts valid query + selector combinations', () => {
         const diagnostics = ctx.diagnostics(`
           css({ '--md_hover_color': 'white' });
         `);
@@ -1289,7 +1299,7 @@ describe('ts plugin', () => {
     });
 
     describe('invalid usages', () => {
-      it('errors on invalid responsive variant', () => {
+      it('errors on invalid query variant', () => {
         const diagnostics = ctx.diagnostics(`
           css({ '--invalidbp_padding': 10 });
         `);
@@ -1305,7 +1315,7 @@ describe('ts plugin', () => {
         expect(diagnostics[0]?.messageText).toContain("Selector 'notasel' does not exist");
       });
 
-      it('errors on invalid combined responsive + selector', () => {
+      it('errors on invalid combined query + selector', () => {
         const diagnostics = ctx.diagnostics(`
           css({ '--badbp_hover_color': 'red' });
         `);
@@ -1892,3 +1902,110 @@ it.each(['// toknami-ignore-next-line', '// tokenami-ignore-next-line\n'])(
     ).toContain("Selector 'hvoer'");
   }
 );
+
+it('reports only unknown queries when combining queries with selectors', () => {
+  const queries = { motion: '@media (prefers-reduced-motion: no-preference)' };
+  const source = `css({ '--motion_hover_transform': 'scale(1.05)', '--unknown_hover_color': 'red' })`;
+  const diagnostics = getDiagnosticsWithConfig(source, { ...testConfig, queries });
+  expect(diagnostics).toHaveLength(1);
+  expect(diagnostics[0]?.messageText).toContain('unknown');
+});
+
+it('infers query names and rejects the removed responsive key', () => {
+  const diagnostics = getTypeDiagnosticsWithConfig(
+    `
+      const config = createConfig({ ...base, queries: { md: '@media screen' } });
+      const md: string = config.queries.md;
+      // @ts-expect-error Unknown queries must not be inferred.
+      config.queries.unknown;
+      // @ts-expect-error The responsive key was renamed to queries.
+      createConfig({ ...base, responsive: { md: '@media print' } });
+    `,
+    `import { createConfig } from '@tokenami/config';
+     const base = { include: [], theme: {}, themeSelector: () => ':root' };`
+  );
+  expect(diagnostics).toEqual([]);
+});
+
+it('uses prefix positions for completions and diagnostics when names overlap', () => {
+  const motion = '@media (prefers-reduced-motion: no-preference)';
+  const md = '@media (min-width: 48rem)';
+  const config = {
+    ...testConfig,
+    queries: { md, 'motion-safe': motion },
+    selectors: { ...testConfig.selectors, 'motion-safe': [motion, '&'] },
+  };
+  const completions = new TokenamiCompletions(config, {
+    logger: { log: () => {}, error: () => {} },
+  });
+  const snippets = completions.variantSearch('--md_');
+  expect(snippets['--md_hover_']).toBeDefined();
+  expect(Object.keys(snippets).every((key) => key.startsWith('--md_'))).toBe(true);
+  const single = completions.variantSearch('--motion-safe_anim');
+  expect(single['--motion-safe_animation']?.details.selector).toBe(motion);
+  const combined = completions.variantSearch('--md_motion-safe_anim');
+  expect(combined['--md_motion-safe_animation']?.details.selector).toEqual([md, motion, '&']);
+  expect(combined['--motion-safe_motion-safe_animation']).toBeUndefined();
+  expect(completions.variantSearch('--md_motion-safe_hover_anim')).toEqual({});
+
+  const source = `css({
+    '--motion-safe_animation': 'none',
+    '--md_motion-safe_animation': 'none',
+    '--motion-safe_hover_animation': 'none',
+    '--md_motion-safe_hover_animation': 'none',
+  })`;
+  const diagnostics = getDiagnosticsWithConfig(source, config);
+  expect(diagnostics).toHaveLength(1);
+  expect(diagnostics[0]?.messageText).toContain('md_motion-safe_hover');
+});
+
+it('only suggests a shared selector name after a query', () => {
+  const config = {
+    ...testConfig,
+    queries: { ...testConfig.queries, compact: '@media (width < 20rem)' },
+    selectors: { compact: '&[data-compact]' },
+  };
+  const standalone = "'--{&[data-compact]}_color'";
+  const scoped = "'--md_{&[data-compact]}_color'";
+  const source = `css({ ${standalone}: 'red', ${scoped}: 'blue' })`;
+  const editor = createPluginTestContext(source, 'test.tsx', config);
+  expect(editor.diagnostics(source)).toMatchObject([
+    { start: source.indexOf(scoped), code: MATCHING_SELECTOR },
+  ]);
+  expect(editor.fixesFor(standalone, MATCHING_SELECTOR)).toEqual([]);
+  expect(editor.fixesFor(scoped, MATCHING_SELECTOR)).toMatchObject([
+    { changes: [{ textChanges: [{ newText: "'--md_compact_color'" }] }] },
+  ]);
+});
+
+it('reports a conflicting selector even when the query comes from a preset', () => {
+  const source = "createConfig({ ...ds, selectors: { ...ds.selectors, compact: '&[data-compact]' } })";
+  const editor = createPluginTestContext(source, '.tokenami/tokenami.config.cjs', {
+    ...testConfig,
+    queries: { compact: '@media (width < 20rem)' },
+    selectors: { compact: '&[data-compact]' },
+  });
+  expect(editor.semanticDiagnostics()).toMatchObject([
+    {
+      start: source.indexOf("'&[data-compact]'"),
+      category: ts.DiagnosticCategory.Error,
+      messageText: expect.stringContaining("'selectors.compact' and 'queries.compact'"),
+    },
+  ]);
+});
+
+it('accepts equivalent shared names and flags extra selector constraints', () => {
+  const rule = '@media print';
+  const source = "createConfig({ queries: { paper: '@media print' }, ...preset })";
+  const diagnostics = getDiagnosticsWithConfig(source, {
+    ...testConfig,
+    queries: { print: rule, page: rule, paper: rule },
+    selectors: { print: [rule, '&'], page: rule, paper: [rule, '&:hover'] },
+  });
+  expect(diagnostics).toMatchObject([
+    {
+      start: source.indexOf("'@media print'"),
+      messageText: expect.stringContaining("'selectors.paper' and 'queries.paper'"),
+    },
+  ]);
+});

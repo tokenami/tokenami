@@ -30,7 +30,7 @@ const input = css.compose({
   '--background-size': '1.125rem 100%',
   '--background-repeat': 'no-repeat',
   '--background-position': '0% center',
-  '--motion_transition': 'background-position 160ms ease-out, background-color 160ms ease-out',
+  '--motion-safe_transition': 'background-position 160ms ease-out, background-color 160ms ease-out',
   '--appearance': 'none',
   '--cursor': 'pointer',
   '--checked_background-color': 'var(--color_coral)',

@@ -41,7 +41,7 @@
   - [Using the official system](#user-content-using-the-official-system)
   - [Building your own system](#user-content-building-your-own-system)
   - [Global styles](#user-content-global-styles)
-  - [Breakpoints](#user-content-breakpoints)
+  - [Breakpoints and queries](#user-content-breakpoints-and-queries)
   - [Animation](#user-content-animation)
 - [Advanced usage](#user-content-advanced-usage)
   - [Property aliases](#user-content-property-aliases)
@@ -591,21 +591,25 @@ export default () => createConfig({
 });
 ```
 
-### Breakpoints
+### Breakpoints and queries
 
-Define your breakpoints in the `responsive` config:
+Define breakpoints in your `queries` config. You can also use queries for container sizes, motion preferences and other media features.
 
 ```ts
 export default () => createConfig({
-  responsive: {
+  queries: {
     md: '@media (min-width: 700px)',
     lg: '@media (min-width: 1024px)',
-    'md-self': '@container (min-width: 400px)', // Container queries work too!
+    'md-self': '@container (min-width: 400px)',
+    'motion-safe': '@media (prefers-reduced-motion: no-preference)',
+  },
+  selectors: {
+    hover: '&:hover',
   },
 });
 ```
 
-Use them by adding the breakpoint name before any property:
+Put the query first, followed by an optional selector and the property. Here the element scales on hover only when the user has no preference for reduced motion.
 
 ```tsx
 <div
@@ -614,9 +618,16 @@ Use them by adding the breakpoint name before any property:
     '--md_padding': 4, // Padding at medium breakpoint
     '--lg_padding': 6, // Padding at large breakpoint
     '--md-self_padding': 8, // Padding when container is medium
+    '--motion-safe_hover_transform': 'scale(1.05)',
   })}
 />
 ```
+
+A property accepts at most one query and one selector. If a name appears in both maps, Tokenami treats it as a query on its own or in the first position, and as a selector in the second position. For example, `@tokenami/ds` defines `motion-safe` in both maps.
+
+- `--motion-safe_animation` uses the motion preference query.
+- `--motion-safe_hover_animation` pairs that query with the hover selector.
+- `--md_motion-safe_animation` pairs the medium viewport query with the motion preference selector.
 
 ### Animation
 
@@ -727,7 +738,7 @@ Use `customProperties` to create your own properties for design system features.
 export default () => createConfig({
   include: ['./src/**/*.{ts,tsx}'],
   themeSelector: () => ':root',
-  responsive: { md: '@media (min-width: 700px)' },
+  queries: { md: '@media (min-width: 700px)' },
   theme: {
     color: { primary: '#f1f5f9', secondary: '#334155', accent: '#0ea5e9' },
     gradient: {

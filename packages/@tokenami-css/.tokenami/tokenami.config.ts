@@ -4,7 +4,7 @@ export default function config() {
   return createConfig({
     include: ['./src/**/*.{ts,tsx}'],
     grid: '0.25rem',
-    responsive: {
+    queries: {
       md: '@media (min-width: 768px)',
     },
     themeSelector: (mode) => (mode === 'root' ? ':root' : `.theme-${mode}`),

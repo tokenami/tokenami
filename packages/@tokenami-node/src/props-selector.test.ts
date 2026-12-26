@@ -25,7 +25,7 @@ const config: Config = {
     focus: '&:focus',
     child: '.group:hover > &::before',
   },
-  responsive: { md: '@media (min-width: 30rem)' },
+  queries: { md: '@media (min-width: 30rem)' },
 };
 
 function compile(source: string) {
@@ -418,7 +418,7 @@ it('keeps a published property distinct from an app alias with the same name', (
 it('keeps first-seen property order when multiple files use the same conditions', () => {
   const app = {
     ...config,
-    responsive: { md: '@media (min-width: 30rem)', lg: '@media (min-width: 45rem)' },
+    queries: { md: '@media (min-width: 30rem)', lg: '@media (min-width: 45rem)' },
   };
   const store = new TokenStore(app);
   store.updateFile('a.ts', "css({ '--lg_color': 'red', '--md_color': 'green' })");
@@ -893,4 +893,83 @@ it('extracts and reimports a component containing only custom variables', () => 
   const app = new TokenStore(config);
   app.updateFile('library.css', sheet);
   expect(app.getTokens().composeBlocks).toEqual({ ['.' + name]: { '---size': '1rem' } });
+});
+
+it('applies viewport, container and motion queries with optional selectors', () => {
+  const queries = {
+    md: '@media (width >= 40rem)',
+    card: '@container (width > 20rem)',
+    motion: '@media (prefers-reduced-motion: no-preference)',
+  };
+  const input = { ...config, queries };
+  const store = new TokenStore(input);
+  store.updateFile('component.tsx', `css({
+    '--md_padding': 2,
+    '--card_hover_color': 'red',
+    '--motion_hover_transform': 'scale(1.05)',
+  })`);
+  const sheet = createSheet({ tokens: store.getTokens(), config: input });
+  for (const rule of Object.values(queries)) expect(sheet).toContain(rule);
+  expect(sheet).toContain(':hover');
+  expect(sheet).toContain('--motion_hover_transform');
+});
+
+it('resolves shared names as queries first and selectors second', () => {
+  const motion = '@media (prefers-reduced-motion: no-preference)';
+  const md = '@media (min-width: 48rem)';
+  const input = {
+    ...config,
+    queries: { md, 'motion-safe': motion },
+    selectors: { ...config.selectors, 'motion-safe': [motion, '&'] },
+  };
+  const store = new TokenStore(input);
+  store.updateFile('component.tsx', `css({
+    '--motion-safe_animation': 'none',
+    '--motion-safe_hover_animation': 'none',
+    '--md_motion-safe_animation': 'none',
+    '--md_motion-safe_hover_animation': 'none',
+  })`);
+  const sheet = createSheet({ tokens: store.getTokens(), config: input });
+  expect(sheet).toContain('var(--motion-safe_animation,');
+  expect(sheet).toContain(':hover) { animation: var(--motion-safe_hover_animation,');
+  expect(sheet).toContain(`${md} { ${motion} {`);
+  expect(sheet).toContain('var(--md_motion-safe_animation,');
+  expect(sheet).not.toContain('--md_motion-safe_hover_animation');
+});
+
+it.each(['', 'hover_'])('orders competing queries by config for %sanimation', (selector) => {
+  const md = '@media (min-width: 48rem)';
+  const reduce = '@media (prefers-reduced-motion: reduce)';
+  const selectors = { ...config.selectors, 'motion-reduce': [reduce, '&'] };
+  const orders = [{ md, 'motion-reduce': reduce }, { 'motion-reduce': reduce, md }];
+
+  for (const queries of orders) {
+    const input = { ...config, queries, selectors };
+    const keys = Object.keys(queries).map((name) => `--${name}_${selector}animation`);
+    for (const source of [keys, [...keys].reverse()]) {
+      const store = new TokenStore(input);
+      const styles = source.map((key) => `'${key}': 'none'`).join(', ');
+      store.updateFile('component.tsx', `css({ ${styles} })`);
+      const sheet = createSheet({ tokens: store.getTokens(), config: input });
+      const first = sheet.indexOf(`var(${keys[0]},`);
+      expect(first).toBeGreaterThan(-1);
+      expect(sheet.indexOf(`var(${keys[1]},`)).toBeGreaterThan(first);
+    }
+  }
+});
+
+it('uses selector order for shared names in second position', () => {
+  const dark = '@media (prefers-color-scheme: dark)';
+  const print = '@media print';
+  const input = {
+    ...config,
+    queries: { ...config.queries, dark, print },
+    selectors: { print: [print, '&'], dark: [dark, '&'] },
+  };
+  const store = new TokenStore(input);
+  store.updateFile('app.ts', "css({ '--md_dark_color': 'red', '--md_print_color': 'blue' })");
+  const sheet = createSheet({ tokens: store.getTokens(), config: input });
+  const first = sheet.indexOf('var(--md_print_color,');
+  expect(first).toBeGreaterThan(-1);
+  expect(sheet.indexOf('var(--md_dark_color,')).toBeGreaterThan(first);
 });

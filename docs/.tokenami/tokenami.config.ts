@@ -2,7 +2,6 @@ import dsConfig from '@tokenami/ds'
 import { createConfig } from '@tokenami/css'
 import { gradientColors, radialGradient } from '../src/gradient-colors'
 
-const motion = '@media (prefers-reduced-motion: no-preference)'
 const rem = (value: number) => `${value / 16}rem` as const
 
 export default function config() {
@@ -218,8 +217,9 @@ export default function config() {
           'clamp(calc(var(--fluid-text-size-min) * 1rem), calc(var(--fluid-text-size-min) * 1rem + (var(--fluid-text-size-max) - var(--fluid-text-size-min)) * (var(--preview-width) - 40rem) / 24), calc(var(--fluid-text-size-max) * 1rem))',
       },
     },
-    responsive: {
-      ...ds.responsive,
+    queries: {
+      ...ds.queries,
+      touch: '@media (pointer: coarse)',
       desktop: '@media (width > 60rem)',
       tablet: '@media (width <= 60rem)',
       phone: '@media (width <= 40rem)',
@@ -229,8 +229,6 @@ export default function config() {
     },
     selectors: {
       ...ds.selectors,
-      touch: ['@media (pointer: coarse)', '&'],
-      motion: [motion, '&'],
       hover: '&:not(:disabled):hover',
       'first-choice': '&:first-of-type',
       focus: '&:focus-visible',
@@ -251,7 +249,7 @@ export default function config() {
       resizing:
         '[data-resizable]:has(> [data-resize-handle]:is(:hover,:focus-visible,[data-dragging])) &[data-readout]',
       handle: '&:is(:hover,:focus-visible,[data-dragging]) > span',
-      'motion-stops': [motion, '& stop'],
+      stops: '& stop',
       'focus-handle': '[data-resize-handle]:focus-visible > &',
       unavailable: '&[data-disabled]',
     },

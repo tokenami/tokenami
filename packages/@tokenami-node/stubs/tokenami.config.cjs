@@ -8,7 +8,7 @@ module.exports = function config() {
     include: [],
     composeFunctions: ['css\\.compose'],
     grid: '0.25rem',
-    responsive: {
+    queries: {
       sm: '@media (width >= 40rem)',
       md: '@media (width >= 48rem)',
       lg: '@media (width >= 64rem)',
