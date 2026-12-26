@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { expect, it, onTestFinished } from 'vitest';
@@ -10,8 +10,8 @@ function createProject() {
   return cwd;
 }
 
-function runCheck(cwd: string, config = 'config.ts') {
-  return spawnSync(process.execPath, [resolve('bin.js'), 'check', '--config', config], {
+function runCheck(cwd: string, config = 'config.ts', ...flags: string[]) {
+  return spawnSync(process.execPath, [resolve('bin.js'), 'check', '--config', config, ...flags], {
     cwd,
     encoding: 'utf8',
   });
@@ -214,7 +214,9 @@ it('fails when an arbitrary selector matches a named selector', () => {
 
 it('warns about non-alphabetical conditions when there is no named match', () => {
   const result = check('base', '{&:hover:focus}', '{&:focus:hover}');
-  expect(result.stdout).toContain('Name this selector or sort its conditions alphabetically to reduce stylesheet size');
+  expect(result.stdout).toContain(
+    'Name this selector or sort its conditions alphabetically to reduce stylesheet size'
+  );
   expect(result.stdout).toContain('Checked 2 files. Found 0 errors.');
   expect(result.status).toBe(0);
 });
@@ -224,4 +226,149 @@ it('reports matching token warnings without failing the check', () => {
   expect(result.stdout).toContain("Use 'var(--color_base)' instead of 'red'");
   expect(result.stdout).toContain('Checked 2 files. Found 0 errors.');
   expect(result.status).toBe(0);
+});
+
+it('fixes warnings and errors, rechecks the result and preserves source formatting', () => {
+  const cwd = createProject();
+  const file = join(cwd, 'app.ts');
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+    include: ['app.ts'], properties: { color: ['color'] },
+    theme: { color: { base: 'red' } }, selectors: { hover: '&:hover' }
+  })`
+  );
+  const source =
+    '\uFEFFcss({ "--{&:hover}_color": "var(--color_basee)" });\r\ncss({ \'--{&:hover:focus}_color\': \'red\' });\r\n';
+  writeFileSync(file, source);
+  expect(runCheck(cwd).status).toBe(1);
+  expect(readFileSync(file, 'utf8')).toBe(source);
+  const result = runCheck(cwd, 'config.ts', '--fix');
+  expect(result.status).toBe(0);
+  expect(result.stdout).toContain('Checked 1 file. Fixed 4 issues. Found 0 errors.');
+  const expected =
+    '\uFEFFcss({ "--hover_color": "var(--color_base)" });\r\ncss({ \'--{&:focus:hover}_color\': \'var(--color_base)\' });\r\n';
+  expect(readFileSync(file, 'utf8')).toBe(expected);
+  expect(runCheck(cwd, 'config.ts', '--fix').stdout).toContain('Fixed 0 issues.');
+  expect(readFileSync(file, 'utf8')).toBe(expected);
+});
+
+it('skips conflicting keys and ambiguous typos, and fails on remaining errors', () => {
+  const cwd = createProject();
+  const file = join(cwd, 'app.ts');
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+    include: ['app.ts'], theme: { color: { red: 'red', reed: 'green' } },
+    selectors: { both: '&:hover:focus' }
+  })`
+  );
+  const source = `css({ '--{&:hover:focus}_color': 'red', "--{&:focus:hover}_color": "blue", '--color': 'var(--color_ree)' })`;
+  writeFileSync(file, source);
+  const result = runCheck(cwd, 'config.ts', '--fix');
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain('Fixed 0 issues. Found 3 errors.');
+  expect(readFileSync(file, 'utf8')).toBe(source);
+});
+
+it('leaves short scale typos for manual review', () => {
+  const cwd = createProject();
+  const file = join(cwd, 'app.ts');
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+    include: ['app.ts'], theme: { radii: { s: '1px', m: '2px', l: '3px' } }
+  })`
+  );
+  const source = "css({ '--border-radius': 'var(--radii_xl)' })";
+  writeFileSync(file, source);
+  const result = runCheck(cwd, 'config.ts', '--fix');
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain("Did you mean 'var(--radii_l)'?");
+  expect(readFileSync(file, 'utf8')).toBe(source);
+});
+
+it('uses named selectors even when other conditions affect the same property', () => {
+  const cwd = createProject();
+  const file = join(cwd, 'app.ts');
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+    include: ['app.ts'], theme: {}, selectors: { hover: '&:hover' },
+    responsive: { md: '@media (min-width: 40rem)' }, aliases: { p: ['padding'] }
+  })`
+  );
+  const source = `css({ '--{&:hover}_color': 'red', '--{&.active:hover}_color': 'blue' });
+css({ '--{&:hover}_p': '1px', '--{&.active:hover}_padding-inline-start': '2px' });
+css({ '--{&:hover}_color': 'red', '--md_{&.active:hover}_color': 'blue' });`;
+  writeFileSync(file, source);
+  const result = runCheck(cwd, 'config.ts', '--fix');
+  expect(result.status).toBe(0);
+  expect(result.stdout).toContain('Fixed 3 issues. Found 0 errors.');
+  expect(readFileSync(file, 'utf8')).toBe(source.replaceAll('{&:hover}', 'hover'));
+});
+
+it('preserves literal replacement characters and continues after an unsafe file', () => {
+  const cwd = createProject();
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+    include: ['*.ts'], theme: { color: { base: 'red' } }
+  })`
+  );
+  const source = "css({ '--color': 'var(--color_basee)' });\n// " + 'a'.repeat(256);
+  const unsafe = Buffer.concat([Buffer.from(source), Buffer.from([0xff])]);
+  writeFileSync(join(cwd, 'a.ts'), source + '\uFFFD');
+  writeFileSync(join(cwd, 'b.ts'), unsafe);
+  writeFileSync(join(cwd, 'c.ts'), "css({ '--color': 'var(--color_missing)' })");
+  const result = runCheck(cwd, 'config.ts', '--fix');
+  expect(result.status).toBe(1);
+  expect(readFileSync(join(cwd, 'a.ts'), 'utf8')).toBe(source.replace('basee', 'base') + '\uFFFD');
+  expect(readFileSync(join(cwd, 'b.ts'))).toEqual(unsafe);
+  expect(result.stderr).toContain('Cannot safely update');
+  expect(result.stdout).toContain('color.missing');
+  expect(result.stdout).toContain('color.basee');
+  expect(result.stdout).toContain('Checked 3 files. Fixed 1 issue. Found 3 errors.');
+});
+
+it.each([
+  ['numeric steps', "css({ '--color': 'var(--color_blue-50)' })", 'blue-500'],
+  ['reserved names', "css({ '--{&:open}_color': 'red' })", "named selector 'open'"],
+  [
+    'key lookups',
+    "const s = { '--{&:hover}_color': 'red' }; s['--{&:hover}_color']",
+    "named selector 'hover'",
+  ],
+])('leaves %s for manual review', (_, source, suggestion) => {
+  const cwd = createProject();
+  const file = join(cwd, 'app.ts');
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+    include: ['app.ts'], selectors: { open: '&[data-state=open]', hover: '&:hover' },
+    theme: { color: { 'blue-100': '#eee', 'blue-500': '#555', 'blue-900': '#111' } }
+  })`
+  );
+  writeFileSync(file, source);
+  const result = runCheck(cwd, 'config.ts', '--fix');
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain(suggestion);
+  expect(readFileSync(file, 'utf8')).toBe(source);
+});
+
+it('rejects file arguments before fixing any files', () => {
+  const cwd = createProject();
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({
+    include: ['*.ts'], theme: {}, selectors: { hover: '&:hover' }
+  })`
+  );
+  const source = "css({ '--{&:hover}_color': 'red' })";
+  const files = ['app.ts', 'other.ts'].map((name) => join(cwd, name));
+  for (const file of files) writeFileSync(file, source);
+  const result = runCheck(cwd, 'config.ts', '--fix', 'app.ts');
+  expect(result.status).toBe(1);
+  expect(result.stderr).toContain("Unexpected argument 'app.ts'.");
+  for (const file of files) expect(readFileSync(file, 'utf8')).toBe(source);
 });

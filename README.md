@@ -820,7 +820,9 @@ For accurate type checking in CI, run both commands from the project root:
 tokenami check && tsc --noEmit
 ```
 
-`tokenami check` validates your Tokenami config and the JavaScript and TypeScript source files matched by its `include` and `exclude` patterns. It resolves these patterns relative to the working directory. The `--config` option selects the config file without changing that directory.
+- `tokenami check` validates your config and the files selected by its `include` and `exclude` patterns.
+- `tokenami check --config <path>` uses the specified config file.
+- `tokenami check --fix` applies available Quick Fixes for warnings and errors in matching source files. Run it locally and review the changes.
 
 ## Troubleshooting
 

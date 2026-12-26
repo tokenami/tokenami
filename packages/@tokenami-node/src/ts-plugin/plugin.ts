@@ -13,7 +13,7 @@ import {
   SELECTOR_ORDER,
   MATCHING_TOKEN,
 } from './error-codes';
-import { TokenamiDiagnostics } from './diagnostics';
+import { getDiagnosticEdit, TokenamiDiagnostics } from './diagnostics';
 import { TokenamiCompletions } from './completions';
 
 const FIX_NAMES = new Map([
@@ -233,35 +233,14 @@ class TokenamiPlugin {
 
     const fixName = FIX_NAMES.get(diagnostic.code);
     if (!fixName) return original;
-    const { token } = diagnostic;
+    const edit = getDiagnosticEdit(diagnostic, preferences?.quotePreference);
+    if (!edit) return original;
     const typo = diagnostic.code === INVALID_VALUE;
-    let newText: string;
-    if (typo) {
-      // The diagnostic covers only the identifier, including inside a var() fallback.
-      const identifier = token.match(/^var\((--[\w-]+)\)$/)?.[1];
-      if (!identifier) return original;
-      newText = identifier;
-    } else {
-      const quote = ts.isNumericLiteral(value)
-        ? preferences?.quotePreference === 'double'
-          ? '"'
-          : "'"
-        : file.text[start];
-      if (
-        !quote ||
-        token.includes(quote) ||
-        token.includes('\\') ||
-        (quote === '`' && token.includes('${'))
-      )
-        return original;
-      newText = quote + token + quote;
-    }
-    const edit = { span: { start, length: end - start }, newText };
     return [
       ...original,
       {
         fixName,
-        description: `Use '${typo ? newText : token}'`,
+        description: `Use '${typo ? edit.newText : diagnostic.token}'`,
         changes: [{ fileName, textChanges: [edit] }],
       },
     ];

@@ -67,8 +67,15 @@ function run() {
 
   cli
     .command('check')
+    .option('--fix', 'Apply available fixes for errors and warnings')
     .option('-c, --config [path]', 'Path to a custom config file')
     .action((flags) => {
+      const argument = cli.args[0] ?? flags['--']?.[0];
+      if (argument !== undefined) {
+        console.error(`Unexpected argument '${argument}'.`);
+        process.exitCode = 1;
+        return;
+      }
       const configPath = utils.getConfigPath(cwd, flags.config);
       const config = utils.getConfigAtPath(configPath);
       const plugin = new TokenamiDiagnostics(config, { configPath });
@@ -96,13 +103,28 @@ function run() {
       return findSourceFiles(cwd, { ...config, exclude })
         .then((files) => {
           let fileCount = 0;
+          let fixed = 0;
           let errorCount = configErrors;
           for (const file of files) {
             if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file) || /\.d\.[cm]?ts$/i.test(file)) continue;
             const fileName = pathe.resolve(cwd, file);
             // The glob exclusion doesn't match paths that start with ../.
             if (fileName === configPath || fileName.includes('/node_modules/')) continue;
-            const sourceFile = createSourceFile(fileName);
+            let sourceFile = createSourceFile(fileName);
+            if (flags.fix && sourceFile) {
+              try {
+                const result = applyFixes(plugin, sourceFile);
+                fixed += result.count;
+                sourceFile = result.file;
+              } catch (error) {
+                console.error(
+                  `Cannot safely update ${fileName}. ${
+                    error instanceof Error ? error.message : error
+                  }`
+                );
+                errorCount++;
+              }
+            }
             if (!sourceFile) continue;
             errorCount += reportDiagnostics(sourceFile);
             fileCount++;
@@ -117,7 +139,8 @@ function run() {
 
           const checked = formatCount(fileCount, 'file');
           const errors = formatCount(errorCount, 'error');
-          console.log(`Checked ${checked}. Found ${errors}.`);
+          const summary = flags.fix ? ` Fixed ${formatCount(fixed, 'issue')}.` : '';
+          console.log(`Checked ${checked}.${summary} Found ${errors}.`);
           if (errorCount > 0) process.exitCode = 1;
         })
         .catch((error) => log.error(error.message));
@@ -208,6 +231,39 @@ function getProjectConfig(cwd: string) {
   }
 
   return null;
+}
+
+function applyFixes(plugin: TokenamiDiagnostics, original: ts.SourceFile) {
+  let file = original;
+  let count = 0;
+  // A token typo can hide a selector diagnostic until the value is valid.
+  for (let pass = 0; pass < 2; pass++) {
+    const edits = plugin.getFixes(file);
+    if (!edits.length) break;
+    let end = file.text.length;
+    const pieces: string[] = [];
+    for (const { span, newText } of edits) {
+      const after = span.start + span.length;
+      if (after > end) continue;
+      pieces.push(file.text.slice(after, end), newText);
+      end = span.start;
+      count++;
+    }
+    pieces.push(file.text.slice(0, end));
+    const text = pieces.reverse().join('');
+    file = ts.createSourceFile(file.fileName, text, ts.ScriptTarget.Latest, true);
+  }
+  if (count) {
+    // TypeScript strips the BOM when reading. Preserve it and avoid overwriting
+    // a file whose contents or encoding differ from what we checked.
+    const contents = fs.readFileSync(file.fileName);
+    const bom = contents.subarray(0, 3).equals(Buffer.from('\uFEFF')) ? '\uFEFF' : '';
+    if (!contents.equals(Buffer.from(bom + original.text))) {
+      throw new Error('Check the file contents and encoding.');
+    }
+    fs.writeFileSync(file.fileName, bom + file.text);
+  }
+  return { file, count };
 }
 
 function createSourceFile(fileName: string) {

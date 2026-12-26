@@ -40,9 +40,10 @@
     "preview": "vite build && vite preview",
     "icons:add": "pnpx @sly-cli/sly add remixicon",
     "icons:build": "icons build -i ./svg-icons -o ./src/components/icons --optimize",
-    "typecheck": "pnpm run \"/^typecheck:/\"",
+    "typecheck": "pnpm run typecheck:tokenami && pnpm run typecheck:tsc",
     "typecheck:tokenami": "tokenami check",
-    "typecheck:tsc": "tsc --noEmit"
+    "typecheck:tsc": "tsc --noEmit",
+    "fix:tokenami": "tokenami check --fix"
   },
   "dependencies": {
     "@base-ui-components/react": "1.0.0-alpha.7",

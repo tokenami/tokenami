@@ -849,7 +849,7 @@
   }
 
   @layer l16 {
-    .t-3wytxl:where(:not(:disabled):focus) {
+    .t-199n4s3:where(:not(:disabled):focus) {
       padding: var(--focus_padding, revert-layer);
     }
   }
@@ -990,7 +990,7 @@
   }
 
   @layer l34 {
-    :is(.t1w6vm99, .t-3wytxl):where(.card) {
+    :is(.t1w6vm99, .t-199n4s3):where(.card) {
       padding: var(--_a-0026-002ecard_padding, revert-layer);
     }
   }
@@ -1014,8 +1014,8 @@
   }
 
   @layer l38 {
-    :is(.t1lpqemu, .t-3wytxl):where(.card.active) {
-      padding: var(--_a-0026-002ecard-002eactive_padding, revert-layer);
+    :is(.t7ve3vc, .t-199n4s3):where(.active.card) {
+      padding: var(--_a-0026-002eactive-002ecard_padding, revert-layer);
     }
   }
 
@@ -1327,8 +1327,8 @@
     --font-size: 15px;
   }
 
-  .t-3wytxl {
-    --_a-0026-002ecard-002eactive_padding: 8px;
+  .t-199n4s3 {
+    --_a-0026-002eactive-002ecard_padding: 8px;
     --_a-0026-002ecard_padding: 2px;
     --focus_padding: 6px;
   }
