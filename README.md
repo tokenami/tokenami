@@ -358,9 +358,7 @@ Arbitrary selectors are one-off CSS selectors written directly in a property nam
 <article {...css({ '--{&_em}_color': 'var(--color_primary)' })} />
 ```
 
-If you reuse the same selector across components, consider giving it a name in your config.
-
-Prefer a [named selector](#user-content-named-selectors) when one exists. The TypeScript plugin will error and suggest a quick fix.
+Prefer a [named selector](#user-content-named-selectors) when one exists. The TypeScript plugin will error and suggest a quick fix. If you find yourself repeating an arbitrary selector across components, consider adding it to your config.
 
 At the same breakpoint, arbitrary selectors take priority over named selectors. Among arbitrary selectors, the most specific wins. Ties go to the last selector in alphabetical order.
 
