@@ -1,10 +1,10 @@
-import ts from 'typescript/lib/tsserverlibrary.js';
+import type ts from 'typescript/lib/tsserverlibrary.js';
 
-export function unwrapExpression(node: ts.Expression) {
+export function unwrapExpression(typescript: typeof ts, node: ts.Expression) {
   while (
-    ts.isParenthesizedExpression(node) ||
-    ts.isAsExpression(node) ||
-    ts.isSatisfiesExpression(node)
+    typescript.isParenthesizedExpression(node) ||
+    typescript.isAsExpression(node) ||
+    typescript.isSatisfiesExpression(node)
   ) {
     node = node.expression;
   }

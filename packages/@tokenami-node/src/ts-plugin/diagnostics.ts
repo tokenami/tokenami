@@ -22,6 +22,7 @@ import { supportedProperties } from '../supports';
  * -----------------------------------------------------------------------------------------------*/
 
 interface TokenamiDiagnosticContext {
+  typescript?: typeof ts;
   logger?: Logger;
   referenceTheme?: TokenamiConfig.Theme;
   refreshDiagnostics?: () => void;
@@ -36,6 +37,7 @@ type ConfigDiagnostic = {
 };
 
 class TokenamiDiagnostics {
+  #ts: typeof ts;
   #config: TokenamiConfig.Config;
   #repeated: RepeatedSelectors;
   #compose: ComposeMatcher;
@@ -46,21 +48,27 @@ class TokenamiDiagnostics {
   #configDiagnostics: ConfigDiagnostic[];
 
   constructor(config: TokenamiConfig.Config, context: TokenamiDiagnosticContext = {}) {
+    this.#ts = context.typescript ?? ts;
     this.#config = config;
-    this.#matchSelector = createSelectorMatcher(config);
-    this.#matchToken = createTokenMatcher(config);
+    this.#matchSelector = createSelectorMatcher(config, this.#ts);
+    this.#matchToken = createTokenMatcher(config, this.#ts);
     this.#configPath = context.configPath;
     const theme = context.referenceTheme ?? getReferenceTheme(config.theme);
-    this.#validateReferences = createTokenReferenceValidator(config, theme);
+    this.#validateReferences = createTokenReferenceValidator(config, theme, this.#ts);
     this.#configDiagnostics = getConfigDiagnostics(config, theme);
-    this.#compose = new ComposeMatcher(config.composeFunctions, (index, messageText) => {
-      this.#configDiagnostics.push({
-        path: ['composeFunctions', String(index)],
-        code: ERROR_CODES.INVALID_VALUE,
-        messageText,
-      });
-    });
+    this.#compose = new ComposeMatcher(
+      config.composeFunctions,
+      (index, messageText) => {
+        this.#configDiagnostics.push({
+          path: ['composeFunctions', String(index)],
+          code: ERROR_CODES.INVALID_VALUE,
+          messageText,
+        });
+      },
+      this.#ts
+    );
     this.#repeated = new RepeatedSelectors(
+      this.#ts,
       config,
       this.#compose,
       (node, file) =>
@@ -84,7 +92,7 @@ class TokenamiDiagnostics {
   }
 
   *getProjectDiagnostics(files: Iterable<ts.SourceFile>) {
-    const scan = createSelectorScan();
+    const scan = createSelectorScan(this.#ts);
     for (const file of files) {
       yield this.#fileDiagnostics(file, scan).diagnostics;
     }
@@ -107,9 +115,9 @@ class TokenamiDiagnostics {
     const visit = (node: ts.Node) => {
       const nodeDiagnostics = this.#processNode(node, sourceFile, excluded, collector?.record);
       if (nodeDiagnostics) diagnostics.push(...nodeDiagnostics);
-      ts.forEachChild(node, visit);
+      this.#ts.forEachChild(node, visit);
     };
-    ts.forEachChild(sourceFile, visit);
+    this.#ts.forEachChild(sourceFile, visit);
     const reported = diagnostics.filter(
       ({ start }) => start == null || !isIgnoredLine(sourceFile, start)
     );
@@ -123,10 +131,10 @@ class TokenamiDiagnostics {
   ): ts.Diagnostic[] | undefined {
     if (this.#configPath && !this.isConfigFile(sourceFile)) return;
 
-    const config = getCreateConfigObject(sourceFile);
+    const config = getCreateConfigObject(this.#ts, sourceFile);
     if (!config && !this.#configPath) return;
 
-    const initializers = config && getConfigInitializerMap(config);
+    const initializers = config && getConfigInitializerMap(this.#ts, config);
     const diagnostics = configDiagnostics.map((diagnostic) => {
       const pathKey = getConfigPathLabel(diagnostic.path);
       const alternate = diagnostic.alternatePath && getConfigPathLabel(diagnostic.alternatePath);
@@ -142,7 +150,7 @@ class TokenamiDiagnostics {
         start: initializer.getStart(sourceFile),
         length: initializer.getWidth(sourceFile),
         messageText: diagnostic.messageText,
-        category: ts.DiagnosticCategory.Error,
+        category: this.#ts.DiagnosticCategory.Error,
         code: diagnostic.code,
       };
     });
@@ -151,7 +159,7 @@ class TokenamiDiagnostics {
   }
 
   getTokenFix(value: ts.Node, file: ts.SourceFile, start: number, end: number) {
-    const node = ts.findAncestor(value, ts.isPropertyAssignment);
+    const node = this.#ts.findAncestor(value, this.#ts.isPropertyAssignment);
     if (!node) return;
     return this.#processNode(node, file)?.find(
       (diagnostic) =>
@@ -171,7 +179,7 @@ class TokenamiDiagnostics {
       return this.#validateComposeConfig(styles, sourceFile);
     }
 
-    if (ts.isPropertyAssignment(node) && ts.isStringLiteral(node.name)) {
+    if (this.#ts.isPropertyAssignment(node) && this.#ts.isStringLiteral(node.name)) {
       const property = TokenamiConfig.TokenProperty.safeParse(node.name.text);
       if (!property.success || this.#shouldSuppressDiagnosticForNode(node, sourceFile)) return;
       const parts = TokenamiConfig.getTokenPropertyParts(property.output, this.#config);
@@ -220,7 +228,7 @@ class TokenamiDiagnostics {
         start: node.getStart(sourceFile),
         length: node.name.getWidth(sourceFile),
         messageText: `Selector '${selector}' does not exist in the Tokenami config.${arbSuffix}`,
-        category: ts.DiagnosticCategory.Error,
+        category: this.#ts.DiagnosticCategory.Error,
         code: ERROR_CODES.INVALID_PROPERTY,
       },
     ];
@@ -233,39 +241,39 @@ class TokenamiDiagnostics {
     const diagnostic = {
       file: sourceFile,
       messageText: `Compose styles must be statically extractable. Use 'includes' to reuse shared styles.`,
-      category: ts.DiagnosticCategory.Error,
+      category: this.#ts.DiagnosticCategory.Error,
       code: ERROR_CODES.EXPECT_EXTRACTABLE_COMPOSE,
     };
 
     for (const prop of config.properties) {
-      if (ts.isSpreadAssignment(prop)) {
+      if (this.#ts.isSpreadAssignment(prop)) {
         const start = prop.getStart(sourceFile);
         const length = prop.getWidth(sourceFile);
         return [{ ...diagnostic, start, length }];
       }
 
-      if (!ts.isPropertyAssignment(prop)) continue;
+      if (!this.#ts.isPropertyAssignment(prop)) continue;
 
       const key = prop.name;
       const value = prop.initializer;
 
-      if (ts.isComputedPropertyName(key)) {
+      if (this.#ts.isComputedPropertyName(key)) {
         const start = key.getStart(sourceFile);
         const length = key.getWidth(sourceFile);
         return [{ ...diagnostic, start, length }];
       }
 
-      if (ts.isObjectLiteralExpression(value)) {
+      if (this.#ts.isObjectLiteralExpression(value)) {
         return this.#validateComposeConfig(value, sourceFile);
       } else if (
         value.getText(sourceFile).length > 0 &&
-        !ts.isIdentifier(key) &&
-        !ts.isStringLiteral(value) &&
-        !ts.isNumericLiteral(value) &&
+        !this.#ts.isIdentifier(key) &&
+        !this.#ts.isStringLiteral(value) &&
+        !this.#ts.isNumericLiteral(value) &&
         !(
-          ts.isPrefixUnaryExpression(value) &&
-          value.operator === ts.SyntaxKind.MinusToken &&
-          ts.isNumericLiteral(value.operand)
+          this.#ts.isPrefixUnaryExpression(value) &&
+          value.operator === this.#ts.SyntaxKind.MinusToken &&
+          this.#ts.isNumericLiteral(value.operand)
         )
       ) {
         const start = value.getStart(sourceFile);
@@ -276,7 +284,7 @@ class TokenamiDiagnostics {
   }
 
   #validateCssValue(alias: string, node: ts.PropertyAssignment, sourceFile: ts.SourceFile) {
-    if (!ts.isStringLiteralLike(node.initializer)) return;
+    if (!this.#ts.isStringLiteralLike(node.initializer)) return;
 
     const value = node.initializer.text.trim();
     // New CSS keywords and functions can reach browsers before the grammar catches up.
@@ -301,7 +309,7 @@ class TokenamiDiagnostics {
           start: node.name.getStart(sourceFile),
           length: node.name.getWidth(sourceFile),
           messageText: `Type '"${value}"' is not assignable to CSS property '${name}'.`,
-          category: ts.DiagnosticCategory.Error,
+          category: this.#ts.DiagnosticCategory.Error,
           code: ERROR_CODES.INVALID_VALUE,
         },
       ];
@@ -465,34 +473,34 @@ function getInvalidTokenProperty(
   return `selector '${variants.join('_')}' does not exist in the Tokenami config`;
 }
 
-function getCreateConfigObject(sourceFile: ts.SourceFile) {
+function getCreateConfigObject(typescript: typeof ts, sourceFile: ts.SourceFile) {
   let config: ts.ObjectLiteralExpression | undefined;
 
   function visit(node: ts.Node) {
     if (config) return;
 
     if (
-      ts.isCallExpression(node) &&
-      ts.isIdentifier(node.expression) &&
+      typescript.isCallExpression(node) &&
+      typescript.isIdentifier(node.expression) &&
       node.expression.text === 'createConfig' &&
       node.arguments[0] &&
-      ts.isObjectLiteralExpression(node.arguments[0])
+      typescript.isObjectLiteralExpression(node.arguments[0])
     ) {
       config = node.arguments[0];
       return;
     }
 
-    ts.forEachChild(node, visit);
+    typescript.forEachChild(node, visit);
   }
 
   visit(sourceFile);
   return config;
 }
 
-function getConfigInitializerMap(config: ts.ObjectLiteralExpression) {
+function getConfigInitializerMap(typescript: typeof ts, config: ts.ObjectLiteralExpression) {
   const initializers = new Map<string, ts.Expression>();
 
-  for (const { path, initializer } of getConfigValueInitializerEntries(config)) {
+  for (const { path, initializer } of getConfigValueInitializerEntries(typescript, config)) {
     initializers.set(path, initializer);
   }
 
@@ -500,23 +508,27 @@ function getConfigInitializerMap(config: ts.ObjectLiteralExpression) {
 }
 
 function* getConfigValueInitializerEntries(
+  typescript: typeof ts,
   node: ts.Expression,
   pathPrefix: readonly string[] = []
 ): Generator<{ path: string; initializer: ts.Expression }> {
-  if (ts.isObjectLiteralExpression(node)) {
+  if (typescript.isObjectLiteralExpression(node)) {
     for (const property of node.properties) {
-      if (!ts.isPropertyAssignment(property)) continue;
-      const name = getPropertyName(property.name);
+      if (!typescript.isPropertyAssignment(property)) continue;
+      const name = getPropertyName(typescript, property.name);
       if (!name) continue;
-      yield* getConfigValueInitializerEntries(property.initializer, [...pathPrefix, name]);
+      yield* getConfigValueInitializerEntries(typescript, property.initializer, [
+        ...pathPrefix,
+        name,
+      ]);
     }
     return;
   }
 
-  if (ts.isArrayLiteralExpression(node)) {
+  if (typescript.isArrayLiteralExpression(node)) {
     yield { path: getConfigPathLabel(pathPrefix), initializer: node };
     for (const [index, element] of node.elements.entries()) {
-      yield* getConfigValueInitializerEntries(element, [...pathPrefix, String(index)]);
+      yield* getConfigValueInitializerEntries(typescript, element, [...pathPrefix, String(index)]);
     }
     return;
   }

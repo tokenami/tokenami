@@ -1,6 +1,6 @@
 import * as Tokenami from '@tokenami/config';
 import { generate, parse } from 'css-tree';
-import ts from 'typescript/lib/tsserverlibrary.js';
+import type ts from 'typescript/lib/tsserverlibrary.js';
 import { LEGACY_PSEUDO_ELEMENTS } from '../specificity';
 import { decodeArbitrarySelector, getSelectorFromConfig } from '../utils';
 import { MATCHING_SELECTOR, SELECTOR_ORDER } from './error-codes';
@@ -55,7 +55,7 @@ function selectorKey(selector: string) {
   }
 }
 
-export function createSelectorMatcher(config: Tokenami.Config) {
+export function createSelectorMatcher(config: Tokenami.Config, typescript: typeof ts) {
   const names = new Map<string, string[]>();
   for (const [name, definition] of Object.entries(config.selectors ?? {})) {
     // Underscores separate variants, so the name must occupy a single segment.
@@ -82,7 +82,7 @@ export function createSelectorMatcher(config: Tokenami.Config) {
     node: ts.PropertyAssignment,
     file: ts.SourceFile
   ) => {
-    if (!selector || !ts.isStringLiteral(node.name)) return;
+    if (!selector || !typescript.isStringLiteral(node.name)) return;
     const source = decodeArbitrarySelector(selector);
     if (!source) return;
     const ordered = orderSelector(source);
@@ -93,7 +93,7 @@ export function createSelectorMatcher(config: Tokenami.Config) {
     if (matches?.length) {
       variant = matches.length === 1 ? matches[0] : undefined;
       diagnostic = {
-        category: ts.DiagnosticCategory.Error,
+        category: typescript.DiagnosticCategory.Error,
         code: MATCHING_SELECTOR,
         messageText: variant
           ? `Use the named selector '${variant}' instead.`
@@ -103,7 +103,7 @@ export function createSelectorMatcher(config: Tokenami.Config) {
       if (ordered === source) return;
       variant = `{${ordered.replace(/ /g, '_')}}`;
       diagnostic = {
-        category: ts.DiagnosticCategory.Warning,
+        category: typescript.DiagnosticCategory.Warning,
         code: SELECTOR_ORDER,
         messageText:
           'Name this selector or sort its conditions alphabetically to reduce stylesheet size',
@@ -114,8 +114,10 @@ export function createSelectorMatcher(config: Tokenami.Config) {
       replacement &&
       node.parent.properties.some((prop) => {
         const key =
-          prop.name && ts.isComputedPropertyName(prop.name) ? prop.name.expression : prop.name;
-        return key && ts.isStringLiteralLike(key) && key.text === replacement;
+          prop.name && typescript.isComputedPropertyName(prop.name)
+            ? prop.name.expression
+            : prop.name;
+        return key && typescript.isStringLiteralLike(key) && key.text === replacement;
       });
     return {
       token: duplicate ? undefined : replacement,
