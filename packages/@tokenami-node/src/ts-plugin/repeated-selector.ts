@@ -36,8 +36,10 @@ function selectorWarning(
   };
 }
 
-// The CLI streams files. Keep only the first location and its original source text
-// per selector. Reparse for related information only when another site appears.
+// The CLI streams files. Keep the first location and source text per selector,
+// plus a bounded set of frequently referenced files for cross-file diagnostics.
+const MAX_RELATED_FILES = 16;
+
 export function createSelectorScan() {
   const firstUses = new Map<
     string,
@@ -49,12 +51,23 @@ export function createSelectorScan() {
       reported: boolean;
     }
   >();
-  let lastFile: ts.SourceFile | undefined;
+  const recentFiles = new Map<string, ts.SourceFile>();
+
+  function remember(file: ts.SourceFile) {
+    recentFiles.delete(file.fileName);
+    recentFiles.set(file.fileName, file);
+    if (recentFiles.size > MAX_RELATED_FILES) {
+      recentFiles.delete(recentFiles.keys().next().value!);
+    }
+    return file;
+  }
+
   return (sites: SelectorSite[], diagnostics: ts.Diagnostic[]) => {
     for (const site of sites) {
       const { selector, file, start, length } = site;
       const first = firstUses.get(selector);
       if (!first) {
+        remember(file);
         firstUses.set(selector, {
           fileName: file.fileName,
           text: file.text,
@@ -64,11 +77,12 @@ export function createSelectorScan() {
         });
         continue;
       }
-      if (first.fileName === file.fileName) lastFile = file;
-      else if (lastFile?.fileName !== first.fileName) {
-        lastFile = ts.createSourceFile(first.fileName, first.text, ts.ScriptTarget.Latest);
-      }
-      const related = { selector, file: lastFile, start: first.start, length: first.length };
+      // The ignore filter needs a real SourceFile, including getLineStarts().
+      const relatedFile = remember(
+        recentFiles.get(first.fileName) ??
+          ts.createSourceFile(first.fileName, first.text, ts.ScriptTarget.Latest)
+      );
+      const related = { selector, file: relatedFile, start: first.start, length: first.length };
       if (!first.reported) {
         diagnostics.push(selectorWarning(related, site, true));
         first.reported = true;

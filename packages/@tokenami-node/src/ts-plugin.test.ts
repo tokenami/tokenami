@@ -608,6 +608,22 @@ describe('ts plugin', () => {
       expect(editor.warnings('c.ts')).toEqual([]);
     });
 
+    it('reuses first-use files when project warnings alternate between selectors', () => {
+      const source = (name: string, code: string) =>
+        ts.createSourceFile(name, code, ts.ScriptTarget.Latest, true);
+      const svg = "css({ '--{&_svg}_color': 'blue' });";
+      const icon = "css({ '--{&_i}_color': 'blue' });";
+      const a = source('a.ts', svg);
+      const b = source('b.ts', icon);
+      const files = [a, b, source('c.ts', svg + icon), source('d.ts', svg + icon)];
+      const plugin = new TokenamiDiagnostics(testConfig);
+      const batches = [...plugin.getProjectDiagnostics(files)];
+      const warnings = batches[3]!.filter((d) => d.code === REPEATED_ARBITRARY_SELECTOR);
+      expect(warnings).toHaveLength(2);
+      expect(warnings[0]?.relatedInformation?.[0]?.file).toBe(a);
+      expect(warnings[1]?.relatedInformation?.[0]?.file).toBe(b);
+    });
+
     it('suppresses only the annotated repeated selector in the editor', ({ onTestFinished }) => {
       mockBatches(onTestFinished);
       const style = "export const style = { '--{&_svg}_color': 'blue' }";
