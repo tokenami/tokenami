@@ -636,6 +636,36 @@ describe('ts plugin', () => {
       expect(warnings[1]?.relatedInformation?.[0]?.file).toBe(b);
     });
 
+    it('formats both warning locations after eviction without rebuilding the syntax tree', () => {
+      const source = (name: string, selector: string) =>
+        ts.createSourceFile(
+          name,
+          `css({\n  '--{&_${selector}}_color': 'blue',\n});`,
+          ts.ScriptTarget.Latest,
+          true
+        );
+      const first = source('first.ts', 'svg');
+      const last = source('last.ts', 'svg');
+      const fillers = Array.from({ length: 16 }, (_, i) => source(`file-${i}.ts`, `item${i}`));
+      const plugin = new TokenamiDiagnostics(testConfig);
+      const warnings = (files: ts.SourceFile[]) =>
+        [...plugin.getProjectDiagnostics(files)]
+          .flat()
+          .filter((d) => d.code === REPEATED_ARBITRARY_SELECTOR);
+      const format = (diagnostics: ts.Diagnostic[]) =>
+        ts.formatDiagnosticsWithColorAndContext(diagnostics, {
+          getCanonicalFileName: (name) => name,
+          getCurrentDirectory: () => '',
+          getNewLine: () => '\n',
+        });
+
+      const cached = warnings([first, last]);
+      const evicted = warnings([first, ...fillers, last]);
+      expect(evicted).toHaveLength(2);
+      expect(evicted[0]?.file).not.toHaveProperty('statements');
+      expect(format(evicted)).toBe(format(cached));
+    });
+
     it('updates the repeat count when a selector is ignored or restored', ({ onTestFinished }) => {
       mockBatches(onTestFinished);
       const style = "export const style = { '--{&_svg}_color': 'blue' }";

@@ -81,7 +81,9 @@ export function createSelectorScan() {
       }
       const relatedFile = remember(
         recentFiles.get(first.fileName) ??
-          ts.createSourceFile(first.fileName, first.text, ts.ScriptTarget.Latest)
+          // The CLI formatter only reads the file name, text and line positions.
+          // SourceMapSource provides those without reparsing, but lacks a SourceFile's AST.
+          (ts.createSourceMapSource(first.fileName, first.text) as ts.SourceFile)
       );
       const related = { selector, file: relatedFile, start: first.start, length: first.length };
       if (!first.reported) {
