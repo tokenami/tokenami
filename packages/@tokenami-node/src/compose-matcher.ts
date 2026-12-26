@@ -47,3 +47,16 @@ function getFunctionName(typescript: typeof ts, expression: ts.Expression): stri
   const parent = getFunctionName(typescript, expression.expression);
   if (parent) return `${parent}.${expression.name.text}`;
 }
+
+export function getLiteralValue(typescript: typeof ts, node: ts.Expression) {
+  if (typescript.isStringLiteralLike(node)) return node.text;
+  if (typescript.isNumericLiteral(node)) return Number(node.text);
+
+  if (
+    typescript.isPrefixUnaryExpression(node) &&
+    node.operator === typescript.SyntaxKind.MinusToken &&
+    typescript.isNumericLiteral(node.operand)
+  ) {
+    return -Number(node.operand.text);
+  }
+}

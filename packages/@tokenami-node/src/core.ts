@@ -6,7 +6,7 @@ import ts from 'typescript/lib/tsserverlibrary.js';
 import * as pathe from 'pathe';
 import * as sheet from './sheet';
 import * as utils from './utils';
-import { ComposeMatcher } from './compose-matcher';
+import { ComposeMatcher, getLiteralValue } from './compose-matcher';
 
 type Writeable<T> = { -readonly [P in keyof T]: T[P] };
 type ComposeBlock = Record<string, string | number>;
@@ -296,7 +296,7 @@ function getComposeBlockStyles(node: ts.ObjectLiteralExpression): ComposeBlock |
     if (!ts.isPropertyAssignment(property)) continue;
     if (!ts.isStringLiteral(property.name) && !ts.isNumericLiteral(property.name)) continue;
 
-    const value = getLiteralValue(property.initializer);
+    const value = getLiteralValue(ts, property.initializer);
     if (value === undefined) continue;
 
     styles ??= {};
@@ -304,19 +304,6 @@ function getComposeBlockStyles(node: ts.ObjectLiteralExpression): ComposeBlock |
   }
 
   return styles;
-}
-
-function getLiteralValue(node: ts.Expression) {
-  if (ts.isStringLiteralLike(node)) return node.text;
-  if (ts.isNumericLiteral(node)) return Number(node.text);
-
-  if (
-    ts.isPrefixUnaryExpression(node) &&
-    node.operator === ts.SyntaxKind.MinusToken &&
-    ts.isNumericLiteral(node.operand)
-  ) {
-    return -Number(node.operand.text);
-  }
 }
 
 function matchTokens(keys: string[], theme: Tokenami.Config['theme']) {
