@@ -36,8 +36,14 @@ function getSelectorFromConfig(name: string | undefined, config: Tokenami.Config
  * -----------------------------------------------------------------------------------------------*/
 
 function getConfigPath(cwd: string, path?: string, type?: ProjectType) {
-  path = path || getConfigDefaultPath(cwd, type);
-  return pathe.join(cwd, path);
+  if (path) return pathe.join(cwd, path);
+  const existing = getConfigPaths(cwd).find((file) => fs.existsSync(file));
+  return existing || pathe.join(cwd, DEFAULT_PATHS[type || 'js']);
+}
+
+function getConfigPaths(cwd: string, path?: string) {
+  const paths = path ? [path] : Object.values(DEFAULT_PATHS);
+  return paths.map((file) => pathe.join(cwd, file));
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -69,17 +75,6 @@ function getConfigAtPath(
     );
   }
   return exported();
-}
-
-/* -------------------------------------------------------------------------------------------------
- * getConfigDefaultPath
- * -----------------------------------------------------------------------------------------------*/
-
-function getConfigDefaultPath(cwd: string, type?: ProjectType) {
-  const existingConfig = Object.values(DEFAULT_PATHS).find((path) => {
-    return fs.existsSync(pathe.join(cwd, path));
-  });
-  return existingConfig || DEFAULT_PATHS[type || 'js'];
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -293,6 +288,7 @@ export {
   getSelectorFromConfig,
   mergedConfigs,
   getConfigPath,
+  getConfigPaths,
   getConfigAtPath,
   getTypeDefsPath,
   generateConfig,

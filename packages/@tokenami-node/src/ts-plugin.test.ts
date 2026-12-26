@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import { TokenProperty, type Config } from '@tokenami/config';
 import {
@@ -33,15 +33,19 @@ const testConfig: Config = {
   },
 };
 
-function createPluginTestContext(code = '', relativePath = 'test.tsx', config = testConfig) {
-  const cwd = createTokenamiProject(config);
+function createPluginTestContext(
+  code = '',
+  relativePath = 'test.tsx',
+  config = testConfig,
+  cwd = createTokenamiProject(config)
+) {
   const fileName = join(cwd, relativePath);
   const files = new Map([[fileName, code]]);
   const languageService = createLanguageService(files);
   const refreshDiagnostics = vi.fn();
   const plugin = createTSPlugin({ typescript: ts }).create({
     languageService,
-    config: { configPath: './.tokenami/tokenami.config.cjs' },
+    config: {},
     project: {
       getCurrentDirectory: () => cwd,
       projectService: { logger: { info: () => {} } },
@@ -476,6 +480,51 @@ describe('ts plugin', () => {
     expect(ctx.quickInfoDocs('css({')).toContain('#ff0000');
     expect(ctx.quickInfoDocs('compose({')).toContain('#ff0000');
   });
+
+  it.each(['missing', 'broken', 'deleted'])(
+    'recovers from a %s config without restarting the language service',
+    (state) => {
+      const cwd = createTokenamiProject(testConfig);
+      onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
+      const configPath = join(cwd, '.tokenami/tokenami.config.cjs');
+      if (state === 'missing') rmSync(configPath);
+      if (state === 'broken') writeFileSync(configPath, 'module.exports =');
+
+      const watcher = vi.spyOn(ts.sys, 'watchFile').mockReturnValue({ close() {} });
+      const write = vi.spyOn(ts.sys, 'writeFile');
+      onTestFinished(() => {
+        watcher.mockRestore();
+        write.mockRestore();
+      });
+      const ctx = createPluginTestContext(
+        "const styles = { '--hvoer_color': 'red' };",
+        'test.ts',
+        testConfig,
+        cwd
+      );
+      onTestFinished(ctx.dispose);
+      const notify = (event: ts.FileWatcherEventKind) => {
+        const watcherCall = watcher.mock.calls.find(([path]) => path === configPath);
+        if (!watcherCall) throw new Error('No config watcher');
+        watcherCall[1](configPath, event);
+      };
+
+      if (state === 'deleted') {
+        rmSync(configPath);
+        notify(ts.FileWatcherEventKind.Deleted);
+      }
+      expect(ctx.semanticDiagnostics()).toEqual([]);
+      writeFileSync(configPath, "module.exports = () => require('./fixture.json')");
+      notify(
+        state === 'broken' ? ts.FileWatcherEventKind.Changed : ts.FileWatcherEventKind.Created
+      );
+      expect(ctx.semanticDiagnostics()).toMatchObject([
+        { messageText: expect.stringContaining('hvoer') },
+      ]);
+      notify(ts.FileWatcherEventKind.Changed);
+      expect(write).toHaveBeenCalledTimes(1);
+    }
+  );
 
   it('reports only the missing env file until tokenami.env.d.ts is restored', ({ onTestFinished }) => {
     const cwd = mkdtempSync(join(tmpdir(), 'tokenami-ts-plugin-'));
