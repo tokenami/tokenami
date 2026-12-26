@@ -3,7 +3,12 @@ import * as pathe from 'pathe';
 import * as culori from 'culori';
 import * as TokenamiConfig from '@tokenami/config';
 import * as tokenami from '../utils';
-import { isColorThemeEntry, isColorValue, replaceCssVarsWithFallback } from './common';
+import {
+  getReferenceTheme,
+  isColorThemeEntry,
+  isColorValue,
+  replaceCssVarsWithFallback,
+} from './common';
 import { LanguageServiceLogger } from './logger';
 import {
   FILE_NOT_FOUND,
@@ -154,11 +159,13 @@ class TokenamiPlugin {
   constructor(config: TokenamiConfig.Config, context: TokenamiPluginContext) {
     this.#config = config;
     this.#ctx = context;
+    const referenceTheme = getReferenceTheme(config.theme);
     this.#diagnostics = new TokenamiDiagnostics(config, {
+      referenceTheme,
       ...context,
       refreshDiagnostics: () => context.info.project.refreshDiagnostics(),
     });
-    this.#completions = new TokenamiCompletions(config);
+    this.#completions = new TokenamiCompletions(config, referenceTheme);
   }
 
   dispose() {
@@ -341,17 +348,19 @@ class TokenamiPlugin {
     preferences: ts.UserPreferences,
     data: ts.CompletionEntryData
   ) {
-    const original = this.#ctx.info.languageService.getCompletionEntryDetails(
-      fileName,
-      position,
-      entryName,
-      formatOptions,
-      source,
-      preferences,
-      data
-    );
-
-    const entry = this.#completionsForPosition?.[entryName];
+    const key = entryName.startsWith('$') && source ? source : entryName;
+    const entry = this.#completionsForPosition?.[key];
+    const original = entry?.name.startsWith('$')
+      ? undefined
+      : this.#ctx.info.languageService.getCompletionEntryDetails(
+          fileName,
+          position,
+          entryName,
+          formatOptions,
+          source,
+          preferences,
+          data
+        );
     if (!entry) return original;
 
     const selector: string | undefined = (entry as any).details?.selector;

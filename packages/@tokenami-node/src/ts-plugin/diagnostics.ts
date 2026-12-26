@@ -23,6 +23,7 @@ import { supportedProperties } from '../supports';
 
 interface TokenamiDiagnosticContext {
   logger?: Logger;
+  referenceTheme?: TokenamiConfig.Theme;
   refreshDiagnostics?: () => void;
   configPath?: string;
 }
@@ -49,8 +50,9 @@ class TokenamiDiagnostics {
     this.#matchSelector = createSelectorMatcher(config);
     this.#matchToken = createTokenMatcher(config);
     this.#configPath = context.configPath;
-    this.#validateReferences = createTokenReferenceValidator(config);
-    this.#configDiagnostics = getConfigDiagnostics(config);
+    const theme = context.referenceTheme ?? getReferenceTheme(config.theme);
+    this.#validateReferences = createTokenReferenceValidator(config, theme);
+    this.#configDiagnostics = getConfigDiagnostics(config, theme);
     this.#compose = new ComposeMatcher(config.composeFunctions, (index, messageText) => {
       this.#configDiagnostics.push({
         path: ['composeFunctions', String(index)],
@@ -322,10 +324,9 @@ function isIgnoredLine(file: ts.SourceFile, start: number) {
   return /^\s*\/\/\s*tokenami-ignore-next-line(?:\s|$)/.test(getPreviousLineText(file, start));
 }
 
-function getConfigDiagnostics(config: TokenamiConfig.Config) {
+function getConfigDiagnostics(config: TokenamiConfig.Config, referenceTheme: TokenamiConfig.Theme) {
   const diagnostics: ConfigDiagnostic[] = [];
   const validProperties = tokenami.getValidProperties(config);
-  const referenceTheme = getReferenceTheme(config.theme);
 
   for (const [name, query] of Object.entries(config.queries ?? {})) {
     if (!config.selectors || !Object.hasOwn(config.selectors, name)) continue;

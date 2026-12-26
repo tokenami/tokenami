@@ -75,6 +75,9 @@ function createPluginTestContext(code = '', relativePath = 'test.tsx', config = 
       const sourceFile = createSourceFile(input);
       return diagnostics.getSemanticDiagnostics(sourceFile);
     },
+    completionDetails(position: number, { name, source }: ts.CompletionEntry) {
+      return plugin.getCompletionEntryDetails(fileName, position, name, {}, source, {}, undefined);
+    },
     completionInfoAfter(search: string) {
       const start = code.indexOf(search);
       if (start < 0) throw new Error(`Missing test input: ${search}`);
@@ -260,6 +263,30 @@ describe('ts plugin', () => {
     const completions = new TokenamiCompletions({ ...testConfig, queries: { motion } });
     const result = completions.variantSearch('--motion_hover_trans');
     expect(result['--motion_hover_transform']?.details.selector).toEqual([motion, '&:hover']);
+  });
+
+  it('keeps same-named tokens from different scales and resolves their own details', () => {
+    const prefix = "const width: 'var(--size_sm)' | 'var(--container_sm)' | 'var(--size_lg)' = '";
+    const ctx = createPluginTestContext(prefix + "'", 'test.ts', {
+      ...testConfig,
+      theme: { size: { sm: '4px', lg: '8px' }, container: { sm: '640px' } },
+    });
+    const original = vi.spyOn(ctx.languageService, 'getCompletionEntryDetails');
+    const entries = ctx.completionsAfter(prefix);
+    expect(entries).toHaveLength(3);
+    for (const [name, insertText, value] of [
+      ['$sm', 'var(--size_sm)', '4px'],
+      ['$sm', 'var(--container_sm)', '640px'],
+      ['$lg', 'var(--size_lg)', '8px'],
+    ]) {
+      const entry = entries.find((item) => item.labelDetails?.description === insertText);
+      if (!entry) throw new Error(`Missing suggestion for ${insertText}`);
+      expect(entry).toMatchObject({ name, insertText, source: insertText });
+      const details = ctx.completionDetails(prefix.length, entry);
+      expect(details?.documentation?.[0]?.text).toContain(value);
+    }
+    expect(original).not.toHaveBeenCalled();
+    ctx.dispose();
   });
 
   it('sorts token value completions by theme config order', () => {
