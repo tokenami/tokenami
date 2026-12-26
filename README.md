@@ -348,7 +348,18 @@ Prefix the property with the selector name and an underscore.
 
 When two named selectors set the same property at the same breakpoint, the one defined later in your config wins. In the example above, `focus` comes after `hover` in the config, so a focused button keeps its focus colour when you hover over it.
 
-For styles that depend on another element, name the selector after the relationship and state. For example, any direct child of a hovered `.parent` can use `--parent-hover_color`.
+For styles that depend on another element, name the selector after the relationship and state. Suppose a card and a panel both change the colour of a direct child on hover. You can replace `.card:hover > &` and `.panel:hover > &` with the `parent-hover` selector above by adding the same class to both parents.
+
+```tsx
+<article className="card parent">
+  <span {...css({ '--parent-hover_color': 'var(--color_primary)' })}>Edit</span>
+</article>
+<section className="panel parent">
+  <span {...css({ '--parent-hover_color': 'var(--color_primary)' })}>Close</span>
+</section>
+```
+
+Keep separate selectors when the class changes the meaning of the rule. For example, `.dark:hover &` and `.light:hover &` can apply different colours for each theme. Keep highly specific one-off relationships inline as [arbitrary selectors](#user-content-arbitrary-selectors).
 
 ### Arbitrary selectors
 
@@ -821,6 +832,8 @@ tokenami check && tsc --noEmit
 ```
 
 `tokenami check` validates your Tokenami config and the JavaScript and TypeScript source files matched by its `include` and `exclude` patterns. It resolves these patterns relative to the working directory. The `--config` option selects the config file without changing that directory.
+
+For an intentional exception, put `// tokenami-ignore-next-line` immediately above the line that reports the error or warning. This suppresses Tokenami diagnostics on that line in both the CLI and the TypeScript plugin. TypeScript still checks the line.
 
 ## Troubleshooting
 

@@ -225,3 +225,36 @@ it('reports matching token warnings without failing the check', () => {
   expect(result.stdout).toContain('Checked 2 files. Found 0 errors.');
   expect(result.status).toBe(0);
 });
+
+it('ignores only the next line in config and source files', () => {
+  const cwd = createProject();
+  writeFileSync(join(cwd, 'tsconfig.json'), JSON.stringify({ include: ['*.ts'] }));
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `
+    const createConfig = (config) => config;
+    export default () => createConfig({
+      include: ['*.ts'],
+      properties: { color: ['color'] },
+      theme: { color: {
+        // tokenami-ignore-next-line
+        accent: 'var(--color_missing)',
+      } },
+      selectors: { hover: '&:hover' },
+    });
+  `
+  );
+  const source = join(cwd, 'a.ts');
+  const ignored = `// tokenami-ignore-next-line
+css({ '--hvoer_color': 'red' });`;
+  writeFileSync(source, ignored);
+  const result = runCheck(cwd);
+  expect(result.status).toBe(0);
+  expect(result.stdout).not.toContain('color.missing');
+  expect(result.stdout).not.toContain("Selector 'hvoer'");
+
+  writeFileSync(source, ignored + "\ncss({ '--focsu_color': 'red' });");
+  const next = runCheck(cwd);
+  expect(next.status).toBe(1);
+  expect(next.stdout).toContain("Selector 'focsu'");
+});
