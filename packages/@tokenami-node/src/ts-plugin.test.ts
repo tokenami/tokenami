@@ -75,10 +75,13 @@ function createPluginTestContext(code = '', relativePath = 'test.tsx', config = 
       const sourceFile = createSourceFile(input);
       return diagnostics.getSemanticDiagnostics(sourceFile);
     },
-    completionsAfter(search: string) {
+    completionInfoAfter(search: string) {
       const start = code.indexOf(search);
       if (start < 0) throw new Error(`Missing test input: ${search}`);
-      return plugin.getCompletionsAtPosition(fileName, start + search.length, {})?.entries ?? [];
+      return plugin.getCompletionsAtPosition(fileName, start + search.length, {});
+    },
+    completionsAfter(search: string) {
+      return this.completionInfoAfter(search)?.entries ?? [];
     },
     quickInfoDocs(search: string) {
       const position = code.indexOf('--color', code.indexOf(search)) + 2;
@@ -198,6 +201,27 @@ function getTypeDiagnostics(input: string, config = '') {
 }
 
 describe('ts plugin', () => {
+  it.each([
+    ["'--co|lor': ''", '--color', '--color'],
+    ["'--color': on ? 'var(|' : 'x'", 'var(', '$accent'],
+    ["'--color': `var(|)`", 'var()', '$accent'],
+    [String.raw`'--co|\u006cor': ''`, String.raw`--co\u006cor`, '--color'],
+  ])('replaces only the literal contents in %s', (input, replaced, name) => {
+    const [before, after] = input.split('|');
+    const prefix =
+      "interface TokenamiStyle { '--color': 'var(--color_accent)' } const style: TokenamiStyle = { ";
+    const code = prefix + before + after + ' }';
+    const ctx = createPluginTestContext(code);
+    const result = ctx.completionInfoAfter(prefix + before);
+    expect(result?.optionalReplacementSpan).toEqual({
+      start: code.indexOf(replaced, prefix.length),
+      length: replaced.length,
+    });
+    const entry = result?.entries.find((entry) => entry.name === name);
+    expect(entry?.insertText).toBe(name === '$accent' ? 'var(--color_accent)' : '--color');
+    ctx.dispose();
+  });
+
   it.each(['hover', 'md_hover', '{&_a:hover}', 'md_{&_a:hover}'])(
     'preserves the %s variant when completing a property',
     (variant) => {
