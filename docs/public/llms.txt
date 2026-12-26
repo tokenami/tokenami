@@ -20,7 +20,7 @@
 
 ## React example
 
-Use the project’s configured helper (here `@/css`). For recipes with variants, pass variant choices first and the remaining props second. For recipes without variants, use `button(props)`. Spread props before applying both returned values.
+Use the project’s configured helper (here `@/css`). For recipes with variants, pass variant choices first and the remaining props second. For recipes without variants, use `button(props)`.
 
 ```tsx
 import type { ComponentProps } from 'react'
