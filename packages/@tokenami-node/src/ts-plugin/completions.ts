@@ -3,6 +3,8 @@ import * as TokenamiConfig from '@tokenami/config';
 import * as tokenami from '../utils';
 import { getPropertyName, getReferenceTheme, isColorValue } from './common';
 
+export type PropertyKeyKind = 'quoted' | 'unquoted' | 'shorthand';
+
 interface CompletionEntry extends ts.CompletionEntry {
   insertText: string;
 }
@@ -94,18 +96,19 @@ class TokenamiCompletions {
     this.#selectorSnippets = this.#getVariantCompletions([...selectors, ...queries]);
   }
 
-  propertySearch(
-    input: string,
-    kind: 'quoted' | 'unquoted' | 'shorthand' = 'quoted'
-  ): CompletionEntries {
+  propertySearch(input: string, kind: PropertyKeyKind = 'quoted'): CompletionEntries {
     const variants = this.variantSearch(input);
     const results = TokenamiConfig.hasVariants(input) ? variants : { ...this.#base, ...variants };
     if (kind === 'quoted') return results;
 
     const quoted: CompletionEntries = {};
     for (const [name, entry] of Object.entries(results)) {
-      const insertText = kind === 'shorthand' ? shorthandSnippet(entry) : `"${entry.insertText}"`;
-      quoted[name] = { ...entry, insertText, isSnippet: true };
+      const insertText = quoteProperty(entry, kind === 'shorthand');
+      quoted[name] = {
+        ...entry,
+        insertText,
+        ...(insertText.includes('${') && { isSnippet: true }),
+      };
     }
     return quoted;
   }
@@ -294,11 +297,16 @@ function matchesProperty(property: string, search: string) {
   return false;
 }
 
-function shorthandSnippet(entry: CompletionEntry) {
-  const { name, insertText } = entry;
-  if (!name.endsWith('_')) return `"${insertText}": \${1}`;
-  if (name.includes('{}')) return `"${insertText}\${2}": \${3}`;
-  return `"${insertText}\${1}": \${2}`;
+function quoteProperty(entry: CompletionEntry, addValue: boolean) {
+  if (!entry.name.endsWith('_')) {
+    const key = `"${entry.insertText}"`;
+    return addValue ? `${key}: \${1}` : key;
+  }
+  // Arbitrary selectors already use the first tab stop inside the braces.
+  const property = entry.isSnippet ? '${2}' : '${1}';
+  const value = entry.isSnippet ? '${3}' : '${2}';
+  const key = `"${entry.insertText}${property}"`;
+  return addValue ? `${key}: ${value}` : key;
 }
 
 /* ---------------------------------------------------------------------------------------------- */

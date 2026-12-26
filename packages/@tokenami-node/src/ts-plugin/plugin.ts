@@ -19,7 +19,7 @@ import {
   MATCHING_TOKEN,
 } from './error-codes';
 import { TokenamiDiagnostics } from './diagnostics';
-import { TokenamiCompletions } from './completions';
+import { type PropertyKeyKind, TokenamiCompletions } from './completions';
 
 const FIX_NAMES = new Map([
   [INVALID_VALUE, 'tokenami.correctToken'],
@@ -419,12 +419,17 @@ class TokenamiPlugin {
     return { ...original, documentation: [{ text, kind: 'markdown' }] };
   }
 
-  #getCompletionContext(node: ts.Node, fileName: string, position: number) {
+  #getCompletionContext(
+    node: ts.Node,
+    fileName: string,
+    position: number
+  ): { kind: PropertyKeyKind | 'value'; node: ts.Node } | null {
     const ts = this.#ctx.typescript;
     const objLit = ts.findAncestor(node, ts.isObjectLiteralExpression);
-    const value = { kind: 'value', node } as const;
     if (!objLit) {
-      return ts.isStringLiteralLike(node) && this.#isTokenValueContext(node) ? value : null;
+      return ts.isStringLiteralLike(node) && this.#isTokenValueContext(node)
+        ? { kind: 'value', node }
+        : null;
     }
 
     const prop = objLit.properties.find((p) => p.getStart() <= position && position <= p.getEnd());
@@ -432,16 +437,22 @@ class TokenamiPlugin {
     const isTokenami = this.#isTokenamiObject(objLit, fileName);
     if (position > prop.name.end) {
       if (!ts.isPropertyAssignment(prop)) return null;
-      return isTokenami || this.#isTokenValueContext(prop.initializer) ? value : null;
+      return isTokenami || this.#isTokenValueContext(prop.initializer)
+        ? { kind: 'value', node }
+        : null;
     }
     if (!isTokenami) return null;
     if (ts.isShorthandPropertyAssignment(prop)) {
-      return { kind: 'shorthand', node: prop.name } as const;
+      return { kind: 'shorthand', node: prop.name };
     }
     if (!ts.isPropertyAssignment(prop)) return null;
-    if (ts.isIdentifier(prop.name)) return { kind: 'unquoted', node: prop.name } as const;
+    if (ts.isIdentifier(prop.name)) {
+      // TypeScript parses bare reserved words like `in` as assignments without a colon.
+      const kind = prop.end === prop.name.end ? 'shorthand' : 'unquoted';
+      return { kind, node: prop.name };
+    }
     if (ts.isStringLiteral(prop.name) && position < prop.name.end) {
-      return { kind: 'quoted', node: prop.name } as const;
+      return { kind: 'quoted', node: prop.name };
     }
     return null;
   }

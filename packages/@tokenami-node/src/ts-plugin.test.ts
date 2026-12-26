@@ -258,18 +258,27 @@ describe('ts plugin', () => {
   });
 
   it.each([
-    ['pad', '"--padding": ${1}'],
-    ["pad: '4px'", '"--padding"'],
-  ])('completes the unquoted key at the end of pad in %s', (property, insertText) => {
-    const code = `
+    ['pad|', '--padding', '"--padding": ${1}'],
+    ["pad|: '4px'", '--padding', '"--padding"'],
+    ["hov|: 'red'", '--hover_', '"--hover_${1}"'],
+    ["hov|: 'red'", '--{}_', '"--{${1}}_${2}"'],
+    ['in|', '--inset', '"--inset": ${1}'],
+    ['in|:', '--inset', '"--inset"'],
+  ])('completes %s with %s', (input, name, insertText) => {
+    const [key, rest] = input.split('|');
+    const prefix = `
       interface TokenamiStyle {}
       declare function css(style: TokenamiStyle): void;
-      css({ '--color': 'var(--color_accent)', ${property} })
-    `;
-    const ctx = createPluginTestContext(code);
-    const result = ctx.completionInfoAfter('pad');
-    expect(result?.entries.find((entry) => entry.name === '--padding')?.insertText).toBe(insertText);
-    expect(result?.optionalReplacementSpan).toEqual({ start: code.indexOf('pad'), length: 3 });
+      css({ '--color': 'var(--color_accent)', `;
+    const ctx = createPluginTestContext(prefix + key + rest + ' })');
+    const result = ctx.completionInfoAfter(prefix + key);
+    const entry = result?.entries.find((entry) => entry.name === name);
+    expect(entry?.insertText).toBe(insertText);
+    expect(Boolean(entry?.isSnippet)).toBe(insertText.includes('${'));
+    expect(result?.optionalReplacementSpan).toEqual({
+      start: prefix.length,
+      length: input.indexOf('|'),
+    });
     ctx.dispose();
   });
 
