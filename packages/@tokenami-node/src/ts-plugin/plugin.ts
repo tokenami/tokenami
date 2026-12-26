@@ -71,15 +71,9 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
   create(info: ts.server.PluginCreateInfo) {
     const logger = new LanguageServiceLogger(info);
     const cwd = info.project.getCurrentDirectory();
-    const configPath = tokenami.getConfigPath(cwd, info.config.configPath);
-    const configExists = mod.typescript.sys.fileExists(configPath);
-
-    if (!configExists) {
-      logger.log(`Config not found at ${configPath}`);
-      return info.languageService;
-    }
-
     const { sys, FileWatcherEventKind } = mod.typescript;
+    const paths = tokenami.getConfigPaths(cwd, info.config.configPath);
+    let configPath = paths[0]!;
     const envPath = tokenami.getTypeDefsPath(configPath);
     const missingEnv = {
       getSemanticDiagnostics(fileName: string) {
@@ -91,6 +85,9 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
     };
 
     function loadPlugin(cache: boolean) {
+      const path = paths.find((file) => sys.fileExists(file));
+      if (!path) return {};
+      configPath = path;
       if (!sys.fileExists(envPath)) return missingEnv;
       const config = tokenami.getConfigAtPath(configPath, { cache });
       try {
@@ -102,25 +99,19 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
     }
 
     registerMatchingFixes(mod.typescript);
-    let plugin = loadPlugin(true);
-    function reload() {
+    let plugin: Partial<TokenamiPlugin> = {};
+    function reload(initial = false) {
       try {
-        const next = loadPlugin(false);
+        const next = loadPlugin(initial);
         if (plugin instanceof TokenamiPlugin) plugin.dispose();
         plugin = next;
-        info.project.refreshDiagnostics();
+        if (!initial) info.project.refreshDiagnostics();
       } catch (e) {
         logger.error(`Error processing config at ${configPath}: ${e}`);
       }
     }
 
-    const configWatcher = sys.watchFile?.(
-      configPath,
-      (_, event) => {
-        if (event === FileWatcherEventKind.Changed) reload();
-      },
-      500
-    );
+    const configWatchers = paths.map((path) => sys.watchFile?.(path, () => reload(), 500));
     const envWatcher = sys.watchFile?.(
       envPath,
       (_, event) => {
@@ -128,10 +119,11 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
       },
       500
     );
+    reload(true);
     const proxy = createServiceProxy(info.languageService, () => plugin);
     proxy.dispose = () => {
       if (plugin instanceof TokenamiPlugin) plugin.dispose();
-      configWatcher?.close();
+      for (const watcher of configWatchers) watcher?.close();
       envWatcher?.close();
       info.languageService.dispose();
     };
@@ -496,13 +488,11 @@ class TokenamiPlugin {
  * -----------------------------------------------------------------------------------------------*/
 
 function updateEnvFile(configPath: string, sys: ts.System) {
-  const envFilePath = tokenami.getTypeDefsPath(configPath);
-
-  const envFileContent = sys.readFile(envFilePath, 'utf-8');
-
-  if (!envFileContent) throw new Error('Cannot read tokenami.env.d.ts file');
-  const updatedEnvFileContent = tokenami.generateTypeDefs(configPath, '../stubs/tokenami.env.d.ts');
-  sys.writeFile(envFilePath, updatedEnvFileContent);
+  const envPath = tokenami.getTypeDefsPath(configPath);
+  const current = sys.readFile(envPath, 'utf-8');
+  if (current === undefined) throw new Error('Cannot read tokenami.env.d.ts file');
+  const updated = tokenami.generateTypeDefs(configPath);
+  if (current !== updated) sys.writeFile(envPath, updated);
 }
 
 /* -----------------------------------------------------------------------------------------------
