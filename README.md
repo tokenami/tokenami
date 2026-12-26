@@ -629,8 +629,6 @@ A property accepts at most one query and one selector. If a name appears in both
 - `--motion-safe_hover_animation` pairs that query with the hover selector.
 - `--md_motion-safe_animation` pairs the medium viewport query with the motion preference selector.
 
-A third prefix, as in `--md_motion-safe_hover_animation`, is invalid.
-
 ### Animation
 
 Add keyframes to your config and reference them in your theme:
