@@ -1,6 +1,6 @@
 # Tokenami
 
-> Build a design system from recurring values, patterns and states. During migrations, preserve the UI’s appearance and behaviour without translating every legacy class into a utility.
+> Tokenami is a utility-first CSS library for building type-safe design systems. Define a theme, style elements directly and compose reusable styles as patterns emerge.
 
 ## Start with the theme
 
@@ -8,6 +8,7 @@
 - Reuse configured tokens, grid units, aliases and breakpoints. Reserve arbitrary values for genuine exceptions.
 - Type configurable values against a scale. For example, add `'gradient-from': ['color']` to `customProperties`, use `var(--gradient-from)` in a gradient token and set `--gradient-from` to a colour token on the element.
 - Limit global styles to shared defaults such as resets and base typography.
+- When migrating an existing UI, preserve its appearance and behaviour while identifying reusable design tokens and component patterns.
 
 ## Style the element directly
 
