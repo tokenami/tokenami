@@ -4,11 +4,12 @@ import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { describe, expect, it, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
-import type { Config } from '@tokenami/config';
+import { TokenProperty, type Config } from '@tokenami/config';
 import {
   INVALID_VALUE,
   MATCHING_SELECTOR,
   MATCHING_TOKEN,
+  REPEATED_ARBITRARY_SELECTOR,
   SELECTOR_ORDER,
 } from './ts-plugin/error-codes';
 import { TokenamiDiagnostics } from './ts-plugin/diagnostics';
@@ -35,21 +36,30 @@ const testConfig: Config = {
 function createPluginTestContext(code = '', relativePath = 'test.tsx', config = testConfig) {
   const cwd = createTokenamiProject(config);
   const fileName = join(cwd, relativePath);
-  const languageService = createLanguageService(fileName, code);
+  const files = new Map([[fileName, code]]);
+  const languageService = createLanguageService(files);
+  const refreshDiagnostics = vi.fn();
   const plugin = createTSPlugin({ typescript: ts }).create({
     languageService,
     config: { configPath: './.tokenami/tokenami.config.cjs' },
     project: {
       getCurrentDirectory: () => cwd,
       projectService: { logger: { info: () => {} } },
-      refreshDiagnostics: () => {},
+      refreshDiagnostics,
     },
   } as unknown as ts.server.PluginCreateInfo);
   const diagnostics = new TokenamiDiagnostics(config);
 
+  const semanticDiagnostics = (path = relativePath) => plugin.getSemanticDiagnostics(join(cwd, path));
   return {
     languageService,
-    semanticDiagnostics: () => plugin.getSemanticDiagnostics(fileName),
+    refreshDiagnostics,
+    dispose: () => plugin.dispose(),
+    removeFile: (path: string) => files.delete(join(cwd, path)),
+    setFile: (path: string, text: string) => files.set(join(cwd, path), text),
+    semanticDiagnostics,
+    warnings: (path = relativePath) =>
+      semanticDiagnostics(path).filter((d) => d.code === REPEATED_ARBITRARY_SELECTOR),
     fixesFor(literal: string, codeNumber = MATCHING_TOKEN) {
       const start = code.indexOf(literal);
       return plugin.getCodeFixesAtPosition(
@@ -78,8 +88,7 @@ function createPluginTestContext(code = '', relativePath = 'test.tsx', config = 
   };
 }
 
-function createLanguageService(fileName: string, code: string) {
-  const files = new Map([[fileName, code]]);
+function createLanguageService(files: Map<string, string>) {
   const compilerOptions: ts.CompilerOptions = {
     allowJs: true,
     module: ts.ModuleKind.ESNext,
@@ -95,7 +104,7 @@ function createLanguageService(fileName: string, code: string) {
       const text = files.get(name) ?? ts.sys.readFile(name);
       return text == null ? undefined : ts.ScriptSnapshot.fromString(text);
     },
-    getScriptVersion: () => '1',
+    getScriptVersion: (name) => files.get(name) ?? '1',
     fileExists: ts.sys.fileExists,
     readFile: ts.sys.readFile,
     readDirectory: ts.sys.readDirectory,
@@ -428,7 +437,7 @@ describe('ts plugin', () => {
       languageService: {
         getCompletionsAtPosition,
         getSemanticDiagnostics: () => [],
-        getProgram: () => ({ getSourceFile: () => sourceFile }),
+        getProgram: () => ({ getSourceFile: () => sourceFile, getSourceFiles: () => [sourceFile] }),
       },
       config: { configPath: './tokenami.config.ts' },
       project: {
@@ -488,6 +497,264 @@ describe('ts plugin', () => {
       expect(diagnostics).toMatchObject([
         { messageText: expect.stringContaining("Selector 'focsu'") },
       ]);
+    });
+
+    function mockBatches(onTestFinished: (fn: () => void) => void) {
+      vi.useFakeTimers({ toFake: ['setImmediate', 'clearImmediate'] });
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+    }
+
+    it('yields between batches and reconciles edits before reporting warnings', ({
+      onTestFinished,
+    }) => {
+      mockBatches(onTestFinished);
+      const style = "export const style = { '--{&_svg}_color': 'blue' }";
+      const editor = createPluginTestContext(style, 'first.ts');
+      for (let i = 0; i < 70; i++) editor.setFile(`empty-${i}.ts`, 'export {}');
+      editor.setFile('last.ts', style + "\nconst invalid = { '--hvoer_color': 'red' }");
+      expect(editor.semanticDiagnostics('last.ts')).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ messageText: expect.stringContaining("Selector 'hvoer'") }),
+        ])
+      );
+      expect(editor.warnings('last.ts')).toEqual([]);
+      vi.advanceTimersToNextTimer();
+      expect(editor.refreshDiagnostics).not.toHaveBeenCalled();
+      editor.setFile('first.ts', 'export {}');
+      expect(editor.warnings('last.ts')).toEqual([]);
+      vi.runAllTimers();
+      expect(editor.refreshDiagnostics).toHaveBeenCalledTimes(1);
+      expect(editor.warnings('last.ts')).toEqual([]);
+      editor.setFile('first.ts', style);
+      expect(editor.warnings('last.ts')).toHaveLength(1);
+    });
+
+    it('cancels pending indexing when the editor service closes', ({ onTestFinished }) => {
+      mockBatches(onTestFinished);
+      const editor = createPluginTestContext("const a = { '--{&_svg}_color': 'blue' }");
+      editor.semanticDiagnostics();
+      editor.dispose();
+      vi.runAllTimers();
+      expect(editor.refreshDiagnostics).not.toHaveBeenCalled();
+    });
+
+    it('reports repeated selectors in project order and refreshes after edits', ({
+      onTestFinished,
+    }) => {
+      mockBatches(onTestFinished);
+      const first = "const a = { '--{&_>_svg}_color': 'blue', '--md_{&_>_svg}_color': 'red' }";
+      const second = "const b = { '--md_{&_>_svg}_color': 'green' }";
+      const editor = createPluginTestContext(first, 'a.ts');
+      editor.setFile('b.ts', second);
+
+      const expected = [
+        {
+          category: ts.DiagnosticCategory.Warning,
+          start: second.indexOf("'--md"),
+          messageText: "Repeated arbitrary selector '{&_>_svg}'. Consider a named selector.",
+          relatedInformation: [
+            {
+              file: { fileName: expect.stringMatching(/a\.ts$/) },
+              start: first.indexOf("'--"),
+              messageText: 'First used here.',
+            },
+          ],
+        },
+      ];
+      expect(editor.warnings('b.ts')).toEqual([]);
+      vi.runAllTimers();
+      expect(editor.refreshDiagnostics).toHaveBeenCalledTimes(1);
+      expect(editor.warnings('b.ts')).toMatchObject(expected);
+      expect(editor.warnings('a.ts')).toMatchObject([
+        {
+          start: first.indexOf("'--"),
+          relatedInformation: [
+            {
+              file: { fileName: expect.stringMatching(/b\.ts$/) },
+              start: second.indexOf("'--"),
+              messageText: 'Also used here.',
+            },
+          ],
+        },
+      ]);
+      expect(editor.warnings('b.ts')).toMatchObject(expected);
+      editor.setFile('b.ts', 'const b = {}');
+      expect(editor.warnings('a.ts')).toEqual([]);
+      editor.setFile('b.ts', second);
+      editor.setFile('a.ts', 'const a = {}');
+      expect(editor.warnings('b.ts')).toEqual([]);
+      editor.setFile('a.ts', first);
+      expect(editor.warnings('b.ts')).toMatchObject(expected);
+    });
+
+    it('warns at every site as styles are added, removed or reordered', ({
+      onTestFinished,
+    }) => {
+      mockBatches(onTestFinished);
+      const style = "{ '--{&_svg}_color': 'blue' }";
+      const editor = createPluginTestContext(`export const a = ${style}`, 'a.ts');
+      expect(editor.warnings('a.ts')).toEqual([]);
+      vi.runAllTimers();
+      editor.setFile('b.ts', `export const b = ${style}`);
+      editor.setFile('c.ts', `export const c = ${style}`);
+      expect(editor.warnings('b.ts')).toHaveLength(1);
+      expect(editor.warnings('c.ts')).toHaveLength(1);
+      editor.setFile('a.ts', `export const a = [${style}, ${style}]`);
+      const [first, second] = editor.warnings('a.ts');
+      expect(editor.warnings('a.ts')).toHaveLength(2);
+      expect(first?.relatedInformation?.[0]?.start).toBe(second?.start);
+      expect(second?.relatedInformation?.[0]?.start).toBe(first?.start);
+      expect(editor.warnings('b.ts')).toHaveLength(1);
+      editor.setFile('a.ts', 'export const a = {}');
+      expect(editor.warnings('c.ts')[0]?.relatedInformation?.[0]?.file?.fileName).toMatch(/b\.ts$/);
+      editor.removeFile('b.ts');
+      expect(editor.warnings('c.ts')).toEqual([]);
+      vi.runAllTimers();
+      editor.setFile('b.ts', `export const b = ${style}`);
+      expect(editor.warnings('b.ts')[0]?.relatedInformation?.[0]?.file?.fileName).toMatch(/c\.ts$/);
+      editor.removeFile('b.ts');
+      expect(editor.warnings('c.ts')).toEqual([]);
+    });
+
+    it('parses each selector property once during a project check', ({ onTestFinished }) => {
+      const plugin = new TokenamiDiagnostics(testConfig);
+      const key = '--{&_svg}_color';
+      const file = createSourceFile(`css({ '${key}': 'blue' }); css({ '${key}': 'green' })`);
+      const parse = vi.spyOn(TokenProperty, 'safeParse');
+      onTestFinished(() => parse.mockRestore());
+
+      const [diagnostics] = plugin.getProjectDiagnostics([file]);
+      expect(diagnostics?.filter((d) => d.code === REPEATED_ARBITRARY_SELECTOR)).toHaveLength(2);
+      expect(parse.mock.calls.filter(([input]) => input === key)).toHaveLength(2);
+    });
+
+    it('reuses first-use files when project warnings alternate between selectors', () => {
+      const source = (name: string, code: string) =>
+        ts.createSourceFile(name, code, ts.ScriptTarget.Latest, true);
+      const svg = "css({ '--{&_svg}_color': 'blue' });";
+      const icon = "css({ '--{&_i}_color': 'blue' });";
+      const a = source('a.ts', svg);
+      const b = source('b.ts', icon);
+      const files = [a, b, source('c.ts', svg + icon), source('d.ts', svg + icon)];
+      const plugin = new TokenamiDiagnostics(testConfig);
+      const batches = [...plugin.getProjectDiagnostics(files)];
+      const warnings = batches[3]!.filter((d) => d.code === REPEATED_ARBITRARY_SELECTOR);
+      expect(warnings).toHaveLength(2);
+      expect(warnings[0]?.relatedInformation?.[0]?.file).toBe(a);
+      expect(warnings[1]?.relatedInformation?.[0]?.file).toBe(b);
+    });
+
+    it('formats both warning locations after eviction without rebuilding the syntax tree', () => {
+      const source = (name: string, selector: string) =>
+        ts.createSourceFile(
+          name,
+          `css({\n  '--{&_${selector}}_color': 'blue',\n});`,
+          ts.ScriptTarget.Latest,
+          true
+        );
+      const first = source('first.ts', 'svg');
+      const last = source('last.ts', 'svg');
+      const fillers = Array.from({ length: 16 }, (_, i) => source(`file-${i}.ts`, `item${i}`));
+      const plugin = new TokenamiDiagnostics(testConfig);
+      const warnings = (files: ts.SourceFile[]) =>
+        [...plugin.getProjectDiagnostics(files)]
+          .flat()
+          .filter((d) => d.code === REPEATED_ARBITRARY_SELECTOR);
+      const format = (diagnostics: ts.Diagnostic[]) =>
+        ts.formatDiagnosticsWithColorAndContext(diagnostics, {
+          getCanonicalFileName: (name) => name,
+          getCurrentDirectory: () => '',
+          getNewLine: () => '\n',
+        });
+
+      const cached = warnings([first, last]);
+      const evicted = warnings([first, ...fillers, last]);
+      expect(evicted).toHaveLength(2);
+      expect(evicted[0]?.file).not.toHaveProperty('statements');
+      expect(format(evicted)).toBe(format(cached));
+    });
+
+    it('updates the repeat count when a selector is ignored or restored', ({ onTestFinished }) => {
+      mockBatches(onTestFinished);
+      const style = "export const style = { '--{&_svg}_color': 'blue' }";
+      const ignored = `// tokenami-ignore-next-line\n${style}`;
+      const editor = createPluginTestContext(ignored, 'first.ts');
+      editor.setFile('second.ts', style);
+      editor.semanticDiagnostics('second.ts');
+      vi.runAllTimers();
+      expect(editor.refreshDiagnostics).toHaveBeenCalledTimes(1);
+      expect(editor.warnings('first.ts')).toEqual([]);
+      expect(editor.warnings('second.ts')).toEqual([]);
+
+      editor.setFile('first.ts', style);
+      expect(editor.warnings('second.ts')).toHaveLength(1);
+      editor.setFile('first.ts', ignored);
+      expect(editor.warnings('second.ts')).toEqual([]);
+
+      editor.setFile('third.ts', style);
+      expect(editor.warnings('first.ts')).toEqual([]);
+      expect(editor.warnings('second.ts')[0]?.relatedInformation?.[0]?.file?.fileName).toMatch(
+        /third\.ts$/
+      );
+      expect(editor.warnings('third.ts')[0]?.relatedInformation?.[0]?.file?.fileName).toMatch(
+        /second\.ts$/
+      );
+    });
+
+    it('keeps nested calls independent of the surrounding compose variants', () => {
+      const plugin = new TokenamiDiagnostics(testConfig);
+      const file = createSourceFile(`
+        css.compose({
+          '--{&_svg}_color': 'red',
+          variants: { size: {
+            sm: { '--{&_svg}_width': '1px' },
+            lg: css({ '--{&_svg}_width': '2px' }),
+          } },
+        } as const);
+      `);
+      const [diagnostics] = plugin.getProjectDiagnostics([file]);
+      const warnings = diagnostics?.filter((d) => d.code === REPEATED_ARBITRARY_SELECTOR);
+      expect(warnings?.map((d) => d.start)).toEqual([
+        file.text.indexOf("'--"),
+        file.text.lastIndexOf("'--"),
+      ]);
+    });
+
+    it('counts each configured compose call once across base and variant styles', ({
+      onTestFinished,
+    }) => {
+      mockBatches(onTestFinished);
+      const styles = `{
+        '--{&_svg}_color': 'red',
+        variants: { size: {
+          sm: { '--{&_svg}_width': '1px' },
+          lg: { '--{&_svg}_width': '2px' },
+        } },
+      }`;
+      const editor = createPluginTestContext(`button(${styles} as const)`, 'a.ts', {
+        ...testConfig,
+        composeFunctions: ['button'],
+      });
+      expect(editor.warnings()).toEqual([]);
+      vi.runAllTimers();
+      expect(editor.warnings()).toEqual([]);
+      editor.setFile('b.ts', `css.compose(${styles})`);
+      expect(editor.warnings()).toHaveLength(1);
+      expect(editor.warnings('b.ts')).toHaveLength(1);
+    });
+
+    it('skips named selectors even when a value error takes precedence', ({ onTestFinished }) => {
+      mockBatches(onTestFinished);
+      const editor = createPluginTestContext(
+        "css({ '--{&:hover}_color': 'var(--color_missing)' })"
+      );
+      editor.setFile('other.ts', "css({ '--{&:hover}_color': 'red' })");
+      editor.semanticDiagnostics();
+      vi.runAllTimers();
+      expect(editor.warnings()).toEqual([]);
+      expect(editor.warnings('other.ts')).toEqual([]);
     });
 
     describe('forwarded styles', () => {

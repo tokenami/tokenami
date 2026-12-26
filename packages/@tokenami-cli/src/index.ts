@@ -77,8 +77,7 @@ function run() {
         getCurrentDirectory: ts.sys.getCurrentDirectory,
         getNewLine: () => ts.sys.newLine,
       };
-      const reportDiagnostics = (sourceFile: ts.SourceFile) => {
-        const diagnostics = plugin.getSemanticDiagnostics(sourceFile);
+      const reportDiagnostics = (diagnostics: ts.Diagnostic[]) => {
         if (!diagnostics.length) return 0;
 
         const message = ts.formatDiagnosticsWithColorAndContext(diagnostics, formatHost);
@@ -90,21 +89,19 @@ function run() {
       };
 
       const configSourceFile = createSourceFile(configPath);
-      const configErrors = configSourceFile ? reportDiagnostics(configSourceFile) : 0;
+      const configErrors = configSourceFile
+        ? reportDiagnostics(plugin.getSemanticDiagnostics(configSourceFile))
+        : 0;
 
       const exclude = [...(config.exclude ?? []), '**/node_modules/**'];
       return findSourceFiles(cwd, { ...config, exclude })
         .then((files) => {
           let fileCount = 0;
           let errorCount = configErrors;
-          for (const file of files) {
-            if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file) || /\.d\.[cm]?ts$/i.test(file)) continue;
-            const fileName = pathe.resolve(cwd, file);
-            // The glob exclusion doesn't match paths that start with ../.
-            if (fileName === configPath || fileName.includes('/node_modules/')) continue;
-            const sourceFile = createSourceFile(fileName);
-            if (!sourceFile) continue;
-            errorCount += reportDiagnostics(sourceFile);
+          for (const diagnostics of plugin.getProjectDiagnostics(
+            checkSources(cwd, files, configPath)
+          )) {
+            errorCount += reportDiagnostics(diagnostics);
             fileCount++;
           }
 
@@ -208,6 +205,17 @@ function getProjectConfig(cwd: string) {
   }
 
   return null;
+}
+
+function* checkSources(cwd: string, files: string[], configPath: string) {
+  for (const file of files) {
+    if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file) || /\.d\.[cm]?ts$/i.test(file)) continue;
+    const fileName = pathe.resolve(cwd, file);
+    // The glob exclusion doesn't match paths that start with ../.
+    if (fileName === configPath || fileName.includes('/node_modules/')) continue;
+    const sourceFile = createSourceFile(fileName);
+    if (sourceFile) yield sourceFile;
+  }
 }
 
 function createSourceFile(fileName: string) {
