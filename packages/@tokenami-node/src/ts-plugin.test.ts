@@ -1671,6 +1671,9 @@ it('uses prefix positions for completions and diagnostics when names overlap', (
   const completions = new TokenamiCompletions(config, {
     logger: { log: () => {}, error: () => {} },
   });
+  const snippets = completions.variantSearch('--md_');
+  expect(snippets['--md_hover_']).toBeDefined();
+  expect(Object.keys(snippets).every((key) => key.startsWith('--md_'))).toBe(true);
   const single = completions.variantSearch('--motion-safe_anim');
   expect(single['--motion-safe_animation']?.details.selector).toBe(motion);
   const combined = completions.variantSearch('--md_motion-safe_anim');
@@ -1687,4 +1690,23 @@ it('uses prefix positions for completions and diagnostics when names overlap', (
   const diagnostics = getDiagnosticsWithConfig(source, config);
   expect(diagnostics).toHaveLength(1);
   expect(diagnostics[0]?.messageText).toContain('md_motion-safe_hover');
+});
+
+it('only suggests a shared selector name after a query', () => {
+  const config = {
+    ...testConfig,
+    queries: { ...testConfig.queries, compact: '@media (width < 20rem)' },
+    selectors: { compact: '&[data-compact]' },
+  };
+  const standalone = "'--{&[data-compact]}_color'";
+  const scoped = "'--md_{&[data-compact]}_color'";
+  const source = `css({ ${standalone}: 'red', ${scoped}: 'blue' })`;
+  const editor = createPluginTestContext(source, 'test.tsx', config);
+  expect(editor.diagnostics(source)).toMatchObject([
+    { start: source.indexOf(scoped), code: MATCHING_SELECTOR },
+  ]);
+  expect(editor.fixesFor(standalone, MATCHING_SELECTOR)).toEqual([]);
+  expect(editor.fixesFor(scoped, MATCHING_SELECTOR)).toMatchObject([
+    { changes: [{ textChanges: [{ newText: "'--md_compact_color'" }] }] },
+  ]);
 });

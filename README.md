@@ -601,7 +601,7 @@ export default () => createConfig({
     md: '@media (min-width: 700px)',
     lg: '@media (min-width: 1024px)',
     'md-self': '@container (min-width: 400px)',
-    motion: '@media (prefers-reduced-motion: no-preference)',
+    'motion-safe': '@media (prefers-reduced-motion: no-preference)',
   },
   selectors: {
     hover: '&:hover',
@@ -618,7 +618,7 @@ Put the query first, followed by an optional selector and the property. Here the
     '--md_padding': 4, // Padding at medium breakpoint
     '--lg_padding': 6, // Padding at large breakpoint
     '--md-self_padding': 8, // Padding when container is medium
-    '--motion_hover_transform': 'scale(1.05)',
+    '--motion-safe_hover_transform': 'scale(1.05)',
   })}
 />
 ```
@@ -628,6 +628,17 @@ A property accepts at most one query and one selector. If a name appears in both
 - `--motion-safe_animation` uses the motion preference query.
 - `--motion-safe_hover_animation` pairs that query with the hover selector.
 - `--md_motion-safe_animation` pairs the medium viewport query with the motion preference selector.
+
+Shared names keep their place in the selector order, so `--motion-reduce_animation` overrides `--md_animation` regardless of source order. To use a custom selector on its own, omit the query with the same name. For example, if you use a class to switch themes, remove `prefers-dark` from the preset queries before adding your selector.
+
+```ts
+const { 'prefers-dark': _, ...queries } = ds.queries;
+return createConfig({
+  ...ds,
+  queries,
+  selectors: { ...ds.selectors, 'prefers-dark': '.dark &' },
+});
+```
 
 ### Animation
 

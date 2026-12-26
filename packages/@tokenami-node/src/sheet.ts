@@ -19,6 +19,7 @@ const LAYERS = {
 
 type PropertyConfig = ReturnType<typeof Tokenami.getTokenPropertyParts> & {
   order: number;
+  cascadeSelector?: string;
   tokenProperty: Tokenami.TokenProperty;
   layer: string;
   isCustom: boolean;
@@ -80,8 +81,9 @@ function createSheet(params: CreateSheetParams): string {
     const priorities = new Map<string | undefined, number>();
     for (const prop of group) {
       if (properties.has(prop.tokenProperty)) continue;
-      const priority = prop.query ? priorities.get(prop.selector) ?? 0 : 0;
-      if (prop.query) priorities.set(prop.selector, priority + 1);
+      const rankByQuery = prop.query && prop.variant !== prop.cascadeSelector;
+      const priority = rankByQuery ? priorities.get(prop.selector) ?? 0 : 0;
+      if (rankByQuery) priorities.set(prop.selector, priority + 1);
       properties.set(prop.tokenProperty, { name, prop, priority });
     }
   }
@@ -164,13 +166,13 @@ function createSheet(params: CreateSheetParams): string {
       reset = Tokenami.parsedResetClass(key);
     }
     const property = prop.isCustom ? CUSTOM_PROP_PREFIX + name : name;
-    const atRule = getAtRuleFromConfig(prop.query, config);
+    const atRule = prop.query && config.queries?.[prop.query];
     const selectors = utils.getSelectorFromConfig(prop.selector, config);
     const arbitrary = prop.selector && Tokenami.hasArbitrarySelector(prop.selector);
     for (const group of expandSelectorConfigs(selectors)) {
       // Each branch of an arbitrary selector list competes on its own specificity.
       const condition = arbitrary ? group[0]! : '';
-      const scope = JSON.stringify([prop.order, prop.layer, priority, prop.selector, condition]);
+      const scope = JSON.stringify([prop.order, prop.layer, priority, prop.cascadeSelector, condition]);
       let layer = layers.get(scope);
       if (!layer) {
         let specificity = specificities.get(condition);
@@ -180,7 +182,7 @@ function createSheet(params: CreateSheetParams): string {
         }
         // All arbitrary conditions follow the configured selectors and tie on this
         // index so specificity and selector text determine their relative order.
-        const selectorIndex = arbitrary ? named.length : named.indexOf(prop.selector ?? '');
+        const selectorIndex = arbitrary ? named.length : named.indexOf(prop.cascadeSelector ?? '');
         layer = { prop, priority, condition, selectorIndex, specificity, queries: new Map() };
         layers.set(scope, layer);
       }
@@ -534,8 +536,11 @@ function getPropertyConfigs(
     // A local alias can have the same name as a published CSS property.
     const properties =
       published.has(property) && !names.includes(parts.alias) ? [...names, parts.alias] : names;
-    const queryOrder = parts.query ? 1 : 0;
-    const selectorOrder = parts.selector ? 2 : 0;
+    // Shared names use the query's at-rule but retain their original selector precedence.
+    const sharedQuery = parts.query && !parts.selector && config.selectors?.[parts.query];
+    const cascadeSelector = sharedQuery ? parts.query : parts.selector;
+    const queryOrder = parts.query && !sharedQuery ? 1 : 0;
+    const selectorOrder = cascadeSelector ? 2 : 0;
     const order = queryOrder + selectorOrder;
 
     for (const cssProperty of properties) {
@@ -552,7 +557,7 @@ function getPropertyConfigs(
         ? `${isLogical ? LAYERS.SELECTORS_LOGICAL : LAYERS.SELECTORS}${layerIndex}`
         : `${isLogical ? LAYERS.LOGICAL : LAYERS.BASE}${layerIndex}`;
 
-      currentConfigs.push({ ...parts, tokenProperty, order, layer, isCustom });
+      currentConfigs.push({ ...parts, tokenProperty, order, cascadeSelector, layer, isCustom });
       propertyConfigs.set(cssProperty, currentConfigs);
     }
   }
@@ -570,7 +575,7 @@ function compareLayers(a: Layer, b: Layer) {
     a.selectorIndex - b.selectorIndex ||
     compareSpecificity(a.specificity, b.specificity) ||
     compareText(a.condition, b.condition) ||
-    compareText(a.prop.selector ?? '', b.prop.selector ?? '') ||
+    compareText(a.prop.cascadeSelector ?? '', b.prop.cascadeSelector ?? '') ||
     a.prop.layer.localeCompare(b.prop.layer, 'en', { numeric: true }) ||
     a.priority - b.priority
   );
@@ -605,17 +610,6 @@ function getPropertyLayerIndex(cssProperty: string, config: Tokenami.Config): nu
 
 function removePseudoElementSelector(selector = '') {
   return selector.replace(/::[a-z-]+$/, '');
-}
-
-/* -------------------------------------------------------------------------------------------------
- * getAtRuleFromConfig
- * -----------------------------------------------------------------------------------------------*/
-
-function getAtRuleFromConfig(
-  query: PropertyConfig['query'],
-  tokenamiConfig: Tokenami.Config
-) {
-  return query && tokenamiConfig.queries?.[query];
 }
 
 /* -------------------------------------------------------------------------------------------------

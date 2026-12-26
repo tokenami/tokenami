@@ -81,12 +81,9 @@ class TokenamiCompletions {
   #ctx: Required<TokenamiCompletionsContext>;
   #config: TokenamiConfig.Config;
   #selectorEntries: [string, TokenamiConfig.Selector][];
-  #queryEntries: [string, string][];
   #base: CompletionEntries;
   #selectorSnippets: SelectorCompletionEntries;
 
-  // lazily instantiate and cache these
-  #_querySelectorSnippets?: SelectorCompletionEntries;
   #_validProperties: string[];
   #_themeMeta: ThemeMeta;
 
@@ -96,17 +93,10 @@ class TokenamiCompletions {
     this.#_validProperties = Array.from(tokenami.getValidProperties(this.#config));
     this.#_themeMeta = this.#computeThemeMeta();
     this.#selectorEntries = Object.entries(this.#config.selectors || {});
-    this.#queryEntries = Object.entries(this.#config.queries || {});
     this.#base = this.#getBaseCompletions();
-    this.#selectorSnippets = this.#getSelectorSnippetCompletions();
-  }
-
-  get #querySelectorSnippets() {
-    if (this.#_querySelectorSnippets) return this.#_querySelectorSnippets;
-    const selectorConfig = this.#getSelectorConfigEntries();
-    const completions = this.#getQuerySelectorSnippetCompletions(selectorConfig);
-    this.#_querySelectorSnippets = completions;
-    return completions;
+    const selectors = this.#getSelectorConfigEntries();
+    const queries = Object.entries(config.queries ?? {});
+    this.#selectorSnippets = this.#getSelectorSnippetCompletions([...selectors, ...queries]);
   }
 
   propertySearch(input: string): CompletionEntries {
@@ -174,15 +164,26 @@ class TokenamiCompletions {
     );
     if (!variants.length) return this.#selectorSnippets;
 
-    if (variants.length === 1) {
-      const search = this.#getSelectorCompletions(alias, variants[0]);
-      return Object.assign(search, this.#querySelectorSnippets);
+    if (variants.length > 2) return {};
+    const [first, second] = variants;
+    if (!first) return {};
+    const query = this.#config.queries?.[first];
+    if (second !== undefined) {
+      if (!query) return {};
+      const selectors = this.#getSelectorConfigEntries(second);
+      const entries = this.#getQuerySelectorConfigEntries(first, query, selectors);
+      return this.#getVariantCompletions(alias, entries);
     }
 
-    if (variants.length > 2) return {};
-    const [query, selector] = variants;
-    const selectorConfig = this.#getSelectorConfigEntries(selector);
-    return this.#getQuerySelectorCompletions(alias, query, selectorConfig);
+    if (!query) {
+      const selectors = this.#getSelectorConfigEntries(first);
+      return this.#getVariantCompletions(alias, selectors);
+    }
+    const result = this.#getVariantCompletions(alias, [[first, query]]);
+    const selectors = this.#getSelectorConfigEntries();
+    const entries = this.#getQuerySelectorConfigEntries(first, query, selectors);
+    const snippets = this.#getSelectorSnippetCompletions(entries);
+    return Object.assign(result, snippets);
   }
 
   #matchSearch(input: string, entryName: string): boolean {
@@ -209,42 +210,17 @@ class TokenamiCompletions {
     return result;
   }
 
-  #getSelectorCompletions(alias: string, variant: string | undefined): SelectorCompletionEntries {
-    const queryConfig = this.#getQueryConfigEntries(variant);
-    const selectorConfig = this.#getSelectorConfigEntries(variant);
-    const result: SelectorCompletionEntries = {};
-
-    for (const property of this.#_validProperties) {
-      if (!this.#matchSearch(alias, property)) continue;
-      const create = this.#createVariantPropertyEntry(property);
-
-      for (const [selector, value] of selectorConfig) {
-        const entry = create([selector, value]);
-        result[entry.name] = entry;
-      }
-
-      for (const [selector, value] of queryConfig) {
-        const entry = create([selector, value]);
-        result[entry.name] = entry;
-      }
-    }
-
-    return result;
-  }
-
-  #getQuerySelectorCompletions(
+  #getVariantCompletions(
     alias: string,
-    query: string | undefined,
-    selectorConfig: [string, string | string[]][]
+    entries: [string, TokenamiConfig.Selector][]
   ): SelectorCompletionEntries {
-    const querySelectors = this.#getQuerySelectorConfigEntries(selectorConfig, query);
     const result: SelectorCompletionEntries = {};
 
     for (const property of this.#_validProperties) {
       if (!this.#matchSearch(alias, property)) continue;
       const create = this.#createVariantPropertyEntry(property);
 
-      for (const [selector, value] of querySelectors) {
+      for (const [selector, value] of entries) {
         const entry = create([selector, value]);
         result[entry.name] = entry;
       }
@@ -253,29 +229,7 @@ class TokenamiCompletions {
     return result;
   }
 
-  #getSelectorSnippetCompletions(): SelectorCompletionEntries {
-    const queryConfig = this.#getQueryConfigEntries();
-    const selectorConfig = this.#getSelectorConfigEntries();
-    const create = this.#createVariantPropertyEntry(null);
-    const result: SelectorCompletionEntries = {};
-
-    for (const [selector, value] of selectorConfig) {
-      const entry = create([selector, value]);
-      result[entry.name] = entry;
-    }
-
-    for (const [selector, value] of queryConfig) {
-      const entry = create([selector, value]);
-      result[entry.name] = entry;
-    }
-
-    return result;
-  }
-
-  #getQuerySelectorSnippetCompletions(
-    selectorConfig: [string, string | string[]][]
-  ): SelectorCompletionEntries {
-    const entries = this.#getQuerySelectorConfigEntries(selectorConfig);
+  #getSelectorSnippetCompletions(entries: [string, TokenamiConfig.Selector][]) {
     const create = this.#createVariantPropertyEntry(null);
     const result: SelectorCompletionEntries = {};
 
@@ -309,32 +263,18 @@ class TokenamiCompletions {
     return { colorThemeKeys: colorKeys, tokenValueOrders };
   }
 
-  #getSelectorConfigEntries(variant?: string) {
-    const arbitrary = variant && TokenamiConfig.hasArbitrarySelector(variant) ? variant : '{}';
-    const selectorConfig = this.#selectorEntries.concat([[arbitrary, '']]);
-    if (variant === undefined) return selectorConfig;
-    return selectorConfig.filter(([name]) => name === variant);
-  }
-
-  #getQueryConfigEntries(variant?: string) {
-    if (variant === undefined) return this.#queryEntries;
-    return this.#queryEntries.filter(([name]) => name === variant);
+  #getSelectorConfigEntries(variant?: string): [string, TokenamiConfig.Selector][] {
+    if (variant === undefined) return [...this.#selectorEntries, ['{}', '']];
+    if (TokenamiConfig.hasArbitrarySelector(variant)) return [[variant, '']];
+    return this.#selectorEntries.filter(([name]) => name === variant);
   }
 
   #getQuerySelectorConfigEntries(
-    selectorConfig: [string, TokenamiConfig.Selector][],
-    query?: string
-  ) {
-    const queryConfig = this.#getQueryConfigEntries(query);
-    const result: [string, TokenamiConfig.Selector][] = [];
-
-    for (const [querySelector, queryValue] of queryConfig) {
-      for (const [selector, value] of selectorConfig) {
-        result.push([`${querySelector}_${selector}`, [queryValue].concat(value)]);
-      }
-    }
-
-    return result;
+    query: string,
+    atRule: string,
+    selectors: [string, TokenamiConfig.Selector][]
+  ): [string, TokenamiConfig.Selector][] {
+    return selectors.map(([name, value]) => [`${query}_${name}`, [atRule].concat(value)]);
   }
 
   #createVariantPropertyEntry(property: string | null) {

@@ -147,7 +147,7 @@ class TokenamiDiagnostics {
       }
 
       const warning = this.#matchToken(alias, node.initializer, sourceFile);
-      const selector = this.#matchSelector(parts.selector, node, sourceFile);
+      const selector = this.#matchSelector(parts, node, sourceFile);
       if (selector) return warning ? [selector, warning] : [selector];
       if (warning) return [warning];
     }

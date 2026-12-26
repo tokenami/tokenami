@@ -420,7 +420,7 @@ const popup = css.compose({
   '--border': 'var(--border_demo-control)',
   '--border-radius': 'var(--radius_sm)',
   '--box-shadow': '0 0.5rem 1.5rem rgb(0 0 0 / 25%)',
-  '--motion_animation': 'revealCode .15s ease-out',
+  '--motion-safe_animation': 'revealCode .15s ease-out',
   variants: {
     values: {
       true: {

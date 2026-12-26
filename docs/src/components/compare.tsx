@@ -286,7 +286,7 @@ const sourceBlock = css.compose({
   '--min-height': '13lh',
   '--padding': 'var(--space_demo-comparison-code-inset)',
   '--counter-reset': 'ln',
-  '--motion_animation': 'revealCode .24s ease-out',
+  '--motion-safe_animation': 'revealCode .24s ease-out',
 })
 
 const codeLine = css.compose({

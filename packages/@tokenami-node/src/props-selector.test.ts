@@ -936,3 +936,26 @@ it('resolves shared names as queries first and selectors second', () => {
   expect(sheet).toContain('var(--md_motion-safe_animation,');
   expect(sheet).not.toContain('--md_motion-safe_hover_animation');
 });
+
+it.each([
+  ['motion-reduce', '@media (prefers-reduced-motion: reduce)'],
+  ['prefers-dark', '@media (prefers-color-scheme: dark)'],
+  ['print', '@media print'],
+])('preserves the selector precedence of %s in either source order', (name, rule) => {
+  const input = {
+    ...config,
+    queries: { ...config.queries, [name]: rule },
+    selectors: { [name]: [rule, '&'], hover: '&:hover' },
+  };
+  const properties = ['--md_animation', `--${name}_animation`, '--hover_animation'];
+  for (const keys of [properties, [...properties].reverse()]) {
+    const store = new TokenStore(input);
+    const styles = keys.map((key) => `'${key}': 'none'`).join(', ');
+    store.updateFile('component.tsx', `css({ ${styles} })`);
+    const sheet = createSheet({ tokens: store.getTokens(), config: input });
+    const positions = properties.map((key) => sheet.indexOf(`var(${key},`));
+    expect(positions[0]).toBeGreaterThan(-1);
+    expect(positions[1]).toBeGreaterThan(positions[0]);
+    expect(positions[2]).toBeGreaterThan(positions[1]);
+  }
+});

@@ -394,7 +394,7 @@ export function Butterfly() {
 
 const artwork = css.compose({
   '--user-select': 'none',
-  '--motion_stops_transition': 'stop-color .3s',
+  '--motion-safe_stops_transition': 'stop-color .3s',
   '--width': 'var(--size_butterfly)',
   '--phone_width': 'var(--size_butterfly-phone)',
   '--margin-block': '2rem 0',

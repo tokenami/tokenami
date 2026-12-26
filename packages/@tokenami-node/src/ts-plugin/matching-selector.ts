@@ -77,15 +77,20 @@ export function createSelectorMatcher(config: Tokenami.Config) {
     if (!names.has(key)) names.set(key, [name]);
   }
 
-  return (selector: string | undefined, node: ts.PropertyAssignment, file: ts.SourceFile) => {
+  return (
+    { selector, query }: { selector?: string; query?: string },
+    node: ts.PropertyAssignment,
+    file: ts.SourceFile
+  ) => {
     if (!selector || !ts.isStringLiteral(node.name)) return;
     const source = decodeArbitrarySelector(selector);
     if (!source) return;
     const ordered = orderSelector(source);
-    const matches = names.get(selectorKey(ordered));
+    const candidates = names.get(selectorKey(ordered));
+    const matches = query ? candidates : candidates?.filter((name) => !config.queries?.[name]);
     let variant: string | undefined;
     let diagnostic: Pick<ts.Diagnostic, 'category' | 'code' | 'messageText'>;
-    if (matches) {
+    if (matches?.length) {
       variant = matches.length === 1 ? matches[0] : undefined;
       diagnostic = {
         category: ts.DiagnosticCategory.Error,

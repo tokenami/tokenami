@@ -220,7 +220,6 @@ export default function config() {
     queries: {
       ...ds.queries,
       touch: '@media (pointer: coarse)',
-      motion: ds.queries['motion-safe'],
       desktop: '@media (width > 60rem)',
       tablet: '@media (width <= 60rem)',
       phone: '@media (width <= 40rem)',

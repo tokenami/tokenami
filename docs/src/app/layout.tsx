@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html {...css({ '--motion_scroll-behavior': 'smooth' })} lang="en-GB">
+    <html {...css({ '--motion-safe_scroll-behavior': 'smooth' })} lang="en-GB">
       <head>
         <link
           rel="preload"
