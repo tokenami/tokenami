@@ -283,6 +283,7 @@ class TokenamiPlugin {
     options?: ts.GetCompletionsAtPositionOptions
   ): ReturnType<ts.LanguageService['getCompletionsAtPosition']> {
     const languageService = this.#ctx.info.languageService;
+    this.#completionsForPosition = null;
     const original = () => languageService.getCompletionsAtPosition(fileName, position, options);
 
     const program = languageService.getProgram();
@@ -294,62 +295,47 @@ class TokenamiPlugin {
 
     if (this.#diagnostics.isConfigFile(sourceFile)) {
       const results = this.#completions.themeValueSearch(node, position);
-      if (results) {
-        this.#completionsForPosition = results;
-        return {
-          entries: Object.values(results),
-          isGlobalCompletion: false,
-          isMemberCompletion: false,
-          isNewIdentifierLocation: false,
-        };
-      }
+      if (results) return this.#completionInfo(results);
     }
 
-    const input = this.#parseTokenamiCompletionsInput(node, fileName, position);
-    if (!input) return original();
+    const kind = this.#getCompletionKind(node, fileName, position);
+    if (!kind) return original();
 
-    const rawInput = removeQuotes(input.value);
-    const hasQuotes = input.value.startsWith('"') || input.value.startsWith("'");
-    const completions = hasQuotes ? this.#completions : this.#quotedCompletions;
+    const literal = ts.isStringLiteralLike(node) ? node : undefined;
+    const completions = literal ? this.#completions : this.#quotedCompletions;
+    const span = literal
+      ? {
+          start: literal.getStart() + 1,
+          length: literal.getWidth() - (literal.isUnterminated ? 1 : 2),
+        }
+      : ts.isIdentifier(node)
+      ? { start: node.getStart(), length: node.getWidth() }
+      : undefined;
 
-    if (input.isTokenamiProperty) {
-      const results = completions.propertySearch(rawInput);
-      this.#completionsForPosition = results;
-
-      return {
-        entries: Object.values(results),
-        isGlobalCompletion: false,
-        isMemberCompletion: false,
-        isNewIdentifierLocation: false,
-        optionalReplacementSpan: {
-          start: position - rawInput.length,
-          length: rawInput.length,
-        },
-      };
-    } else {
-      const result = original();
-      const results = completions.valueSearch(result?.entries ?? []);
-
-      // if Tokenami can't provide value completions, fall back to the
-      // default TypeScript completions (e.g. CSS.Properties unions).
-      if (Object.keys(results).length === 0) {
-        this.#completionsForPosition = null;
-        return result;
-      }
-
-      this.#completionsForPosition = results;
-
-      return {
-        entries: Object.values(results),
-        isGlobalCompletion: false,
-        isMemberCompletion: false,
-        isNewIdentifierLocation: false,
-        optionalReplacementSpan: {
-          start: position - rawInput.length,
-          length: rawInput.length,
-        },
-      };
+    if (kind === 'property') {
+      const results = completions.propertySearch(literal?.text ?? node.getText());
+      return this.#completionInfo(results, span);
     }
+
+    const result = original();
+    const results = completions.valueSearch(result?.entries ?? []);
+    // Preserve TypeScript's own suggestions for non-token unions (e.g. CSS.Properties).
+    if (!Object.keys(results).length) return result;
+    return this.#completionInfo(results, span);
+  }
+
+  #completionInfo(
+    results: Record<string, ts.CompletionEntry>,
+    optionalReplacementSpan?: ts.TextSpan
+  ): ts.CompletionInfo {
+    this.#completionsForPosition = results;
+    return {
+      entries: Object.values(results),
+      isGlobalCompletion: false,
+      isMemberCompletion: false,
+      isNewIdentifierLocation: false,
+      optionalReplacementSpan,
+    };
   }
 
   getCompletionEntryDetails(
@@ -427,44 +413,19 @@ class TokenamiPlugin {
     return { ...original, documentation: [{ text, kind: 'markdown' }] };
   }
 
-  #parseTokenamiCompletionsInput(
-    node: ts.Node,
-    fileName: string,
-    position: number
-  ): { value: string; isTokenamiProperty: boolean } | null {
+  #getCompletionKind(node: ts.Node, fileName: string, position: number) {
     const objLit = ts.findAncestor(node, ts.isObjectLiteralExpression);
-
-    // No object literal - check for standalone value position
     if (!objLit) {
-      if (!ts.isStringLiteral(node)) return null;
-      if (!this.#isTokenValueContext(node)) return null;
-      return { isTokenamiProperty: false, value: node.getText() };
+      return ts.isStringLiteralLike(node) && this.#isTokenValueContext(node) ? 'value' : null;
     }
 
-    // Find the property at cursor position
     const prop = objLit.properties.find((p) => p.getStart() <= position && position <= p.getEnd());
     if (!prop) return null;
-
-    const isTokenamiObj = this.#isTokenamiObject(objLit, fileName);
-
-    // Not a property assignment (e.g. shorthand) - only valid in tokenami objects
-    if (!ts.isPropertyAssignment(prop)) {
-      return isTokenamiObj ? { isTokenamiProperty: true, value: prop.getText() } : null;
+    const isTokenami = this.#isTokenamiObject(objLit, fileName);
+    if (!ts.isPropertyAssignment(prop) || position < prop.name.end) {
+      return isTokenami ? 'property' : null;
     }
-
-    // Determine if cursor is on property name or value
-    const keyLength = prop.name.getText().length;
-    const isOnProperty = position - prop.getStart() < keyLength;
-
-    if (isTokenamiObj) {
-      const value = isOnProperty ? prop.name.getText() : prop.initializer.getText();
-      return { isTokenamiProperty: isOnProperty, value };
-    }
-
-    // Not a tokenami object - only handle value position with TokenValue context
-    if (isOnProperty) return null;
-    if (!this.#isTokenValueContext(prop.initializer)) return null;
-    return { isTokenamiProperty: false, value: prop.initializer.getText() };
+    return isTokenami || this.#isTokenValueContext(prop.initializer) ? 'value' : null;
   }
 
   #isTokenValueContext(node: ts.Expression): boolean {
@@ -583,14 +544,6 @@ const createEntryDetails = (
 });
 
 /* -------------------------------------------------------------------------------------------------
- * removeQuotes
- * -----------------------------------------------------------------------------------------------*/
-
-function removeQuotes(name: string) {
-  return name.replace(/'|"/g, '');
-}
-
-/* ---------------------------------------------------------------------------------------------
  * createColorTokenDescription
  * -------------------------------------------------------------------------------------------*/
 
