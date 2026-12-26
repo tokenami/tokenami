@@ -20,7 +20,7 @@
 
 ## React example
 
-Use the project’s configured helper (here `@/css`). Pass variant choices first and forward the remaining props so the recipe can merge caller overrides. Spread props before applying both returned values.
+Use the project’s configured helper (here `@/css`). For recipes with variants, pass variant choices first and the remaining props second. For recipes without variants, use `button(props)`. Spread props before applying both returned values.
 
 ```tsx
 import type { ComponentProps } from 'react'
@@ -45,7 +45,7 @@ const button = css.compose({
 })
 ```
 
-Use `button({}, props)` for configured recipe defaults. For a recipe without variants, pass only `props`. Callers can override styles directly, e.g. `<Button style={{ '--padding-inline': 6 }}>Save</Button>`.
+Callers can override styles directly, e.g. `<Button style={{ '--padding-inline': 6 }}>Save</Button>`.
 
 ## Verify changes
 
