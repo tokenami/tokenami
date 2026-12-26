@@ -46,7 +46,7 @@ export function createTokenMatcher(config: Tokenami.Config, typescript: typeof t
     }
     if (!match) return;
     return {
-      token: match,
+      fix: { text: match, quote: true },
       file,
       start: value.getStart(file),
       length: value.getWidth(file),

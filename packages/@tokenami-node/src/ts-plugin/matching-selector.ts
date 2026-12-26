@@ -134,7 +134,7 @@ export function createSelectorMatcher(config: Tokenami.Config, typescript: typeo
         return key && typescript.isStringLiteralLike(key) && key.text === replacement;
       });
     return {
-      token: duplicate ? undefined : replacement,
+      fix: replacement && !duplicate ? { text: replacement, quote: true } : undefined,
       file,
       start: node.name.getStart(file),
       length: node.name.getWidth(file),

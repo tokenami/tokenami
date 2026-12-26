@@ -3,6 +3,7 @@ import * as TokenamiConfig from '@tokenami/config';
 import * as pathe from 'pathe';
 import { lexer } from 'css-tree';
 import {
+  type TokenamiDiagnostic,
   getPropertyName,
   getReferenceTheme,
   isTokenPropertyAssignment,
@@ -157,12 +158,12 @@ class TokenamiDiagnostics {
     });
   }
 
-  getTokenFix(value: ts.Node, file: ts.SourceFile, start: number, end: number) {
+  getFixableDiagnostic(value: ts.Node, file: ts.SourceFile, start: number, end: number) {
     const node = this.#ts.findAncestor(value, this.#ts.isPropertyAssignment);
     if (!node) return;
     return this.#processNode(node, file)?.find(
       (diagnostic) =>
-        diagnostic.start === start && diagnostic.length === end - start && diagnostic.token
+        diagnostic.start === start && diagnostic.length === end - start && diagnostic.fix
     );
   }
 
@@ -170,7 +171,7 @@ class TokenamiDiagnostics {
     node: ts.Node,
     sourceFile: ts.SourceFile,
     record?: RecordSelector
-  ): (ts.Diagnostic & { token?: string })[] | undefined {
+  ): TokenamiDiagnostic[] | undefined {
     const styles = this.#compose.getStyles(node);
     if (styles) {
       if (this.#shouldSuppressDiagnosticForNode(node, sourceFile)) return;

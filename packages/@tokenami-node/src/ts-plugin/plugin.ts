@@ -240,20 +240,14 @@ class TokenamiPlugin {
     const isLiteral =
       ts.isStringLiteral(value) || ts.isTemplateLiteralToken(value) || ts.isNumericLiteral(value);
     if (!isLiteral) return original;
-    const diagnostic = this.#diagnostics.getTokenFix(value, file, start, end);
-    if (!diagnostic?.token || !codes.includes(diagnostic.code)) return original;
+    const diagnostic = this.#diagnostics.getFixableDiagnostic(value, file, start, end);
+    if (!diagnostic?.fix || !codes.includes(diagnostic.code)) return original;
 
     const fixName = FIX_NAMES.get(diagnostic.code);
     if (!fixName) return original;
-    const { token } = diagnostic;
-    const typo = diagnostic.code === INVALID_VALUE;
-    let newText: string;
-    if (typo) {
-      // The diagnostic covers only the identifier, including inside a var() fallback.
-      const identifier = token.match(/^var\((--[\w-]+)\)$/)?.[1];
-      if (!identifier) return original;
-      newText = identifier;
-    } else {
+    const { text, quote: needsQuotes } = diagnostic.fix;
+    let newText = text;
+    if (needsQuotes) {
       const quote = ts.isNumericLiteral(value)
         ? preferences?.quotePreference === 'double'
           ? '"'
@@ -261,19 +255,19 @@ class TokenamiPlugin {
         : file.text[start];
       if (
         !quote ||
-        token.includes(quote) ||
-        token.includes('\\') ||
-        (quote === '`' && token.includes('${'))
+        text.includes(quote) ||
+        text.includes('\\') ||
+        (quote === '`' && text.includes('${'))
       )
         return original;
-      newText = quote + token + quote;
+      newText = quote + text + quote;
     }
     const edit = { span: { start, length: end - start }, newText };
     return [
       ...original,
       {
         fixName,
-        description: `Use '${typo ? newText : token}'`,
+        description: `Use '${text}'`,
         changes: [{ fileName, textChanges: [edit] }],
       },
     ];
