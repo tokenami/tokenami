@@ -11,6 +11,7 @@ import {
 } from './token-references';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
+import { createSelectorScan, RepeatedSelectors } from './repeated-selector';
 import { createSelectorMatcher } from './matching-selector';
 import { createTokenMatcher } from './matching-token';
 import { Logger } from './logger';
@@ -32,21 +33,9 @@ type ConfigReferenceDiagnostic = {
   code: number;
 };
 
-type SelectorSite = {
-  selector: string;
-  file: ts.SourceFile;
-  start: number;
-  length: number;
-};
-
 class TokenamiDiagnostics {
   #config: TokenamiConfig.Config;
-  #selectorSites = new WeakMap<ts.SourceFile, SelectorSite[]>();
-  #refreshDiagnostics?: () => void;
-  #pendingBatch?: NodeJS.Immediate;
-  #indexedFiles: readonly ts.SourceFile[] = [];
-  #selectorIndex = new Map<string, SelectorSite[]>();
-  #fileOrder = new WeakMap<ts.SourceFile, number>();
+  #repeated: RepeatedSelectors;
   #compose: ComposeMatcher;
   #matchSelector: ReturnType<typeof createSelectorMatcher>;
   #matchToken: ReturnType<typeof createTokenMatcher>;
@@ -59,7 +48,6 @@ class TokenamiDiagnostics {
     this.#matchSelector = createSelectorMatcher(config);
     this.#matchToken = createTokenMatcher(config);
     this.#configPath = context.configPath;
-    this.#refreshDiagnostics = context.refreshDiagnostics;
     this.#validateReferences = createTokenReferenceValidator(config);
     this.#configDiagnostics = getConfigReferenceDiagnostics(config);
     this.#compose = new ComposeMatcher(config.composeFunctions, (index, messageText) => {
@@ -69,6 +57,12 @@ class TokenamiDiagnostics {
         messageText,
       });
     });
+    this.#repeated = new RepeatedSelectors(
+      config,
+      this.#compose,
+      (node, file) => this.isConfigFile(file) || this.#shouldSuppressDiagnosticForNode(node, file),
+      context.refreshDiagnostics
+    );
     context.logger?.log('Setting up diagnostics');
   }
 
@@ -79,204 +73,42 @@ class TokenamiDiagnostics {
     );
   }
 
-  getSemanticDiagnostics(sourceFile: ts.SourceFile, files?: readonly ts.SourceFile[]) {
-    const diagnostics: ts.Diagnostic[] = [];
+  dispose() {
+    this.#repeated.dispose();
+  }
 
-    if (sourceFile) {
-      if (this.#configDiagnostics.length) {
-        const configDiagnostics = this.#validateConfig(sourceFile, this.#configDiagnostics);
-        if (configDiagnostics) diagnostics.push(...configDiagnostics);
-      }
-
-      const processNode = this.#processNode.bind(this);
-      ts.forEachChild(sourceFile, function nextNode(node: ts.Node): void {
-        const nodeDiagnostics = processNode(node, sourceFile);
-        if (nodeDiagnostics) diagnostics.push(...nodeDiagnostics);
-        ts.forEachChild(node, nextNode);
-      });
-
-      if (!files || this.#pendingBatch) return diagnostics;
-      const sites = this.#getSelectorSites(sourceFile);
-      if (sites.length) {
-        this.#updateSelectorIndex(files);
-        if (this.#pendingBatch) return diagnostics;
-        // Prefer a specific existing selector or ordering diagnostic over a generic suggestion.
-        const covered = new Set(
-          diagnostics
-            .filter(
-              ({ code }) =>
-                code === ERROR_CODES.MATCHING_SELECTOR || code === ERROR_CODES.SELECTOR_ORDER
-            )
-            .map(({ start }) => start)
-        );
-        for (const site of sites) {
-          if (covered.has(site.start)) continue;
-          const uses = this.#selectorIndex.get(site.selector);
-          if (!uses?.[1]) continue;
-          const first = uses[0]!;
-          const isFirst = site === first;
-          diagnostics.push(this.#selectorWarning(site, isFirst ? uses[1] : first, isFirst));
-        }
-      }
+  *getProjectDiagnostics(files: Iterable<ts.SourceFile>) {
+    const scan = createSelectorScan();
+    for (const file of files) {
+      const { diagnostics, excluded } = this.#fileDiagnostics(file);
+      scan(
+        this.#repeated.collectSites(file).filter((site) => !excluded.has(site.selector)),
+        diagnostics
+      );
+      yield diagnostics;
     }
+  }
 
+  getSemanticDiagnostics(sourceFile: ts.SourceFile, files?: readonly ts.SourceFile[]) {
+    const { diagnostics, excluded } = this.#fileDiagnostics(sourceFile);
+    if (files) diagnostics.push(...this.#repeated.getWarnings(sourceFile, files, excluded));
     return diagnostics;
   }
 
-  hasArbitrarySelectors(file: ts.SourceFile) {
-    return this.#getSelectorSites(file).length > 0;
-  }
-
-  // TypeScript reuses unchanged source files across program snapshots.
-  #getSelectorSites(file: ts.SourceFile) {
-    const cached = this.#selectorSites.get(file);
-    if (cached) return cached;
-    const sites: SelectorSite[] = [];
-    this.#selectorSites.set(file, sites);
-    if (
-      file.isDeclarationFile ||
-      file.fileName.includes('/node_modules/') ||
-      this.isConfigFile(file)
-    )
-      return sites;
-    if (!file.text.includes('--') && !/\\[ux]/.test(file.text)) return sites;
-
+  #fileDiagnostics(sourceFile: ts.SourceFile) {
+    const diagnostics: ts.Diagnostic[] = [];
+    const excluded = new Set<string>();
+    if (this.#configDiagnostics.length) {
+      const configDiagnostics = this.#validateConfig(sourceFile, this.#configDiagnostics);
+      if (configDiagnostics) diagnostics.push(...configDiagnostics);
+    }
     const visit = (node: ts.Node) => {
-      if (ts.isObjectLiteralExpression(node)) {
-        // Multiple properties and conditions on one object count as a single use.
-        const seen = new Set<string>();
-        for (const prop of node.properties) {
-          if (!ts.isPropertyAssignment(prop) || !ts.isStringLiteral(prop.name)) continue;
-          if (!prop.name.text.includes('{') || this.#shouldSuppressDiagnosticForNode(prop, file))
-            continue;
-          const property = TokenamiConfig.TokenProperty.safeParse(prop.name.text);
-          if (!property.success) continue;
-          const parts = TokenamiConfig.getTokenPropertyParts(property.output, this.#config);
-          const selector = TokenamiConfig.getArbitrarySelector(parts?.selector);
-          if (!selector || seen.has(selector)) continue;
-          seen.add(selector);
-          sites.push({
-            selector,
-            file,
-            start: prop.name.getStart(file),
-            length: prop.name.getWidth(file),
-          });
-        }
-      }
+      const nodeDiagnostics = this.#processNode(node, sourceFile, excluded);
+      if (nodeDiagnostics) diagnostics.push(...nodeDiagnostics);
       ts.forEachChild(node, visit);
     };
-    visit(file);
-    // A nested object can precede a later property on its enclosing object.
-    return sites.sort((a, b) => a.start - b.start);
-  }
-
-  dispose() {
-    if (this.#pendingBatch) clearImmediate(this.#pendingBatch);
-    this.#pendingBatch = undefined;
-  }
-
-  // Finish one snapshot even if the user keeps typing. The refreshed diagnostic
-  // request reconciles edits against the latest program before exposing warnings.
-  #buildSelectorIndex(files: readonly ts.SourceFile[], refresh: () => void) {
-    let i = 0;
-    const batch = () => {
-      const deadline = performance.now() + 3;
-      const end = Math.min(i + 64, files.length);
-      do {
-        this.#addSelectorSites(files[i]!, i, true);
-        i++;
-      } while (i < end && performance.now() < deadline);
-      if (i < files.length) {
-        this.#pendingBatch = setImmediate(batch);
-        return;
-      }
-      this.#indexedFiles = files;
-      this.#pendingBatch = undefined;
-      refresh();
-    };
-    this.#pendingBatch = setImmediate(batch);
-  }
-
-  #updateSelectorIndex(files: readonly ts.SourceFile[]): void {
-    const previous = this.#indexedFiles;
-    if (files === previous) return;
-    if (!previous.length && files.length && this.#refreshDiagnostics) {
-      return this.#buildSelectorIndex(files, this.#refreshDiagnostics);
-    }
-    // Programs expose snapshots, not a change list. Compare references before touching sites.
-    // Rebuild in source order if files moved, so no old positions survive a project reload.
-    const changed: number[] = [];
-    for (let i = 0; i < files.length; i++) {
-      if (files[i] === previous[i]) continue;
-      if (previous[i] && previous[i]!.fileName !== files[i]!.fileName) {
-        this.#selectorIndex.clear();
-        this.#indexedFiles = [];
-        return this.#updateSelectorIndex(files);
-      }
-      changed.push(i);
-    }
-    for (let i = files.length; i < previous.length; i++) this.#removeSelectorSites(previous[i]!);
-    for (const i of changed) {
-      const file = files[i]!;
-      if (previous[i]) this.#removeSelectorSites(previous[i]!);
-      this.#addSelectorSites(file, i, i >= previous.length);
-    }
-    this.#indexedFiles = files;
-  }
-
-  #addSelectorSites(file: ts.SourceFile, i: number, append: boolean) {
-    this.#fileOrder.set(file, i);
-    for (const site of this.#getSelectorSites(file)) {
-      const uses = this.#selectorIndex.get(site.selector);
-      if (!uses) this.#selectorIndex.set(site.selector, [site]);
-      else if (append) uses.push(site);
-      else uses.splice(this.#sitePosition(uses, site), 0, site);
-    }
-  }
-
-  #removeSelectorSites(file: ts.SourceFile) {
-    for (const site of this.#getSelectorSites(file)) {
-      const uses = this.#selectorIndex.get(site.selector)!;
-      uses.splice(this.#sitePosition(uses, site), 1);
-      if (!uses.length) this.#selectorIndex.delete(site.selector);
-    }
-  }
-
-  // Preserve program order regardless of which editor tab requests diagnostics first.
-  #sitePosition(uses: SelectorSite[], site: SelectorSite) {
-    const order = this.#fileOrder.get(site.file)!;
-    let low = 0;
-    let high = uses.length;
-    while (low < high) {
-      const mid = (low + high) >>> 1;
-      const other = uses[mid]!;
-      const comparison = this.#fileOrder.get(other.file)! - order || other.start - site.start;
-      if (comparison < 0) low = mid + 1;
-      else high = mid;
-    }
-    return low;
-  }
-
-  #selectorWarning(site: SelectorSite, related: SelectorSite, isFirst: boolean): ts.Diagnostic {
-    const { file, start, length, selector } = site;
-    return {
-      file,
-      start,
-      length,
-      category: ts.DiagnosticCategory.Warning,
-      code: ERROR_CODES.REPEATED_ARBITRARY_SELECTOR,
-      messageText: `Repeated arbitrary selector '{${selector}}'. Consider a named selector.`,
-      relatedInformation: [
-        {
-          file: related.file,
-          start: related.start,
-          length: related.length,
-          category: ts.DiagnosticCategory.Message,
-          code: ERROR_CODES.REPEATED_ARBITRARY_SELECTOR,
-          messageText: isFirst ? 'Also used here.' : 'First used here.',
-        },
-      ],
-    };
+    ts.forEachChild(sourceFile, visit);
+    return { diagnostics, excluded };
   }
 
   #validateConfig(
@@ -318,7 +150,8 @@ class TokenamiDiagnostics {
 
   #processNode(
     node: ts.Node,
-    sourceFile: ts.SourceFile
+    sourceFile: ts.SourceFile,
+    excluded?: Set<string>
   ): (ts.Diagnostic & { token?: string })[] | undefined {
     const styles = this.#compose.getStyles(node);
     if (styles) {
@@ -332,6 +165,9 @@ class TokenamiDiagnostics {
       const parts = TokenamiConfig.getTokenPropertyParts(property.output, this.#config);
       if (!parts) return this.#validateSelector(property.output, node, sourceFile);
 
+      // Check for a more specific selector suggestion even if a value error wins below.
+      const selector = this.#matchSelector(parts.selector, node, sourceFile);
+      if (selector) excluded?.add(TokenamiConfig.getArbitrarySelector(parts.selector)!);
       const { alias } = parts;
       const referenceErrors = this.#validateReferences(alias, node.initializer, sourceFile);
       if (referenceErrors) return referenceErrors;
@@ -342,7 +178,6 @@ class TokenamiDiagnostics {
       }
 
       const warning = this.#matchToken(alias, node.initializer, sourceFile);
-      const selector = this.#matchSelector(parts.selector, node, sourceFile);
       if (selector) return warning ? [selector, warning] : [selector];
       if (warning) return [warning];
     }

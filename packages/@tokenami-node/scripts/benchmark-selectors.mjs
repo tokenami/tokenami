@@ -20,7 +20,6 @@ const editor = new TokenamiDiagnostics(config, {
 const checks = [
   ['disabled', new TokenamiDiagnostics(config)],
   ['editor', editor],
-  ['synchronous', new TokenamiDiagnostics(config)],
 ];
 if (process.argv[4]) {
   const previous = await import(pathToFileURL(resolve(process.argv[4])));
@@ -74,7 +73,10 @@ for (; version <= iterations + 10; version++) {
   for (const [label, check] of checks) {
     const start = performance.now();
     let results = measure(label, () =>
-      check.getSemanticDiagnostics(file, label === 'disabled' ? undefined : program.getSourceFiles())
+      check.getSemanticDiagnostics(
+        file,
+        label === 'disabled' ? undefined : program.getSourceFiles()
+      )
     );
     if (label === 'editor' && !version) {
       if (results.some((d) => d.code === 100005)) throw Error('Premature warning');
@@ -107,6 +109,15 @@ for (; version <= iterations + 10; version++) {
     )
       throw Error('Unexpected warning count');
   }
+  if (!version) {
+    const cli = new TokenamiDiagnostics(config);
+    measure('synchronous project scan', () => {
+      for (const diagnostics of cli.getProjectDiagnostics(program.getSourceFiles())) {
+        if (diagnostics.some((d) => d.category === ts.DiagnosticCategory.Error))
+          throw Error('Unexpected project error');
+      }
+    });
+  }
   checks.push(checks.shift());
 }
 if (samples.has('previous'))
@@ -114,7 +125,7 @@ if (samples.has('previous'))
     'editor vs previous',
     samples.get('editor').map((time, i) => time - samples.get('previous')[i])
   );
-for (const label of ['editor', 'synchronous', 'previous']) {
+for (const label of ['editor', 'previous']) {
   const times = samples.get(label);
   if (times)
     samples.set(

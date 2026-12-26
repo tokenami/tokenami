@@ -250,6 +250,35 @@ it('avoids duplicate suggestions for out-of-order conditions', () => {
   expect(result.stdout).not.toContain('Repeated arbitrary selector');
 });
 
+it('respects selector precedence even when the value references a missing token', () => {
+  const result = checkSources(
+    'base',
+    `css({ '--{&:hover}_color': 'var(--color_missing)', '--{&:hover:focus}_color': 'var(--color_missing)' })`,
+    `css({ '--{&:hover}_color': 'blue', '--{&:hover:focus}_color': 'blue' })`
+  );
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain('color.missing');
+  expect(result.stdout).toContain("Use the named selector 'hover'");
+  expect(result.stdout).toContain('sort its conditions');
+  expect(result.stdout).not.toContain('Repeated arbitrary selector');
+});
+
+it('counts a compose call and all its variants as one site', () => {
+  const component = `css.compose({
+    '--{&_svg}_color': 'blue',
+    variants: { size: {
+      sm: { '--{&_svg}_width': '1px' },
+      lg: { '--{&_svg}_width': '2px' },
+    } },
+  })`;
+  const single = checkSources('base', component);
+  expect(single.status).toBe(0);
+  expect(single.stdout).not.toContain('Repeated arbitrary selector');
+  const pair = checkSources('base', component, component);
+  expect(pair.status).toBe(0);
+  expect(pair.stdout.match(/Repeated arbitrary selector/g)).toHaveLength(2);
+});
+
 it('warns at every site across files and conditions without failing check', () => {
   const result = checkSources(
     'base',
