@@ -136,7 +136,8 @@ type Composition<T, K extends ClassProp> = {
   <P extends object>(...args: ComponentArgs<T, ForwardedProps<P, K>>): ComponentResult;
   <P extends object = {}>(...args: ComponentArgs<T, P & ComponentProps<K>>): ComponentResult;
 };
-type Input<T> = TokenamiProperties & {
+type ComposeInput = ComposeInputWithVariants<unknown>;
+type ComposeInputWithVariants<T> = TokenamiProperties & {
   includes?: (Composition<any, ClassProp> | Composition<unknown, ClassProp> | Props)[];
   variants?: VariantsConfig<T>;
 };
@@ -336,7 +337,11 @@ export function createCss<K extends ClassProp = 'className'>(
     return sources ? css(...sources.map(refresh)).style : style;
   }
 
-  function compose<T>(input: Input<T>): Composition<T, K> {
+  // Name the fallback in diagnostics while keeping optional variants available to generic callers.
+  function compose<T>(
+    input: unknown extends T ? ComposeInput : ComposeInputWithVariants<T>
+  ): Composition<T, K>;
+  function compose<T>(input: ComposeInputWithVariants<T>): Composition<T, K> {
     const { variants, includes = [], ...defaults } = input;
     // Wrappers omit the extracted defaults needed for overrides.
     if (__DEV__ && includes.some((item) => typeof item === 'function' && !components.has(item))) {
