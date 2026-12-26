@@ -33,25 +33,6 @@ const testConfig: Config = {
   },
 };
 
-it('logs how to resolve a TypeScript version mismatch', () => {
-  const info = vi.fn();
-  const typescript = { ...ts, version: '0.0.1', versionMajorMinor: '0.0' };
-  const plugin = createTSPlugin({ typescript }).create({
-    languageService: createLanguageService(new Map()),
-    config: { configPath: './missing.config.ts' },
-    project: {
-      getCurrentDirectory: () => packageDir,
-      projectService: { logger: { info } },
-    },
-  } as unknown as ts.server.PluginCreateInfo);
-  plugin.dispose();
-  expect(info).toHaveBeenCalledWith(
-    expect.stringContaining(
-      `Editor TypeScript 0.0.1 differs from Tokenami's TypeScript ${ts.version}`
-    )
-  );
-});
-
 function createPluginTestContext(code = '', relativePath = 'test.tsx', config = testConfig) {
   const cwd = createTokenamiProject(config);
   const fileName = join(cwd, relativePath);
@@ -148,6 +129,25 @@ function createTokenamiProject(config: Config) {
 function createSourceFile(code: string) {
   return ts.createSourceFile('test.tsx', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 }
+
+it('logs how to resolve a TypeScript version mismatch', () => {
+  const info = vi.fn();
+  const typescript = { ...ts, version: '0.0.1', versionMajorMinor: '0.0' };
+  const plugin = createTSPlugin({ typescript }).create({
+    languageService: createLanguageService(new Map()),
+    config: { configPath: './missing.config.ts' },
+    project: {
+      getCurrentDirectory: () => packageDir,
+      projectService: { logger: { info } },
+    },
+  } as unknown as ts.server.PluginCreateInfo);
+  plugin.dispose();
+  expect(info).toHaveBeenCalledWith(
+    expect.stringContaining(
+      `Editor TypeScript 0.0.1 differs from Tokenami's TypeScript ${ts.version}`
+    )
+  );
+});
 
 function getDiagnosticsWithConfig(input: string, config: Config) {
   const sourceFile = createSourceFile(input);
