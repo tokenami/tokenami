@@ -1238,6 +1238,7 @@ describe('ts plugin', () => {
     describe('CSS values', () => {
       it.each([
         ['--margin', '8p', 'margin'],
+        ['--word-spacing', '10% 20%', 'word-spacing'],
         ['--padding', 'auto', 'padding'],
         ['--padding', 'auto 8px', 'padding'],
         ['--md_hover_margin', 'auto 1px 8pp', 'margin'],
@@ -1277,6 +1278,7 @@ describe('ts plugin', () => {
             '--height': '100dvh',
             '--padding': 4,
             '--font-size': '1cap',
+            '--word-spacing': '-2.5%',
             '--top': 'anchor-size(width)',
             '--align-items': 'anchor-center',
             '--display': 'inline flex',

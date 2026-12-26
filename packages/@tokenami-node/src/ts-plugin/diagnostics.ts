@@ -288,6 +288,8 @@ class TokenamiDiagnostics {
     for (const name of properties) {
       if (!supportedProperties.has(name as TokenamiConfig.CSSProperty)) continue;
       if (this.#config.customProperties?.[name]) continue;
+      // CSS Text 4 allows percentages, but css-tree still expects a length.
+      if (name === 'word-spacing' && !lexer.matchType('percentage', value).error) continue;
       const { error } = lexer.matchProperty(name, value);
       if (error?.name !== 'SyntaxMatchError') continue;
 
