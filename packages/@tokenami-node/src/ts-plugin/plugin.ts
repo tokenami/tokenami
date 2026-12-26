@@ -240,7 +240,7 @@ class TokenamiPlugin {
     const isLiteral =
       ts.isStringLiteral(value) || ts.isTemplateLiteralToken(value) || ts.isNumericLiteral(value);
     if (!isLiteral) return original;
-    const diagnostic = this.#diagnostics.getTokenFix(value, file, start, end);
+    const diagnostic = this.#diagnostics.getFixableDiagnostic(value, file, start, end);
     if (!diagnostic?.fix || !codes.includes(diagnostic.code)) return original;
 
     const fixName = FIX_NAMES.get(diagnostic.code);

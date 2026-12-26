@@ -158,7 +158,7 @@ class TokenamiDiagnostics {
     });
   }
 
-  getTokenFix(value: ts.Node, file: ts.SourceFile, start: number, end: number) {
+  getFixableDiagnostic(value: ts.Node, file: ts.SourceFile, start: number, end: number) {
     const node = this.#ts.findAncestor(value, this.#ts.isPropertyAssignment);
     if (!node) return;
     return this.#processNode(node, file)?.find(

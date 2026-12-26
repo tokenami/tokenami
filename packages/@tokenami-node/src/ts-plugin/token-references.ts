@@ -66,15 +66,14 @@ export function createTokenReferenceValidator(
         const { themeKey, token } = Tokenami.getTokenValueParts(ref.output);
         const scale = theme[themeKey];
         let messageText: string | undefined;
-        let suggestedToken: Tokenami.TokenValue | undefined;
         if (!scale || !Object.hasOwn(scale, token)) {
           // A selector property can also have the form --group_name.
           if (config.selectors?.[themeKey] || config.queries?.[themeKey]) return;
           const suggestion = scale && Object.keys(scale).find((key) => isTypo(token, key));
           messageText = `Unknown theme token '${themeKey}.${token}'.`;
           if (suggestion) {
-            suggestedToken = Tokenami.tokenValue(themeKey, suggestion);
-            messageText += ` Did you mean '${suggestedToken}'?`;
+            const identifier = Tokenami.variantProperty(themeKey, suggestion);
+            return report(`${messageText} Did you mean 'var(${identifier})'?`, identifier);
           }
         } else if (standalone) {
           // A nested colour in a gradient need not be a surface token.
@@ -87,15 +86,13 @@ export function createTokenReferenceValidator(
             }
           }
         }
-        if (messageText) report(messageText, suggestedToken);
+        if (messageText) report(messageText);
 
-        function report(messageText: string, suggestedToken?: Tokenami.TokenValue) {
+        function report(messageText: string, identifier?: string) {
           const location = offsetsMatch && name.loc;
           // Only the identifier is underlined, even inside a var() fallback.
-          const identifier =
-            location && suggestedToken && Tokenami.getTokenValueParts(suggestedToken).property;
           const fix =
-            identifier && /^--[\w-]+$/.test(identifier)
+            location && identifier && /^--[\w-]+$/.test(identifier)
               ? { text: identifier, quote: false }
               : undefined;
           diagnostics.push({
