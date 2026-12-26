@@ -28,6 +28,7 @@ interface TokenamiDiagnosticContext {
 
 type ConfigReferenceDiagnostic = {
   path: readonly string[];
+  target?: ts.Node;
   messageText: string;
   code: number;
 };
@@ -48,15 +49,6 @@ class TokenamiDiagnostics {
     this.#configPath = context.configPath;
     this.#validateReferences = createTokenReferenceValidator(config);
     this.#configDiagnostics = getConfigReferenceDiagnostics(config);
-    for (const names of repeatedRelationships(config.selectors)) {
-      this.#configDiagnostics.push({
-        path: ['selectors', names[1]!],
-        code: ERROR_CODES.REPEATED_RELATIONSHIP,
-        messageText: `Selectors ${names
-          .map((name) => `'${name}'`)
-          .join(', ')} differ only by class. Consider sharing a class and defining one selector.`,
-      });
-    }
     this.#compose = new ComposeMatcher(config.composeFunctions, (index, messageText) => {
       this.#configDiagnostics.push({
         path: ['composeFunctions', String(index)],
@@ -78,7 +70,7 @@ class TokenamiDiagnostics {
     const diagnostics: ts.Diagnostic[] = [];
 
     if (sourceFile) {
-      if (this.#configDiagnostics.length) {
+      if (this.#configDiagnostics.length || this.#config.selectors) {
         const configDiagnostics = this.#validateConfig(sourceFile, this.#configDiagnostics);
         if (configDiagnostics) diagnostics.push(...configDiagnostics);
       }
@@ -103,18 +95,16 @@ class TokenamiDiagnostics {
     const config = getCreateConfigObject(sourceFile);
     if (!config && !this.#configPath) return;
 
-    const initializers = config && getConfigInitializerMap(config);
-    const diagnostics = configDiagnostics.map((diagnostic) => {
-      const pathKey = getConfigPathLabel(diagnostic.path);
-      const initializer =
-        initializers?.get(pathKey) ?? config ?? sourceFile.getFirstToken() ?? sourceFile;
-
+    const initializers =
+      config && configDiagnostics.length ? getConfigInitializerMap(config) : undefined;
+    const relationships = getRelationshipDiagnostics(this.#config.selectors, config, sourceFile);
+    const diagnostics = [...configDiagnostics, ...relationships].map((diagnostic) => {
       const target =
-        diagnostic.code === ERROR_CODES.REPEATED_RELATIONSHIP &&
-        initializer.parent &&
-        ts.isPropertyAssignment(initializer.parent)
-          ? initializer.parent
-          : initializer;
+        diagnostic.target ??
+        initializers?.get(getConfigPathLabel(diagnostic.path)) ??
+        config ??
+        sourceFile.getFirstToken() ??
+        sourceFile;
 
       return {
         file: sourceFile,
@@ -278,26 +268,63 @@ class TokenamiDiagnostics {
   }
 
   #shouldSuppressDiagnosticForNode(node: ts.Node, sourceFile: ts.SourceFile) {
-    if (!sourceFile) return false;
-    const lineStarts = sourceFile.getLineStarts();
-    const nodeStartPos = node.getStart(sourceFile);
-    const nodeStartLine = sourceFile.getLineAndCharacterOfPosition(nodeStartPos).line;
-    if (nodeStartLine > 0) {
-      const previousLineStartPos = lineStarts[nodeStartLine - 1] || 0;
-      const previousLineEndPos = lineStarts[nodeStartLine] || 0;
-      const previousLineText = sourceFile.text.substring(previousLineStartPos, previousLineEndPos);
-      return /\/\/ @ts-ignore/.test(previousLineText);
-    }
-    return false;
+    return /\/\/ @ts-ignore/.test(getPreviousLineText(sourceFile, node.getStart(sourceFile)));
   }
 }
 
-function isIgnoredLine(file: ts.SourceFile, start: number) {
+function getPreviousLineText(file: ts.SourceFile, start: number) {
   const line = file.getLineAndCharacterOfPosition(start).line;
-  if (!line) return false;
+  if (!line) return '';
   const starts = file.getLineStarts();
-  const previous = file.text.slice(starts[line - 1], starts[line]);
-  return /^\s*\/\/\s*tokenami-ignore-next-line(?:\s|$)/.test(previous);
+  return file.text.slice(starts[line - 1], starts[line]);
+}
+
+function isIgnoredLine(file: ts.SourceFile, start: number) {
+  return /^\s*\/\/\s*tokenami-ignore-next-line(?:\s|$)/.test(getPreviousLineText(file, start));
+}
+
+function getRelationshipDiagnostics(
+  selectors: TokenamiConfig.Config['selectors'],
+  config: ts.ObjectLiteralExpression | undefined,
+  file: ts.SourceFile
+): ConfigReferenceDiagnostic[] {
+  if (!selectors) return [];
+  const section = config?.properties.find(
+    (property) => property.name && getPropertyName(property.name) === 'selectors'
+  );
+  const local = new Map<string, ts.Node>();
+  const ignored = new Set<string>();
+  if (
+    section &&
+    ts.isPropertyAssignment(section) &&
+    ts.isObjectLiteralExpression(section.initializer)
+  ) {
+    for (const property of section.initializer.properties) {
+      if (!ts.isPropertyAssignment(property) && !ts.isShorthandPropertyAssignment(property))
+        continue;
+      const name = getPropertyName(property.name);
+      if (!name) continue;
+      local.set(name, property);
+      if (isIgnoredLine(file, property.getStart(file))) ignored.add(name);
+    }
+  }
+
+  return repeatedRelationships(selectors, ignored).map((names) => {
+    // Spread entries have no individual location in this file.
+    let target: ts.Node | undefined;
+    for (const name of names) {
+      const property = local.get(name);
+      if (property && (!target || property.pos > target.pos)) target = property;
+    }
+    return {
+      path: ['selectors'],
+      target: target ?? section,
+      code: ERROR_CODES.REPEATED_RELATIONSHIP,
+      messageText: `Selectors ${names
+        .map((name) => `'${name}'`)
+        .join(', ')} differ only by class. Consider sharing a class and defining one selector.`,
+    };
+  });
 }
 
 function getConfigReferenceDiagnostics(config: TokenamiConfig.Config) {
@@ -477,7 +504,6 @@ function* getConfigValueInitializerEntries(
   }
 
   if (ts.isArrayLiteralExpression(node)) {
-    yield { path: getConfigPathLabel(pathPrefix), initializer: node };
     for (const [index, element] of node.elements.entries()) {
       yield* getConfigValueInitializerEntries(element, [...pathPrefix, String(index)]);
     }

@@ -1,3 +1,4 @@
+import { selectorKey } from './matching-selector';
 import type { Config } from '@tokenami/config';
 
 // Only a single marker compound related directly to the styled element.
@@ -9,14 +10,20 @@ const wrapped = new RegExp(`^:(?:where|is)\\(([^()]+)\\)(?:${predicate.source})*
 function relationship(value: string) {
   const match = /^(.+?)(?:\s+|\s*[>+~]\s*)&$/.exec(value.trim());
   if (!match?.[1]) return;
-  const compound = wrapped.exec(match[1])?.[1] ?? match[1];
+  const wrapper = wrapped.exec(match[1]);
+  const compound = wrapper?.[1] ?? match[1];
   const name = marker.exec(compound)?.[1];
-  if (name) return { name, pattern: value.trim().replace('.' + name, '.') };
+  // A bare class may itself express the state, as in .dark & and .light &.
+  if (!name) return;
+  const outerPredicate = wrapper && !wrapper[0].endsWith(')');
+  if (compound === '.' + name && !outerPredicate) return;
+  return { name, pattern: selectorKey(value.trim().replace('.' + name, '.marker')) };
 }
 
-export function repeatedRelationships(selectors: Config['selectors']) {
+export function repeatedRelationships(selectors: Config['selectors'], ignored = new Set<string>()) {
   const groups = new Map<string, Map<string, string>>();
   for (const [key, value] of Object.entries(selectors ?? {})) {
+    if (ignored.has(key)) continue;
     const parts = Array.isArray(value) ? value : [value];
     const selector = parts[parts.length - 1];
     const wrappers = parts.slice(0, -1);

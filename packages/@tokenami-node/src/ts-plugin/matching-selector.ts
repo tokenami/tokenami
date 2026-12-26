@@ -47,7 +47,7 @@ function orderSelector(selector: string) {
   }
 }
 
-function selectorKey(selector: string) {
+export function selectorKey(selector: string) {
   try {
     return generate(parse(selector, { context: 'selector' }));
   } catch {

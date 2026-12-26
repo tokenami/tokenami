@@ -160,7 +160,9 @@ function getTypeDiagnosticsWithConfig(input: string, config: string) {
     ...program.getSyntacticDiagnostics(sourceFile),
     ...program.getSemanticDiagnostics(sourceFile),
   ];
-  return diagnostics.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
+  return diagnostics.map((diagnostic) =>
+    ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')
+  );
 }
 
 function getTypeDiagnostics(input: string, config = '') {
@@ -392,7 +394,9 @@ describe('ts plugin', () => {
     expect(ctx.quickInfoDocs('compose({')).toContain('#ff0000');
   });
 
-  it('reports only the missing env file until tokenami.env.d.ts is restored', ({ onTestFinished }) => {
+  it('reports only the missing env file until tokenami.env.d.ts is restored', ({
+    onTestFinished,
+  }) => {
     const cwd = mkdtempSync(join(tmpdir(), 'tokenami-ts-plugin-'));
     onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
     const configPath = join(cwd, 'tokenami.config.ts');
@@ -507,7 +511,9 @@ describe('ts plugin', () => {
       });
 
       it('distinguishes a renamed utility from a configured compose function', () => {
-        const code = declarations + `
+        const code =
+          declarations +
+          `
           const styles = css;
           declare const ui: {
             button: {
@@ -862,17 +868,25 @@ describe('ts plugin', () => {
         expect(editor.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
           { changes: [{ textChanges: [{ newText: "'--md_hover_color'" }] }] },
         ]);
-        for (const selector of ['&:disabled:hover', '&.hover', '&_button:hover', '&::hover', '&:hover:not(:disabled)']) {
+        for (const selector of [
+          '&:disabled:hover',
+          '&.hover',
+          '&_button:hover',
+          '&::hover',
+          '&:hover:not(:disabled)',
+        ]) {
           expect(editor.diagnostics(code.replace('&:hover', selector))).toEqual([]);
         }
       });
 
       it('prefers an equivalent selector over a matching name', () => {
         const code = "css({ '--{&:active}_color': 'red' })";
-        expect(getDiagnosticsWithConfig(code, {
-          ...testConfig,
-          selectors: { active: '&[data-active]', pressed: '&:active' },
-        })).toMatchObject([{ messageText: "Use the named selector 'pressed' instead." }]);
+        expect(
+          getDiagnosticsWithConfig(code, {
+            ...testConfig,
+            selectors: { active: '&[data-active]', pressed: '&:active' },
+          })
+        ).toMatchObject([{ messageText: "Use the named selector 'pressed' instead." }]);
       });
 
       it('ignores selector names that split into multiple variants', () => {
@@ -930,7 +944,8 @@ describe('ts plugin', () => {
           {
             category: ts.DiagnosticCategory.Warning,
             code: SELECTOR_ORDER,
-            messageText: 'Name this selector or sort its conditions alphabetically to reduce stylesheet size',
+            messageText:
+              'Name this selector or sort its conditions alphabetically to reduce stylesheet size',
           },
         ]);
         expect(editor.fixesFor(`'${key}'`, SELECTOR_ORDER)).toMatchObject([
@@ -1278,8 +1293,8 @@ describe('ts plugin', () => {
 
           const expectedDiagnostics =
             strictConfig === 'strict: true,'
-              ? ['20px', '30px', '40px'].map(
-                  (value): unknown => expect.stringContaining(`Type '"${value}"' is not assignable`)
+              ? ['20px', '30px', '40px'].map((value): unknown =>
+                  expect.stringContaining(`Type '"${value}"' is not assignable`)
                 )
               : [];
           expect(diagnostics).toEqual(expectedDiagnostics);
@@ -1602,11 +1617,11 @@ describe('ts plugin', () => {
 });
 
 it.each([
-  '',
-  '// tokenami-ignore-next-line',
-  '// toknami-ignore-next-line',
-  '// tokenami-ignore-next-line\n',
-])('checks repeated selectors in the editor with %j', (comment) => {
+  { comment: '', ignored: false },
+  { comment: '// tokenami-ignore-next-line', ignored: true },
+  { comment: '// toknami-ignore-next-line', ignored: false },
+  { comment: '// tokenami-ignore-next-line\n', ignored: false },
+])('checks repeated selectors in the editor with $comment', ({ comment, ignored }) => {
   const selectors = {
     first: ['@media print', '.one:hover &'],
     second: ['@media print', '.two:hover &'],
@@ -1627,11 +1642,9 @@ it.each([
   const errors = ctx
     .semanticDiagnostics()
     .filter((d) => String(d.messageText).includes('differ only by class'));
-  if (comment === '// tokenami-ignore-next-line') expect(errors).toHaveLength(0);
-  else
-    expect(errors).toMatchObject([
-      { category: ts.DiagnosticCategory.Error, start: code.indexOf('second:') },
-    ]);
+  expect(errors).toMatchObject(
+    ignored ? [] : [{ category: ts.DiagnosticCategory.Error, start: code.indexOf('second:') }]
+  );
 });
 
 it('keeps TypeScript errors and later Tokenami errors in the editor', () => {
@@ -1644,4 +1657,37 @@ it('keeps TypeScript errors and later Tokenami errors in the editor', () => {
   expect(diagnostics.some((d) => d.code === 2322)).toBe(true);
   expect(diagnostics.map((d) => d.messageText).join(' ')).toContain("Selector 'focsu'");
   expect(diagnostics.map((d) => d.messageText).join(' ')).not.toContain("Selector 'hvoer'");
+});
+
+it.each([
+  { entries: '...ds.selectors, third', target: 'third', names: "'first', 'second', 'third'" },
+  {
+    entries: '...ds.selectors,\n// tokenami-ignore-next-line\nthird',
+    target: 'selectors:',
+    names: "'first', 'second'",
+  },
+  {
+    entries: 'first,\n// tokenami-ignore-next-line\nsecond,\nthird',
+    target: 'third',
+    names: "'first', 'third'",
+  },
+  {
+    entries: 'first, second,\n// tokenami-ignore-next-line\nthird',
+    target: 'second',
+    names: "'first', 'second'",
+  },
+])('reports the remaining relationship at $target for $entries', ({ entries, target, names }) => {
+  const code = `createConfig({ selectors: { ${entries} } })`;
+  const ctx = createPluginTestContext(code, '.tokenami/tokenami.config.cjs', {
+    ...testConfig,
+    selectors: { first: '.a:hover &', second: '.b:hover &', third: '.c:hover &' },
+  });
+  expect(
+    ctx.semanticDiagnostics().filter((d) => String(d.messageText).includes('differ only by class'))
+  ).toMatchObject([
+    {
+      start: code.indexOf(target),
+      messageText: expect.stringContaining(`Selectors ${names} differ`),
+    },
+  ]);
 });

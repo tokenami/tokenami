@@ -44,3 +44,32 @@ it.each([
 ])('skips ambiguous or unrelated %s', (a) => {
   expect(repeatedRelationships({ a, b: a.replace('.x', '.y') })).toEqual([]);
 });
+
+it('leaves state classes alone even inside wrappers', () => {
+  expect(
+    repeatedRelationships({
+      dark: '.dark &',
+      light: '.light &',
+      open: '.is-open > &',
+      closed: '.is-closed > &',
+      a: ':where(.a) &',
+      b: ':where(.b) &',
+      c: ':is(.c) &',
+      d: ':is(.d) &',
+    })
+  ).toEqual([]);
+});
+
+it('recognizes predicates inside or outside wrappers and normalizes combinator spacing', () => {
+  expect(
+    repeatedRelationships({
+      a: ':where(.a):hover>&',
+      b: ':where(.b):hover > &',
+      c: ':is(.c[open]) &',
+      d: ':is(.d[open]) &',
+    })
+  ).toEqual([
+    ['a', 'b'],
+    ['c', 'd'],
+  ]);
+});

@@ -21,8 +21,7 @@ function check(
   token: string,
   firstSelector: string,
   secondSelector: string,
-  value = 'red',
-  selectors = ''
+  { value = 'red', selectors = '' } = {}
 ) {
   const cwd = createProject();
   writeFileSync(
@@ -159,7 +158,7 @@ it('checks JavaScript without a tsconfig or jsconfig', () => {
 });
 
 it('rejects a misspelled style token without strict mode', () => {
-  const result = check('base', 'hover', 'focus', 'var(--color_bsae)');
+  const result = check('base', 'hover', 'focus', { value: 'var(--color_bsae)' });
   expect(result.status).toBe(1);
   expect(result.stdout).toContain("Unknown theme token 'color.bsae'");
   expect(result.stdout).toContain("Did you mean 'var(--color_base)'?");
@@ -182,7 +181,7 @@ it('checks static theme references in both branches of a conditional', () => {
 });
 
 it('fails on a private variable inside a fallback', () => {
-  const result = check('base', 'hover', 'focus', 'var(--color_base, var(--_accent))');
+  const result = check('base', 'hover', 'focus', { value: 'var(--color_base, var(--_accent))' });
   expect(result.status).toBe(1);
   expect(result.stdout).toContain("Cannot reference private variable '--_accent'.");
 });
@@ -235,17 +234,13 @@ it('reports matching token warnings without failing the check', () => {
 });
 
 it('fails once for repeated relationships in config', () => {
-  const result = check(
-    'base',
-    'hover',
-    'focus',
-    'red',
-    `
+  const result = check('base', 'hover', 'focus', {
+    selectors: `
     first: '.one:hover &',
     second: '.two:hover &',
     third: '.three:hover &',
-  `
-  );
+  `,
+  });
   expect(result.status).toBe(1);
   const message =
     "Selectors 'first', 'second', 'third' differ only by class. Consider sharing a class and defining one selector.";
@@ -253,18 +248,27 @@ it('fails once for repeated relationships in config', () => {
 });
 
 it('ignores a repeated relationship on the next line only', () => {
-  const result = check(
-    'base',
-    'hover',
-    'focus',
-    'red',
-    `
+  const result = check('base', 'hover', 'focus', {
+    selectors: `
     first: '.one:hover &',
     // tokenami-ignore-next-line
     second: '.two:hover &',
-  `
-  );
+  `,
+  });
   expect(result.status).toBe(0);
   expect(result.stdout).not.toContain('differ only by class');
   expect(result.stdout).toContain("Use 'var(--color_base)'");
+});
+
+it('still fails for the two remaining selectors after an ignore', () => {
+  const result = check('base', 'hover', 'focus', {
+    selectors: `
+    first: '.one:hover &',
+    // tokenami-ignore-next-line
+    second: '.two:hover &',
+    third: '.three:hover &',
+  `,
+  });
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain("Selectors 'first', 'third' differ only by class");
 });
