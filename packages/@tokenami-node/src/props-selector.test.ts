@@ -25,7 +25,7 @@ const config: Config = {
     focus: '&:focus',
     child: '.group:hover > &::before',
   },
-  responsive: { md: '@media (min-width: 30rem)' },
+  queries: { md: '@media (min-width: 30rem)' },
 };
 
 function compile(source: string) {
@@ -418,7 +418,7 @@ it('keeps a published property distinct from an app alias with the same name', (
 it('keeps first-seen property order when multiple files use the same conditions', () => {
   const app = {
     ...config,
-    responsive: { md: '@media (min-width: 30rem)', lg: '@media (min-width: 45rem)' },
+    queries: { md: '@media (min-width: 30rem)', lg: '@media (min-width: 45rem)' },
   };
   const store = new TokenStore(app);
   store.updateFile('a.ts', "css({ '--lg_color': 'red', '--md_color': 'green' })");
@@ -893,4 +893,23 @@ it('extracts and reimports a component containing only custom variables', () => 
   const app = new TokenStore(config);
   app.updateFile('library.css', sheet);
   expect(app.getTokens().composeBlocks).toEqual({ ['.' + name]: { '---size': '1rem' } });
+});
+
+it('applies viewport, container and motion queries with optional selectors', () => {
+  const queries = {
+    md: '@media (width >= 40rem)',
+    card: '@container (width > 20rem)',
+    motion: '@media (prefers-reduced-motion: no-preference)',
+  };
+  const input = { ...config, queries };
+  const store = new TokenStore(input);
+  store.updateFile('component.tsx', `css({
+    '--md_padding': 2,
+    '--card_hover_color': 'red',
+    '--motion_hover_transform': 'scale(1.05)',
+  })`);
+  const sheet = createSheet({ tokens: store.getTokens(), config: input });
+  for (const rule of Object.values(queries)) expect(sheet).toContain(rule);
+  expect(sheet).toContain(':hover');
+  expect(sheet).toContain('--motion_hover_transform');
 });

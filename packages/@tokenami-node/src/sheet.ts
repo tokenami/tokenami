@@ -76,12 +76,12 @@ function createSheet(params: CreateSheetParams): string {
 
   for (const [name, group] of propertyConfigsByCSSProperty) {
     // The existing cascade uses the first occurrence of each distinct
-    // responsive variant to break ties between rules of equal rank.
+    // query variant to break ties between rules of equal rank.
     const priorities = new Map<string | undefined, number>();
     for (const prop of group) {
       if (properties.has(prop.tokenProperty)) continue;
-      const priority = prop.responsive ? priorities.get(prop.selector) ?? 0 : 0;
-      if (prop.responsive) priorities.set(prop.selector, priority + 1);
+      const priority = prop.query ? priorities.get(prop.selector) ?? 0 : 0;
+      if (prop.query) priorities.set(prop.selector, priority + 1);
       properties.set(prop.tokenProperty, { name, prop, priority });
     }
   }
@@ -100,7 +100,7 @@ function createSheet(params: CreateSheetParams): string {
       const key = Tokenami.parseProperty(Tokenami.createLonghandProperty(property, name));
       if (!properties.has(key)) continue;
       // Only activate a declaration when this element supplies its value.
-      // Inherited custom properties would reapply an ancestor's responsive rules.
+      // Inherited custom properties would reapply an ancestor's conditional rules.
       activate(key);
     }
   }
@@ -164,7 +164,7 @@ function createSheet(params: CreateSheetParams): string {
       reset = Tokenami.parsedResetClass(key);
     }
     const property = prop.isCustom ? CUSTOM_PROP_PREFIX + name : name;
-    const media = getResponsiveSelectorFromConfig(prop.responsive, config);
+    const atRule = getAtRuleFromConfig(prop.query, config);
     const selectors = utils.getSelectorFromConfig(prop.selector, config);
     const arbitrary = prop.selector && Tokenami.hasArbitrarySelector(prop.selector);
     for (const group of expandSelectorConfigs(selectors)) {
@@ -186,7 +186,7 @@ function createSheet(params: CreateSheetParams): string {
       }
       // Share the outer query within this layer without moving any rule
       // across a cascade boundary.
-      const query = media || (group[0]?.startsWith('@') && group.shift()) || '';
+      const query = atRule || (group[0]?.startsWith('@') && group.shift()) || '';
       const queryRules = layer.queries.get(query) ?? [];
       group.reverse();
       const emit = (targets: string[], value: string) => {
@@ -534,9 +534,9 @@ function getPropertyConfigs(
     // A local alias can have the same name as a published CSS property.
     const properties =
       published.has(property) && !names.includes(parts.alias) ? [...names, parts.alias] : names;
-    const responsiveOrder = parts.responsive ? 1 : 0;
+    const queryOrder = parts.query ? 1 : 0;
     const selectorOrder = parts.selector ? 2 : 0;
-    const order = responsiveOrder + selectorOrder;
+    const order = queryOrder + selectorOrder;
 
     for (const cssProperty of properties) {
       const layerIndex = getPropertyLayerIndex(cssProperty, config);
@@ -608,14 +608,14 @@ function removePseudoElementSelector(selector = '') {
 }
 
 /* -------------------------------------------------------------------------------------------------
- * getResponsiveSelectorFromConfig
+ * getAtRuleFromConfig
  * -----------------------------------------------------------------------------------------------*/
 
-function getResponsiveSelectorFromConfig(
-  responsiveSelector: PropertyConfig['responsive'],
+function getAtRuleFromConfig(
+  query: PropertyConfig['query'],
   tokenamiConfig: Tokenami.Config
 ) {
-  return responsiveSelector && tokenamiConfig.responsive?.[responsiveSelector];
+  return query && tokenamiConfig.queries?.[query];
 }
 
 /* -------------------------------------------------------------------------------------------------

@@ -9,7 +9,7 @@ function check(code: string, strict = false) {
     include: [],
     themeSelector: () => ':root',
     selectors: { hover: '&:hover' },
-    responsive: { md: '@media (width >= 40rem)' },
+    queries: { md: '@media (width >= 40rem)' },
     theme: {
       root: { color: { text: 'red' }, radii: { sm: '2px' } },
       modes: { dark: { color: { darkOnly: 'white' } } },

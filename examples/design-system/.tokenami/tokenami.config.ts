@@ -8,6 +8,10 @@ export default function config() {
   const designSystem = dsConfig();
   return createConfig({
     ...designSystem,
+    queries: {
+      ...designSystem.queries,
+      motion: designSystem.queries['motion-safe'],
+    },
     globalStyles: {
       ...designSystem.globalStyles,
       ':root': {

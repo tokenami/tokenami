@@ -81,12 +81,12 @@ class TokenamiCompletions {
   #ctx: Required<TokenamiCompletionsContext>;
   #config: TokenamiConfig.Config;
   #selectorEntries: [string, TokenamiConfig.Selector][];
-  #responsiveEntries: [string, string][];
+  #queryEntries: [string, string][];
   #base: CompletionEntries;
   #selectorSnippets: SelectorCompletionEntries;
 
   // lazily instantiate and cache these
-  #_responsiveSelectorSnippets?: SelectorCompletionEntries;
+  #_querySelectorSnippets?: SelectorCompletionEntries;
   #_validProperties: string[];
   #_themeMeta: ThemeMeta;
 
@@ -96,16 +96,16 @@ class TokenamiCompletions {
     this.#_validProperties = Array.from(tokenami.getValidProperties(this.#config));
     this.#_themeMeta = this.#computeThemeMeta();
     this.#selectorEntries = Object.entries(this.#config.selectors || {});
-    this.#responsiveEntries = Object.entries(this.#config.responsive || {});
+    this.#queryEntries = Object.entries(this.#config.queries || {});
     this.#base = this.#getBaseCompletions();
     this.#selectorSnippets = this.#getSelectorSnippetCompletions();
   }
 
-  get #responsiveSelectorSnippets() {
-    if (this.#_responsiveSelectorSnippets) return this.#_responsiveSelectorSnippets;
+  get #querySelectorSnippets() {
+    if (this.#_querySelectorSnippets) return this.#_querySelectorSnippets;
     const selectorConfig = this.#getSelectorConfigEntries();
-    const completions = this.#getResponsiveSelectorSnippetCompletions(selectorConfig);
-    this.#_responsiveSelectorSnippets = completions;
+    const completions = this.#getQuerySelectorSnippetCompletions(selectorConfig);
+    this.#_querySelectorSnippets = completions;
     return completions;
   }
 
@@ -176,11 +176,11 @@ class TokenamiCompletions {
 
     if (variants.length === 1) {
       const search = this.#getSelectorCompletions(alias, variants);
-      return Object.assign(search, this.#responsiveSelectorSnippets);
+      return Object.assign(search, this.#querySelectorSnippets);
     }
 
     const selectorConfig = this.#getSelectorConfigEntries(variants);
-    return this.#getResponsiveSelectorCompletions(alias, variants, selectorConfig);
+    return this.#getQuerySelectorCompletions(alias, variants, selectorConfig);
   }
 
   #matchSearch(input: string, entryName: string): boolean {
@@ -208,7 +208,7 @@ class TokenamiCompletions {
   }
 
   #getSelectorCompletions(alias: string, variants: string[]): SelectorCompletionEntries {
-    const responsiveConfig = this.#getResponsiveConfigEntries(variants);
+    const queryConfig = this.#getQueryConfigEntries(variants);
     const selectorConfig = this.#getSelectorConfigEntries(variants);
     const result: SelectorCompletionEntries = {};
 
@@ -221,7 +221,7 @@ class TokenamiCompletions {
         result[entry.name] = entry;
       }
 
-      for (const [selector, value] of responsiveConfig) {
+      for (const [selector, value] of queryConfig) {
         const entry = create([selector, value]);
         result[entry.name] = entry;
       }
@@ -230,19 +230,19 @@ class TokenamiCompletions {
     return result;
   }
 
-  #getResponsiveSelectorCompletions(
+  #getQuerySelectorCompletions(
     alias: string,
     variants: string[],
     selectorConfig: [string, string | string[]][]
   ): SelectorCompletionEntries {
-    const responsiveSelectors = this.#getResponsiveSelectorConfigEntries(selectorConfig, variants);
+    const querySelectors = this.#getQuerySelectorConfigEntries(selectorConfig, variants);
     const result: SelectorCompletionEntries = {};
 
     for (const property of this.#_validProperties) {
       if (!this.#matchSearch(alias, property)) continue;
       const create = this.#createVariantPropertyEntry(property);
 
-      for (const [selector, value] of responsiveSelectors) {
+      for (const [selector, value] of querySelectors) {
         const entry = create([selector, value]);
         result[entry.name] = entry;
       }
@@ -252,7 +252,7 @@ class TokenamiCompletions {
   }
 
   #getSelectorSnippetCompletions(): SelectorCompletionEntries {
-    const responsiveConfig = this.#getResponsiveConfigEntries();
+    const queryConfig = this.#getQueryConfigEntries();
     const selectorConfig = this.#getSelectorConfigEntries();
     const create = this.#createVariantPropertyEntry(null);
     const result: SelectorCompletionEntries = {};
@@ -262,7 +262,7 @@ class TokenamiCompletions {
       result[entry.name] = entry;
     }
 
-    for (const [selector, value] of responsiveConfig) {
+    for (const [selector, value] of queryConfig) {
       const entry = create([selector, value]);
       result[entry.name] = entry;
     }
@@ -270,10 +270,10 @@ class TokenamiCompletions {
     return result;
   }
 
-  #getResponsiveSelectorSnippetCompletions(
+  #getQuerySelectorSnippetCompletions(
     selectorConfig: [string, string | string[]][]
   ): SelectorCompletionEntries {
-    const entries = this.#getResponsiveSelectorConfigEntries(selectorConfig);
+    const entries = this.#getQuerySelectorConfigEntries(selectorConfig);
     const create = this.#createVariantPropertyEntry(null);
     const result: SelectorCompletionEntries = {};
 
@@ -315,22 +315,22 @@ class TokenamiCompletions {
     return selectorConfig.filter(([k]) => variantSet.has(k));
   }
 
-  #getResponsiveConfigEntries(variants?: string[]) {
-    if (!variants) return this.#responsiveEntries;
+  #getQueryConfigEntries(variants?: string[]) {
+    if (!variants) return this.#queryEntries;
     const variantSet = new Set(variants);
-    return this.#responsiveEntries.filter(([k]) => variantSet.has(k));
+    return this.#queryEntries.filter(([k]) => variantSet.has(k));
   }
 
-  #getResponsiveSelectorConfigEntries(
+  #getQuerySelectorConfigEntries(
     selectorConfig: [string, TokenamiConfig.Selector][],
     variants?: string[]
   ) {
-    const responsiveConfig = this.#getResponsiveConfigEntries(variants);
+    const queryConfig = this.#getQueryConfigEntries(variants);
     const result: [string, TokenamiConfig.Selector][] = [];
 
-    for (const [responsiveSelector, responsiveValue] of responsiveConfig) {
+    for (const [querySelector, queryValue] of queryConfig) {
       for (const [selector, value] of selectorConfig) {
-        result.push([`${responsiveSelector}_${selector}`, [responsiveValue].concat(value)]);
+        result.push([`${querySelector}_${selector}`, [queryValue].concat(value)]);
       }
     }
 

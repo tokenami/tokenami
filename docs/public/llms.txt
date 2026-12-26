@@ -5,7 +5,7 @@
 ### Start with the theme
 
 - Read the project’s Tokenami config and existing components first. Group repeated values into theme scales, such as colour, typography and spacing. Define as many scales as your design system needs and map properties to them in `properties`.
-- Reuse configured tokens, grid units, aliases and breakpoints. Reserve arbitrary values for genuine exceptions.
+- Reuse configured tokens, grid units, aliases and queries. Reserve arbitrary values for genuine exceptions.
 - Type configurable values against a scale. For example, add `'gradient-from': ['color']` to `customProperties`, use `var(--gradient-from)` in a gradient token and set `--gradient-from` to a colour token on the element.
 - Limit global styles to shared defaults such as resets and base typography.
 - When migrating an existing UI, preserve its appearance and behaviour while identifying reusable design tokens and component patterns.
@@ -60,6 +60,6 @@ Run both `tsc --noEmit` and `tokenami check`. Tokenami uses widened types during
 - [Get started](https://github.com/tokenami/tokenami#get-started): Build a button with variants.
 - [Components](https://github.com/tokenami/tokenami#components): Compose, override and extend reusable styles.
 - [One-off styles](https://github.com/tokenami/tokenami#one-off-styles): Apply and merge inline styles.
-- [Design systems](https://github.com/tokenami/tokenami#design-systems): Configure themes, global styles and breakpoints.
+- [Design systems](https://github.com/tokenami/tokenami#design-systems): Configure themes, global styles and queries.
 - [Advanced usage](https://github.com/tokenami/tokenami#advanced-usage): Define aliases, property scales and custom properties.
 - [TypeScript integration](https://github.com/tokenami/tokenami#typescript-integration): Use utility types and run checks in CI.

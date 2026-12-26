@@ -51,12 +51,21 @@ export default function dsConfig() {
   return createConfig({
     include: [],
     grid: rem(BASE_GRID_SIZE),
-    responsive: {
+    queries: {
       sm: remBreakpoint(BP_SM),
       md: remBreakpoint(BP_MD),
       lg: remBreakpoint(BP_LG),
       xl: remBreakpoint(BP_XL),
       xxl: remBreakpoint(BP_2XL),
+      'prefers-dark': '@media (prefers-color-scheme: dark)',
+      'prefers-light': '@media (prefers-color-scheme: light)',
+      portrait: '@media (orientation: portrait)',
+      landscape: '@media (orientation: landscape)',
+      'motion-safe': '@media (prefers-reduced-motion: no-preference)',
+      'motion-reduce': '@media (prefers-reduced-motion: reduce)',
+      'contrast-more': '@media (contrast: more)',
+      'contrast-less': '@media (contrast: less)',
+      print: '@media print',
     },
     keyframes: {
       spin: {
@@ -1253,15 +1262,6 @@ export default function dsConfig() {
       },
     },
     selectors: {
-      'prefers-dark': ['@media (prefers-color-scheme: dark)', '&'],
-      'prefers-light': ['@media (prefers-color-scheme: light)', '&'],
-      portrait: ['@media (orientation: portrait)', '&'],
-      landscape: ['@media (orientation: landscape)', '&'],
-      'motion-safe': ['@media (prefers-reduced-motion: no-preference)', '&'],
-      'motion-reduce': ['@media (prefers-reduced-motion: reduce)', '&'],
-      'contrast-more': ['@media (contrast: more)', '&'],
-      'contrast-less': ['@media (contrast: less)', '&'],
-      print: ['@media print', '&'],
       hover: ['@media (hover: hover) and (pointer: fine)', '&:not(:disabled):hover'],
       focus: ['&:not(:disabled):focus'],
       'focus-within': '&:focus-within',

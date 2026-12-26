@@ -18,7 +18,7 @@ it('keeps responsive and composed defaults in the same order across directory li
     include: ['src/**/*.ts'],
     theme: {},
     themeSelector: () => ':root',
-    responsive: { small: '@media (max-width: 640px)', touch: '@media (pointer: coarse)' },
+    queries: { small: '@media (max-width: 640px)', touch: '@media (pointer: coarse)' },
   };
 
   try {

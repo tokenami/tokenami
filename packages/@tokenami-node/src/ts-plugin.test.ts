@@ -22,7 +22,7 @@ const testConfig: Config = {
   include: [],
   themeSelector: () => '',
   theme: { color: { accent: '#ff0000' } },
-  responsive: {
+  queries: {
     md: '@media (min-width: 768px)',
     lg: '@media (min-width: 1024px)',
   },
@@ -200,6 +200,16 @@ describe('ts plugin', () => {
       expect(result['--color']).toBeUndefined();
     }
   );
+
+  it('completes queries with selectors', () => {
+    const motion = '@media (prefers-reduced-motion: no-preference)';
+    const completions = new TokenamiCompletions(
+      { ...testConfig, queries: { motion } },
+      { logger: { log: () => {}, error: () => {} } }
+    );
+    const result = completions.variantSearch('--motion_hover_trans');
+    expect(result['--motion_hover_transform']?.details.selector).toEqual([motion, '&:hover']);
+  });
 
   it('sorts token value completions by theme config order', () => {
     const completions = new TokenamiCompletions(
@@ -759,7 +769,7 @@ describe('ts plugin', () => {
         expect(diagnostics).toHaveLength(0);
       });
 
-      it('accepts valid responsive variants', () => {
+      it('accepts valid query variants', () => {
         const diagnostics = ctx.diagnostics(`
           css({ '--md_padding': 10, '--lg_color': 'red' });
         `);
@@ -773,7 +783,7 @@ describe('ts plugin', () => {
         expect(diagnostics).toHaveLength(0);
       });
 
-      it('accepts valid responsive + selector combinations', () => {
+      it('accepts valid query + selector combinations', () => {
         const diagnostics = ctx.diagnostics(`
           css({ '--md_hover_color': 'white' });
         `);
@@ -1022,7 +1032,7 @@ describe('ts plugin', () => {
     });
 
     describe('invalid usages', () => {
-      it('errors on invalid responsive variant', () => {
+      it('errors on invalid query variant', () => {
         const diagnostics = ctx.diagnostics(`
           css({ '--invalidbp_padding': 10 });
         `);
@@ -1038,7 +1048,7 @@ describe('ts plugin', () => {
         expect(diagnostics[0]?.messageText).toContain("Selector 'notasel' does not exist");
       });
 
-      it('errors on invalid combined responsive + selector', () => {
+      it('errors on invalid combined query + selector', () => {
         const diagnostics = ctx.diagnostics(`
           css({ '--badbp_hover_color': 'red' });
         `);
@@ -1625,3 +1635,27 @@ it.each(['// toknami-ignore-next-line', '// tokenami-ignore-next-line\n'])(
     ).toContain("Selector 'hvoer'");
   }
 );
+
+it('reports only unknown queries when combining queries with selectors', () => {
+  const queries = { motion: '@media (prefers-reduced-motion: no-preference)' };
+  const source = `css({ '--motion_hover_transform': 'scale(1.05)', '--unknown_hover_color': 'red' })`;
+  const diagnostics = getDiagnosticsWithConfig(source, { ...testConfig, queries });
+  expect(diagnostics).toHaveLength(1);
+  expect(diagnostics[0]?.messageText).toContain('unknown');
+});
+
+it('infers query names and rejects the removed responsive key', () => {
+  const diagnostics = getTypeDiagnosticsWithConfig(
+    `
+      const config = createConfig({ ...base, queries: { md: '@media screen' } });
+      const md: string = config.queries.md;
+      // @ts-expect-error Unknown queries must not be inferred.
+      config.queries.unknown;
+      // @ts-expect-error The responsive key was renamed to queries.
+      createConfig({ ...base, responsive: { md: '@media print' } });
+    `,
+    `import { createConfig } from '@tokenami/config';
+     const base = { include: [], theme: {}, themeSelector: () => ':root' };`
+  );
+  expect(diagnostics).toEqual([]);
+});
