@@ -46,7 +46,7 @@ class TokenamiDiagnostics {
   #config: TokenamiConfig.Config;
   #repeated: RepeatedSelectors;
   #compose: ComposeMatcher;
-  #matchSelector: ReturnType<typeof createSelectorMatcher>;
+  #selectorMatcher: ReturnType<typeof createSelectorMatcher>;
   #matchToken: ReturnType<typeof createTokenMatcher>;
   #configPath?: string;
   #validateReferences: ReturnType<typeof createTokenReferenceValidator>;
@@ -55,7 +55,7 @@ class TokenamiDiagnostics {
   constructor(config: TokenamiConfig.Config, context: TokenamiDiagnosticContext = {}) {
     this.#ts = context.typescript ?? ts;
     this.#config = config;
-    this.#matchSelector = createSelectorMatcher(config, this.#ts);
+    this.#selectorMatcher = createSelectorMatcher(config, this.#ts);
     this.#matchToken = createTokenMatcher(config, this.#ts);
     this.#configPath = context.configPath;
     const theme = context.referenceTheme ?? getReferenceTheme(config.theme);
@@ -76,6 +76,7 @@ class TokenamiDiagnostics {
       this.#ts,
       config,
       this.#compose,
+      this.#selectorMatcher.suggestion,
       (node, file) =>
         this.isConfigFile(file) ||
         this.#shouldSuppressDiagnosticForNode(node, file) ||
@@ -99,22 +100,21 @@ class TokenamiDiagnostics {
   *getProjectDiagnostics(files: Iterable<ts.SourceFile>) {
     const scan = createSelectorScan(this.#ts);
     for (const file of files) {
-      yield this.#fileDiagnostics(file, scan).diagnostics;
+      yield this.#fileDiagnostics(file, scan);
     }
   }
 
   getSemanticDiagnostics(sourceFile: ts.SourceFile, files?: readonly ts.SourceFile[]) {
-    const { diagnostics, excluded } = this.#fileDiagnostics(sourceFile);
-    if (files) diagnostics.push(...this.#repeated.getWarnings(sourceFile, files, excluded));
+    const diagnostics = this.#fileDiagnostics(sourceFile);
+    if (files) diagnostics.push(...this.#repeated.getWarnings(sourceFile, files));
     return diagnostics;
   }
 
   #fileDiagnostics(sourceFile: ts.SourceFile, scan?: ReturnType<typeof createSelectorScan>) {
     const diagnostics = this.#validateConfig(sourceFile);
-    const excluded = new Set<string>();
     const collector = scan && this.#repeated.createCollector(sourceFile);
     const visit = (node: ts.Node) => {
-      const nodeDiagnostics = this.#processNode(node, sourceFile, excluded, collector?.record);
+      const nodeDiagnostics = this.#processNode(node, sourceFile, collector?.record);
       if (nodeDiagnostics) diagnostics.push(...nodeDiagnostics);
       this.#ts.forEachChild(node, visit);
     };
@@ -125,7 +125,7 @@ class TokenamiDiagnostics {
       ({ start }) => start == null || !isIgnoredLine(sourceFile, start)
     );
     if (scan && collector?.sites.length) scan(collector.sites, reported);
-    return { diagnostics: reported, excluded };
+    return reported;
   }
 
   #validateConfig(sourceFile: ts.SourceFile): ts.Diagnostic[] {
@@ -169,7 +169,6 @@ class TokenamiDiagnostics {
   #processNode(
     node: ts.Node,
     sourceFile: ts.SourceFile,
-    excluded?: Set<string>,
     record?: RecordSelector
   ): (ts.Diagnostic & { token?: string })[] | undefined {
     const styles = this.#compose.getStyles(node);
@@ -185,9 +184,8 @@ class TokenamiDiagnostics {
       if (!parts) return this.#validateSelector(property.output, node, sourceFile);
 
       // Check for a more specific selector suggestion even if a value error wins below.
-      const selector = this.#matchSelector(parts, node, sourceFile);
-      if (selector) excluded?.add(TokenamiConfig.getArbitrarySelector(parts.selector)!);
-      else if (record && parts.selector?.startsWith('{')) {
+      const selector = this.#selectorMatcher.diagnose(parts, node, sourceFile);
+      if (!selector && record) {
         const arbitrary = TokenamiConfig.getArbitrarySelector(parts.selector);
         if (arbitrary) record(node, arbitrary);
       }

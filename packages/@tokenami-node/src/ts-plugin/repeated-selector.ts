@@ -1,13 +1,20 @@
 import type ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
+import type { createSelectorMatcher } from './matching-selector';
 import type { ComposeMatcher } from '../compose-matcher';
 import { isTokenPropertyAssignment, mayContainTokenProperty } from './common';
 import { REPEATED_ARBITRARY_SELECTOR } from './error-codes';
 
-export type RecordSelector = (node: ts.PropertyAssignment, selector: string) => void;
+export type RecordSelector = (
+  node: ts.PropertyAssignment,
+  selector: string,
+  query?: string
+) => void;
 
 type SelectorSite = {
   selector: string;
+  query?: string;
+  unscoped?: SelectorSite;
   file: ts.SourceFile;
   start: number;
   length: number;
@@ -102,6 +109,7 @@ export class RepeatedSelectors {
   #refreshDiagnostics?: () => void;
   #pendingBatch?: NodeJS.Immediate;
   #indexedFiles: readonly ts.SourceFile[] = [];
+  #firstUses = new Map<string, SelectorSite[]>();
   #selectorIndex = new Map<string, SelectorSite[]>();
   #fileOrder = new WeakMap<ts.SourceFile, number>();
 
@@ -109,13 +117,14 @@ export class RepeatedSelectors {
     private typescript: typeof ts,
     private config: TokenamiConfig.Config,
     private compose: ComposeMatcher,
+    private suggestion: ReturnType<typeof createSelectorMatcher>['suggestion'],
     private suppressed: (node: ts.Node, file: ts.SourceFile) => boolean,
     refresh?: () => void
   ) {
     this.#refreshDiagnostics = refresh;
   }
 
-  getWarnings(file: ts.SourceFile, files: readonly ts.SourceFile[], excluded: Set<string>) {
+  getWarnings(file: ts.SourceFile, files: readonly ts.SourceFile[]) {
     const warnings: ts.Diagnostic[] = [];
     if (this.#pendingBatch) return warnings;
     const sites = this.#getSites(file);
@@ -123,14 +132,32 @@ export class RepeatedSelectors {
     this.#updateSelectorIndex(files);
     if (this.#pendingBatch) return warnings;
     for (const site of sites) {
-      if (excluded.has(site.selector)) continue;
       const uses = this.#selectorIndex.get(site.selector);
       if (!uses?.[1]) continue;
-      const first = uses[0]!;
-      const isFirst = site === first;
-      warnings.push(selectorWarning(this.typescript, site, isFirst ? uses[1] : first, isFirst));
+      const current = this.#eligibleSite(site);
+      if (!current) continue;
+      let firstUses = this.#firstUses.get(site.selector);
+      if (!firstUses) {
+        firstUses = [];
+        for (const use of uses) {
+          const eligible = this.#eligibleSite(use);
+          if (eligible) firstUses.push(eligible);
+          if (firstUses.length === 2) break;
+        }
+        this.#firstUses.set(site.selector, firstUses);
+      }
+      const [first, second] = firstUses;
+      if (!first || !second) continue;
+      const isFirst = current === first;
+      warnings.push(selectorWarning(this.typescript, current, isFirst ? second : first, isFirst));
     }
     return warnings;
+  }
+
+  #eligibleSite(site: SelectorSite): SelectorSite | undefined {
+    const selector = `{${site.selector}}`;
+    if (!this.suggestion({ selector, query: site.query })) return site;
+    if (site.unscoped && !this.suggestion({ selector })) return site.unscoped;
   }
 
   #getSites(file: ts.SourceFile) {
@@ -151,7 +178,7 @@ export class RepeatedSelectors {
           ? TokenamiConfig.getTokenPropertyParts(property.output, this.config)
           : null;
         const selector = TokenamiConfig.getArbitrarySelector(parts?.selector);
-        if (selector) record(node, selector);
+        if (selector) record(node, selector, parts?.query);
       }
 
       this.typescript.forEachChild(node, visit);
@@ -162,8 +189,8 @@ export class RepeatedSelectors {
 
   createCollector(file: ts.SourceFile) {
     const sites: SelectorSite[] = [];
-    const seen = new Map<ts.ObjectLiteralExpression, Set<string>>();
-    const record: RecordSelector = (node, selector) => {
+    const seen = new Map<ts.ObjectLiteralExpression, Map<string, SelectorSite>>();
+    const record: RecordSelector = (node, selector, query) => {
       if (!this.typescript.isObjectLiteralExpression(node.parent) || this.suppressed(node, file))
         return;
       // Only resolve scope for actual selectors. The nearest call bounds nested compose variants.
@@ -176,17 +203,24 @@ export class RepeatedSelectors {
       }
       let selectors = seen.get(scope);
       if (!selectors) {
-        selectors = new Set();
+        selectors = new Map();
         seen.set(scope, selectors);
       }
-      if (selectors.has(selector)) return;
-      selectors.add(selector);
-      sites.push({
+      // A named suggestion can exclude a queried use but leave the plain use eligible.
+      const first = selectors.get(selector);
+      if (first && (!first.query || query || first.unscoped)) return;
+      const site = {
         selector,
+        query,
         file,
         start: node.name.getStart(file),
         length: node.name.getWidth(file),
-      });
+      };
+      if (first) first.unscoped = site;
+      else {
+        selectors.set(selector, site);
+        sites.push(site);
+      }
     };
 
     return { sites, record };
@@ -222,6 +256,7 @@ export class RepeatedSelectors {
   #updateSelectorIndex(files: readonly ts.SourceFile[]): void {
     const previous = this.#indexedFiles;
     if (files === previous) return;
+    this.#firstUses.clear();
     if (!previous.length && files.length && this.#refreshDiagnostics) {
       return this.#buildSelectorIndex(files, this.#refreshDiagnostics);
     }

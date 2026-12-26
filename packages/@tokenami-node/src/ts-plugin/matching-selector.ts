@@ -77,17 +77,32 @@ export function createSelectorMatcher(config: Tokenami.Config, typescript: typeo
     if (!names.has(key)) names.set(key, [name]);
   }
 
-  return (
-    { selector, query }: { selector?: string; query?: string },
-    node: ts.PropertyAssignment,
-    file: ts.SourceFile
-  ) => {
-    if (!selector || !typescript.isStringLiteral(node.name)) return;
+  const cache = Tokenami.createLRUCache<{ ordered: string; key: string }>();
+  function suggestion({ selector, query }: { selector?: string; query?: string }) {
+    if (!selector) return;
     const source = decodeArbitrarySelector(selector);
     if (!source) return;
-    const ordered = orderSelector(source);
-    const candidates = names.get(selectorKey(ordered));
+    let parsed = cache.get(source);
+    if (!parsed) {
+      const ordered = orderSelector(source);
+      parsed = { ordered, key: selectorKey(ordered) };
+      cache.set(source, parsed);
+    }
+    const { ordered, key } = parsed;
+    const candidates = names.get(key);
     const matches = query ? candidates : candidates?.filter((name) => !config.queries?.[name]);
+    if (!matches?.length && ordered === source) return;
+    return { selector, ordered, matches };
+  }
+
+  function diagnose(
+    parts: { selector?: string; query?: string },
+    node: ts.PropertyAssignment & { name: ts.StringLiteral },
+    file: ts.SourceFile
+  ) {
+    const match = suggestion(parts);
+    if (!match) return;
+    const { selector, ordered, matches } = match;
     let variant: string | undefined;
     let diagnostic: Pick<ts.Diagnostic, 'category' | 'code' | 'messageText'>;
     if (matches?.length) {
@@ -100,7 +115,6 @@ export function createSelectorMatcher(config: Tokenami.Config, typescript: typeo
           : `Use one of the named selectors '${matches.join("', '")}' instead.`,
       };
     } else {
-      if (ordered === source) return;
       variant = `{${ordered.replace(/ /g, '_')}}`;
       diagnostic = {
         category: typescript.DiagnosticCategory.Warning,
@@ -126,5 +140,7 @@ export function createSelectorMatcher(config: Tokenami.Config, typescript: typeo
       length: node.name.getWidth(file),
       ...diagnostic,
     };
-  };
+  }
+
+  return { suggestion, diagnose };
 }
