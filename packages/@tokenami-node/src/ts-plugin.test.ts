@@ -75,8 +75,8 @@ function createPluginTestContext(code = '', relativePath = 'test.tsx', config = 
       const sourceFile = createSourceFile(input);
       return diagnostics.getSemanticDiagnostics(sourceFile);
     },
-    completionDetails(position: number, name: string) {
-      return plugin.getCompletionEntryDetails(fileName, position, name, {}, undefined, {}, undefined);
+    completionDetails(position: number, { name, source }: ts.CompletionEntry) {
+      return plugin.getCompletionEntryDetails(fileName, position, name, {}, source, {}, undefined);
     },
     completionInfoAfter(search: string) {
       const start = code.indexOf(search);
@@ -275,12 +275,14 @@ describe('ts plugin', () => {
     const entries = ctx.completionsAfter(prefix);
     expect(entries).toHaveLength(3);
     for (const [name, insertText, value] of [
-      ['$size_sm', 'var(--size_sm)', '4px'],
-      ['$container_sm', 'var(--container_sm)', '640px'],
+      ['$sm', 'var(--size_sm)', '4px'],
+      ['$sm', 'var(--container_sm)', '640px'],
       ['$lg', 'var(--size_lg)', '8px'],
     ]) {
-      expect(entries.find((entry) => entry.name === name)?.insertText).toBe(insertText);
-      const details = ctx.completionDetails(prefix.length, name);
+      const entry = entries.find((item) => item.labelDetails?.description === insertText);
+      if (!entry) throw new Error(`Missing suggestion for ${insertText}`);
+      expect(entry).toMatchObject({ name, insertText, source: insertText });
+      const details = ctx.completionDetails(prefix.length, entry);
       expect(details?.documentation?.[0]?.text).toContain(value);
     }
     expect(original).not.toHaveBeenCalled();

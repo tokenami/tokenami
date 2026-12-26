@@ -101,29 +101,20 @@ class TokenamiCompletions {
   }
 
   valueSearch(original: ts.CompletionEntry[], quote = false): ValueCompletionEntries {
-    const values = new Map<
-      TokenamiConfig.TokenValue,
-      { themeKey: string; token: string; index: number }
-    >();
-    const counts = new Map<string, number>();
-    for (const [index, entry] of original.entries()) {
-      const entryName = entry.name.replace(/^(['"])(.*)\1$/, '$2');
-      const parsed = TokenamiConfig.TokenValue.safeParse(entryName);
-      if (!parsed.success || values.has(parsed.output)) continue;
-      const { themeKey, token } = TokenamiConfig.getTokenValueParts(parsed.output);
-      values.set(parsed.output, { themeKey, token, index });
-      counts.set(token, (counts.get(token) ?? 0) + 1);
-    }
-
-    // TypeScript requests details by name. Qualify only ambiguous suggestions.
     const result: ValueCompletionEntries = {};
-    for (const [entryName, { themeKey, token, index }] of values) {
-      const name = counts.get(token) === 1 ? `$${token}` : `$${themeKey}_${token}`;
+    for (const [index, entry] of original.entries()) {
+      const value = entry.name.replace(/^(['"])(.*)\1$/, '$2');
+      const parsed = TokenamiConfig.TokenValue.safeParse(value);
+      if (!parsed.success || result[parsed.output]) continue;
+      const entryName = parsed.output;
+      const { themeKey, token } = TokenamiConfig.getTokenValueParts(entryName);
       const isColor = this.#_themeMeta.colorThemeKeys.has(themeKey);
       const order = this.#_themeMeta.tokenValueOrders.get(entryName);
 
-      result[name] = {
-        name,
+      // TypeScript returns source with the label when requesting completion details.
+      result[entryName] = {
+        name: `$${token}`,
+        source: entryName,
         kind: ts.ScriptElementKind.string,
         kindModifiers: isColor ? 'color' : themeKey,
         sortText: this.#createSortText(`${themeKey + (order ?? index)}`),

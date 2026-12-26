@@ -348,7 +348,8 @@ class TokenamiPlugin {
     preferences: ts.UserPreferences,
     data: ts.CompletionEntryData
   ) {
-    const entry = this.#completionsForPosition?.[entryName];
+    const key = entryName.startsWith('$') && source ? source : entryName;
+    const entry = this.#completionsForPosition?.[key];
     const original = entry?.name.startsWith('$')
       ? undefined
       : this.#ctx.info.languageService.getCompletionEntryDetails(
