@@ -1,6 +1,12 @@
 import type ts from 'typescript/lib/tsserverlibrary.js';
 import * as culori from 'culori';
-import { getCSSPropertiesForAlias, type Config, type Theme } from '@tokenami/config';
+import {
+  getCSSPropertiesForAlias,
+  hasTokenProperty,
+  isTokenProperty,
+  type Config,
+  type Theme,
+} from '@tokenami/config';
 import { getThemeFromConfig } from '../utils';
 
 /* -----------------------------------------------------------------------------------------------
@@ -43,7 +49,7 @@ function replaceCssVarsWithFallback(value: string) {
 
 function mayContainTokenProperty(text: string) {
   // Escape sequences and line continuations can hide either leading hyphen.
-  return text.includes('--') || text.includes('\\');
+  return hasTokenProperty(text) || text.includes('\\');
 }
 
 function isTokenPropertyAssignment(
@@ -53,7 +59,7 @@ function isTokenPropertyAssignment(
   return (
     typescript.isPropertyAssignment(node) &&
     typescript.isStringLiteral(node.name) &&
-    node.name.text.startsWith('--')
+    isTokenProperty(node.name.text)
   );
 }
 

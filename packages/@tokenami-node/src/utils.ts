@@ -287,7 +287,7 @@ function* findTokens(content: string) {
   let scanner: ts.Scanner | undefined;
   let match: RegExpExecArray | null;
   while ((match = pattern.exec(content))) {
-    if (match[0].startsWith('--')) {
+    if (Tokenami.isTokenProperty(match[0])) {
       yield Tokenami.stringifyProperty(match[0]);
       continue;
     }
