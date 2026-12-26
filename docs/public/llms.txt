@@ -10,6 +10,8 @@
 - For a one-off override on a component typed with `TokenamiStyle`, pass the style object directly, e.g. `<Button style={{ '--padding-inline': 6 }} />`. When a component defines variants, pass them first and the remaining props second. Use `button({}, props)` to keep the defaults. With no variants, use `button(props)`. Destructure `[className, style]` and set both attributes after spreading the component’s props.
 - Read the project's Tokenami config before choosing values. Reuse its tokens, grid, aliases, selectors and breakpoints. Where a property is themed, use a configured token. For example, use a border preset for the entire border shorthand.
 - Merge styles with separate arguments to `css(base, override)`. Use literal property names and avoid object spreads and computed keys in style objects. For dynamic values, vary the value of a literal property such as `'--hover_color': accent`.
+- Check existing selectors before adding one. Name selectors after the relationship and state they describe, e.g. `parent-hover` rather than `testimonial-hover`, so unrelated components can reuse them.
+- Keep selectors specific to a single component or feature inline as arbitrary selectors. When the same pattern recurs across components, consolidate it into a named selector.
 
 ## React example
 
