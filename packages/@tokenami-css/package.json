@@ -31,7 +31,7 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
-    "test": "vitest --run && node test/exports.mjs && node --conditions=development test/exports.mjs",
+    "test": "vitest --run && node test/diagnostics.mjs && node test/exports.mjs && node --conditions=development test/exports.mjs",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit"
   },

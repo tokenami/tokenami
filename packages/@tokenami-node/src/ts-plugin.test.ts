@@ -75,10 +75,16 @@ function createPluginTestContext(code = '', relativePath = 'test.tsx', config = 
       const sourceFile = createSourceFile(input);
       return diagnostics.getSemanticDiagnostics(sourceFile);
     },
-    completionsAfter(search: string) {
+    completionDetails(position: number, { name, source }: ts.CompletionEntry) {
+      return plugin.getCompletionEntryDetails(fileName, position, name, {}, source, {}, undefined);
+    },
+    completionInfoAfter(search: string) {
       const start = code.indexOf(search);
       if (start < 0) throw new Error(`Missing test input: ${search}`);
-      return plugin.getCompletionsAtPosition(fileName, start + search.length, {})?.entries ?? [];
+      return plugin.getCompletionsAtPosition(fileName, start + search.length, {});
+    },
+    completionsAfter(search: string) {
+      return this.completionInfoAfter(search)?.entries ?? [];
     },
     quickInfoDocs(search: string) {
       const position = code.indexOf('--color', code.indexOf(search)) + 2;
@@ -217,12 +223,54 @@ function getTypeDiagnostics(input: string, config = '') {
 }
 
 describe('ts plugin', () => {
+  it.each([
+    ["'--co|lor': ''", '--color', '--color'],
+    ["'--color': on ? 'var(|' : 'x'", 'var(', '$accent'],
+    ["'--color': `var(|)`", 'var()', '$accent'],
+    [String.raw`'--co|\u006cor': ''`, String.raw`--co\u006cor`, '--color'],
+  ])('replaces only the literal contents in %s', (input, replaced, name) => {
+    const [before, after] = input.split('|');
+    const prefix =
+      "interface TokenamiStyle { '--color': 'var(--color_accent)' } const style: TokenamiStyle = { ";
+    const code = prefix + before + after + ' }';
+    const ctx = createPluginTestContext(code);
+    const result = ctx.completionInfoAfter(prefix + before);
+    expect(result?.optionalReplacementSpan).toEqual({
+      start: code.indexOf(replaced, prefix.length),
+      length: replaced.length,
+    });
+    const entry = result?.entries.find((entry) => entry.name === name);
+    expect(entry?.insertText).toBe(name === '$accent' ? 'var(--color_accent)' : '--color');
+    ctx.dispose();
+  });
+
+  it.each([
+    ['col', '"--{${1}}_${2}": ${3}'],
+    ["'col'", '--{${1}}_'],
+  ])('inserts an arbitrary selector at %s', (key, insertText) => {
+    const code = `interface TokenamiStyle {} const style: TokenamiStyle = { ${key} }`;
+    const ctx = createPluginTestContext(code);
+    const entries = ctx.completionsAfter('{ ' + key.slice(0, -1));
+    expect(entries.find((entry) => entry.name === '--{}_')).toMatchObject({
+      insertText,
+      isSnippet: true,
+    });
+    ctx.dispose();
+  });
+
+  it('matches variant properties at every hyphen boundary', () => {
+    const completions = new TokenamiCompletions(testConfig);
+    const result = completions.propertySearch('--hover_color');
+    expect(result['--hover_border-top-color']).toBeDefined();
+    expect(result['--hover_border-color']).toBeDefined();
+    expect(completions.propertySearch('--hover_topcol')['--hover_border-top-color']).toBeDefined();
+    expect(completions.propertySearch('--hover_olor')['--hover_border-top-color']).toBeUndefined();
+  });
+
   it.each(['hover', 'md_hover', '{&_a:hover}', 'md_{&_a:hover}'])(
     'preserves the %s variant when completing a property',
     (variant) => {
-      const completions = new TokenamiCompletions(testConfig, {
-        logger: { log: () => {}, error: () => {} },
-      });
+      const completions = new TokenamiCompletions(testConfig);
       const result = completions.propertySearch(`--${variant}_col`);
       expect(result[`--${variant}_color`]).toBeDefined();
       expect(result['--color']).toBeUndefined();
@@ -231,28 +279,46 @@ describe('ts plugin', () => {
 
   it('completes queries with selectors', () => {
     const motion = '@media (prefers-reduced-motion: no-preference)';
-    const completions = new TokenamiCompletions(
-      { ...testConfig, queries: { motion } },
-      { logger: { log: () => {}, error: () => {} } }
-    );
+    const completions = new TokenamiCompletions({ ...testConfig, queries: { motion } });
     const result = completions.variantSearch('--motion_hover_trans');
     expect(result['--motion_hover_transform']?.details.selector).toEqual([motion, '&:hover']);
   });
 
+  it('keeps same-named tokens from different scales and resolves their own details', () => {
+    const prefix = "const width: 'var(--size_sm)' | 'var(--container_sm)' | 'var(--size_lg)' = '";
+    const ctx = createPluginTestContext(prefix + "'", 'test.ts', {
+      ...testConfig,
+      theme: { size: { sm: '4px', lg: '8px' }, container: { sm: '640px' } },
+    });
+    const original = vi.spyOn(ctx.languageService, 'getCompletionEntryDetails');
+    const entries = ctx.completionsAfter(prefix);
+    expect(entries).toHaveLength(3);
+    for (const [name, insertText, value] of [
+      ['$sm', 'var(--size_sm)', '4px'],
+      ['$sm', 'var(--container_sm)', '640px'],
+      ['$lg', 'var(--size_lg)', '8px'],
+    ]) {
+      const entry = entries.find((item) => item.labelDetails?.description === insertText);
+      if (!entry) throw new Error(`Missing suggestion for ${insertText}`);
+      expect(entry).toMatchObject({ name, insertText, source: insertText });
+      const details = ctx.completionDetails(prefix.length, entry);
+      expect(details?.documentation?.[0]?.text).toContain(value);
+    }
+    expect(original).not.toHaveBeenCalled();
+    ctx.dispose();
+  });
+
   it('sorts token value completions by theme config order', () => {
-    const completions = new TokenamiCompletions(
-      {
-        ...testConfig,
-        theme: {
-          color: {
-            zebra: '#000',
-            apple: '#111',
-            mango: '#222',
-          },
+    const completions = new TokenamiCompletions({
+      ...testConfig,
+      theme: {
+        color: {
+          zebra: '#000',
+          apple: '#111',
+          mango: '#222',
         },
       },
-      { logger: { log: () => {}, error: () => {} } }
-    );
+    });
 
     const result = completions.valueSearch([
       { name: "'var(--color_mango)'", kind: ts.ScriptElementKind.string, sortText: '11' },
@@ -1257,6 +1323,7 @@ describe('ts plugin', () => {
     describe('CSS values', () => {
       it.each([
         ['--margin', '8p', 'margin'],
+        ['--word-spacing', '10% 20%', 'word-spacing'],
         ['--padding', 'auto', 'padding'],
         ['--padding', 'auto 8px', 'padding'],
         ['--md_hover_margin', 'auto 1px 8pp', 'margin'],
@@ -1296,6 +1363,7 @@ describe('ts plugin', () => {
             '--height': '100dvh',
             '--padding': 4,
             '--font-size': '1cap',
+            '--word-spacing': '-2.5%',
             '--top': 'anchor-size(width)',
             '--align-items': 'anchor-center',
             '--display': 'inline flex',
@@ -1954,9 +2022,7 @@ it('uses prefix positions for completions and diagnostics when names overlap', (
     queries: { md, 'motion-safe': motion },
     selectors: { ...testConfig.selectors, 'motion-safe': [motion, '&'] },
   };
-  const completions = new TokenamiCompletions(config, {
-    logger: { log: () => {}, error: () => {} },
-  });
+  const completions = new TokenamiCompletions(config);
   const snippets = completions.variantSearch('--md_');
   expect(snippets['--md_hover_']).toBeDefined();
   expect(Object.keys(snippets).every((key) => key.startsWith('--md_'))).toBe(true);

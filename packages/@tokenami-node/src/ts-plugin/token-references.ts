@@ -1,7 +1,8 @@
 import * as Tokenami from '@tokenami/config';
 import { parse, walk, type CssNode, type Identifier } from 'css-tree';
 import ts from 'typescript/lib/tsserverlibrary.js';
-import { getReferenceTheme } from './common';
+import { unwrapExpression } from '../expressions';
+import { getPropertyScales, getReferenceTheme } from './common';
 import { INVALID_VALUE } from './error-codes';
 
 // A CSS identifier character keeps interpolated names intact and counts as a value
@@ -44,9 +45,10 @@ export function getPrivateVariableError(name: string, path?: string) {
   return message;
 }
 
-export function createTokenReferenceValidator(config: Tokenami.Config) {
-  const theme = getReferenceTheme(config.theme);
-
+export function createTokenReferenceValidator(
+  config: Tokenami.Config,
+  theme = getReferenceTheme(config.theme)
+) {
   return (alias: string, initializer: ts.Expression, file: ts.SourceFile) => {
     const diagnostics: (ts.Diagnostic & { token?: string })[] = [];
     for (const { node, value } of getStyleValues(initializer, file)) {
@@ -75,14 +77,7 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
           }
         } else if (standalone) {
           // A nested colour in a gradient need not be a surface token.
-          // An explicit mapping takes precedence over alias expansion.
-          const keys =
-            config.properties?.[alias] || config.customProperties?.[alias]
-              ? [alias]
-              : Tokenami.getCSSPropertiesForAlias(alias, config.aliases);
-          if (!Array.isArray(keys)) return;
-          for (const key of keys) {
-            const allowed = config.customProperties?.[key] ?? config.properties?.[key];
+          for (const allowed of getPropertyScales(alias, config)) {
             if (Array.isArray(allowed) && allowed.length && !allowed.includes(themeKey)) {
               messageText = `'${alias}' expects tokens from ${allowed.join(' or ')}, but '${
                 ref.output
@@ -112,20 +107,13 @@ export function createTokenReferenceValidator(config: Tokenami.Config) {
 }
 
 function* getStyleValues(
-  node: ts.Expression,
+  expression: ts.Expression,
   file: ts.SourceFile
 ): Generator<{ node: ts.Expression; value: string }> {
+  const node = unwrapExpression(expression);
   if (ts.isConditionalExpression(node)) {
     yield* getStyleValues(node.whenTrue, file);
     yield* getStyleValues(node.whenFalse, file);
-    return;
-  }
-  if (
-    ts.isParenthesizedExpression(node) ||
-    ts.isAsExpression(node) ||
-    ts.isSatisfiesExpression(node)
-  ) {
-    yield* getStyleValues(node.expression, file);
     return;
   }
   if (ts.isStringLiteralLike(node)) {

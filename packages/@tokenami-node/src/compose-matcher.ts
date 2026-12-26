@@ -1,4 +1,5 @@
 import ts from 'typescript/lib/tsserverlibrary.js';
+import { unwrapExpression } from './expressions';
 
 export class ComposeMatcher {
   #patterns: RegExp[] = [];
@@ -27,15 +28,9 @@ export class ComposeMatcher {
 
   getStyles(node: ts.Node) {
     if (!ts.isCallExpression(node)) return;
-    let styles = node.arguments[0];
-    if (!styles) return;
-    while (
-      ts.isAsExpression(styles) ||
-      ts.isSatisfiesExpression(styles) ||
-      ts.isParenthesizedExpression(styles)
-    ) {
-      styles = styles.expression;
-    }
+    const input = node.arguments[0];
+    if (!input) return;
+    const styles = unwrapExpression(input);
     if (!ts.isObjectLiteralExpression(styles)) return;
 
     const name = getFunctionName(node.expression);
