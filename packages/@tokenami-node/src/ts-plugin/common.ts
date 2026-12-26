@@ -1,6 +1,6 @@
 import ts from 'typescript/lib/tsserverlibrary.js';
 import * as culori from 'culori';
-import type { Config, Theme } from '@tokenami/config';
+import { getCSSPropertiesForAlias, type Config, type Theme } from '@tokenami/config';
 import { getThemeFromConfig } from '../utils';
 
 /* -----------------------------------------------------------------------------------------------
@@ -47,6 +47,15 @@ function getPropertyName(name: ts.PropertyName) {
   }
 }
 
+function getPropertyScales(alias: string, config: Config) {
+  const scales = (key: string) => config.customProperties?.[key] ?? config.properties?.[key];
+  // An explicit mapping (including an empty list) takes precedence over alias expansion.
+  const explicit = scales(alias);
+  if (explicit) return [explicit];
+  const keys = getCSSPropertiesForAlias(alias, config.aliases);
+  return Array.isArray(keys) ? keys.map(scales) : [];
+}
+
 // A mode can add tokens to a category that already exists in the root theme.
 function getReferenceTheme(config: Config['theme']): Theme {
   const { root, modes } = getThemeFromConfig(config);
@@ -60,6 +69,7 @@ function getReferenceTheme(config: Config['theme']): Theme {
 }
 
 export {
+  getPropertyScales,
   getReferenceTheme,
   getPropertyName,
   isColorValue,
