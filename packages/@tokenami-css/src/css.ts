@@ -337,9 +337,9 @@ export function createCss<K extends ClassProp = 'className'>(
     return sources ? css(...sources.map(refresh)).style : style;
   }
 
-  // Name the fallback in diagnostics while keeping optional variants available to generic callers.
+  // Check both to exclude `any` (accepts unknown) and disjoint unions (no shared keys).
   function compose<T>(
-    input: unknown extends T ? ComposeInput : ComposeInputWithVariants<T>
+    input: [unknown, keyof T] extends [T, never] ? ComposeInput : ComposeInputWithVariants<T>
   ): Composition<T, K>;
   function compose<T>(input: ComposeInputWithVariants<T>): Composition<T, K> {
     const { variants, includes = [], ...defaults } = input;
