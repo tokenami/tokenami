@@ -14,6 +14,7 @@ import * as ERROR_CODES from './error-codes';
 import { createSelectorMatcher } from './matching-selector';
 import { createTokenMatcher } from './matching-token';
 import { Logger } from './logger';
+import { repeatedRelationships } from './relationship-selectors';
 import { supportedProperties } from '../supports';
 
 /* -------------------------------------------------------------------------------------------------
@@ -47,6 +48,15 @@ class TokenamiDiagnostics {
     this.#configPath = context.configPath;
     this.#validateReferences = createTokenReferenceValidator(config);
     this.#configDiagnostics = getConfigReferenceDiagnostics(config);
+    for (const names of repeatedRelationships(config.selectors)) {
+      this.#configDiagnostics.push({
+        path: ['selectors', names[1]!],
+        code: ERROR_CODES.REPEATED_RELATIONSHIP,
+        messageText: `Selectors ${names
+          .map((name) => `'${name}'`)
+          .join(', ')} differ only by class. Consider sharing a class and defining one selector.`,
+      });
+    }
     this.#compose = new ComposeMatcher(config.composeFunctions, (index, messageText) => {
       this.#configDiagnostics.push({
         path: ['composeFunctions', String(index)],
@@ -81,7 +91,7 @@ class TokenamiDiagnostics {
       });
     }
 
-    return diagnostics;
+    return diagnostics.filter(({ start }) => start == null || !isIgnoredLine(sourceFile, start));
   }
 
   #validateConfig(
@@ -99,10 +109,17 @@ class TokenamiDiagnostics {
       const initializer =
         initializers?.get(pathKey) ?? config ?? sourceFile.getFirstToken() ?? sourceFile;
 
+      const target =
+        diagnostic.code === ERROR_CODES.REPEATED_RELATIONSHIP &&
+        initializer.parent &&
+        ts.isPropertyAssignment(initializer.parent)
+          ? initializer.parent
+          : initializer;
+
       return {
         file: sourceFile,
-        start: initializer.getStart(sourceFile),
-        length: initializer.getWidth(sourceFile),
+        start: target.getStart(sourceFile),
+        length: target.getWidth(sourceFile),
         messageText: diagnostic.messageText,
         category: ts.DiagnosticCategory.Error,
         code: diagnostic.code,
@@ -273,6 +290,14 @@ class TokenamiDiagnostics {
     }
     return false;
   }
+}
+
+function isIgnoredLine(file: ts.SourceFile, start: number) {
+  const line = file.getLineAndCharacterOfPosition(start).line;
+  if (!line) return false;
+  const starts = file.getLineStarts();
+  const previous = file.text.slice(starts[line - 1], starts[line]);
+  return /^\s*\/\/\s*tokenami-ignore-next-line(?:\s|$)/.test(previous);
 }
 
 function getConfigReferenceDiagnostics(config: TokenamiConfig.Config) {
@@ -452,6 +477,7 @@ function* getConfigValueInitializerEntries(
   }
 
   if (ts.isArrayLiteralExpression(node)) {
+    yield { path: getConfigPathLabel(pathPrefix), initializer: node };
     for (const [index, element] of node.elements.entries()) {
       yield* getConfigValueInitializerEntries(element, [...pathPrefix, String(index)]);
     }

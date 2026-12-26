@@ -1600,3 +1600,48 @@ describe('ts plugin', () => {
     });
   });
 });
+
+it.each([
+  '',
+  '// tokenami-ignore-next-line',
+  '// toknami-ignore-next-line',
+  '// tokenami-ignore-next-line\n',
+])('checks repeated selectors in the editor with %j', (comment) => {
+  const selectors = {
+    first: ['@media print', '.one:hover &'],
+    second: ['@media print', '.two:hover &'],
+  };
+  const code = `createConfig({
+    selectors: {
+      first: ['@media print', '.one:hover &'],
+      ${comment}
+      second: [
+        '@media print', '.two:hover &'
+      ],
+    }
+  })`;
+  const ctx = createPluginTestContext(code, '.tokenami/tokenami.config.cjs', {
+    ...testConfig,
+    selectors,
+  });
+  const errors = ctx
+    .semanticDiagnostics()
+    .filter((d) => String(d.messageText).includes('differ only by class'));
+  if (comment === '// tokenami-ignore-next-line') expect(errors).toHaveLength(0);
+  else
+    expect(errors).toMatchObject([
+      { category: ts.DiagnosticCategory.Error, start: code.indexOf('second:') },
+    ]);
+});
+
+it('keeps TypeScript errors and later Tokenami errors in the editor', () => {
+  const ctx = createPluginTestContext(`
+    // tokenami-ignore-next-line
+    const invalid: number = { '--hvoer_color': 'red' };
+    const other = { '--focsu_color': 'red' };
+  `);
+  const diagnostics = ctx.semanticDiagnostics();
+  expect(diagnostics.some((d) => d.code === 2322)).toBe(true);
+  expect(diagnostics.map((d) => d.messageText).join(' ')).toContain("Selector 'focsu'");
+  expect(diagnostics.map((d) => d.messageText).join(' ')).not.toContain("Selector 'hvoer'");
+});

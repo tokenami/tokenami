@@ -17,7 +17,13 @@ function runCheck(cwd: string, config = 'config.ts') {
   });
 }
 
-function check(token: string, firstSelector: string, secondSelector: string, value = 'red') {
+function check(
+  token: string,
+  firstSelector: string,
+  secondSelector: string,
+  value = 'red',
+  selectors = ''
+) {
   const cwd = createProject();
   writeFileSync(
     join(cwd, 'tsconfig.json'),
@@ -30,7 +36,7 @@ function check(token: string, firstSelector: string, secondSelector: string, val
        include: ['*.ts'],
        properties: { color: ['color'] },
        theme: { color: { base: 'red', accent: 'var(--color_${token})' } },
-       selectors: { hover: '&:hover', focus: '&:focus' },
+       selectors: { hover: '&:hover', focus: '&:focus', ${selectors} },
      })`
   );
   writeFileSync(join(cwd, 'a.ts'), `css({ '--${firstSelector}_color': '${value}' })`);
@@ -214,7 +220,9 @@ it('fails when an arbitrary selector matches a named selector', () => {
 
 it('warns about non-alphabetical conditions when there is no named match', () => {
   const result = check('base', '{&:hover:focus}', '{&:focus:hover}');
-  expect(result.stdout).toContain('Name this selector or sort its conditions alphabetically to reduce stylesheet size');
+  expect(result.stdout).toContain(
+    'Name this selector or sort its conditions alphabetically to reduce stylesheet size'
+  );
   expect(result.stdout).toContain('Checked 2 files. Found 0 errors.');
   expect(result.status).toBe(0);
 });
@@ -224,4 +232,39 @@ it('reports matching token warnings without failing the check', () => {
   expect(result.stdout).toContain("Use 'var(--color_base)' instead of 'red'");
   expect(result.stdout).toContain('Checked 2 files. Found 0 errors.');
   expect(result.status).toBe(0);
+});
+
+it('fails once for repeated relationships in config', () => {
+  const result = check(
+    'base',
+    'hover',
+    'focus',
+    'red',
+    `
+    first: '.one:hover &',
+    second: '.two:hover &',
+    third: '.three:hover &',
+  `
+  );
+  expect(result.status).toBe(1);
+  const message =
+    "Selectors 'first', 'second', 'third' differ only by class. Consider sharing a class and defining one selector.";
+  expect(result.stdout.split(message)).toHaveLength(2);
+});
+
+it('ignores a repeated relationship on the next line only', () => {
+  const result = check(
+    'base',
+    'hover',
+    'focus',
+    'red',
+    `
+    first: '.one:hover &',
+    // tokenami-ignore-next-line
+    second: '.two:hover &',
+  `
+  );
+  expect(result.status).toBe(0);
+  expect(result.stdout).not.toContain('differ only by class');
+  expect(result.stdout).toContain("Use 'var(--color_base)'");
 });
