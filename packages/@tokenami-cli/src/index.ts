@@ -135,11 +135,8 @@ function run() {
       const targets = browserslistToTargets(browsers);
 
       const loader = flags.watch ? utils.createConfigLoader(ts, reloadConfig) : undefined;
-      let config: Writeable<Tokenami.Config> = loader
-        ? loader.load(configPath)
-        : utils.getConfigAtPath(configPath);
-      config.include = flags.files || config.include;
-      if (!config.include.length) log.error('Provide a glob pattern to include files');
+      let config: Writeable<Tokenami.Config>;
+      let tokenWatcher: chokidar.FSWatcher | undefined;
 
       async function regenerateStylesheet(file?: string) {
         const generateTime = startTimer();
@@ -155,35 +152,38 @@ function run() {
         if (file) log.debug(`Generated styles from ${file} in ${generateTime()}ms.`);
       }
 
-      function reloadConfig(file: string) {
-        if (!loader) return;
+      async function reloadConfig(file?: string) {
         try {
-          config = loader.load(configPath);
-          config.include = flags.files || config.include;
-          regenerateStylesheet(file);
+          config = loader ? loader.load(configPath) : utils.getConfigAtPath(configPath);
         } catch (e) {
-          log.debug(`Skipped change to ${file} with ${e}`);
+          if (!loader) throw e;
+          log.debug(`Failed to load ${configPath}: ${e}`);
+          return;
         }
+        config.include = flags.files || config.include;
+        if (!file && !config.include.length) log.error('Provide a glob pattern to include files');
+
+        if (loader && !tokenWatcher) {
+          tokenWatcher = watch(cwd, config.include, config.exclude);
+          tokenWatcher.on('all', (_, file) => regenerateStylesheet(file));
+          log.debug(`Watching for changes to ${config.include}.`);
+        }
+        await regenerateStylesheet(file);
+        if (!file) log.debug(`Ready in ${startTime()}ms.`);
       }
 
       if (loader) {
         const configWatcher = watch(cwd, [configPath]);
-        const tokenWatcher = watch(cwd, config.include, config.exclude);
-        log.debug(`Watching for changes to ${config.include}.`);
-
-        tokenWatcher.on('all', (_, file) => regenerateStylesheet(file));
-
         configWatcher.on('all', (_, file) => reloadConfig(file));
 
         process.once('SIGINT', async () => {
           loader.dispose();
-          await tokenWatcher.close();
+          await tokenWatcher?.close();
           await configWatcher.close();
         });
       }
 
-      await regenerateStylesheet();
-      log.debug(`Ready in ${startTime()}ms.`);
+      await reloadConfig();
     });
 
   cli.help();

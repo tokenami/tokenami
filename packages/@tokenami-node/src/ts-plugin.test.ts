@@ -570,7 +570,7 @@ describe('ts plugin', () => {
       ? "module.exports = { color: require('./colors.cjs') };"
       : `import color from './colors.${ext}'; export default { color };`;
     writeFileSync(theme, source);
-    writeFileSync(colors, `${exportValue} { accent: 'red' };`);
+    writeFileSync(colors, `${exportValue} {`);
 
     const watchers = new Map<string, ts.FileWatcherCallback>();
     const watcher = vi.spyOn(ts.sys, 'watchFile').mockImplementation((path, callback) => {
@@ -587,6 +587,7 @@ describe('ts plugin', () => {
       );
     const ctx = open();
     expect(ctx.semanticDiagnostics()).toEqual([]);
+    expect(watchers.has(theme)).toBe(true);
     expect(watchers.has(colors)).toBe(true);
     writeFileSync(colors, `${exportValue} { primary: 'red' };`);
     watchers.get(colors)?.(colors, ts.FileWatcherEventKind.Changed);

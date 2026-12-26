@@ -16,14 +16,15 @@ it.each(['ts', 'cjs'])(
       writeFileSync(palette, `${prefix} { accent: '${color}' }`);
     };
     const output = join(cwd, 'public/tokenami.css');
+    const config = join(cwd, 'config.ts');
     mkdirSync(join(cwd, 'node_modules'), { recursive: true });
     mkdirSync(shared);
     symlinkSync(shared, join(cwd, 'node_modules/shared'), 'junction');
     writeFileSync(join(shared, 'package.json'), JSON.stringify({ main: `palette.${ext}` }));
-    setColor('red');
+    writeFileSync(palette, 'const broken =');
     writeFileSync(join(cwd, 'style.ts'), "const style = { '--color': 'var(--color_accent)' }");
     writeFileSync(
-      join(cwd, 'config.ts'),
+      config,
       `
     import color from 'shared';
     export default () => ({
@@ -34,8 +35,10 @@ it.each(['ts', 'cjs'])(
 
     const cli = spawn(process.execPath, [resolve('bin.js'), '--config', 'config.ts', '--watch'], {
       cwd,
-      stdio: 'ignore',
+      stdio: ['ignore', 'pipe', 'ignore'],
     });
+    let log = '';
+    cli.stdout.on('data', (chunk) => (log += chunk));
     try {
       const checkColor = (value: string) =>
         vi.waitFor(
@@ -44,11 +47,23 @@ it.each(['ts', 'cjs'])(
             timeout: 4000,
           }
         );
+      const waitForError = () =>
+        vi.waitFor(() => expect(log).toContain('Failed to load'), { timeout: 4000 });
+      await waitForError();
+      setColor('red');
       await checkColor('red');
       setColor('blue');
       await checkColor('blue');
       setColor('red');
       await checkColor('red');
+
+      log = '';
+      const next = join(cwd, 'next.ts');
+      writeFileSync(next, 'const broken =');
+      writeFileSync(config, readFileSync(config, 'utf8').replace("'shared'", "'./next'"));
+      await waitForError();
+      writeFileSync(next, "export default { accent: 'green' }");
+      await checkColor('green');
     } finally {
       cli.kill();
       rmSync(root, { recursive: true, force: true });
