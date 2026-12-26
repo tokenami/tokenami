@@ -937,25 +937,39 @@ it('resolves shared names as queries first and selectors second', () => {
   expect(sheet).not.toContain('--md_motion-safe_hover_animation');
 });
 
-it.each([
-  ['motion-reduce', '@media (prefers-reduced-motion: reduce)'],
-  ['prefers-dark', '@media (prefers-color-scheme: dark)'],
-  ['print', '@media print'],
-])('preserves the selector precedence of %s in either source order', (name, rule) => {
+it.each(['', 'hover_'])('orders competing queries by config for %sanimation', (selector) => {
+  const md = '@media (min-width: 48rem)';
+  const reduce = '@media (prefers-reduced-motion: reduce)';
+  const selectors = { ...config.selectors, 'motion-reduce': [reduce, '&'] };
+  const orders = [{ md, 'motion-reduce': reduce }, { 'motion-reduce': reduce, md }];
+
+  for (const queries of orders) {
+    const input = { ...config, queries, selectors };
+    const keys = Object.keys(queries).map((name) => `--${name}_${selector}animation`);
+    for (const source of [keys, [...keys].reverse()]) {
+      const store = new TokenStore(input);
+      const styles = source.map((key) => `'${key}': 'none'`).join(', ');
+      store.updateFile('component.tsx', `css({ ${styles} })`);
+      const sheet = createSheet({ tokens: store.getTokens(), config: input });
+      const first = sheet.indexOf(`var(${keys[0]},`);
+      expect(first).toBeGreaterThan(-1);
+      expect(sheet.indexOf(`var(${keys[1]},`)).toBeGreaterThan(first);
+    }
+  }
+});
+
+it('uses selector order for shared names in second position', () => {
+  const dark = '@media (prefers-color-scheme: dark)';
+  const print = '@media print';
   const input = {
     ...config,
-    queries: { ...config.queries, [name]: rule },
-    selectors: { [name]: [rule, '&'], hover: '&:hover' },
+    queries: { ...config.queries, dark, print },
+    selectors: { print: [print, '&'], dark: [dark, '&'] },
   };
-  const properties = ['--md_animation', `--${name}_animation`, '--hover_animation'];
-  for (const keys of [properties, [...properties].reverse()]) {
-    const store = new TokenStore(input);
-    const styles = keys.map((key) => `'${key}': 'none'`).join(', ');
-    store.updateFile('component.tsx', `css({ ${styles} })`);
-    const sheet = createSheet({ tokens: store.getTokens(), config: input });
-    const positions = properties.map((key) => sheet.indexOf(`var(${key},`));
-    expect(positions[0]).toBeGreaterThan(-1);
-    expect(positions[1]).toBeGreaterThan(positions[0]);
-    expect(positions[2]).toBeGreaterThan(positions[1]);
-  }
+  const store = new TokenStore(input);
+  store.updateFile('app.ts', "css({ '--md_dark_color': 'red', '--md_print_color': 'blue' })");
+  const sheet = createSheet({ tokens: store.getTokens(), config: input });
+  const first = sheet.indexOf('var(--md_print_color,');
+  expect(first).toBeGreaterThan(-1);
+  expect(sheet.indexOf('var(--md_dark_color,')).toBeGreaterThan(first);
 });

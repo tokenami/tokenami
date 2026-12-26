@@ -1710,3 +1710,35 @@ it('only suggests a shared selector name after a query', () => {
     { changes: [{ textChanges: [{ newText: "'--md_compact_color'" }] }] },
   ]);
 });
+
+it('reports a conflicting selector even when the query comes from a preset', () => {
+  const source = "createConfig({ ...ds, selectors: { ...ds.selectors, compact: '&[data-compact]' } })";
+  const editor = createPluginTestContext(source, '.tokenami/tokenami.config.cjs', {
+    ...testConfig,
+    queries: { compact: '@media (width < 20rem)' },
+    selectors: { compact: '&[data-compact]' },
+  });
+  expect(editor.semanticDiagnostics()).toMatchObject([
+    {
+      start: source.indexOf("'&[data-compact]'"),
+      category: ts.DiagnosticCategory.Error,
+      messageText: expect.stringContaining("'selectors.compact' and 'queries.compact'"),
+    },
+  ]);
+});
+
+it('accepts equivalent shared names and flags extra selector constraints', () => {
+  const rule = '@media print';
+  const source = "createConfig({ queries: { paper: '@media print' }, ...preset })";
+  const diagnostics = getDiagnosticsWithConfig(source, {
+    ...testConfig,
+    queries: { print: rule, page: rule, paper: rule },
+    selectors: { print: [rule, '&'], page: rule, paper: [rule, '&:hover'] },
+  });
+  expect(diagnostics).toMatchObject([
+    {
+      start: source.indexOf("'@media print'"),
+      messageText: expect.stringContaining("'selectors.paper' and 'queries.paper'"),
+    },
+  ]);
+});

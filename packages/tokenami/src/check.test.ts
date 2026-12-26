@@ -258,3 +258,26 @@ css({ '--hvoer_color': 'red' });`;
   expect(next.status).toBe(1);
   expect(next.stdout).toContain("Selector 'focsu'");
 });
+
+it('rejects conflicting query and selector definitions in the loaded config', () => {
+  const cwd = createProject();
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `const dark = '@media (prefers-color-scheme: dark)';
+     const preset = {
+       queries: { dark, print: '@media print' },
+       selectors: { dark: [dark, '&'], print: ['@media print', '&'] },
+     };
+     export default () => ({
+       ...preset,
+       include: ['app.ts'],
+       theme: {},
+       selectors: { ...preset.selectors, dark: '.dark &' },
+     })`
+  );
+  writeFileSync(join(cwd, 'app.ts'), "css({ '--dark_color': 'white' })");
+  const result = runCheck(cwd);
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain("'selectors.dark' and 'queries.dark'");
+  expect(result.stdout).toContain('Found 1 error.');
+});

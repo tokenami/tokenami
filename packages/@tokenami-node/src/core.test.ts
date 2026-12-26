@@ -12,7 +12,7 @@ vi.mock('fs', async (importOriginal) => {
   return { ...original, readdirSync: vi.fn(original.readdirSync) };
 });
 
-it('keeps responsive and composed defaults in the same order across directory listings', async () => {
+it('orders queries by config and composed defaults by file across directory listings', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'tokenami-'));
   const config: Config = {
     include: ['src/**/*.ts'],
@@ -39,7 +39,7 @@ it('keeps responsive and composed defaults in the same order across directory li
     listing.mockImplementation((...args) => actual.readdirSync(...args).reverse());
     expect(await scan()).toBe(original);
     expect(listing).toHaveBeenCalled();
-    expect(original).toMatch(/var\(--touch_display,[\s\S]*var\(--small_display,/);
+    expect(original).toMatch(/var\(--small_display,[\s\S]*var\(--touch_display,/);
     expect(original).toMatch(/--color: red;[\s\S]*--color: blue;/);
   } finally {
     vi.mocked(fs.readdirSync).mockReset();

@@ -25,10 +25,11 @@ interface TokenamiDiagnosticContext {
   configPath?: string;
 }
 
-type ConfigReferenceDiagnostic = {
+type ConfigDiagnostic = {
   path: readonly string[];
   messageText: string;
   code: number;
+  alternatePath?: readonly string[];
 };
 
 class TokenamiDiagnostics {
@@ -38,7 +39,7 @@ class TokenamiDiagnostics {
   #matchToken: ReturnType<typeof createTokenMatcher>;
   #configPath?: string;
   #validateReferences: ReturnType<typeof createTokenReferenceValidator>;
-  #configDiagnostics: ConfigReferenceDiagnostic[];
+  #configDiagnostics: ConfigDiagnostic[];
 
   constructor(config: TokenamiConfig.Config, context: TokenamiDiagnosticContext = {}) {
     this.#config = config;
@@ -46,7 +47,7 @@ class TokenamiDiagnostics {
     this.#matchToken = createTokenMatcher(config);
     this.#configPath = context.configPath;
     this.#validateReferences = createTokenReferenceValidator(config);
-    this.#configDiagnostics = getConfigReferenceDiagnostics(config);
+    this.#configDiagnostics = getConfigDiagnostics(config);
     this.#compose = new ComposeMatcher(config.composeFunctions, (index, messageText) => {
       this.#configDiagnostics.push({
         path: ['composeFunctions', String(index)],
@@ -86,7 +87,7 @@ class TokenamiDiagnostics {
 
   #validateConfig(
     sourceFile: ts.SourceFile,
-    configDiagnostics: ConfigReferenceDiagnostic[]
+    configDiagnostics: ConfigDiagnostic[]
   ): ts.Diagnostic[] | undefined {
     if (this.#configPath && !this.isConfigFile(sourceFile)) return;
 
@@ -96,8 +97,13 @@ class TokenamiDiagnostics {
     const initializers = config && getConfigInitializerMap(config);
     const diagnostics = configDiagnostics.map((diagnostic) => {
       const pathKey = getConfigPathLabel(diagnostic.path);
+      const alternate = diagnostic.alternatePath && getConfigPathLabel(diagnostic.alternatePath);
       const initializer =
-        initializers?.get(pathKey) ?? config ?? sourceFile.getFirstToken() ?? sourceFile;
+        initializers?.get(pathKey) ??
+        (alternate ? initializers?.get(alternate) : undefined) ??
+        config ??
+        sourceFile.getFirstToken() ??
+        sourceFile;
 
       return {
         file: sourceFile,
@@ -276,10 +282,24 @@ function isIgnoredLine(file: ts.SourceFile, start: number) {
   return /^\s*\/\/\s*tokenami-ignore-next-line(?:\s|$)/.test(getPreviousLineText(file, start));
 }
 
-function getConfigReferenceDiagnostics(config: TokenamiConfig.Config) {
-  const diagnostics: ConfigReferenceDiagnostic[] = [];
+function getConfigDiagnostics(config: TokenamiConfig.Config) {
+  const diagnostics: ConfigDiagnostic[] = [];
   const validProperties = tokenami.getValidProperties(config);
   const referenceTheme = getReferenceTheme(config.theme);
+
+  for (const [name, query] of Object.entries(config.queries ?? {})) {
+    if (!config.selectors || !Object.hasOwn(config.selectors, name)) continue;
+    const parts = tokenami.getSelectorFromConfig(name, config);
+    const matchesQuery = parts.length === 2 && parts[0] === query && parts[1] === '&';
+    if (matchesQuery) continue;
+
+    diagnostics.push({
+      path: ['selectors', name],
+      alternatePath: ['queries', name],
+      code: ERROR_CODES.INVALID_VALUE,
+      messageText: `'selectors.${name}' and 'queries.${name}' must use the same at-rule with no extra selector constraints. Rename one or remove it.`,
+    });
+  }
 
   for (const { path, value } of getConfigStringValues(config)) {
     const pathLabel = getConfigPathLabel(path);
@@ -453,6 +473,7 @@ function* getConfigValueInitializerEntries(
   }
 
   if (ts.isArrayLiteralExpression(node)) {
+    yield { path: getConfigPathLabel(pathPrefix), initializer: node };
     for (const [index, element] of node.elements.entries()) {
       yield* getConfigValueInitializerEntries(element, [...pathPrefix, String(index)]);
     }

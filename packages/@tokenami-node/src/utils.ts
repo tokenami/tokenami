@@ -24,7 +24,11 @@ function decodeArbitrarySelector(selector: string | undefined) {
 
 function getSelectorFromConfig(name: string | undefined, config: Tokenami.Config): string[] {
   const selector = decodeArbitrarySelector(name) || (name && config.selectors?.[name]);
-  return selector ? (Array.isArray(selector) ? selector : [selector]) : ['&'];
+  if (!selector) return ['&'];
+  const parts = Array.isArray(selector) ? selector : [selector];
+  const [rule] = parts;
+  if (parts.length === 1 && rule?.startsWith('@')) return [rule, '&'];
+  return parts;
 }
 
 /* -------------------------------------------------------------------------------------------------

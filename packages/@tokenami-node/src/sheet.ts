@@ -19,7 +19,6 @@ const LAYERS = {
 
 type PropertyConfig = ReturnType<typeof Tokenami.getTokenPropertyParts> & {
   order: number;
-  cascadeSelector?: string;
   tokenProperty: Tokenami.TokenProperty;
   layer: string;
   isCustom: boolean;
@@ -29,7 +28,7 @@ type Rule = { wrappers: string[]; selectors: string[]; declaration: string };
 
 type Layer = {
   prop: PropertyConfig;
-  priority: number;
+  queryIndex: number;
   condition: string;
   selectorIndex: number;
   specificity: Specificity;
@@ -62,7 +61,7 @@ function createSheet(params: CreateSheetParams): string {
 
   const composeBlocks = parseComposeBlocks(params.tokens.composeBlocks, params.config);
   const rules: string[] = [];
-  const properties = new Map<string, { name: string; prop: PropertyConfig; priority: number }>();
+  const properties = new Map<string, { name: string; prop: PropertyConfig }>();
   const utilityKeys = new Map<string, Set<string>>();
   const activations = sheet.activations;
 
@@ -76,15 +75,9 @@ function createSheet(params: CreateSheetParams): string {
   }
 
   for (const [name, group] of propertyConfigsByCSSProperty) {
-    // The existing cascade uses the first occurrence of each distinct
-    // query variant to break ties between rules of equal rank.
-    const priorities = new Map<string | undefined, number>();
     for (const prop of group) {
       if (properties.has(prop.tokenProperty)) continue;
-      const rankByQuery = prop.query && prop.variant !== prop.cascadeSelector;
-      const priority = rankByQuery ? priorities.get(prop.selector) ?? 0 : 0;
-      if (rankByQuery) priorities.set(prop.selector, priority + 1);
-      properties.set(prop.tokenProperty, { name, prop, priority });
+      properties.set(prop.tokenProperty, { name, prop });
     }
   }
 
@@ -148,9 +141,10 @@ function createSheet(params: CreateSheetParams): string {
 
   // A missing variable rolls back just this condition and shorthand depth.
   const layers = new Map<string, Layer>();
-  const named = Object.keys(config.selectors ?? {});
+  const selectorOrder = getConfigOrder(config.selectors);
+  const queryOrder = getConfigOrder(config.queries);
   const specificities = new Map<string, Specificity>([['', [0, 0, 0]]]);
-  for (const { name, prop, priority } of properties.values()) {
+  for (const { name, prop } of properties.values()) {
     const key = prop.tokenProperty;
     const active = activations.get(key);
     if (!active) continue;
@@ -172,7 +166,7 @@ function createSheet(params: CreateSheetParams): string {
     for (const group of expandSelectorConfigs(selectors)) {
       // Each branch of an arbitrary selector list competes on its own specificity.
       const condition = arbitrary ? group[0]! : '';
-      const scope = JSON.stringify([prop.order, prop.layer, priority, prop.cascadeSelector, condition]);
+      const scope = JSON.stringify([prop.order, prop.layer, prop.query, prop.selector, condition]);
       let layer = layers.get(scope);
       if (!layer) {
         let specificity = specificities.get(condition);
@@ -182,8 +176,11 @@ function createSheet(params: CreateSheetParams): string {
         }
         // All arbitrary conditions follow the configured selectors and tie on this
         // index so specificity and selector text determine their relative order.
-        const selectorIndex = arbitrary ? named.length : named.indexOf(prop.cascadeSelector ?? '');
-        layer = { prop, priority, condition, selectorIndex, specificity, queries: new Map() };
+        const selectorIndex = arbitrary
+          ? selectorOrder.size
+          : selectorOrder.get(prop.selector ?? '') ?? -1;
+        const queryIndex = queryOrder.get(prop.query ?? '') ?? -1;
+        layer = { prop, queryIndex, condition, selectorIndex, specificity, queries: new Map() };
         layers.set(scope, layer);
       }
       // Share the outer query within this layer without moving any rule
@@ -536,11 +533,8 @@ function getPropertyConfigs(
     // A local alias can have the same name as a published CSS property.
     const properties =
       published.has(property) && !names.includes(parts.alias) ? [...names, parts.alias] : names;
-    // Shared names use the query's at-rule but retain their original selector precedence.
-    const sharedQuery = parts.query && !parts.selector && config.selectors?.[parts.query];
-    const cascadeSelector = sharedQuery ? parts.query : parts.selector;
-    const queryOrder = parts.query && !sharedQuery ? 1 : 0;
-    const selectorOrder = cascadeSelector ? 2 : 0;
+    const queryOrder = parts.query ? 1 : 0;
+    const selectorOrder = parts.selector ? 2 : 0;
     const order = queryOrder + selectorOrder;
 
     for (const cssProperty of properties) {
@@ -557,7 +551,7 @@ function getPropertyConfigs(
         ? `${isLogical ? LAYERS.SELECTORS_LOGICAL : LAYERS.SELECTORS}${layerIndex}`
         : `${isLogical ? LAYERS.LOGICAL : LAYERS.BASE}${layerIndex}`;
 
-      currentConfigs.push({ ...parts, tokenProperty, order, cascadeSelector, layer, isCustom });
+      currentConfigs.push({ ...parts, tokenProperty, order, layer, isCustom });
       propertyConfigs.set(cssProperty, currentConfigs);
     }
   }
@@ -569,15 +563,19 @@ function getPropertyConfigs(
  * compareLayers
  * -----------------------------------------------------------------------------------------------*/
 
+function getConfigOrder(entries: Record<string, unknown> = {}) {
+  return new Map(Object.keys(entries).map((name, index) => [name, index]));
+}
+
 function compareLayers(a: Layer, b: Layer) {
   return (
     a.prop.order - b.prop.order ||
     a.selectorIndex - b.selectorIndex ||
     compareSpecificity(a.specificity, b.specificity) ||
     compareText(a.condition, b.condition) ||
-    compareText(a.prop.cascadeSelector ?? '', b.prop.cascadeSelector ?? '') ||
+    compareText(a.prop.selector ?? '', b.prop.selector ?? '') ||
     a.prop.layer.localeCompare(b.prop.layer, 'en', { numeric: true }) ||
-    a.priority - b.priority
+    a.queryIndex - b.queryIndex
   );
 }
 
