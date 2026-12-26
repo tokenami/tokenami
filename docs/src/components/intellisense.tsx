@@ -253,7 +253,7 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
       ? `${buttonStart}\n  ${input}`
       : `${buttonStart}\n  '--color': 'var(--color_ink)',\n  ${value}`
   const source = config
-    ? `export default createConfig({
+    ? `export default () => createConfig({
   strict: true,
   theme: {
     color: {
