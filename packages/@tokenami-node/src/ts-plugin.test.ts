@@ -14,6 +14,8 @@ import {
 } from './ts-plugin/error-codes';
 import { TokenamiDiagnostics } from './ts-plugin/diagnostics';
 import { TokenamiCompletions } from './ts-plugin/completions';
+import { ComposeMatcher } from './compose-matcher';
+import { RepeatedSelectors } from './ts-plugin/repeated-selector';
 import { createTSPlugin } from './ts-plugin/plugin';
 
 const currentDir = dirname(fileURLToPath(import.meta.url));
@@ -2265,6 +2267,20 @@ it('accepts equivalent shared names and flags extra selector constraints', () =>
   ]);
 });
 
+it('skips selector matching until a second scope uses the selector', () => {
+  const suggestion = vi.fn();
+  const index = new RepeatedSelectors(ts, testConfig, new ComposeMatcher(), suggestion, () => false);
+  const file = createSourceFile("css({ '--{&_svg}_color': 'red', '--{&_svg}_width': '1px' })");
+  const other = createSourceFile("css({ '--{&_a}_color': 'blue' })");
+  expect(index.getWarnings(file, [file, other])).toEqual([]);
+  expect(suggestion).not.toHaveBeenCalled();
+
+  const repeat = createSourceFile("css({ '--{&_svg}_color': 'blue' })");
+  expect(index.getWarnings(file, [file, repeat])).toHaveLength(1);
+  expect(suggestion).toHaveBeenCalled();
+  expect(index.getWarnings(file, [file, other])).toEqual([]);
+});
+
 it('counts only selector uses without a more specific suggestion in both scans', () => {
   const diagnostics = new TokenamiDiagnostics({
     ...testConfig,
@@ -2273,7 +2289,12 @@ it('counts only selector uses without a more specific suggestion in both scans',
   });
   const plain = "css({ '--{&[data-compact]}_color': 'red' });";
   const scoped = "css({ '--md_{&[data-compact]}_color': 'blue' });";
-  for (const [source, count] of [[plain + scoped, 0], [scoped + plain + plain, 2]] as const) {
+  const mixed = "css({ '--md_{&[data-compact]}_color': 'blue', '--{&[data-compact]}_color': 'red' });";
+  for (const [source, count] of [
+    [plain + scoped, 0],
+    [scoped + plain + plain, 2],
+    [mixed + plain, 2],
+  ] as const) {
     const file = createSourceFile(source);
     const editor = diagnostics.getSemanticDiagnostics(file, [file]);
     const cli = Array.from(diagnostics.getProjectDiagnostics([file])).flat();
