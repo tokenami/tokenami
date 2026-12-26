@@ -9,6 +9,7 @@ import {
   INVALID_VALUE,
   MATCHING_SELECTOR,
   MATCHING_TOKEN,
+  REPEATED_ARBITRARY_SELECTOR,
   SELECTOR_ORDER,
 } from './ts-plugin/error-codes';
 import { TokenamiDiagnostics } from './ts-plugin/diagnostics';
@@ -35,21 +36,27 @@ const testConfig: Config = {
 function createPluginTestContext(code = '', relativePath = 'test.tsx', config = testConfig) {
   const cwd = createTokenamiProject(config);
   const fileName = join(cwd, relativePath);
-  const languageService = createLanguageService(fileName, code);
+  const files = new Map([[fileName, code]]);
+  const languageService = createLanguageService(files);
+  const refreshDiagnostics = vi.fn();
   const plugin = createTSPlugin({ typescript: ts }).create({
     languageService,
     config: { configPath: './.tokenami/tokenami.config.cjs' },
     project: {
       getCurrentDirectory: () => cwd,
       projectService: { logger: { info: () => {} } },
-      refreshDiagnostics: () => {},
+      refreshDiagnostics,
     },
   } as unknown as ts.server.PluginCreateInfo);
   const diagnostics = new TokenamiDiagnostics(config);
 
   return {
     languageService,
-    semanticDiagnostics: () => plugin.getSemanticDiagnostics(fileName),
+    refreshDiagnostics,
+    dispose: () => plugin.dispose(),
+    removeFile: (path: string) => files.delete(join(cwd, path)),
+    setFile: (path: string, text: string) => files.set(join(cwd, path), text),
+    semanticDiagnostics: (path = relativePath) => plugin.getSemanticDiagnostics(join(cwd, path)),
     fixesFor(literal: string, codeNumber = MATCHING_TOKEN) {
       const start = code.indexOf(literal);
       return plugin.getCodeFixesAtPosition(
@@ -78,8 +85,7 @@ function createPluginTestContext(code = '', relativePath = 'test.tsx', config = 
   };
 }
 
-function createLanguageService(fileName: string, code: string) {
-  const files = new Map([[fileName, code]]);
+function createLanguageService(files: Map<string, string>) {
   const compilerOptions: ts.CompilerOptions = {
     allowJs: true,
     module: ts.ModuleKind.ESNext,
@@ -95,7 +101,7 @@ function createLanguageService(fileName: string, code: string) {
       const text = files.get(name) ?? ts.sys.readFile(name);
       return text == null ? undefined : ts.ScriptSnapshot.fromString(text);
     },
-    getScriptVersion: () => '1',
+    getScriptVersion: (name) => files.get(name) ?? '1',
     fileExists: ts.sys.fileExists,
     readFile: ts.sys.readFile,
     readDirectory: ts.sys.readDirectory,
@@ -418,7 +424,7 @@ describe('ts plugin', () => {
       languageService: {
         getCompletionsAtPosition,
         getSemanticDiagnostics: () => [],
-        getProgram: () => ({ getSourceFile: () => sourceFile }),
+        getProgram: () => ({ getSourceFile: () => sourceFile, getSourceFiles: () => [sourceFile] }),
       },
       config: { configPath: './tokenami.config.ts' },
       project: {
@@ -478,6 +484,135 @@ describe('ts plugin', () => {
       expect(diagnostics).toMatchObject([
         { messageText: expect.stringContaining("Selector 'focsu'") },
       ]);
+    });
+
+    function mockBatches(onTestFinished: (fn: () => void) => void) {
+      vi.useFakeTimers({ toFake: ['setImmediate', 'clearImmediate'] });
+      onTestFinished(() => {
+        vi.useRealTimers();
+      });
+    }
+
+    it('yields between batches and reconciles edits before reporting warnings', ({
+      onTestFinished,
+    }) => {
+      mockBatches(onTestFinished);
+      const style = "export const style = { '--{&_svg}_color': 'blue' }";
+      const editor = createPluginTestContext(style, 'first.ts');
+      for (let i = 0; i < 70; i++) editor.setFile(`empty-${i}.ts`, 'export {}');
+      editor.setFile('last.ts', style + "\nconst invalid = { '--hvoer_color': 'red' }");
+      const warnings = () =>
+        editor
+          .semanticDiagnostics('last.ts')
+          .filter((diagnostic) => diagnostic.code === REPEATED_ARBITRARY_SELECTOR);
+      expect(editor.semanticDiagnostics('last.ts')).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ messageText: expect.stringContaining("Selector 'hvoer'") }),
+        ])
+      );
+      expect(warnings()).toEqual([]);
+      vi.advanceTimersToNextTimer();
+      expect(editor.refreshDiagnostics).not.toHaveBeenCalled();
+      editor.setFile('first.ts', 'export {}');
+      expect(warnings()).toEqual([]);
+      vi.runAllTimers();
+      expect(editor.refreshDiagnostics).toHaveBeenCalledTimes(1);
+      expect(warnings()).toEqual([]);
+      editor.setFile('first.ts', style);
+      expect(warnings()).toHaveLength(1);
+    });
+
+    it('cancels pending indexing when the editor service closes', ({ onTestFinished }) => {
+      mockBatches(onTestFinished);
+      const editor = createPluginTestContext("const a = { '--{&_svg}_color': 'blue' }");
+      editor.semanticDiagnostics();
+      editor.dispose();
+      vi.runAllTimers();
+      expect(editor.refreshDiagnostics).not.toHaveBeenCalled();
+    });
+
+    it('reports repeated selectors in project order and refreshes after edits', ({
+      onTestFinished,
+    }) => {
+      mockBatches(onTestFinished);
+      const first = "const a = { '--{&_>_svg}_color': 'blue', '--md_{&_>_svg}_color': 'red' }";
+      const second = "const b = { '--md_{&_>_svg}_color': 'green' }";
+      const editor = createPluginTestContext(first, 'a.ts');
+      editor.setFile('b.ts', second);
+      const warnings = (path: string) =>
+        editor
+          .semanticDiagnostics(path)
+          .filter((diagnostic) => diagnostic.code === REPEATED_ARBITRARY_SELECTOR);
+
+      const expected = [
+        {
+          category: ts.DiagnosticCategory.Warning,
+          start: second.indexOf("'--md"),
+          messageText: "Repeated arbitrary selector '{&_>_svg}'. Consider a named selector.",
+          relatedInformation: [
+            {
+              file: { fileName: expect.stringMatching(/a\.ts$/) },
+              start: first.indexOf("'--"),
+              messageText: 'First used here.',
+            },
+          ],
+        },
+      ];
+      expect(warnings('b.ts')).toEqual([]);
+      vi.runAllTimers();
+      expect(editor.refreshDiagnostics).toHaveBeenCalledTimes(1);
+      expect(warnings('b.ts')).toMatchObject(expected);
+      expect(warnings('a.ts')).toMatchObject([
+        {
+          start: first.indexOf("'--"),
+          relatedInformation: [
+            {
+              file: { fileName: expect.stringMatching(/b\.ts$/) },
+              start: second.indexOf("'--"),
+              messageText: 'Also used here.',
+            },
+          ],
+        },
+      ]);
+      expect(warnings('b.ts')).toMatchObject(expected);
+      editor.setFile('b.ts', 'const b = {}');
+      expect(warnings('a.ts')).toEqual([]);
+      editor.setFile('b.ts', second);
+      editor.setFile('a.ts', 'const a = {}');
+      expect(warnings('b.ts')).toEqual([]);
+      editor.setFile('a.ts', first);
+      expect(warnings('b.ts')).toMatchObject(expected);
+    });
+
+    it('warns at every site as styles are added, removed or reordered', ({
+      onTestFinished,
+    }) => {
+      mockBatches(onTestFinished);
+      const style = "{ '--{&_svg}_color': 'blue' }";
+      const editor = createPluginTestContext(`export const a = ${style}`, 'a.ts');
+      const warnings = (path: string) =>
+        editor.semanticDiagnostics(path).filter((d) => d.code === REPEATED_ARBITRARY_SELECTOR);
+      expect(warnings('a.ts')).toEqual([]);
+      vi.runAllTimers();
+      editor.setFile('b.ts', `export const b = ${style}`);
+      editor.setFile('c.ts', `export const c = ${style}`);
+      expect(warnings('b.ts')).toHaveLength(1);
+      expect(warnings('c.ts')).toHaveLength(1);
+      editor.setFile('a.ts', `export const a = [${style}, ${style}]`);
+      const [first, second] = warnings('a.ts');
+      expect(warnings('a.ts')).toHaveLength(2);
+      expect(first?.relatedInformation?.[0]?.start).toBe(second?.start);
+      expect(second?.relatedInformation?.[0]?.start).toBe(first?.start);
+      expect(warnings('b.ts')).toHaveLength(1);
+      editor.setFile('a.ts', 'export const a = {}');
+      expect(warnings('c.ts')[0]?.relatedInformation?.[0]?.file?.fileName).toMatch(/b\.ts$/);
+      editor.removeFile('b.ts');
+      expect(warnings('c.ts')).toEqual([]);
+      vi.runAllTimers();
+      editor.setFile('b.ts', `export const b = ${style}`);
+      expect(warnings('b.ts')[0]?.relatedInformation?.[0]?.file?.fileName).toMatch(/c\.ts$/);
+      editor.removeFile('b.ts');
+      expect(warnings('c.ts')).toEqual([]);
     });
 
     describe('forwarded styles', () => {

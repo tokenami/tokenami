@@ -77,8 +77,8 @@ function run() {
         getCurrentDirectory: ts.sys.getCurrentDirectory,
         getNewLine: () => ts.sys.newLine,
       };
-      const reportDiagnostics = (sourceFile: ts.SourceFile) => {
-        const diagnostics = plugin.getSemanticDiagnostics(sourceFile);
+      const reportDiagnostics = (sourceFile: ts.SourceFile, project?: ts.SourceFile[]) => {
+        const diagnostics = plugin.getSemanticDiagnostics(sourceFile, project);
         if (!diagnostics.length) return 0;
 
         const message = ts.formatDiagnosticsWithColorAndContext(diagnostics, formatHost);
@@ -97,6 +97,8 @@ function run() {
         .then((files) => {
           let fileCount = 0;
           let errorCount = configErrors;
+          // Keep only files that need cross-file diagnostics until the scan is complete.
+          const selectorFiles: ts.SourceFile[] = [];
           for (const file of files) {
             if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file) || /\.d\.[cm]?ts$/i.test(file)) continue;
             const fileName = pathe.resolve(cwd, file);
@@ -104,9 +106,12 @@ function run() {
             if (fileName === configPath || fileName.includes('/node_modules/')) continue;
             const sourceFile = createSourceFile(fileName);
             if (!sourceFile) continue;
-            errorCount += reportDiagnostics(sourceFile);
+            if (plugin.hasArbitrarySelectors(sourceFile)) selectorFiles.push(sourceFile);
+            else errorCount += reportDiagnostics(sourceFile);
             fileCount++;
           }
+
+          for (const file of selectorFiles) errorCount += reportDiagnostics(file, selectorFiles);
 
           if (fileCount === 0) {
             console.error(

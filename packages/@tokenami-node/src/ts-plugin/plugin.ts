@@ -100,7 +100,9 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
     let plugin = loadPlugin(true);
     function reload() {
       try {
-        plugin = loadPlugin(false);
+        const next = loadPlugin(false);
+        if (plugin instanceof TokenamiPlugin) plugin.dispose();
+        plugin = next;
         info.project.refreshDiagnostics();
       } catch (e) {
         logger.error(`Error processing config at ${configPath}: ${e}`);
@@ -123,6 +125,7 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
     );
     const proxy = createServiceProxy(info.languageService, () => plugin);
     proxy.dispose = () => {
+      if (plugin instanceof TokenamiPlugin) plugin.dispose();
       configWatcher?.close();
       envWatcher?.close();
       info.languageService.dispose();
@@ -152,7 +155,10 @@ class TokenamiPlugin {
   constructor(config: TokenamiConfig.Config, context: TokenamiPluginContext) {
     this.#config = config;
     this.#ctx = context;
-    this.#diagnostics = new TokenamiDiagnostics(config, context);
+    this.#diagnostics = new TokenamiDiagnostics(config, {
+      ...context,
+      refreshDiagnostics: () => context.info.project.refreshDiagnostics(),
+    });
     this.#completions = new TokenamiCompletions(config, context);
     this.#quotedCompletions = new TokenamiCompletions(config, {
       insertFormatter: quotedInsertFormatter,
@@ -160,12 +166,16 @@ class TokenamiPlugin {
     });
   }
 
+  dispose() {
+    this.#diagnostics.dispose();
+  }
+
   getSemanticDiagnostics(fileName: string) {
     const original = this.#ctx.info.languageService.getSemanticDiagnostics(fileName);
     const program = this.#ctx.info.languageService.getProgram();
     const file = program?.getSourceFile(fileName);
     if (!program || !file) return original;
-    const diagnostics = this.#diagnostics.getSemanticDiagnostics(file);
+    const diagnostics = this.#diagnostics.getSemanticDiagnostics(file, program.getSourceFiles());
 
     if (!original.length) return diagnostics;
 
