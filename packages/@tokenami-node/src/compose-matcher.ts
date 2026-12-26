@@ -6,7 +6,8 @@ export class ComposeMatcher {
 
   constructor(
     patterns: readonly string[] = [],
-    onInvalid?: (index: number, message: string) => void
+    onInvalid?: (index: number, message: string) => void,
+    private typescript = ts
   ) {
     for (const [index, pattern] of patterns.entries()) {
       // The generated config lists css.compose, which getStyles already handles.
@@ -27,22 +28,22 @@ export class ComposeMatcher {
   }
 
   getStyles(node: ts.Node) {
-    if (!ts.isCallExpression(node)) return;
+    if (!this.typescript.isCallExpression(node)) return;
     const input = node.arguments[0];
     if (!input) return;
-    const styles = unwrapExpression(input);
-    if (!ts.isObjectLiteralExpression(styles)) return;
+    const styles = unwrapExpression(this.typescript, input);
+    if (!this.typescript.isObjectLiteralExpression(styles)) return;
 
-    const name = getFunctionName(node.expression);
+    const name = getFunctionName(this.typescript, node.expression);
     if (name === 'css.compose' || (name && this.#patterns.some((pattern) => pattern.test(name)))) {
       return styles;
     }
   }
 }
 
-function getFunctionName(expression: ts.Expression): string | undefined {
-  if (ts.isIdentifier(expression)) return expression.text;
-  if (!ts.isPropertyAccessExpression(expression)) return;
-  const parent = getFunctionName(expression.expression);
+function getFunctionName(typescript: typeof ts, expression: ts.Expression): string | undefined {
+  if (typescript.isIdentifier(expression)) return expression.text;
+  if (!typescript.isPropertyAccessExpression(expression)) return;
+  const parent = getFunctionName(typescript, expression.expression);
   if (parent) return `${parent}.${expression.name.text}`;
 }

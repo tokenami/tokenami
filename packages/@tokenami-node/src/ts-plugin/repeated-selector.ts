@@ -1,4 +1,4 @@
-import ts from 'typescript/lib/tsserverlibrary.js';
+import type ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
 import type { ComposeMatcher } from '../compose-matcher';
 import { REPEATED_ARBITRARY_SELECTOR } from './error-codes';
@@ -13,6 +13,7 @@ type SelectorSite = {
 };
 
 function selectorWarning(
+  typescript: typeof ts,
   site: SelectorSite,
   related: SelectorSite,
   isFirst: boolean
@@ -22,7 +23,7 @@ function selectorWarning(
     file,
     start,
     length,
-    category: ts.DiagnosticCategory.Warning,
+    category: typescript.DiagnosticCategory.Warning,
     code: REPEATED_ARBITRARY_SELECTOR,
     messageText: `Repeated arbitrary selector '{${selector}}'. Consider a named selector.`,
     relatedInformation: [
@@ -30,7 +31,7 @@ function selectorWarning(
         file: related.file,
         start: related.start,
         length: related.length,
-        category: ts.DiagnosticCategory.Message,
+        category: typescript.DiagnosticCategory.Message,
         code: REPEATED_ARBITRARY_SELECTOR,
         messageText: isFirst ? 'Also used here.' : 'First used here.',
       },
@@ -42,7 +43,7 @@ function selectorWarning(
 // plus a bounded set of frequently referenced files for cross-file diagnostics.
 const MAX_RELATED_FILES = 16;
 
-export function createSelectorScan() {
+export function createSelectorScan(typescript: typeof ts) {
   const firstUses = new Map<
     string,
     {
@@ -83,14 +84,14 @@ export function createSelectorScan() {
         recentFiles.get(first.fileName) ??
           // The CLI formatter only reads the file name, text and line positions.
           // SourceMapSource provides those without reparsing, but lacks a SourceFile's AST.
-          (ts.createSourceMapSource(first.fileName, first.text) as ts.SourceFile)
+          (typescript.createSourceMapSource(first.fileName, first.text) as ts.SourceFile)
       );
       const related = { selector, file: relatedFile, start: first.start, length: first.length };
       if (!first.reported) {
-        diagnostics.push(selectorWarning(related, site, true));
+        diagnostics.push(selectorWarning(typescript, related, site, true));
         first.reported = true;
       }
-      diagnostics.push(selectorWarning(site, related, false));
+      diagnostics.push(selectorWarning(typescript, site, related, false));
     }
   };
 }
@@ -104,6 +105,7 @@ export class RepeatedSelectors {
   #fileOrder = new WeakMap<ts.SourceFile, number>();
 
   constructor(
+    private typescript: typeof ts,
     private config: TokenamiConfig.Config,
     private compose: ComposeMatcher,
     private suppressed: (node: ts.Node, file: ts.SourceFile) => boolean,
@@ -125,7 +127,7 @@ export class RepeatedSelectors {
       if (!uses?.[1]) continue;
       const first = uses[0]!;
       const isFirst = site === first;
-      warnings.push(selectorWarning(site, isFirst ? uses[1] : first, isFirst));
+      warnings.push(selectorWarning(this.typescript, site, isFirst ? uses[1] : first, isFirst));
     }
     return warnings;
   }
@@ -140,8 +142,8 @@ export class RepeatedSelectors {
 
     const visit = (node: ts.Node) => {
       if (
-        ts.isPropertyAssignment(node) &&
-        ts.isStringLiteral(node.name) &&
+        this.typescript.isPropertyAssignment(node) &&
+        this.typescript.isStringLiteral(node.name) &&
         TokenamiConfig.hasArbitrarySelector(node.name.text)
       ) {
         const property = TokenamiConfig.TokenProperty.safeParse(node.name.text);
@@ -152,9 +154,9 @@ export class RepeatedSelectors {
         if (selector) record(node, selector);
       }
 
-      ts.forEachChild(node, visit);
+      this.typescript.forEachChild(node, visit);
     };
-    ts.forEachChild(file, visit);
+    this.typescript.forEachChild(file, visit);
     return sites;
   }
 
@@ -162,12 +164,13 @@ export class RepeatedSelectors {
     const sites: SelectorSite[] = [];
     const seen = new Map<ts.ObjectLiteralExpression, Set<string>>();
     const record: RecordSelector = (node, selector) => {
-      if (!ts.isObjectLiteralExpression(node.parent) || this.suppressed(node, file)) return;
+      if (!this.typescript.isObjectLiteralExpression(node.parent) || this.suppressed(node, file))
+        return;
       // Only resolve scope for actual selectors. The nearest call bounds nested compose variants.
       let scope = node.parent;
       for (let child: ts.Node = scope; child.parent; child = child.parent) {
         const parent = child.parent;
-        if (!ts.isCallExpression(parent)) continue;
+        if (!this.typescript.isCallExpression(parent)) continue;
         if (parent.arguments[0] === child) scope = this.compose.getStyles(parent) ?? scope;
         break;
       }

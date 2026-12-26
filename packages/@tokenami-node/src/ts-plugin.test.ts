@@ -136,23 +136,30 @@ function createSourceFile(code: string) {
   return ts.createSourceFile('test.tsx', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
 }
 
-it('logs how to resolve a TypeScript version mismatch', () => {
-  const info = vi.fn();
-  const typescript = { ...ts, version: '0.0.1', versionMajorMinor: '0.0' };
+it('uses the editor TypeScript instance for diagnostics and completions', ({ onTestFinished }) => {
+  const cwd = createTokenamiProject(testConfig);
+  const file = join(cwd, 'test.ts');
+  const code = "interface TokenamiStyle {} const style: TokenamiStyle = { '--oops_color': 'red' }";
+  const typescript = { ...ts };
+  const isPropertyAssignment = vi.spyOn(typescript, 'isPropertyAssignment');
   const plugin = createTSPlugin({ typescript }).create({
-    languageService: createLanguageService(new Map()),
-    config: { configPath: './missing.config.ts' },
+    languageService: createLanguageService(new Map([[file, code]])),
+    config: { configPath: './.tokenami/tokenami.config.cjs' },
     project: {
-      getCurrentDirectory: () => packageDir,
-      projectService: { logger: { info } },
+      getCurrentDirectory: () => cwd,
+      projectService: { logger: { info() {} } },
     },
   } as unknown as ts.server.PluginCreateInfo);
-  plugin.dispose();
-  expect(info).toHaveBeenCalledWith(
-    expect.stringContaining(
-      `Editor TypeScript 0.0.1 differs from Tokenami's TypeScript ${ts.version}`
-    )
-  );
+  onTestFinished(() => {
+    plugin.dispose();
+    rmSync(cwd, { recursive: true, force: true });
+  });
+
+  plugin.getSemanticDiagnostics(file);
+  expect(isPropertyAssignment).toHaveBeenCalled();
+  isPropertyAssignment.mockClear();
+  plugin.getCompletionsAtPosition(file, code.indexOf('--oops') + 3, {});
+  expect(isPropertyAssignment).toHaveBeenCalled();
 });
 
 function getDiagnosticsWithConfig(input: string, config: Config) {

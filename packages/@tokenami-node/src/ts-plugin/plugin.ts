@@ -1,4 +1,4 @@
-import ts from 'typescript/lib/tsserverlibrary.js';
+import type ts from 'typescript/lib/tsserverlibrary.js';
 import * as pathe from 'pathe';
 import * as culori from 'culori';
 import * as TokenamiConfig from '@tokenami/config';
@@ -30,19 +30,19 @@ const FIX_NAMES = new Map([
 
 type ModeValues = Record<string, string>;
 
-function missingEnvDiagnostic(file: ts.SourceFile): ts.Diagnostic {
+function missingEnvDiagnostic(file: ts.SourceFile, typescript: typeof ts): ts.Diagnostic {
   const statement = file.statements.find(
     (node) =>
-      ts.isExportAssignment(node) ||
-      (ts.isFunctionDeclaration(node) &&
-        ts.getCombinedModifierFlags(node) & ts.ModifierFlags.Default)
+      typescript.isExportAssignment(node) ||
+      (typescript.isFunctionDeclaration(node) &&
+        typescript.getCombinedModifierFlags(node) & typescript.ModifierFlags.Default)
   );
   const target = statement?.getFirstToken(file) ?? file.getFirstToken();
   return {
     file,
     start: target?.getStart(file) ?? 0,
     length: target?.getWidth(file) ?? 0,
-    category: ts.DiagnosticCategory.Error,
+    category: typescript.DiagnosticCategory.Error,
     code: FILE_NOT_FOUND,
     source: 'Tokenami',
     messageText:
@@ -70,12 +70,6 @@ function registerMatchingFixes(typescript: typeof ts) {
 const createTSPlugin = (mod: { typescript: typeof ts }) => ({
   create(info: ts.server.PluginCreateInfo) {
     const logger = new LanguageServiceLogger(info);
-    if (mod.typescript.versionMajorMinor !== ts.versionMajorMinor) {
-      logger.error(
-        `Editor TypeScript ${mod.typescript.version} differs from Tokenami's TypeScript ${ts.version}. ` +
-          'Syntax kinds may differ and cause missed diagnostics or completions. Select the workspace TypeScript version in your editor.'
-      );
-    }
     const cwd = info.project.getCurrentDirectory();
     const configPath = tokenami.getConfigPath(cwd, info.config.configPath);
     const configExists = mod.typescript.sys.fileExists(configPath);
@@ -92,7 +86,7 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
         const original = info.languageService.getSemanticDiagnostics(fileName);
         if (pathe.normalize(fileName) !== pathe.normalize(configPath)) return original;
         const file = info.languageService.getProgram()?.getSourceFile(fileName);
-        return file ? [missingEnvDiagnostic(file), ...original] : original;
+        return file ? [missingEnvDiagnostic(file, mod.typescript), ...original] : original;
       },
     };
 
@@ -100,11 +94,11 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
       if (!sys.fileExists(envPath)) return missingEnv;
       const config = tokenami.getConfigAtPath(configPath, { cache });
       try {
-        updateEnvFile(configPath);
+        updateEnvFile(configPath, sys);
       } catch (e) {
         logger.error(`Error updating typedefs: ${e}`);
       }
-      return new TokenamiPlugin(config, { info, logger, configPath });
+      return new TokenamiPlugin(config, { info, logger, configPath, typescript: mod.typescript });
     }
 
     registerMatchingFixes(mod.typescript);
@@ -150,6 +144,7 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
  * -----------------------------------------------------------------------------------------------*/
 
 type TokenamiPluginContext = {
+  typescript: typeof ts;
   configPath: string;
   info: ts.server.PluginCreateInfo;
   logger: LanguageServiceLogger;
@@ -171,7 +166,7 @@ class TokenamiPlugin {
       ...context,
       refreshDiagnostics: () => context.info.project.refreshDiagnostics(),
     });
-    this.#completions = new TokenamiCompletions(config, referenceTheme);
+    this.#completions = new TokenamiCompletions(config, referenceTheme, context.typescript);
   }
 
   dispose() {
@@ -179,6 +174,7 @@ class TokenamiPlugin {
   }
 
   getSemanticDiagnostics(fileName: string) {
+    const ts = this.#ctx.typescript;
     const original = this.#ctx.info.languageService.getSemanticDiagnostics(fileName);
     const program = this.#ctx.info.languageService.getProgram();
     const file = program?.getSourceFile(fileName);
@@ -192,7 +188,7 @@ class TokenamiPlugin {
     const calls = new Map<number, number>();
     const errors = original.map((error) => {
       if ((error.code !== 2769 && error.code !== 2345) || error.start == null) return error;
-      const node = findNodeAtPosition(file, error.start);
+      const node = findNodeAtPosition(ts, file, error.start);
       const call = node && ts.findAncestor(node, ts.isCallExpression);
       if (!call) return error;
       const arg = call.arguments[0];
@@ -235,13 +231,14 @@ class TokenamiPlugin {
   }
 
   getCodeFixesAtPosition(...args: Parameters<ts.LanguageService['getCodeFixesAtPosition']>) {
+    const ts = this.#ctx.typescript;
     const service = this.#ctx.info.languageService;
     const original = service.getCodeFixesAtPosition(...args);
     const [fileName, start, end, codes, , preferences] = args;
     if (!codes.some((code) => FIX_NAMES.has(code))) return original;
     const file = service.getProgram()?.getSourceFile(fileName);
     if (!file) return original;
-    const value = findNodeAtPosition(file, start);
+    const value = findNodeAtPosition(ts, file, start);
     if (!value) return original;
     const isLiteral =
       ts.isStringLiteral(value) || ts.isTemplateLiteralToken(value) || ts.isNumericLiteral(value);
@@ -290,6 +287,7 @@ class TokenamiPlugin {
     position: number,
     options?: ts.GetCompletionsAtPositionOptions
   ): ReturnType<ts.LanguageService['getCompletionsAtPosition']> {
+    const ts = this.#ctx.typescript;
     const languageService = this.#ctx.info.languageService;
     this.#completionsForPosition = null;
     const original = () => languageService.getCompletionsAtPosition(fileName, position, options);
@@ -298,7 +296,7 @@ class TokenamiPlugin {
     const sourceFile = program?.getSourceFile(fileName);
     if (!sourceFile) return original();
 
-    const node = findNodeAtPosition(sourceFile, position);
+    const node = findNodeAtPosition(ts, sourceFile, position);
     if (!node) return original();
 
     if (this.#diagnostics.isConfigFile(sourceFile)) {
@@ -393,11 +391,12 @@ class TokenamiPlugin {
   }
 
   getQuickInfoAtPosition(fileName: string, position: number) {
+    const ts = this.#ctx.typescript;
     const original = this.#ctx.info.languageService.getQuickInfoAtPosition(fileName, position);
     const sourceFile = this.#ctx.info.languageService.getProgram()?.getSourceFile(fileName);
 
     if (!original || !sourceFile) return;
-    const node = findNodeAtPosition(sourceFile, position);
+    const node = findNodeAtPosition(ts, sourceFile, position);
     if (!node || !node.parent || !ts.isPropertyAssignment(node.parent)) return original;
 
     const property = node.parent;
@@ -405,7 +404,7 @@ class TokenamiPlugin {
     if (!objLit || !this.#isTokenamiObject(objLit, fileName)) return original;
 
     const propertyName = property.name.getText(sourceFile);
-    const propertyValue = getExpressionText(property.initializer, sourceFile);
+    const propertyValue = getExpressionText(ts, property.initializer, sourceFile);
     const tokenProperty = TokenamiConfig.TokenProperty.safeParse(propertyName);
     const tokenValue = TokenamiConfig.TokenValue.safeParse(propertyValue);
 
@@ -423,6 +422,7 @@ class TokenamiPlugin {
   }
 
   #getCompletionKind(node: ts.Node, fileName: string, position: number) {
+    const ts = this.#ctx.typescript;
     const objLit = ts.findAncestor(node, ts.isObjectLiteralExpression);
     if (!objLit) {
       return ts.isStringLiteralLike(node) && this.#isTokenValueContext(node) ? 'value' : null;
@@ -495,24 +495,24 @@ class TokenamiPlugin {
  * updateEnvFile
  * -----------------------------------------------------------------------------------------------*/
 
-function updateEnvFile(configPath: string) {
+function updateEnvFile(configPath: string, sys: ts.System) {
   const envFilePath = tokenami.getTypeDefsPath(configPath);
 
-  const envFileContent = ts.sys.readFile(envFilePath, 'utf-8');
+  const envFileContent = sys.readFile(envFilePath, 'utf-8');
 
   if (!envFileContent) throw new Error('Cannot read tokenami.env.d.ts file');
   const updatedEnvFileContent = tokenami.generateTypeDefs(configPath, '../stubs/tokenami.env.d.ts');
-  ts.sys.writeFile(envFilePath, updatedEnvFileContent);
+  sys.writeFile(envFilePath, updatedEnvFileContent);
 }
 
 /* -----------------------------------------------------------------------------------------------
  * findNodeAtPosition
  * ---------------------------------------------------------------------------------------------*/
 
-function findNodeAtPosition(sourceFile: ts.SourceFile, position: number) {
+function findNodeAtPosition(typescript: typeof ts, sourceFile: ts.SourceFile, position: number) {
   function find(node: ts.Node): ts.Node | undefined {
     if (position >= node.getStart(sourceFile) && position < node.getEnd()) {
-      return ts.forEachChild(node, find) || node;
+      return typescript.forEachChild(node, find) || node;
     }
   }
   return find(sourceFile);
@@ -522,8 +522,9 @@ function findNodeAtPosition(sourceFile: ts.SourceFile, position: number) {
  * getExpressionText
  * ---------------------------------------------------------------------------------------------*/
 
-function getExpressionText(node: ts.Expression, sourceFile: ts.SourceFile) {
-  if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) return node.text;
+function getExpressionText(typescript: typeof ts, node: ts.Expression, sourceFile: ts.SourceFile) {
+  if (typescript.isStringLiteral(node) || typescript.isNoSubstitutionTemplateLiteral(node))
+    return node.text;
   return node.getText(sourceFile);
 }
 
