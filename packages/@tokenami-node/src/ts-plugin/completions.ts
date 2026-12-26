@@ -1,4 +1,3 @@
-import type { Logger } from './logger';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
 import * as tokenami from '../utils';
@@ -72,13 +71,7 @@ function getThemeValueInput(node: ts.Node, position: number) {
  * TokenamiCompletions
  * -----------------------------------------------------------------------------------------------*/
 
-type TokenamiCompletionsContext = {
-  insertFormatter?: (name: string, options?: { type: 'value' | 'property' }) => string;
-  logger: Logger;
-};
-
 class TokenamiCompletions {
-  #ctx: Required<TokenamiCompletionsContext>;
   #config: TokenamiConfig.Config;
   #selectorEntries: [string, TokenamiConfig.Selector][];
   #base: CompletionEntries;
@@ -87,25 +80,31 @@ class TokenamiCompletions {
   #_validProperties: string[];
   #_themeMeta: ThemeMeta;
 
-  constructor(config: TokenamiConfig.Config, context: TokenamiCompletionsContext) {
+  constructor(config: TokenamiConfig.Config) {
     this.#config = config;
-    this.#ctx = { ...context, insertFormatter: context.insertFormatter ?? ((name) => name) };
     this.#_validProperties = Array.from(tokenami.getValidProperties(this.#config));
     this.#_themeMeta = this.#computeThemeMeta();
     this.#selectorEntries = Object.entries(this.#config.selectors || {});
     this.#base = this.#getBaseCompletions();
     const selectors = this.#getSelectorConfigEntries();
     const queries = Object.entries(config.queries ?? {});
-    this.#selectorSnippets = this.#getSelectorSnippetCompletions([...selectors, ...queries]);
+    this.#selectorSnippets = this.#getVariantCompletions([...selectors, ...queries]);
   }
 
-  propertySearch(input: string): CompletionEntries {
-    const variantResults = this.variantSearch(input);
-    if (TokenamiConfig.hasVariants(input)) return variantResults;
-    return { ...this.#base, ...variantResults };
+  propertySearch(input: string, quote = false): CompletionEntries {
+    const variants = this.variantSearch(input);
+    const results = TokenamiConfig.hasVariants(input) ? variants : { ...this.#base, ...variants };
+    if (!quote) return results;
+
+    const quoted: CompletionEntries = {};
+    for (const [name, entry] of Object.entries(results)) {
+      const insertText = quoteProperty(entry);
+      quoted[name] = { ...entry, insertText, isSnippet: true };
+    }
+    return quoted;
   }
 
-  valueSearch(original: ts.CompletionEntry[]): ValueCompletionEntries[string] {
+  valueSearch(original: ts.CompletionEntry[], quote = false): ValueCompletionEntries[string] {
     const result: ValueCompletionEntries[string] = {};
 
     for (const [index, entry] of original.entries()) {
@@ -123,7 +122,7 @@ class TokenamiCompletions {
         kind: ts.ScriptElementKind.string,
         kindModifiers: isColor ? 'color' : themeKey,
         sortText: this.#createSortText(`${themeKey + (order ?? index)}`),
-        insertText: this.#ctx.insertFormatter(entryName, { type: 'value' }),
+        insertText: quote ? `"${entryName}"` : entryName,
         labelDetails: { detail: '', description: entryName },
         details: { themeKey, token },
       };
@@ -172,26 +171,18 @@ class TokenamiCompletions {
       if (!query) return {};
       const selectors = this.#getSelectorConfigEntries(second);
       const entries = this.#getQuerySelectorConfigEntries(first, query, selectors);
-      return this.#getVariantCompletions(alias, entries);
+      return this.#getVariantCompletions(entries, alias);
     }
 
     if (!query) {
       const selectors = this.#getSelectorConfigEntries(first);
-      return this.#getVariantCompletions(alias, selectors);
+      return this.#getVariantCompletions(selectors, alias);
     }
-    const result = this.#getVariantCompletions(alias, [[first, query]]);
+    const result = this.#getVariantCompletions([[first, query]], alias);
     const selectors = this.#getSelectorConfigEntries();
     const entries = this.#getQuerySelectorConfigEntries(first, query, selectors);
-    const snippets = this.#getSelectorSnippetCompletions(entries);
+    const snippets = this.#getVariantCompletions(entries);
     return Object.assign(result, snippets);
-  }
-
-  #matchSearch(input: string, entryName: string): boolean {
-    const searchEntryName = entryName.replaceAll('-', '');
-    const searchInput = input.replaceAll('-', '');
-    if (searchEntryName.startsWith(searchInput)) return true;
-    const index = searchEntryName.indexOf(searchInput);
-    return index > 0 && entryName[index] === '-';
   }
 
   #createSortText(name: string | number) {
@@ -211,31 +202,21 @@ class TokenamiCompletions {
   }
 
   #getVariantCompletions(
-    alias: string,
-    entries: [string, TokenamiConfig.Selector][]
+    entries: [string, TokenamiConfig.Selector][],
+    alias?: string
   ): SelectorCompletionEntries {
     const result: SelectorCompletionEntries = {};
+    const search = alias?.replaceAll('-', '');
+    // Selector snippets end in an underscore, ready for a property name.
+    const properties = alias === undefined ? [''] : this.#_validProperties;
 
-    for (const property of this.#_validProperties) {
-      if (!this.#matchSearch(alias, property)) continue;
-      const create = this.#createVariantPropertyEntry(property);
-
-      for (const [selector, value] of entries) {
-        const entry = create([selector, value]);
-        result[entry.name] = entry;
+    for (const property of properties) {
+      if (search && !matchesProperty(property, search)) continue;
+      for (const [variant, selector] of entries) {
+        const name = TokenamiConfig.variantProperty(variant, property);
+        const entry = this.#createPropertyEntry(name);
+        result[name] = { ...entry, details: { selector } };
       }
-    }
-
-    return result;
-  }
-
-  #getSelectorSnippetCompletions(entries: [string, TokenamiConfig.Selector][]) {
-    const create = this.#createVariantPropertyEntry(null);
-    const result: SelectorCompletionEntries = {};
-
-    for (const [selector, value] of entries) {
-      const entry = create([selector, value]);
-      result[entry.name] = entry;
     }
 
     return result;
@@ -277,35 +258,12 @@ class TokenamiCompletions {
     return selectors.map(([name, value]) => [`${query}_${name}`, [atRule].concat(value)]);
   }
 
-  #createVariantPropertyEntry(property: string | null) {
-    return ([selectorName, selector]: [
-      string,
-      TokenamiConfig.Selector
-    ]): SelectorCompletionEntry => {
-      const name = TokenamiConfig.variantProperty(selectorName, property ?? '');
-      const isArbitrary = name.includes('{}');
-      const propertyEntry = isArbitrary
-        ? this.#createAribitraryPropertyEntry(name)
-        : this.#createPropertyEntry(name);
-      return { ...propertyEntry, details: { selector } };
-    };
-  }
-
-  #createAribitraryPropertyEntry(
-    name: string,
-    sortText = this.#createSortText(name)
-  ): CompletionEntry {
-    const entry = this.#createPropertyEntry(name, sortText);
-    const insertText = entry.name.replace('{}', '{${1}}');
-    return { ...entry, insertText, isSnippet: true };
-  }
-
   #createPropertyEntry(name: string, sortText = this.#createSortText(name)): CompletionEntry {
     const kind = ts.ScriptElementKind.memberVariableElement;
     const kindModifiers = ts.ScriptElementKindModifier.optionalModifier;
     const isSelector = name.slice(-1) === '_';
     const filterText = isSelector ? name.slice(0, -1) : name;
-    const insertText = this.#ctx.insertFormatter(name, { type: 'property' });
+    const insertText = name.replace('{}', '{${1}}');
     const isSnippet = insertText.includes('${');
 
     return {
@@ -318,6 +276,24 @@ class TokenamiCompletions {
       ...(isSnippet && { isSnippet }),
     };
   }
+}
+
+function matchesProperty(property: string, search: string) {
+  const words = property.split('-');
+  const compact = words.join('');
+  let offset = 0;
+  for (const word of words) {
+    if (compact.startsWith(search, offset)) return true;
+    offset += word.length;
+  }
+  return false;
+}
+
+function quoteProperty(entry: CompletionEntry) {
+  const { name, insertText } = entry;
+  if (!name.endsWith('_')) return `"${insertText}": \${1}`;
+  if (name.includes('{}')) return `"${insertText}\${2}": \${3}`;
+  return `"${insertText}\${1}": \${2}`;
 }
 
 /* ---------------------------------------------------------------------------------------------- */
