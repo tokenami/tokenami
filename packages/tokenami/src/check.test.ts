@@ -17,12 +17,7 @@ function runCheck(cwd: string, config = 'config.ts') {
   });
 }
 
-function check(
-  token: string,
-  firstSelector: string,
-  secondSelector: string,
-  { value = 'red', selectors = '' } = {}
-) {
+function check(token: string, firstSelector: string, secondSelector: string, value = 'red') {
   const cwd = createProject();
   writeFileSync(
     join(cwd, 'tsconfig.json'),
@@ -35,7 +30,7 @@ function check(
        include: ['*.ts'],
        properties: { color: ['color'] },
        theme: { color: { base: 'red', accent: 'var(--color_${token})' } },
-       selectors: { hover: '&:hover', focus: '&:focus', ${selectors} },
+       selectors: { hover: '&:hover', focus: '&:focus' },
      })`
   );
   writeFileSync(join(cwd, 'a.ts'), `css({ '--${firstSelector}_color': '${value}' })`);
@@ -158,7 +153,7 @@ it('checks JavaScript without a tsconfig or jsconfig', () => {
 });
 
 it('rejects a misspelled style token without strict mode', () => {
-  const result = check('base', 'hover', 'focus', { value: 'var(--color_bsae)' });
+  const result = check('base', 'hover', 'focus', 'var(--color_bsae)');
   expect(result.status).toBe(1);
   expect(result.stdout).toContain("Unknown theme token 'color.bsae'");
   expect(result.stdout).toContain("Did you mean 'var(--color_base)'?");
@@ -181,7 +176,7 @@ it('checks static theme references in both branches of a conditional', () => {
 });
 
 it('fails on a private variable inside a fallback', () => {
-  const result = check('base', 'hover', 'focus', { value: 'var(--color_base, var(--_accent))' });
+  const result = check('base', 'hover', 'focus', 'var(--color_base, var(--_accent))');
   expect(result.status).toBe(1);
   expect(result.stdout).toContain("Cannot reference private variable '--_accent'.");
 });
@@ -219,9 +214,7 @@ it('fails when an arbitrary selector matches a named selector', () => {
 
 it('warns about non-alphabetical conditions when there is no named match', () => {
   const result = check('base', '{&:hover:focus}', '{&:focus:hover}');
-  expect(result.stdout).toContain(
-    'Name this selector or sort its conditions alphabetically to reduce stylesheet size'
-  );
+  expect(result.stdout).toContain('Name this selector or sort its conditions alphabetically to reduce stylesheet size');
   expect(result.stdout).toContain('Checked 2 files. Found 0 errors.');
   expect(result.status).toBe(0);
 });
@@ -233,42 +226,35 @@ it('reports matching token warnings without failing the check', () => {
   expect(result.status).toBe(0);
 });
 
-it('fails once for repeated relationships in config', () => {
-  const result = check('base', 'hover', 'focus', {
-    selectors: `
-    first: '.one:hover &',
-    second: '.two:hover &',
-    third: '.three:hover &',
-  `,
-  });
-  expect(result.status).toBe(1);
-  const message =
-    "Selectors 'first', 'second', 'third' differ only by class. Consider sharing a class and defining one selector.";
-  expect(result.stdout.split(message)).toHaveLength(2);
-});
-
-it('ignores a repeated relationship on the next line only', () => {
-  const result = check('base', 'hover', 'focus', {
-    selectors: `
-    first: '.one:hover &',
-    // tokenami-ignore-next-line
-    second: '.two:hover &',
-  `,
-  });
+it('ignores only the next line in config and source files', () => {
+  const cwd = createProject();
+  writeFileSync(join(cwd, 'tsconfig.json'), JSON.stringify({ include: ['*.ts'] }));
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `
+    const createConfig = (config) => config;
+    export default () => createConfig({
+      include: ['*.ts'],
+      properties: { color: ['color'] },
+      theme: { color: {
+        // tokenami-ignore-next-line
+        accent: 'var(--color_missing)',
+      } },
+      selectors: { hover: '&:hover' },
+    });
+  `
+  );
+  const source = join(cwd, 'a.ts');
+  const ignored = `// tokenami-ignore-next-line
+css({ '--hvoer_color': 'red' });`;
+  writeFileSync(source, ignored);
+  const result = runCheck(cwd);
   expect(result.status).toBe(0);
-  expect(result.stdout).not.toContain('differ only by class');
-  expect(result.stdout).toContain("Use 'var(--color_base)'");
-});
+  expect(result.stdout).not.toContain('color.missing');
+  expect(result.stdout).not.toContain("Selector 'hvoer'");
 
-it('still fails for the two remaining selectors after an ignore', () => {
-  const result = check('base', 'hover', 'focus', {
-    selectors: `
-    first: '.one:hover &',
-    // tokenami-ignore-next-line
-    second: '.two:hover &',
-    third: '.three:hover &',
-  `,
-  });
-  expect(result.status).toBe(1);
-  expect(result.stdout).toContain("Selectors 'first', 'third' differ only by class");
+  writeFileSync(source, ignored + "\ncss({ '--focsu_color': 'red' });");
+  const next = runCheck(cwd);
+  expect(next.status).toBe(1);
+  expect(next.stdout).toContain("Selector 'focsu'");
 });

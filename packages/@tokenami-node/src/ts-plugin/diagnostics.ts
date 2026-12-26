@@ -14,7 +14,6 @@ import * as ERROR_CODES from './error-codes';
 import { createSelectorMatcher } from './matching-selector';
 import { createTokenMatcher } from './matching-token';
 import { Logger } from './logger';
-import { repeatedRelationships } from './relationship-selectors';
 import { supportedProperties } from '../supports';
 
 /* -------------------------------------------------------------------------------------------------
@@ -28,7 +27,6 @@ interface TokenamiDiagnosticContext {
 
 type ConfigReferenceDiagnostic = {
   path: readonly string[];
-  target?: ts.Node;
   messageText: string;
   code: number;
 };
@@ -70,7 +68,7 @@ class TokenamiDiagnostics {
     const diagnostics: ts.Diagnostic[] = [];
 
     if (sourceFile) {
-      if (this.#configDiagnostics.length || this.#config.selectors) {
+      if (this.#configDiagnostics.length) {
         const configDiagnostics = this.#validateConfig(sourceFile, this.#configDiagnostics);
         if (configDiagnostics) diagnostics.push(...configDiagnostics);
       }
@@ -95,21 +93,16 @@ class TokenamiDiagnostics {
     const config = getCreateConfigObject(sourceFile);
     if (!config && !this.#configPath) return;
 
-    const initializers =
-      config && configDiagnostics.length ? getConfigInitializerMap(config) : undefined;
-    const relationships = getRelationshipDiagnostics(this.#config.selectors, config, sourceFile);
-    const diagnostics = [...configDiagnostics, ...relationships].map((diagnostic) => {
-      const target =
-        diagnostic.target ??
-        initializers?.get(getConfigPathLabel(diagnostic.path)) ??
-        config ??
-        sourceFile.getFirstToken() ??
-        sourceFile;
+    const initializers = config && getConfigInitializerMap(config);
+    const diagnostics = configDiagnostics.map((diagnostic) => {
+      const pathKey = getConfigPathLabel(diagnostic.path);
+      const initializer =
+        initializers?.get(pathKey) ?? config ?? sourceFile.getFirstToken() ?? sourceFile;
 
       return {
         file: sourceFile,
-        start: target.getStart(sourceFile),
-        length: target.getWidth(sourceFile),
+        start: initializer.getStart(sourceFile),
+        length: initializer.getWidth(sourceFile),
         messageText: diagnostic.messageText,
         category: ts.DiagnosticCategory.Error,
         code: diagnostic.code,
@@ -281,50 +274,6 @@ function getPreviousLineText(file: ts.SourceFile, start: number) {
 
 function isIgnoredLine(file: ts.SourceFile, start: number) {
   return /^\s*\/\/\s*tokenami-ignore-next-line(?:\s|$)/.test(getPreviousLineText(file, start));
-}
-
-function getRelationshipDiagnostics(
-  selectors: TokenamiConfig.Config['selectors'],
-  config: ts.ObjectLiteralExpression | undefined,
-  file: ts.SourceFile
-): ConfigReferenceDiagnostic[] {
-  if (!selectors) return [];
-  const section = config?.properties.find(
-    (property) => property.name && getPropertyName(property.name) === 'selectors'
-  );
-  const local = new Map<string, ts.Node>();
-  const ignored = new Set<string>();
-  if (
-    section &&
-    ts.isPropertyAssignment(section) &&
-    ts.isObjectLiteralExpression(section.initializer)
-  ) {
-    for (const property of section.initializer.properties) {
-      if (!ts.isPropertyAssignment(property) && !ts.isShorthandPropertyAssignment(property))
-        continue;
-      const name = getPropertyName(property.name);
-      if (!name) continue;
-      local.set(name, property);
-      if (isIgnoredLine(file, property.getStart(file))) ignored.add(name);
-    }
-  }
-
-  return repeatedRelationships(selectors, ignored).map((names) => {
-    // Spread entries have no individual location in this file.
-    let target: ts.Node | undefined;
-    for (const name of names) {
-      const property = local.get(name);
-      if (property && (!target || property.pos > target.pos)) target = property;
-    }
-    return {
-      path: ['selectors'],
-      target: target ?? section,
-      code: ERROR_CODES.REPEATED_RELATIONSHIP,
-      messageText: `Selectors ${names
-        .map((name) => `'${name}'`)
-        .join(', ')} differ only by class. Consider sharing a class and defining one selector.`,
-    };
-  });
 }
 
 function getConfigReferenceDiagnostics(config: TokenamiConfig.Config) {
