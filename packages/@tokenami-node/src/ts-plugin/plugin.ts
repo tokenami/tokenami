@@ -65,6 +65,12 @@ function registerMatchingFixes(typescript: typeof ts) {
 const createTSPlugin = (mod: { typescript: typeof ts }) => ({
   create(info: ts.server.PluginCreateInfo) {
     const logger = new LanguageServiceLogger(info);
+    if (mod.typescript.versionMajorMinor !== ts.versionMajorMinor) {
+      logger.error(
+        `Editor TypeScript ${mod.typescript.version} differs from Tokenami's TypeScript ${ts.version}. ` +
+          'Syntax kinds may differ and cause missed diagnostics or completions. Select the workspace TypeScript version in your editor.'
+      );
+    }
     const cwd = info.project.getCurrentDirectory();
     const configPath = tokenami.getConfigPath(cwd, info.config.configPath);
     const configExists = mod.typescript.sys.fileExists(configPath);

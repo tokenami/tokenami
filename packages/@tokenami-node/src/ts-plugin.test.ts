@@ -198,6 +198,25 @@ function getTypeDiagnostics(input: string, config = '') {
 }
 
 describe('ts plugin', () => {
+  it('logs how to resolve a TypeScript version mismatch', () => {
+    const info = vi.fn();
+    const typescript = { ...ts, version: '0.0.1', versionMajorMinor: '0.0' };
+    const plugin = createTSPlugin({ typescript }).create({
+      languageService: createLanguageService(new Map()),
+      config: { configPath: './missing.config.ts' },
+      project: {
+        getCurrentDirectory: () => packageDir,
+        projectService: { logger: { info } },
+      },
+    } as unknown as ts.server.PluginCreateInfo);
+    plugin.dispose();
+    expect(info).toHaveBeenCalledWith(
+      expect.stringContaining(
+        `Editor TypeScript 0.0.1 differs from Tokenami's TypeScript ${ts.version}`
+      )
+    );
+  });
+
   it.each(['hover', 'md_hover', '{&_a:hover}', 'md_{&_a:hover}'])(
     'preserves the %s variant when completing a property',
     (variant) => {
