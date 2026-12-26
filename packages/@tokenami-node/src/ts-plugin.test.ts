@@ -663,6 +663,25 @@ describe('ts plugin', () => {
       );
     });
 
+    it('keeps nested calls independent of the surrounding compose variants', () => {
+      const plugin = new TokenamiDiagnostics(testConfig);
+      const file = createSourceFile(`
+        css.compose({
+          '--{&_svg}_color': 'red',
+          variants: { size: {
+            sm: { '--{&_svg}_width': '1px' },
+            lg: css({ '--{&_svg}_width': '2px' }),
+          } },
+        } as const);
+      `);
+      const [diagnostics] = plugin.getProjectDiagnostics([file]);
+      const warnings = diagnostics?.filter((d) => d.code === REPEATED_ARBITRARY_SELECTOR);
+      expect(warnings?.map((d) => d.start)).toEqual([
+        file.text.indexOf("'--"),
+        file.text.lastIndexOf("'--"),
+      ]);
+    });
+
     it('counts each configured compose call once across base and variant styles', ({
       onTestFinished,
     }) => {

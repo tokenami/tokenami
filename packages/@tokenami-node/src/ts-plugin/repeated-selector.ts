@@ -131,24 +131,44 @@ export class RepeatedSelectors {
   #getSites(file: ts.SourceFile) {
     const cached = this.#selectorSites.get(file);
     if (cached) return cached;
-    const sites = this.collectSites(file);
+    const { sites, record } = this.createCollector(file);
     this.#selectorSites.set(file, sites);
+    if (file.isDeclarationFile || file.fileName.includes('/node_modules/')) return sites;
+    if (!file.text.includes('--') && !/\\[ux]/.test(file.text)) return sites;
+
+    const visit = (node: ts.Node) => {
+      if (
+        ts.isPropertyAssignment(node) &&
+        ts.isStringLiteral(node.name) &&
+        TokenamiConfig.hasArbitrarySelector(node.name.text)
+      ) {
+        const property = TokenamiConfig.TokenProperty.safeParse(node.name.text);
+        const parts = property.success
+          ? TokenamiConfig.getTokenPropertyParts(property.output, this.config)
+          : null;
+        const selector = TokenamiConfig.getArbitrarySelector(parts?.selector);
+        if (selector) record(node, selector);
+      }
+
+      ts.forEachChild(node, visit);
+    };
+    ts.forEachChild(file, visit);
     return sites;
   }
 
-  // The CLI supplies its diagnostic visitor so each property is parsed only once.
-  // Background indexing in the editor only needs the selector portion of a key.
-  collectSites(file: ts.SourceFile, check?: (node: ts.Node, record: RecordSelector) => void) {
+  createCollector(file: ts.SourceFile) {
     const sites: SelectorSite[] = [];
-    if (!check && (file.isDeclarationFile || file.fileName.includes('/node_modules/')))
-      return sites;
-    if (!check && !file.text.includes('--') && !/\\[ux]/.test(file.text)) return sites;
-
-    let scope: ts.ObjectLiteralExpression | undefined;
-    let composed: ts.ObjectLiteralExpression | undefined;
     const seen = new Map<ts.ObjectLiteralExpression, Set<string>>();
     const record: RecordSelector = (node, selector) => {
-      if (!scope || this.suppressed(node, file)) return;
+      if (!ts.isObjectLiteralExpression(node.parent) || this.suppressed(node, file)) return;
+      // Only resolve scope for actual selectors. The nearest call bounds nested compose variants.
+      let scope = node.parent;
+      for (let child: ts.Node = scope; child.parent; child = child.parent) {
+        const parent = child.parent;
+        if (!ts.isCallExpression(parent)) continue;
+        if (parent.arguments[0] === child) scope = this.compose.getStyles(parent) ?? scope;
+        break;
+      }
       let selectors = seen.get(scope);
       if (!selectors) {
         selectors = new Set();
@@ -164,42 +184,7 @@ export class RepeatedSelectors {
       });
     };
 
-    const visit = (node: ts.Node) => {
-      if (check) check(node, record);
-      else if (
-        ts.isPropertyAssignment(node) &&
-        ts.isStringLiteral(node.name) &&
-        TokenamiConfig.hasArbitrarySelector(node.name.text)
-      ) {
-        const property = TokenamiConfig.TokenProperty.safeParse(node.name.text);
-        const parts = property.success
-          ? TokenamiConfig.getTokenPropertyParts(property.output, this.config)
-          : null;
-        const selector = TokenamiConfig.getArbitrarySelector(parts?.selector);
-        if (selector) record(node, selector);
-      }
-
-      // A compose definition shares one scope across its base and nested variants.
-      // An independent call inside it starts its own scope.
-      if (ts.isCallExpression(node)) {
-        const outer = composed;
-        const styles = this.compose.getStyles(node);
-        ts.forEachChild(node, (child) => {
-          composed = child === node.arguments[0] ? styles : undefined;
-          visit(child);
-        });
-        composed = outer;
-      } else if (ts.isObjectLiteralExpression(node)) {
-        const outer = scope;
-        scope = composed ?? node;
-        ts.forEachChild(node, visit);
-        scope = outer;
-      } else {
-        ts.forEachChild(node, visit);
-      }
-    };
-    ts.forEachChild(file, visit);
-    return sites;
+    return { sites, record };
   }
 
   dispose() {

@@ -100,21 +100,17 @@ class TokenamiDiagnostics {
       const configDiagnostics = this.#validateConfig(sourceFile, this.#configDiagnostics);
       if (configDiagnostics) diagnostics.push(...configDiagnostics);
     }
-    const check = (node: ts.Node, record?: RecordSelector) => {
-      const nodeDiagnostics = this.#processNode(node, sourceFile, excluded, record);
+    const collector = scan && this.#repeated.createCollector(sourceFile);
+    const visit = (node: ts.Node) => {
+      const nodeDiagnostics = this.#processNode(node, sourceFile, excluded, collector?.record);
       if (nodeDiagnostics) diagnostics.push(...nodeDiagnostics);
+      ts.forEachChild(node, visit);
     };
-    const sites = scan && this.#repeated.collectSites(sourceFile, check);
-    if (!sites) {
-      ts.forEachChild(sourceFile, function visit(node) {
-        check(node);
-        ts.forEachChild(node, visit);
-      });
-    }
+    ts.forEachChild(sourceFile, visit);
     const reported = diagnostics.filter(
       ({ start }) => start == null || !isIgnoredLine(sourceFile, start)
     );
-    if (scan && sites) scan(sites, reported);
+    if (scan && collector?.sites.length) scan(collector.sites, reported);
     return { diagnostics: reported, excluded };
   }
 
@@ -176,7 +172,7 @@ class TokenamiDiagnostics {
       // Check for a more specific selector suggestion even if a value error wins below.
       const selector = this.#matchSelector(parts.selector, node, sourceFile);
       if (selector) excluded?.add(TokenamiConfig.getArbitrarySelector(parts.selector)!);
-      else if (record && parts.selector) {
+      else if (record && parts.selector?.startsWith('{')) {
         const arbitrary = TokenamiConfig.getArbitrarySelector(parts.selector);
         if (arbitrary) record(node, arbitrary);
       }
