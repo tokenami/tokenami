@@ -11,6 +11,7 @@ import {
 } from './token-references';
 import { ComposeMatcher } from '../compose-matcher';
 import * as ERROR_CODES from './error-codes';
+import { createSelectorScan, type RecordSelector, RepeatedSelectors } from './repeated-selector';
 import { createSelectorMatcher } from './matching-selector';
 import { createTokenMatcher } from './matching-token';
 import { Logger } from './logger';
@@ -22,6 +23,7 @@ import { supportedProperties } from '../supports';
 
 interface TokenamiDiagnosticContext {
   logger?: Logger;
+  refreshDiagnostics?: () => void;
   configPath?: string;
 }
 
@@ -33,6 +35,7 @@ type ConfigReferenceDiagnostic = {
 
 class TokenamiDiagnostics {
   #config: TokenamiConfig.Config;
+  #repeated: RepeatedSelectors;
   #compose: ComposeMatcher;
   #matchSelector: ReturnType<typeof createSelectorMatcher>;
   #matchToken: ReturnType<typeof createTokenMatcher>;
@@ -54,6 +57,15 @@ class TokenamiDiagnostics {
         messageText,
       });
     });
+    this.#repeated = new RepeatedSelectors(
+      config,
+      this.#compose,
+      (node, file) =>
+        this.isConfigFile(file) ||
+        this.#shouldSuppressDiagnosticForNode(node, file) ||
+        isIgnoredLine(file, node.getStart(file)),
+      context.refreshDiagnostics
+    );
     context.logger?.log('Setting up diagnostics');
   }
 
@@ -64,24 +76,42 @@ class TokenamiDiagnostics {
     );
   }
 
-  getSemanticDiagnostics(sourceFile: ts.SourceFile) {
-    const diagnostics: ts.Diagnostic[] = [];
+  dispose() {
+    this.#repeated.dispose();
+  }
 
-    if (sourceFile) {
-      if (this.#configDiagnostics.length) {
-        const configDiagnostics = this.#validateConfig(sourceFile, this.#configDiagnostics);
-        if (configDiagnostics) diagnostics.push(...configDiagnostics);
-      }
-
-      const processNode = this.#processNode.bind(this);
-      ts.forEachChild(sourceFile, function nextNode(node: ts.Node): void {
-        const nodeDiagnostics = processNode(node, sourceFile);
-        if (nodeDiagnostics) diagnostics.push(...nodeDiagnostics);
-        ts.forEachChild(node, nextNode);
-      });
+  *getProjectDiagnostics(files: Iterable<ts.SourceFile>) {
+    const scan = createSelectorScan();
+    for (const file of files) {
+      yield this.#fileDiagnostics(file, scan).diagnostics;
     }
+  }
 
-    return diagnostics.filter(({ start }) => start == null || !isIgnoredLine(sourceFile, start));
+  getSemanticDiagnostics(sourceFile: ts.SourceFile, files?: readonly ts.SourceFile[]) {
+    const { diagnostics, excluded } = this.#fileDiagnostics(sourceFile);
+    if (files) diagnostics.push(...this.#repeated.getWarnings(sourceFile, files, excluded));
+    return diagnostics;
+  }
+
+  #fileDiagnostics(sourceFile: ts.SourceFile, scan?: ReturnType<typeof createSelectorScan>) {
+    const diagnostics: ts.Diagnostic[] = [];
+    const excluded = new Set<string>();
+    if (this.#configDiagnostics.length) {
+      const configDiagnostics = this.#validateConfig(sourceFile, this.#configDiagnostics);
+      if (configDiagnostics) diagnostics.push(...configDiagnostics);
+    }
+    const collector = scan && this.#repeated.createCollector(sourceFile);
+    const visit = (node: ts.Node) => {
+      const nodeDiagnostics = this.#processNode(node, sourceFile, excluded, collector?.record);
+      if (nodeDiagnostics) diagnostics.push(...nodeDiagnostics);
+      ts.forEachChild(node, visit);
+    };
+    ts.forEachChild(sourceFile, visit);
+    const reported = diagnostics.filter(
+      ({ start }) => start == null || !isIgnoredLine(sourceFile, start)
+    );
+    if (scan && collector?.sites.length) scan(collector.sites, reported);
+    return { diagnostics: reported, excluded };
   }
 
   #validateConfig(
@@ -123,7 +153,9 @@ class TokenamiDiagnostics {
 
   #processNode(
     node: ts.Node,
-    sourceFile: ts.SourceFile
+    sourceFile: ts.SourceFile,
+    excluded?: Set<string>,
+    record?: RecordSelector
   ): (ts.Diagnostic & { token?: string })[] | undefined {
     const styles = this.#compose.getStyles(node);
     if (styles) {
@@ -137,6 +169,13 @@ class TokenamiDiagnostics {
       const parts = TokenamiConfig.getTokenPropertyParts(property.output, this.#config);
       if (!parts) return this.#validateSelector(property.output, node, sourceFile);
 
+      // Check for a more specific selector suggestion even if a value error wins below.
+      const selector = this.#matchSelector(parts.selector, node, sourceFile);
+      if (selector) excluded?.add(TokenamiConfig.getArbitrarySelector(parts.selector)!);
+      else if (record && parts.selector?.startsWith('{')) {
+        const arbitrary = TokenamiConfig.getArbitrarySelector(parts.selector);
+        if (arbitrary) record(node, arbitrary);
+      }
       const { alias } = parts;
       const referenceErrors = this.#validateReferences(alias, node.initializer, sourceFile);
       if (referenceErrors) return referenceErrors;
@@ -147,7 +186,6 @@ class TokenamiDiagnostics {
       }
 
       const warning = this.#matchToken(alias, node.initializer, sourceFile);
-      const selector = this.#matchSelector(parts.selector, node, sourceFile);
       if (selector) return warning ? [selector, warning] : [selector];
       if (warning) return [warning];
     }

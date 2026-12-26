@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from 'node:util';
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -18,6 +19,14 @@ function runCheck(cwd: string, config = 'config.ts') {
 }
 
 function check(token: string, firstSelector: string, secondSelector: string, value = 'red') {
+  return checkSources(
+    token,
+    `css({ '--${firstSelector}_color': '${value}' })`,
+    `css({ '--${secondSelector}_color': 'red' })`
+  );
+}
+
+function checkSources(token: string, first: string, second = '') {
   const cwd = createProject();
   writeFileSync(
     join(cwd, 'tsconfig.json'),
@@ -30,11 +39,12 @@ function check(token: string, firstSelector: string, secondSelector: string, val
        include: ['*.ts'],
        properties: { color: ['color'] },
        theme: { color: { base: 'red', accent: 'var(--color_${token})' } },
+       responsive: { md: '@media screen' },
        selectors: { hover: '&:hover', focus: '&:focus' },
      })`
   );
-  writeFileSync(join(cwd, 'a.ts'), `css({ '--${firstSelector}_color': '${value}' })`);
-  writeFileSync(join(cwd, 'b.ts'), `css({ '--${secondSelector}_color': 'red' })`);
+  writeFileSync(join(cwd, 'a.ts'), first);
+  writeFileSync(join(cwd, 'b.ts'), second);
 
   return runCheck(cwd);
 }
@@ -224,6 +234,121 @@ it('reports matching token warnings without failing the check', () => {
   expect(result.stdout).toContain("Use 'var(--color_base)' instead of 'red'");
   expect(result.stdout).toContain('Checked 2 files. Found 0 errors.');
   expect(result.status).toBe(0);
+});
+
+it('prefers existing named selector errors over repetition warnings', () => {
+  const result = check('base', '{&:hover}', '{&:hover}');
+  expect(result.status).toBe(1);
+  expect(result.stdout.match(/Use the named selector/g)).toHaveLength(2);
+  expect(result.stdout).not.toContain('Repeated arbitrary selector');
+});
+
+it('avoids duplicate suggestions for out-of-order conditions', () => {
+  const result = check('base', '{&:hover:focus}', '{&:hover:focus}');
+  expect(result.status).toBe(0);
+  expect(result.stdout.match(/sort its conditions/g)).toHaveLength(2);
+  expect(result.stdout).not.toContain('Repeated arbitrary selector');
+});
+
+it('respects selector precedence even when the value references a missing token', () => {
+  const result = checkSources(
+    'base',
+    `css({ '--{&:hover}_color': 'var(--color_missing)', '--{&:hover:focus}_color': 'var(--color_missing)' })`,
+    `css({ '--{&:hover}_color': 'blue', '--{&:hover:focus}_color': 'blue' })`
+  );
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain('color.missing');
+  expect(result.stdout).toContain("Use the named selector 'hover'");
+  expect(result.stdout).toContain('sort its conditions');
+  expect(result.stdout).not.toContain('Repeated arbitrary selector');
+});
+
+it('counts a compose call and all its variants as one site', () => {
+  const component = `css.compose({
+    '--{&_svg}_color': 'blue',
+    variants: { size: {
+      sm: { '--{&_svg}_width': '1px' },
+      lg: { '--{&_svg}_width': '2px' },
+    } },
+  })`;
+  const single = checkSources('base', component);
+  expect(single.status).toBe(0);
+  expect(single.stdout).not.toContain('Repeated arbitrary selector');
+  const pair = checkSources('base', component, component);
+  expect(pair.status).toBe(0);
+  expect(pair.stdout.match(/Repeated arbitrary selector/g)).toHaveLength(2);
+});
+
+it('warns at every site across files and conditions without failing check', () => {
+  const result = checkSources(
+    'base',
+    `css({ '--{&_>_svg}_color': 'blue' })`,
+    `css({ '--md_{&_>_svg}_color': 'blue' }); css({ '--{&_>_svg}_color': 'green' })`
+  );
+  expect(result.status).toBe(0);
+  expect(result.stdout.match(/Repeated arbitrary selector/g)).toHaveLength(3);
+  expect(result.stdout).toContain(
+    "Repeated arbitrary selector '{&_>_svg}'. Consider a named selector."
+  );
+  const output = stripVTControlCharacters(result.stdout);
+  expect(output).toContain('b.ts:1:7');
+  expect(output).toContain('a.ts:1:7');
+  expect(output.match(/First used here/g)).toHaveLength(2);
+  expect(output.match(/Also used here/g)).toHaveLength(1);
+  expect(output).toContain("css({ '--{&_>_svg}_color': 'blue' })");
+});
+
+it('counts distinct objects in one file and preserves errors', () => {
+  const result = checkSources(
+    'base',
+    `
+    css({ '--{&:focus:hover}_color': 'blue' });
+    css({ '--{&:focus:hover}_color': 'var(--color_missing)' });
+  `
+  );
+  expect(result.status).toBe(1);
+  expect(result.stdout.match(/Repeated arbitrary selector/g)).toHaveLength(2);
+  expect(result.stdout).toContain('color.missing');
+  expect(stripVTControlCharacters(result.stdout)).toContain('a.ts:2:11');
+});
+
+it('ignores repeated properties at one site, different scopes and suppressed uses', () => {
+  const result = checkSources(
+    'base',
+    `
+    css({ '--{&_svg}_color': 'blue', '--{&_svg}_background-color': 'green', '--md_{&_svg}_color': 'blue' });
+    css({ '--{&_>_svg}_color': 'blue' });
+    // @ts-ignore
+    css({ '--{&_svg}_color': 'green' });
+  `
+  );
+  expect(result.status).toBe(0);
+  expect(result.stdout).not.toContain('Repeated arbitrary selector');
+});
+
+it('excludes ignored selectors from cross-file repeat counts', () => {
+  const style = "css({ '--{&_svg}_color': 'blue' })";
+  const result = checkSources('base', `// tokenami-ignore-next-line\n${style}`, style);
+  expect(result.status).toBe(0);
+  expect(result.stdout).not.toContain('Repeated arbitrary selector');
+});
+
+it('links only unignored properties when the first property in an object is ignored', () => {
+  const result = checkSources(
+    'base',
+    `css({
+  // tokenami-ignore-next-line
+  '--{&_svg}_color': 'blue',
+  '--{&_svg}_width': '1px',
+})`,
+    "css({ '--{&_svg}_color': 'blue' })"
+  );
+  expect(result.status).toBe(0);
+  const output = stripVTControlCharacters(result.stdout);
+  expect(output.match(/Repeated arbitrary selector/g)).toHaveLength(2);
+  expect(output).toContain('a.ts:4:3 - warning');
+  expect(output).toContain('b.ts:1:7 - warning');
+  expect(output).not.toContain('a.ts:3:3');
 });
 
 it('ignores only the next line in config and source files', () => {
