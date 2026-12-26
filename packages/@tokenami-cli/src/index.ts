@@ -134,7 +134,10 @@ function run() {
       const browsers = browsersConfig.length ? browsersConfig : ['supports css-cascade-layers'];
       const targets = browserslistToTargets(browsers);
 
-      let config: Writeable<Tokenami.Config> = utils.getConfigAtPath(configPath);
+      const loader = flags.watch ? utils.createConfigLoader(ts, reloadConfig) : undefined;
+      let config: Writeable<Tokenami.Config> = loader
+        ? loader.load(configPath)
+        : utils.getConfigAtPath(configPath);
       config.include = flags.files || config.include;
       if (!config.include.length) log.error('Provide a glob pattern to include files');
 
@@ -152,24 +155,28 @@ function run() {
         if (file) log.debug(`Generated styles from ${file} in ${generateTime()}ms.`);
       }
 
-      if (flags.watch) {
+      function reloadConfig(file: string) {
+        if (!loader) return;
+        try {
+          config = loader.load(configPath);
+          config.include = flags.files || config.include;
+          regenerateStylesheet(file);
+        } catch (e) {
+          log.debug(`Skipped change to ${file} with ${e}`);
+        }
+      }
+
+      if (loader) {
         const configWatcher = watch(cwd, [configPath]);
         const tokenWatcher = watch(cwd, config.include, config.exclude);
         log.debug(`Watching for changes to ${config.include}.`);
 
         tokenWatcher.on('all', (_, file) => regenerateStylesheet(file));
 
-        configWatcher.on('all', async (_, file) => {
-          try {
-            config = utils.getConfigAtPath(configPath, { cache: false });
-            config.include = flags.files || config.include;
-            regenerateStylesheet(file);
-          } catch (e) {
-            log.debug(`Skipped change to ${file} with ${e}`);
-          }
-        });
+        configWatcher.on('all', (_, file) => reloadConfig(file));
 
         process.once('SIGINT', async () => {
+          loader.dispose();
           await tokenWatcher.close();
           await configWatcher.close();
         });

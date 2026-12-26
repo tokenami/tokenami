@@ -84,12 +84,16 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
       },
     };
 
-    function loadPlugin(cache: boolean) {
+    const loader = tokenami.createConfigLoader(mod.typescript, () => reload());
+
+    function loadPlugin() {
       const path = paths.find((file) => sys.fileExists(file));
-      if (!path) return {};
-      configPath = path;
-      if (!sys.fileExists(envPath)) return missingEnv;
-      const config = tokenami.getConfigAtPath(configPath, { cache });
+      if (path) configPath = path;
+      if (!path || !sys.fileExists(envPath)) {
+        loader.dispose();
+        return path ? missingEnv : {};
+      }
+      const config = loader.load(configPath);
       try {
         updateEnvFile(configPath, sys);
       } catch (e) {
@@ -102,7 +106,7 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
     let plugin: Partial<TokenamiPlugin> = {};
     function reload(initial = false) {
       try {
-        const next = loadPlugin(initial);
+        const next = loadPlugin();
         if (plugin instanceof TokenamiPlugin) plugin.dispose();
         plugin = next;
         if (!initial) info.project.refreshDiagnostics();
@@ -125,6 +129,7 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
       if (plugin instanceof TokenamiPlugin) plugin.dispose();
       for (const watcher of configWatchers) watcher?.close();
       envWatcher?.close();
+      loader.dispose();
       info.languageService.dispose();
     };
     return proxy;

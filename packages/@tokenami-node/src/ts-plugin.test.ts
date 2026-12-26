@@ -1,4 +1,4 @@
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'fs';
+import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
@@ -551,6 +551,61 @@ describe('ts plugin', () => {
       expect(write).toHaveBeenCalledTimes(1);
     }
   );
+
+  it.each(['ts', 'js', 'cjs'])('tracks .%s imports across config edits', (ext) => {
+    const cwd = realpathSync(createTokenamiProject(testConfig));
+    onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
+    writeFileSync(join(cwd, 'package.json'), '{"type":"module"}');
+    const config = join(cwd, ext === 'js' ? '.tokenami/tokenami.config.js' : '.tokenami/tokenami.config.ts');
+    const exportValue = ext === 'cjs' ? 'module.exports =' : 'export default';
+    const theme = join(cwd, `theme.${ext}`);
+    const colors = join(cwd, `colors.${ext}`);
+    writeFileSync(
+      config,
+      `import theme from '../theme.${ext}'; export default () => ({ include: [], theme });`
+    );
+    const source = ext === 'cjs'
+      ? "module.exports = { color: require('./colors.cjs') };"
+      : `import color from './colors.${ext}'; export default { color };`;
+    writeFileSync(theme, source);
+    writeFileSync(colors, `${exportValue} { accent: 'red' };`);
+
+    const watchers = new Map<string, ts.FileWatcherCallback>();
+    const watcher = vi.spyOn(ts.sys, 'watchFile').mockImplementation((path, callback) => {
+      watchers.set(path, callback);
+      return { close: () => watchers.delete(path) };
+    });
+    onTestFinished(() => watcher.mockRestore());
+    const open = () =>
+      createPluginTestContext(
+        "const styles = { '--color': 'var(--color_accent)' };",
+        'test.ts',
+        testConfig,
+        cwd
+      );
+    const ctx = open();
+    expect(ctx.semanticDiagnostics()).toEqual([]);
+    expect(watchers.has(colors)).toBe(true);
+    writeFileSync(colors, `${exportValue} { primary: 'red' };`);
+    watchers.get(colors)?.(colors, ts.FileWatcherEventKind.Changed);
+    expect(ctx.semanticDiagnostics()).toMatchObject([
+      { messageText: expect.stringContaining('accent') },
+    ]);
+
+    writeFileSync(theme, `${exportValue} { color: { accent: 'blue' } };`);
+    watchers.get(theme)?.(theme, ts.FileWatcherEventKind.Changed);
+    expect(ctx.semanticDiagnostics()).toEqual([]);
+    expect(watchers.has(colors)).toBe(false);
+    ctx.dispose();
+    expect(watchers.size).toBe(0);
+
+    writeFileSync(theme, `${exportValue} { color: { primary: 'blue' } };`);
+    const reopened = open();
+    onTestFinished(reopened.dispose);
+    expect(reopened.semanticDiagnostics()).toMatchObject([
+      { messageText: expect.stringContaining('accent') },
+    ]);
+  });
 
   it('reports only the missing env file until tokenami.env.d.ts is restored', ({ onTestFinished }) => {
     const cwd = mkdtempSync(join(tmpdir(), 'tokenami-ts-plugin-'));
