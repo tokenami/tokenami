@@ -913,3 +913,26 @@ it('applies viewport, container and motion queries with optional selectors', () 
   expect(sheet).toContain(':hover');
   expect(sheet).toContain('--motion_hover_transform');
 });
+
+it('resolves shared names as queries first and selectors second', () => {
+  const motion = '@media (prefers-reduced-motion: no-preference)';
+  const md = '@media (min-width: 48rem)';
+  const input = {
+    ...config,
+    queries: { md, 'motion-safe': motion },
+    selectors: { ...config.selectors, 'motion-safe': [motion, '&'] },
+  };
+  const store = new TokenStore(input);
+  store.updateFile('component.tsx', `css({
+    '--motion-safe_animation': 'none',
+    '--motion-safe_hover_animation': 'none',
+    '--md_motion-safe_animation': 'none',
+    '--md_motion-safe_hover_animation': 'none',
+  })`);
+  const sheet = createSheet({ tokens: store.getTokens(), config: input });
+  expect(sheet).toContain('var(--motion-safe_animation,');
+  expect(sheet).toContain(':hover) { animation: var(--motion-safe_hover_animation,');
+  expect(sheet).toContain(`${md} { ${motion} {`);
+  expect(sheet).toContain('var(--md_motion-safe_animation,');
+  expect(sheet).not.toContain('--md_motion-safe_hover_animation');
+});

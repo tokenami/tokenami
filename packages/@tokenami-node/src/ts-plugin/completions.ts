@@ -175,12 +175,14 @@ class TokenamiCompletions {
     if (!variants.length) return this.#selectorSnippets;
 
     if (variants.length === 1) {
-      const search = this.#getSelectorCompletions(alias, variants);
+      const search = this.#getSelectorCompletions(alias, variants[0]);
       return Object.assign(search, this.#querySelectorSnippets);
     }
 
-    const selectorConfig = this.#getSelectorConfigEntries(variants);
-    return this.#getQuerySelectorCompletions(alias, variants, selectorConfig);
+    if (variants.length > 2) return {};
+    const [query, selector] = variants;
+    const selectorConfig = this.#getSelectorConfigEntries(selector);
+    return this.#getQuerySelectorCompletions(alias, query, selectorConfig);
   }
 
   #matchSearch(input: string, entryName: string): boolean {
@@ -207,9 +209,9 @@ class TokenamiCompletions {
     return result;
   }
 
-  #getSelectorCompletions(alias: string, variants: string[]): SelectorCompletionEntries {
-    const queryConfig = this.#getQueryConfigEntries(variants);
-    const selectorConfig = this.#getSelectorConfigEntries(variants);
+  #getSelectorCompletions(alias: string, variant: string | undefined): SelectorCompletionEntries {
+    const queryConfig = this.#getQueryConfigEntries(variant);
+    const selectorConfig = this.#getSelectorConfigEntries(variant);
     const result: SelectorCompletionEntries = {};
 
     for (const property of this.#_validProperties) {
@@ -232,10 +234,10 @@ class TokenamiCompletions {
 
   #getQuerySelectorCompletions(
     alias: string,
-    variants: string[],
+    query: string | undefined,
     selectorConfig: [string, string | string[]][]
   ): SelectorCompletionEntries {
-    const querySelectors = this.#getQuerySelectorConfigEntries(selectorConfig, variants);
+    const querySelectors = this.#getQuerySelectorConfigEntries(selectorConfig, query);
     const result: SelectorCompletionEntries = {};
 
     for (const property of this.#_validProperties) {
@@ -307,25 +309,23 @@ class TokenamiCompletions {
     return { colorThemeKeys: colorKeys, tokenValueOrders };
   }
 
-  #getSelectorConfigEntries(variants?: string[]) {
-    const arbitrary = variants?.find(TokenamiConfig.hasArbitrarySelector) ?? '{}';
+  #getSelectorConfigEntries(variant?: string) {
+    const arbitrary = variant && TokenamiConfig.hasArbitrarySelector(variant) ? variant : '{}';
     const selectorConfig = this.#selectorEntries.concat([[arbitrary, '']]);
-    if (!variants) return selectorConfig;
-    const variantSet = new Set(variants);
-    return selectorConfig.filter(([k]) => variantSet.has(k));
+    if (variant === undefined) return selectorConfig;
+    return selectorConfig.filter(([name]) => name === variant);
   }
 
-  #getQueryConfigEntries(variants?: string[]) {
-    if (!variants) return this.#queryEntries;
-    const variantSet = new Set(variants);
-    return this.#queryEntries.filter(([k]) => variantSet.has(k));
+  #getQueryConfigEntries(variant?: string) {
+    if (variant === undefined) return this.#queryEntries;
+    return this.#queryEntries.filter(([name]) => name === variant);
   }
 
   #getQuerySelectorConfigEntries(
     selectorConfig: [string, TokenamiConfig.Selector][],
-    variants?: string[]
+    query?: string
   ) {
-    const queryConfig = this.#getQueryConfigEntries(variants);
+    const queryConfig = this.#getQueryConfigEntries(query);
     const result: [string, TokenamiConfig.Selector][] = [];
 
     for (const [querySelector, queryValue] of queryConfig) {

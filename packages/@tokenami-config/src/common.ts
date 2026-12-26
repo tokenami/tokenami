@@ -209,10 +209,9 @@ type PropertyParts = {
 function getTokenPropertyParts(tokenProperty: TokenProperty, config: Config): PropertyParts | null {
   const { alias, variants } = getTokenPropertySplit(tokenProperty);
   const [firstVariant, secondVariant] = variants;
-  const firstSelector = getValidSelector(firstVariant, config);
-  const secondSelector = getValidSelector(secondVariant, config);
   const query = getValidQuery(firstVariant, config);
-  const selector = firstSelector || secondSelector;
+  // A name in both maps is a query unless it follows another query.
+  const selector = getValidSelector(query ? secondVariant : firstVariant, config);
   const validVariant = [query, selector].filter(Boolean).join('_');
   const variantProp = variantProperty(validVariant, alias);
   if (firstVariant && variantProp !== tokenProperty) return null;

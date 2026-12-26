@@ -1659,3 +1659,32 @@ it('infers query names and rejects the removed responsive key', () => {
   );
   expect(diagnostics).toEqual([]);
 });
+
+it('uses prefix positions for completions and diagnostics when names overlap', () => {
+  const motion = '@media (prefers-reduced-motion: no-preference)';
+  const md = '@media (min-width: 48rem)';
+  const config = {
+    ...testConfig,
+    queries: { md, 'motion-safe': motion },
+    selectors: { ...testConfig.selectors, 'motion-safe': [motion, '&'] },
+  };
+  const completions = new TokenamiCompletions(config, {
+    logger: { log: () => {}, error: () => {} },
+  });
+  const single = completions.variantSearch('--motion-safe_anim');
+  expect(single['--motion-safe_animation']?.details.selector).toBe(motion);
+  const combined = completions.variantSearch('--md_motion-safe_anim');
+  expect(combined['--md_motion-safe_animation']?.details.selector).toEqual([md, motion, '&']);
+  expect(combined['--motion-safe_motion-safe_animation']).toBeUndefined();
+  expect(completions.variantSearch('--md_motion-safe_hover_anim')).toEqual({});
+
+  const source = `css({
+    '--motion-safe_animation': 'none',
+    '--md_motion-safe_animation': 'none',
+    '--motion-safe_hover_animation': 'none',
+    '--md_motion-safe_hover_animation': 'none',
+  })`;
+  const diagnostics = getDiagnosticsWithConfig(source, config);
+  expect(diagnostics).toHaveLength(1);
+  expect(diagnostics[0]?.messageText).toContain('md_motion-safe_hover');
+});

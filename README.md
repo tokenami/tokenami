@@ -623,6 +623,14 @@ Put the query first, followed by an optional selector and the property. Here the
 />
 ```
 
+A property accepts at most one query and one selector. If a name appears in both maps, Tokenami treats it as a query on its own or in the first position, and as a selector in the second position. For example, `@tokenami/ds` defines `motion-safe` in both maps.
+
+- `--motion-safe_animation` uses the motion preference query.
+- `--motion-safe_hover_animation` pairs that query with the hover selector.
+- `--md_motion-safe_animation` pairs the medium viewport query with the motion preference selector.
+
+A third prefix, as in `--md_motion-safe_hover_animation`, is invalid.
+
 ### Animation
 
 Add keyframes to your config and reference them in your theme:
