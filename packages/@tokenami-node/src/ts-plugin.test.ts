@@ -65,6 +65,7 @@ function createPluginTestContext(
 
   const semanticDiagnostics = (path = relativePath) => plugin.getSemanticDiagnostics(join(cwd, path));
   return {
+    fileName,
     languageService,
     refreshDiagnostics,
     dispose,
@@ -1049,6 +1050,37 @@ describe('ts plugin', () => {
       vi.runAllTimers();
       expect(editor.warnings()).toEqual([]);
       expect(editor.warnings('other.ts')).toEqual([]);
+    });
+
+    it.each([
+      [2820, "'var(--color_accent)' | 'var(--color_other)'"],
+      [2322, "'var(--color_accent)'"],
+    ])('keeps the token quick fix instead of a duplicate TS%s', (code, type) => {
+      const input = `
+        declare function css(style: { '--color': ${type}, other: number }): void;
+        css({ '--color': 'var(--color_accentt)', other: 'invalid' });
+      `;
+      const editor = createPluginTestContext(input);
+      const original = editor.languageService.getSemanticDiagnostics(editor.fileName);
+      expect(original[0]?.code).toBe(code);
+      expect(editor.semanticDiagnostics()).toMatchObject([
+        { start: input.indexOf('--color_accentt'), length: '--color_accentt'.length },
+        { code: 2322, start: input.indexOf("other: 'invalid'") },
+      ]);
+      expect(editor.fixesFor('--color_accentt', INVALID_VALUE)).toMatchObject([
+        { description: "Use '--color_accent'" },
+      ]);
+    });
+
+    it.each([
+      ['number', 'var(--color_missing)'],
+      ["'var(--color_accent)'", 'linear-gradient(var(--color_missing), red)'],
+    ])('keeps independent assignment errors for %s and %s', (type, value) => {
+      const input = `const style: { '--color': ${type} } = { '--color': '${value}' }`;
+      expect(createPluginTestContext(input).semanticDiagnostics()).toMatchObject([
+        { start: input.indexOf('--color_missing') },
+        { code: 2322, start: input.lastIndexOf("'--color'") },
+      ]);
     });
 
     describe('forwarded styles', () => {

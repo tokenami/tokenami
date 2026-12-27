@@ -180,6 +180,11 @@ class TokenamiPlugin {
 
     if (!original.length) return diagnostics;
 
+    const missingTokenKeys = new Set<number>();
+    for (const { missingTokenKey } of diagnostics) {
+      if (missingTokenKey !== undefined) missingTokenKeys.add(missingTokenKey);
+    }
+
     // TypeScript can also report TS2590 on the entire call when comparing framework
     // props with the generated styles. Only remove it for a confirmed argument error.
     const calls = new Map<number, number>();
@@ -217,13 +222,16 @@ class TokenamiPlugin {
     });
     return [
       ...diagnostics,
-      ...errors.filter(
-        (error) =>
-          error.code !== 2590 ||
-          error.start == null ||
-          error.length == null ||
-          calls.get(error.start) !== error.length
-      ),
+      ...errors.filter((error) => {
+        if (error.start == null || error.length == null) return true;
+        if (error.code === 2590) return calls.get(error.start) !== error.length;
+        if (error.code !== 2322 && error.code !== 2820) return true;
+        if (!missingTokenKeys.has(error.start)) return true;
+        const key = findNodeAtPosition(ts, file, error.start);
+        if (!key || key.getWidth(file) !== error.length || !ts.isPropertyAssignment(key.parent))
+          return true;
+        return !this.#isTokenValueContext(key.parent.initializer);
+      }),
     ];
   }
 

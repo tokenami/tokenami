@@ -57,6 +57,7 @@ export function createTokenReferenceValidator(
       const offsetsMatch = value.length === node.getWidth(file) - 2;
       visitVariableReferences(value, 'value', (name, standalone) => {
         if (name.name.includes(INTERPOLATION)) return;
+        let missingTokenKey: number | undefined;
         const privateError = getPrivateVariableError(name.name);
         if (privateError) return report(privateError);
 
@@ -69,6 +70,14 @@ export function createTokenReferenceValidator(
         if (!scale || !Object.hasOwn(scale, token)) {
           // A selector property can also have the form --group_name.
           if (config.selectors?.[themeKey] || config.queries?.[themeKey]) return;
+          // Only a direct token literal can explain an error on the entire assignment.
+          if (
+            node === initializer &&
+            value === ref.output &&
+            typescript.isPropertyAssignment(node.parent)
+          ) {
+            missingTokenKey = node.parent.name.getStart(file);
+          }
           const suggestion = scale && Object.keys(scale).find((key) => isTypo(token, key));
           messageText = `Unknown theme token '${themeKey}.${token}'.`;
           if (suggestion) {
@@ -102,6 +111,7 @@ export function createTokenReferenceValidator(
             start: node.getStart(file) + (location ? 1 + location.start.offset : 0),
             length: location ? name.name.length : node.getWidth(file),
             messageText,
+            missingTokenKey,
             fix,
           });
         }
