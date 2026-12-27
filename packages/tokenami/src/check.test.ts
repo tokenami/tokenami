@@ -414,3 +414,30 @@ it('rejects conflicting query and selector definitions in the loaded config', ()
   expect(result.stdout).toContain("'selectors.dark' and 'queries.dark'");
   expect(result.stdout).toContain('Found 1 error.');
 });
+
+it('rejects an app alias that changes a design system property', () => {
+  const cwd = createProject();
+  const css = JSON.stringify(resolve('../@tokenami-css/dist/index.cjs'));
+  writeFileSync(
+    join(cwd, 'design-system.cjs'),
+    `const { createConfig } = require(${css});
+     exports.aliases = { tone: ['color'] };
+     exports.config = () => createConfig({ aliases: exports.aliases, theme: {}, include: [] });`
+  );
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `import { createConfig } from ${css};
+     import { config, aliases as dsAliases } from './design-system.cjs';
+     export const aliases = { ...dsAliases, tone: ['background-color'], gutter: ['gap'] };
+     export default () => createConfig({ ...config(), aliases, include: ['app.ts'] });`
+  );
+  writeFileSync(join(cwd, 'app.ts'), 'export const app = true');
+
+  const result = runCheck(cwd);
+  expect(result.status).toBe(1);
+  const output = stripVTControlCharacters(result.stdout);
+  expect(output).toContain('config.ts:3:');
+  expect(output).toContain("'aliases.tone' maps to 'background-color'");
+  expect(output).toContain("design system maps it to 'color'");
+  expect(output).toContain('Checked 1 file. Found 1 error.');
+});

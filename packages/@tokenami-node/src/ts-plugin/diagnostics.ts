@@ -21,6 +21,7 @@ import { createSelectorScan, type RecordSelector, RepeatedSelectors } from './re
 import { createSelectorMatcher } from './matching-selector';
 import { createTokenMatcher } from './matching-token';
 import { Logger } from './logger';
+import { unwrapExpression } from '../expressions';
 import { supportedProperties } from '../supports';
 
 /* -------------------------------------------------------------------------------------------------
@@ -325,6 +326,20 @@ function getConfigDiagnostics(config: TokenamiConfig.Config, referenceTheme: Tok
   const diagnostics: ConfigDiagnostic[] = [];
   const validProperties = tokenami.getValidProperties(config);
 
+  const defaults = TokenamiConfig.getAliasDefaults(config);
+  for (const [name, targets] of Object.entries(config.aliases ?? {})) {
+    const original = defaults?.[name];
+    if (!original || original === targets) continue;
+    if ([...original].sort().join(' ') === [...targets].sort().join(' ')) continue;
+
+    diagnostics.push({
+      path: ['aliases', name],
+      alternatePath: ['aliases'],
+      code: ERROR_CODES.INVALID_VALUE,
+      messageText: `'aliases.${name}' maps to '${targets.join(', ')}', but the design system maps it to '${original.join(', ')}'. Keep the original mapping or choose a new alias.`,
+    });
+  }
+
   for (const [name, query] of Object.entries(config.queries ?? {})) {
     if (!config.selectors || !Object.hasOwn(config.selectors, name)) continue;
     const parts = tokenami.getSelectorFromConfig(name, config);
@@ -492,6 +507,20 @@ function getConfigInitializerMap(typescript: typeof ts, config: ts.ObjectLiteral
     initializers.set(path, initializer);
   }
 
+  // The config template exports a shared aliases object for createCss.
+  const aliases = initializers.get('aliases');
+  if (aliases && typescript.isIdentifier(aliases)) {
+    for (const statement of config.getSourceFile().statements) {
+      if (!typescript.isVariableStatement(statement)) continue;
+      for (const { name, initializer } of statement.declarationList.declarations) {
+        if (!typescript.isIdentifier(name) || name.text !== aliases.text || !initializer) continue;
+        const value = unwrapExpression(typescript, initializer);
+        for (const entry of getConfigValueInitializerEntries(typescript, value, ['aliases'])) {
+          initializers.set(entry.path, entry.initializer);
+        }
+      }
+    }
+  }
   return initializers;
 }
 
@@ -502,6 +531,13 @@ function* getConfigValueInitializerEntries(
 ): Generator<{ path: string; initializer: ts.Expression }> {
   if (typescript.isObjectLiteralExpression(node)) {
     for (const property of node.properties) {
+      if (typescript.isShorthandPropertyAssignment(property)) {
+        yield {
+          path: getConfigPathLabel([...pathPrefix, property.name.text]),
+          initializer: property.name,
+        };
+        continue;
+      }
       if (!typescript.isPropertyAssignment(property)) continue;
       const name = getPropertyName(typescript, property.name);
       if (!name) continue;

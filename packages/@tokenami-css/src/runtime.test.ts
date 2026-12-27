@@ -190,28 +190,3 @@ it('does not retain a mutable selection when rebuilding nested includes', () => 
   createCss({ aliases: {} });
   expect(outer({ size: 'sm' })[1]).toEqual({ '--width': '5px' });
 });
-
-it('replays component styles nested inside utilities with the original selection and overrides', () => {
-  const ds = createCss({ aliases: { tone: ['color'], pad: ['padding'] } });
-  const button = ds.compose({
-    '--padding-left': '1px',
-    variants: { active: { true: { '--tone': 'red' } as {} } },
-  });
-  const selection = { active: true };
-  const override = { '--pad': '4px' };
-  const selected = button(selection)[1];
-  const styled = button(selection, { style: override as {} })[1];
-  const include = (style: typeof selected) =>
-    ds.compose({ includes: [ds(style, { '--display': 'block' })] });
-  const warm = include(selected);
-  const cold = include(styled);
-  expect(warm()[1]).toHaveProperty('--color', 'red');
-  selection.active = false;
-  override['--pad'] = '8px';
-
-  createCss({ aliases: { tone: ['background-color'], pad: ['margin'] } });
-  const expected = { '--background-color': 'red', '--display': 'block' };
-  expect(warm()[1]).toStrictEqual(expected);
-  expect(cold()[1]).toStrictEqual({ ...expected, '--margin': '4px' });
-  expect(styled).toHaveProperty('--padding-left', 'initial');
-});

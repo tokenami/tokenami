@@ -4,7 +4,7 @@ import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
-import { TokenProperty, type Config } from '@tokenami/config';
+import { createConfig, TokenProperty, type Config } from '@tokenami/config';
 import {
   TYPE_NOT_ASSIGNABLE,
   NO_PROPERTIES_IN_COMMON,
@@ -2294,4 +2294,59 @@ it('counts only selector uses without a more specific suggestion in both scans',
     expect(warnings(cli)).toHaveLength(count);
     expect(warnings(editor)).toEqual(warnings(cli));
   }
+});
+
+it('highlights the incompatible alias in a shared app alias map', () => {
+  const cwd = createTokenamiProject(testConfig);
+  const path = '.tokenami/tokenami.config.cjs';
+  const configModule = fileURLToPath(
+    new URL('../../@tokenami-config/dist/index.cjs', import.meta.url)
+  );
+  const source = `
+    const { createConfig } = require(${JSON.stringify(configModule)});
+    const ds = require('./ds.cjs');
+    const aliases = { ...ds.aliases, tone: ['background-color'], gutter: ['gap'] };
+    module.exports = () => createConfig({ ...ds.config(), aliases });
+  `;
+  writeFileSync(join(cwd, path), source);
+  writeFileSync(
+    join(cwd, '.tokenami/ds.cjs'),
+    `const { createConfig } = require(${JSON.stringify(configModule)});
+     exports.aliases = { tone: ['color'] };
+     exports.config = () => createConfig({ ...require('./fixture.json'), aliases: exports.aliases });`
+  );
+  const editor = createPluginTestContext(source, path, testConfig, cwd);
+  expect(editor.semanticDiagnostics()).toMatchObject([
+    {
+      start: source.indexOf("['background-color']"),
+      length: "['background-color']".length,
+      category: ts.DiagnosticCategory.Error,
+      messageText: expect.stringContaining("'aliases.tone' maps to 'background-color'"),
+    },
+  ]);
+});
+
+it('allows new aliases and equivalent targets across layers of design systems', () => {
+  const base = createConfig({
+    ...testConfig,
+    aliases: { px: ['padding-left', 'padding-right'] },
+  });
+  const ds = createConfig({
+    ...base,
+    aliases: { ...base.aliases, tone: ['color'] },
+  });
+  const app = createConfig({
+    ...ds,
+    aliases: { px: ['padding-right', 'padding-left'], tone: ['color'], gutter: ['gap'] },
+  });
+  expect(getConfigDiagnostics('createConfig({ ...ds, aliases })', app)).toEqual([]);
+
+  const source = "createConfig({ ...app, aliases: { ...aliases, px: ['padding-left'] } })";
+  const conflict = createConfig({ ...app, aliases: { ...app.aliases, px: ['padding-left'] } });
+  expect(getConfigDiagnostics(source, conflict)).toMatchObject([
+    {
+      start: source.indexOf("['padding-left']"),
+      messageText: expect.stringContaining("design system maps it to 'padding-left, padding-right'"),
+    },
+  ]);
 });

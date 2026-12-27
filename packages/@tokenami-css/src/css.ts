@@ -152,7 +152,6 @@ type Entry = {
   ids: Record<string, string | undefined>;
   composed?: TokenamiCSSResult;
   sources?: TokenamiOverride[];
-  replay?: () => TokenamiCSS;
 };
 type Runtime = Pick<Tokenami.Config, 'aliases'> & {
   properties: Map<string, ParsedProperty[] | null>;
@@ -312,7 +311,7 @@ export function createCss<K extends ClassProp = 'className'>(
         if (style === defaults) continue;
       }
       if (forwarded) classes.push(...forwarded.classes);
-      else if (!defaults) styles[i] = { ...style };
+      else if (!seed && !defaults) styles[i] = { ...style };
       apply(style);
     }
 
@@ -338,13 +337,8 @@ export function createCss<K extends ClassProp = 'className'>(
     const props: Props = { style: style as TokenamiCSS };
     if (ids.length) props[classProp] = ids.join(' ');
     const entry: Entry = { props, classes, composed, ids: names };
-    // Replay the chosen variant styles without retaining the caller's selection.
-    if (defaults) {
-      entry.replay = () => resolve(styles.map(refresh), undefined, defaults, base).props.style;
-    } else {
-      if (seed) styles.unshift(seed.props.style);
-      entry.sources = styles;
-    }
+    // Utilities used by includes must be replayable after an app config change.
+    if (!seed && !defaults) entry.sources = styles;
     cache.set(style, entry);
     return entry;
   }
@@ -352,10 +346,8 @@ export function createCss<K extends ClassProp = 'className'>(
   const css: Css<K> = memoizeStyles();
 
   function refresh(style: TokenamiOverride): TokenamiOverride {
-    if (!style) return style;
-    const entry = cache.get(style);
-    if (entry?.replay) return entry.replay();
-    return entry?.sources ? css(...entry.sources.map(refresh)).style : style;
+    const sources = style && cache.get(style)?.sources;
+    return sources ? css(...sources.map(refresh)).style : style;
   }
 
   // Check both to exclude `any` (accepts unknown) and disjoint unions (no shared keys).

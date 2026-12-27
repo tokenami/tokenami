@@ -76,13 +76,23 @@ type ExactConfig<Shape, T> = T extends Shape
     : Shape
   : Shape;
 
+// Object spread carries the original targets into the consuming config, even
+// when the design system and app load separate copies of @tokenami/config.
+const aliasDefaults = Symbol.for('@tokenami/config.aliasDefaults');
+
+function getAliasDefaults(config: Config): Aliases | undefined {
+  return (config as Config & { [aliasDefaults]?: Aliases })[aliasDefaults];
+}
+
 function createConfig<
   C extends Config,
   T extends ThemeConfig,
   P extends Properties,
   CP extends CustomProperties
 >(config: ExactConfig<Config, C> & Config<T, P, CP>): C {
-  return config as C;
+  if (!config.aliases) return config as C;
+  const defaults = { ...config.aliases, ...getAliasDefaults(config) };
+  return { ...config, [aliasDefaults]: defaults } as C;
 }
 
 /* ---------------------------------------------------------------------------------------------- */
@@ -90,4 +100,4 @@ function createConfig<
 export type { Config };
 export type { Theme, ThemeModes, Aliases, Selector };
 export type { CSSProperties, CSSProperty };
-export { createConfig };
+export { createConfig, getAliasDefaults };
