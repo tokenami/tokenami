@@ -973,3 +973,13 @@ it('uses selector order for shared names in second position', () => {
   expect(first).toBeGreaterThan(-1);
   expect(sheet.indexOf('var(--md_dark_color,')).toBeGreaterThan(first);
 });
+
+it('extracts separate component rules for numeric and literal line heights', () => {
+  const sheet = compile(
+    "css.compose({ '--line-height': 2 }); css.compose({ '--line-height': '2' })"
+  );
+  const numeric = generateClassName({ '--line-height': 2 });
+  const literal = generateClassName({ '--line-height': '2' });
+  expect(sheet).toContain(`.${numeric} { --line-height: calc(2 * var(--line-height__calc, 1)); }`);
+  expect(sheet).toContain(`.${literal} { --line-height: 2; }`);
+});

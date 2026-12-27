@@ -11,9 +11,14 @@ it('matches the published hash for full and partial words, including UTF-16 inpu
   }
 });
 
-it('prefixes the full component hash with t-', () => {
-  const style = { '--padding': 2, '--color': 'var(--color_ink)' };
-  expect(generateClassName(style)).toBe(
-    't-' + emotionHash('--color,var(--color_ink),--padding,2')
+it('hashes component entries in code unit order regardless of locale or input order', () => {
+  const expected = 't-' + emotionHash('[["--width","1px"],["--z-index","1"]]');
+  expect(generateClassName({ '--z-index': '1', '--width': '1px' })).toBe(expected);
+  expect(generateClassName({ '--width': '1px', '--z-index': '1' })).toBe(expected);
+});
+
+it('distinguishes numeric multipliers from literal CSS strings', () => {
+  expect(generateClassName({ '--line-height': 2 })).not.toBe(
+    generateClassName({ '--line-height': '2' })
   );
 });
