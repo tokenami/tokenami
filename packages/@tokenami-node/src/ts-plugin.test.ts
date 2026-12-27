@@ -803,7 +803,7 @@ describe('ts plugin', () => {
       expect(editor.refreshDiagnostics).not.toHaveBeenCalled();
     });
 
-    it('resolves patterns from the TypeScript project even with a shared config', () => {
+    it('resolves source patterns relative to the TypeScript project directory', () => {
       const config = { ...testConfig, include: ['./src/**/*.ts'] };
       const root = createTokenamiProject(config);
       const app = join(root, 'apps/web');
