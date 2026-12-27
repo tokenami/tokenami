@@ -19,7 +19,7 @@ import {
   MATCHING_TOKEN,
 } from './error-codes';
 import { TokenamiDiagnostics } from './diagnostics';
-import { type PropertyKeyKind, TokenamiCompletions } from './completions';
+import { type CompletionEntries, type PropertyKeyKind, TokenamiCompletions } from './completions';
 
 const FIX_NAMES = new Map([
   [INVALID_VALUE, 'tokenami.correctToken'],
@@ -152,7 +152,7 @@ class TokenamiPlugin {
   #config: TokenamiConfig.Config;
   #ctx: TokenamiPluginContext;
   #completions: TokenamiCompletions;
-  #completionsForPosition: { [entryName: string]: ts.CompletionEntry } | null = null;
+  #completionsForPosition: CompletionEntries | null = null;
 
   constructor(config: TokenamiConfig.Config, context: TokenamiPluginContext) {
     this.#config = config;
@@ -322,7 +322,7 @@ class TokenamiPlugin {
   }
 
   #completionInfo(
-    results: Record<string, ts.CompletionEntry>,
+    results: CompletionEntries,
     optionalReplacementSpan?: ts.TextSpan
   ): ts.CompletionInfo {
     this.#completionsForPosition = results;
@@ -357,15 +357,15 @@ class TokenamiPlugin {
           preferences,
           data
         );
-    if (!entry) return original;
+    if (!entry || !('details' in entry)) return original;
 
-    const selector: string | undefined = (entry as any).details?.selector;
-    if (selector) return createEntryDetails(original, entry, selector);
+    if ('selector' in entry.details) {
+      const { selector } = entry.details;
+      const text = Array.isArray(selector) ? selector.join('\n\n') : selector;
+      return text ? createEntryDetails(original, entry, text) : original;
+    }
 
-    const themeKey: string | undefined = (entry as any).details?.themeKey;
-    const token: string | undefined = (entry as any).details?.token;
-    if (!themeKey || !token) return original;
-
+    const { themeKey, token } = entry.details;
     const tokenValue = TokenamiConfig.tokenValue(themeKey, token);
     const modeValues = tokenami.getThemeValuesByThemeMode(tokenValue, this.#config.theme);
     const themeEntries = Object.entries(modeValues);

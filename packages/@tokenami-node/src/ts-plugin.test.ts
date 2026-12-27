@@ -326,11 +326,54 @@ describe('ts plugin', () => {
     }
   );
 
-  it('completes queries with selectors', () => {
-    const motion = '@media (prefers-reduced-motion: no-preference)';
-    const completions = new TokenamiCompletions({ ...testConfig, queries: { motion } });
-    const result = completions.variantSearch('--motion_hover_trans');
-    expect(result['--motion_hover_transform']?.details.selector).toEqual([motion, '&:hover']);
+  it.each([
+    ['hover', '&:hover'],
+    ['md_hover', '@media (min-width: 768px)\n\n&:hover'],
+  ])('describes %s property suggestions as Markdown text', (variant, description) => {
+    const prefix = `interface TokenamiStyle {} const style: TokenamiStyle = { '--${variant}_col`;
+    const ctx = createPluginTestContext(prefix + "': '' }");
+    const entry = ctx.completionsAfter(prefix).find((item) => item.name === `--${variant}_color`);
+    if (!entry) throw new Error('Missing property suggestion');
+    expect(ctx.completionDetails(prefix.length, entry)?.documentation?.[0]).toEqual({
+      kind: 'markdown',
+      text: description,
+    });
+  });
+
+  it('quotes unquoted colour tokens and previews their values against each mode', () => {
+    const prefix = `interface TokenamiStyle { '--color': 'var(--surface_accent)' }
+    const style: TokenamiStyle = { '--color': ac`;
+    const ctx = createPluginTestContext(prefix + 'cent }', 'test.ts', {
+      ...testConfig,
+      theme: {
+        root: { surface: { accent: '#f00' } },
+        modes: { dark: { surface: { accent: 'rgba(255, 0, 0, 0.5)' } } },
+      },
+    });
+    const entry = ctx.completionsAfter(prefix).find((item) => item.name === '$accent');
+    if (!entry) throw new Error('Missing colour suggestion');
+    expect(entry).toMatchObject({ insertText: '"var(--surface_accent)"', kindModifiers: 'color' });
+    const text = ctx.completionDetails(prefix.length, entry)?.documentation?.[0]?.text;
+    expect(text).toMatch(/^rgb\(128, 0, 0\)/);
+    expect(text).toContain('data:image/svg+xml;base64,');
+    expect(text).toContain('#f00');
+    expect(text).toContain('rgba(255, 0, 0, 0.5)');
+  });
+
+  it('keeps TypeScript suggestions and clears old token details outside token unions', () => {
+    const prefix = `interface TokenamiStyle {
+      '--color': 'var(--color_accent)';
+      '--display': 'flex' | 'block';
+    }
+    const style: TokenamiStyle = { '--color': '`;
+    const display = prefix + "', '--display': '";
+    const ctx = createPluginTestContext(display + "' }");
+    const entry = ctx.completionsAfter(prefix).find((item) => item.name === '$accent');
+    if (!entry) throw new Error('Missing colour suggestion');
+    expect(ctx.completionsAfter(display).map((item) => item.name)).toEqual(
+      expect.arrayContaining(['flex', 'block'])
+    );
+    expect(ctx.completionDetails(display.length, entry)).toBeUndefined();
   });
 
   it('keeps same-named tokens from different scales and resolves their own details', () => {
