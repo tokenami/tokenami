@@ -41,12 +41,12 @@ it('replays order after keys are deleted and reinserted on the same input', () =
   });
 });
 
-it('starts again once the cache is full', () => {
+it('reuses every style in a full cache and starts again on the next new one', () => {
   const css = createCss({});
-  const first = css({ '--width': 0 }).style;
-  for (let i = 1; i < 749; i++) css({ '--width': i });
-  expect(css({ '--width': 0 }).style).toBe(first);
-  for (let i = 749; i <= 750; i++) css({ '--width': i });
+  const styles = Array.from({ length: 1500 }, (_, i) => css({ '--width': i }).style);
+  const [first] = styles;
+  expect(styles.every((style, i) => css({ '--width': i }).style === style)).toBe(true);
+  css({ '--width': 1500 });
   expect(css({ '--width': 0 }).style).not.toBe(first);
   expect(css({ '--width': 0 }).style).toEqual(first);
 });

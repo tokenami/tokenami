@@ -527,6 +527,8 @@ import { aliases } from '../.tokenami/tokenami.config';
 export const css = createCss({ aliases });
 ```
 
+Always import `css` from this file. Styles created before `createCss` runs won't use your aliases.
+
 If your framework uses `class` instead of `className`, set `classProp` to `class`.
 
 ```ts

@@ -246,6 +246,7 @@ it('does not duplicate generated classes when the caller passes the output of cs
   const props = css({ '--margin': '2px' } as {});
   const generated = [generateClassName({ '--display': 'block' }), propertyClass('--margin')];
   expect(button(props)).toEqual([generated.join(' '), { '--margin': '2px' }]);
+  expect(button({ ...props })).toBe(button(props));
   // The caller can add its own class on either side.
   expect(button({ ...props, className: 'before ' + props.className })[0]).toBe(
     [...generated, 'before'].join(' ')

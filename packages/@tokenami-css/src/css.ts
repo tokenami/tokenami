@@ -6,7 +6,9 @@ declare const __DEV__: boolean;
 // Apps and design systems can load separate builds. Keep the shared Runtime
 // and Entry field names unmangled and bump this key if their shapes diverge.
 const runtimeKey = Symbol.for('@tokenami/css.v7');
-const cacheLimit = 750;
+const cacheLimit = 1500;
+// Selections often include fresh props, which the cache would otherwise retain.
+const selectionLimit = 750;
 
 // return type purposfully isn't `TokenamiProperties` bcos frameworks limit the `style`
 // types to `CSS.PropertiesHyphen` or `CSS.Properties` which doesn't include `--custom-properties`
@@ -81,16 +83,15 @@ class CacheNode<T> {
 }
 
 function memoize<A extends unknown[], T extends object>(
-  resolve: (...styles: A) => T,
+  create: (...styles: A) => T,
   selectionOnly = false
 ) {
-  let properties: Runtime['properties'];
+  let properties: Runtime['properties'] | undefined;
   let root: CacheNode<T>;
   let size = 0;
 
   return function (...styles: A): T {
-    // Start again when the aliases change or the tree is full.
-    if (properties !== runtime.properties || size === cacheLimit) {
+    if (properties !== runtime.properties) {
       properties = runtime.properties;
       root = new CacheNode();
       size = 0;
@@ -106,8 +107,9 @@ function memoize<A extends unknown[], T extends object>(
       for (const key in style) node = node.step(key, style[key]);
     }
     if (!node.result) {
-      size++;
-      node.result = resolve(...styles);
+      // Only going over the limit clears the tree, so styles that fit are always reused.
+      if (++size > (selectionOnly ? selectionLimit : cacheLimit)) properties = undefined;
+      node.result = create(...styles);
     }
     return node.result;
   };
@@ -158,11 +160,13 @@ type Entry = {
   classes: string[];
   composed: TokenamiCSSResult;
   result?: ComponentResult;
+  external?: string;
+  joined?: ComponentResult;
 };
 type Runtime = Pick<Tokenami.Config, 'aliases'> & {
   properties: Map<string, ParsedProperty[]>;
   cache: WeakMap<object, Entry>;
-  components: WeakMap<object, (selected?: {}) => Props>;
+  components: WeakMap<object, (selected?: {}) => Entry>;
 };
 
 // One config and forwarding protocol across copies in the app and design system.
@@ -229,7 +233,8 @@ export function createCss<K extends ClassProp = 'className'>(
               if (composed[longhand] !== undefined) result[longhand] = 'initial';
             }
           }
-          // Reinsert a masked longhand after its shorthand for forwarded styles.
+          // An earlier inline include must not beat this extracted default, and a
+          // masked longhand must follow its shorthand when the style is forwarded.
           if (property in result && (extract || result[property] === 'initial')) {
             delete result[property];
           }
@@ -301,7 +306,7 @@ export function createCss<K extends ClassProp = 'className'>(
       // Prototype getters are not part of the cache key.
       const choices: Record<string, any> = { ...selected };
       const inputs: TokenamiOverride[] = includes.map((item) =>
-        typeof item === 'function' ? components.get(item)!(choices).style : item.style
+        typeof item === 'function' ? components.get(item)!(choices).props.style : item.style
       );
       inputs.push(defaults);
       for (const key in variants) {
@@ -326,11 +331,16 @@ export function createCss<K extends ClassProp = 'className'>(
       const entry = style ? override(selected, style) : select(selected);
       const result = (entry.result ??= [entry.props[classProp], entry.props.style]);
       if (!external) return result;
-      const className = result[0] ? result[0] + ' ' + external : external;
-      // A caller passing css() already supplied the classes for its style.
-      return [style ? joinClasses(className.split(' ')) : className, result[1]];
+      // Rerenders usually pass the same class, so keep the last joined result.
+      if (entry.external !== external) {
+        const className = result[0] ? result[0] + ' ' + external : external;
+        entry.external = external;
+        // A caller passing css() already supplied the classes for its style.
+        entry.joined = [style ? joinClasses(className.split(' ')) : className, result[1]];
+      }
+      return entry.joined!;
     }
-    components.set(component, (selected) => select(selected).props);
+    components.set(component, select);
     return component;
   }
 
