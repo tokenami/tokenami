@@ -45,7 +45,7 @@ function createPluginTestContext(
   config = testConfig,
   cwd = createTokenamiProject(config),
   options: ts.CompilerOptions = {},
-  pluginOptions: { configPath?: string; cwd?: string } = {}
+  configPath?: string
 ) {
   const fileName = join(cwd, relativePath);
   const files = new Map([[fileName, code]]);
@@ -54,7 +54,7 @@ function createPluginTestContext(
   const log = vi.fn();
   const plugin = createTSPlugin({ typescript: ts }).create({
     languageService,
-    config: pluginOptions,
+    config: { configPath },
     project: {
       getCurrentDirectory: () => cwd,
       getFileNames: () => [...files.keys()],
@@ -803,11 +803,8 @@ describe('ts plugin', () => {
       expect(editor.refreshDiagnostics).not.toHaveBeenCalled();
     });
 
-    it.each([
-      { include: './src/**/*.ts', cwd: undefined },
-      { include: './apps/*/src/**/*.ts', cwd: '../..' },
-    ])('resolves shared config pattern $include with cwd $cwd', ({ include, cwd }) => {
-      const config = { ...testConfig, include: [include] };
+    it('resolves patterns from the TypeScript project even with a shared config', () => {
+      const config = { ...testConfig, include: ['./src/**/*.ts'] };
       const root = createTokenamiProject(config);
       const app = join(root, 'apps/web');
       mkdirSync(app, { recursive: true });
@@ -817,7 +814,7 @@ describe('ts plugin', () => {
         config,
         app,
         {},
-        { configPath: '../../.tokenami/tokenami.config.cjs', cwd }
+        '../../.tokenami/tokenami.config.cjs'
       );
       expect(editor.semanticDiagnostics()).toMatchObject([
         { messageText: expect.stringContaining("Selector 'hvoer'") },

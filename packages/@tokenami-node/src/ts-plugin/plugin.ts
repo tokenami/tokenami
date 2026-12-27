@@ -178,8 +178,7 @@ class TokenamiPlugin {
 
   constructor(config: TokenamiConfig.Config, context: TokenamiPluginContext) {
     const projectDir = context.info.project.getCurrentDirectory();
-    const cwd = pathe.resolve(projectDir, context.info.config.cwd ?? '.');
-    this.#matchesSource = createSourceMatcher(cwd, config);
+    this.#matchesSource = createSourceMatcher(projectDir, config);
     this.#config = config;
     this.#ctx = context;
     const referenceTheme = getReferenceTheme(config.theme);
