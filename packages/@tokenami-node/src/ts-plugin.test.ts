@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'fs'
 import { tmpdir } from 'os';
 import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
-import { describe, expect, it, onTestFinished, vi } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import { TokenProperty, type Config } from '@tokenami/config';
 import {
@@ -21,6 +21,7 @@ import { createTSPlugin } from './ts-plugin/plugin';
 const currentDir = dirname(fileURLToPath(import.meta.url));
 const packageDir = join(currentDir, '..');
 
+const testConfigPath = 'tokenami.config.ts';
 const testConfig: Config = {
   include: [],
   themeSelector: () => '',
@@ -54,13 +55,19 @@ function createPluginTestContext(
       refreshDiagnostics,
     },
   } as unknown as ts.server.PluginCreateInfo);
-  const diagnostics = new TokenamiDiagnostics(config);
+  let disposed = false;
+  function dispose() {
+    if (disposed) return;
+    disposed = true;
+    plugin.dispose();
+  }
+  onTestFinished(dispose);
 
   const semanticDiagnostics = (path = relativePath) => plugin.getSemanticDiagnostics(join(cwd, path));
   return {
     languageService,
     refreshDiagnostics,
-    dispose: () => plugin.dispose(),
+    dispose,
     removeFile: (path: string) => files.delete(join(cwd, path)),
     setFile: (path: string, text: string) => files.set(join(cwd, path), text),
     semanticDiagnostics,
@@ -78,8 +85,7 @@ function createPluginTestContext(
       );
     },
     diagnostics(input: string) {
-      const sourceFile = createSourceFile(input);
-      return diagnostics.getSemanticDiagnostics(sourceFile);
+      return getDiagnosticsWithConfig(input, config);
     },
     completionDetails(position: number, { name, source }: ts.CompletionEntry) {
       return plugin.getCompletionEntryDetails(fileName, position, name, {}, source, {}, undefined);
@@ -127,6 +133,7 @@ function createLanguageService(files: Map<string, string>) {
 
 function createTokenamiProject(config: Config) {
   const cwd = mkdtempSync(join(tmpdir(), 'tokenami-ts-plugin-'));
+  onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
   const configDir = join(cwd, '.tokenami');
   const configPath = join(configDir, 'tokenami.config.cjs');
 
@@ -138,8 +145,8 @@ function createTokenamiProject(config: Config) {
   return cwd;
 }
 
-function createSourceFile(code: string) {
-  return ts.createSourceFile('test.tsx', code, ts.ScriptTarget.Latest, true, ts.ScriptKind.TSX);
+function createSourceFile(code: string, fileName = 'test.tsx') {
+  return ts.createSourceFile(fileName, code, ts.ScriptTarget.Latest, true);
 }
 
 it('uses the editor TypeScript instance for diagnostics and completions', ({ onTestFinished }) => {
@@ -156,10 +163,7 @@ it('uses the editor TypeScript instance for diagnostics and completions', ({ onT
       projectService: { logger: { info() {} } },
     },
   } as unknown as ts.server.PluginCreateInfo);
-  onTestFinished(() => {
-    plugin.dispose();
-    rmSync(cwd, { recursive: true, force: true });
-  });
+  onTestFinished(() => plugin.dispose());
 
   plugin.getSemanticDiagnostics(file);
   expect(isPropertyAssignment).toHaveBeenCalled();
@@ -168,10 +172,13 @@ it('uses the editor TypeScript instance for diagnostics and completions', ({ onT
   expect(isPropertyAssignment).toHaveBeenCalled();
 });
 
-function getDiagnosticsWithConfig(input: string, config: Config) {
-  const sourceFile = createSourceFile(input);
-  const diagnostics = new TokenamiDiagnostics(config);
-  return diagnostics.getSemanticDiagnostics(sourceFile);
+function getDiagnosticsWithConfig(input: string, config = testConfig, fileName?: string) {
+  const diagnostics = new TokenamiDiagnostics(config, { configPath: testConfigPath });
+  return diagnostics.getSemanticDiagnostics(createSourceFile(input, fileName));
+}
+
+function getConfigDiagnostics(input: string, config: Config) {
+  return getDiagnosticsWithConfig(input, config, testConfigPath);
 }
 
 function getTypeDiagnosticsWithConfig(input: string, config: string) {
@@ -254,7 +261,6 @@ describe('ts plugin', () => {
     });
     const entry = result?.entries.find((entry) => entry.name === name);
     expect(entry?.insertText).toBe(name === '$accent' ? 'var(--color_accent)' : '--color');
-    ctx.dispose();
   });
 
   it.each([
@@ -279,7 +285,6 @@ describe('ts plugin', () => {
       start: prefix.length,
       length: input.indexOf('|'),
     });
-    ctx.dispose();
   });
 
   it('leaves computed keys to TypeScript', () => {
@@ -287,7 +292,6 @@ describe('ts plugin', () => {
       "interface TokenamiStyle {} const style: TokenamiStyle = { [pad]: '4px' }"
     );
     expect(ctx.completionsAfter('pad').some((entry) => entry.name === '--padding')).toBe(false);
-    ctx.dispose();
   });
 
   it.each([
@@ -301,7 +305,6 @@ describe('ts plugin', () => {
       insertText,
       isSnippet: true,
     });
-    ctx.dispose();
   });
 
   it('matches variant properties at every hyphen boundary', () => {
@@ -351,7 +354,6 @@ describe('ts plugin', () => {
       expect(details?.documentation?.[0]?.text).toContain(value);
     }
     expect(original).not.toHaveBeenCalled();
-    ctx.dispose();
   });
 
   it('sorts token value completions by theme config order', () => {
@@ -402,7 +404,10 @@ describe('ts plugin', () => {
         },
       });
     `;
-    const ctx = createPluginTestContext(code, configPath, config);
+    let ctx: ReturnType<typeof createPluginTestContext>;
+    beforeEach(() => {
+      ctx = createPluginTestContext(code, configPath, config);
+    });
 
     function complete(search: string, value: string) {
       const entry = ctx.completionsAfter(search).find((entry) => entry.name === value)!;
@@ -546,7 +551,6 @@ describe('ts plugin', () => {
     'recovers from a %s config without restarting the language service',
     (state) => {
       const cwd = createTokenamiProject(testConfig);
-      onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
       const configPath = join(cwd, '.tokenami/tokenami.config.cjs');
       if (state === 'missing') rmSync(configPath);
       if (state === 'broken') writeFileSync(configPath, 'module.exports =');
@@ -563,7 +567,6 @@ describe('ts plugin', () => {
         testConfig,
         cwd
       );
-      onTestFinished(ctx.dispose);
       const notify = (event: ts.FileWatcherEventKind) => {
         const watcherCall = watcher.mock.calls.find(([path]) => path === configPath);
         if (!watcherCall) throw new Error('No config watcher');
@@ -589,7 +592,6 @@ describe('ts plugin', () => {
 
   it.each(['ts', 'js', 'cjs'])('tracks .%s imports across config edits', (ext) => {
     const cwd = realpathSync(createTokenamiProject(testConfig));
-    onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
     writeFileSync(join(cwd, 'package.json'), '{"type":"module"}');
     const config = join(cwd, ext === 'js' ? '.tokenami/tokenami.config.js' : '.tokenami/tokenami.config.ts');
     const exportValue = ext === 'cjs' ? 'module.exports =' : 'export default';
@@ -637,7 +639,6 @@ describe('ts plugin', () => {
 
     writeFileSync(theme, `${exportValue} { color: { primary: 'blue' } };`);
     const reopened = open();
-    onTestFinished(reopened.dispose);
     expect(reopened.semanticDiagnostics()).toMatchObject([
       { messageText: expect.stringContaining('accent') },
     ]);
@@ -714,10 +715,8 @@ describe('ts plugin', () => {
   });
 
   describe('diagnostics', () => {
-    const ctx = createPluginTestContext();
-
     it('respects @ts-ignore on compose calls and individual token properties', () => {
-      const diagnostics = ctx.diagnostics(`
+      const diagnostics = getDiagnosticsWithConfig(`
         // @ts-ignore
         css.compose({ ...base });
         css({
@@ -733,7 +732,7 @@ describe('ts plugin', () => {
 
     it('checks escaped property prefixes', () => {
       const source = String.raw`css({ '\x2d\u002dhvoer_color': 'red' });`;
-      expect(ctx.diagnostics(source)).toMatchObject([
+      expect(getDiagnosticsWithConfig(source)).toMatchObject([
         { messageText: expect.stringContaining("Selector 'hvoer'") },
       ]);
     });
@@ -1279,28 +1278,28 @@ describe('ts plugin', () => {
 
     describe('valid usages', () => {
       it('accepts valid base properties', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           css({ '--padding': 10 });
         `);
         expect(diagnostics).toHaveLength(0);
       });
 
       it('accepts valid query variants', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           css({ '--md_padding': 10, '--lg_color': 'red' });
         `);
         expect(diagnostics).toHaveLength(0);
       });
 
       it('accepts valid selectors', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           css({ '--hover_background-color': 'red', '--before_content': '""' });
         `);
         expect(diagnostics).toHaveLength(0);
       });
 
       it('accepts valid query + selector combinations', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           css({ '--md_hover_color': 'white' });
         `);
         expect(diagnostics).toHaveLength(0);
@@ -1477,7 +1476,7 @@ describe('ts plugin', () => {
       });
 
       it('accepts arbitrary selectors', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           css({ '--{&:focus:hover}_background-color': 'red' });
         `);
         expect(diagnostics).toHaveLength(0);
@@ -1560,7 +1559,7 @@ describe('ts plugin', () => {
       });
 
       it('checks the query before an arbitrary selector', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           css({ '--mdd_{&:focus}_color': 'red', '--md_{&:focus}_color': 'blue' });
         `);
         expect(diagnostics).toMatchObject([
@@ -1569,17 +1568,18 @@ describe('ts plugin', () => {
       });
 
       it('checks queries before arbitrary selectors in config references', () => {
-        const diagnostics = getDiagnosticsWithConfig('createConfig({})', {
+        const config = {
           ...testConfig,
           theme: { color: { accent: 'var(--mdd_{&:focus}_color)' } },
-        });
-        expect(diagnostics).toMatchObject([
+        };
+        expect(getDiagnosticsWithConfig('createConfig({})', config)).toEqual([]);
+        expect(getConfigDiagnostics('createConfig({})', config)).toMatchObject([
           { messageText: expect.stringContaining("selector 'mdd_{&:focus}' does not exist") },
         ]);
       });
 
       it('errors on invalid query variant', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           css({ '--invalidbp_padding': 10 });
         `);
         expect(diagnostics).toHaveLength(1);
@@ -1587,7 +1587,7 @@ describe('ts plugin', () => {
       });
 
       it('errors on invalid selector', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           css({ '--notasel_color': 'red' });
         `);
         expect(diagnostics).toHaveLength(1);
@@ -1595,7 +1595,7 @@ describe('ts plugin', () => {
       });
 
       it('errors on invalid combined query + selector', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           css({ '--badbp_hover_color': 'red' });
         `);
         expect(diagnostics).toHaveLength(1);
@@ -1603,7 +1603,7 @@ describe('ts plugin', () => {
       });
 
       it('errors on empty arbitrary selector', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           css({ '--{}_color': 'red' });
         `);
         expect(diagnostics).toHaveLength(1);
@@ -1626,7 +1626,7 @@ describe('ts plugin', () => {
           grid: 'var(--external, var(--_unit))',
         };
         const source = `createConfig(${JSON.stringify(values)})`;
-        const diagnostics = getDiagnosticsWithConfig(source, {
+        const diagnostics = getConfigDiagnostics(source, {
           ...testConfig,
           ...values,
           customProperties: { 'gradient-from': ['color'] },
@@ -1644,7 +1644,7 @@ describe('ts plugin', () => {
       });
 
       it('errors on missing theme values referenced by config theme values', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             createConfig({
               theme: {
@@ -1673,7 +1673,7 @@ describe('ts plugin', () => {
       });
 
       it('errors on missing theme values resolved from config template literals', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             const color = 'var(--color_missing)';
 
@@ -1704,7 +1704,7 @@ describe('ts plugin', () => {
       });
 
       it('errors on missing tokenami properties referenced by config values', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             createConfig({
               theme: {
@@ -1735,7 +1735,7 @@ describe('ts plugin', () => {
       });
 
       it('errors on missing config values loaded from spreads', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             const externalTheme = {
               surface: {
@@ -1768,7 +1768,7 @@ describe('ts plugin', () => {
       });
 
       it('reports every missing reference in a config value', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             createConfig({
               theme: {
@@ -1903,7 +1903,7 @@ describe('ts plugin', () => {
 
     describe('theme value validation', () => {
       it('accepts existing theme values referenced by config theme values', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             createConfig({
               theme: {
@@ -1929,7 +1929,7 @@ describe('ts plugin', () => {
       });
 
       it('accepts references with var fallbacks', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             createConfig({
               theme: {
@@ -1963,7 +1963,7 @@ describe('ts plugin', () => {
       });
 
       it('accepts existing tokenami properties referenced by config values', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             createConfig({
               theme: {
@@ -1991,7 +1991,7 @@ describe('ts plugin', () => {
       });
 
       it('ignores non-css config strings', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             createConfig({
               include: ['src/--missing.ts'],
@@ -2021,7 +2021,7 @@ describe('ts plugin', () => {
       });
 
       it('ignores custom css variables referenced by config values', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             createConfig({
               theme: {
@@ -2045,7 +2045,7 @@ describe('ts plugin', () => {
       });
 
       it('accepts references to theme values loaded from spreads', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             const externalTheme = {
               color: {
@@ -2077,7 +2077,7 @@ describe('ts plugin', () => {
       });
 
       it('accepts mode theme values that reference root theme values', () => {
-        const diagnostics = getDiagnosticsWithConfig(
+        const diagnostics = getConfigDiagnostics(
           `
             createConfig({
               theme: {
@@ -2138,20 +2138,20 @@ describe('ts plugin', () => {
 
       it('checks later variants after a valid nested object', () => {
         const source = 'css.compose({ variants: { size: { sm: {}, lg: { ...shared } } } })';
-        expect(ctx.diagnostics(source)).toMatchObject([
+        expect(getDiagnosticsWithConfig(source)).toMatchObject([
           { start: source.indexOf('...shared'), length: '...shared'.length },
         ]);
       });
 
       it('allows plain template literals but rejects interpolation in compose', () => {
         const source = "css.compose({ '--color': `red`, '--width': `${size}px` })";
-        expect(ctx.diagnostics(source)).toMatchObject([
+        expect(getDiagnosticsWithConfig(source)).toMatchObject([
           { start: source.indexOf('`${size}px`'), length: '`${size}px`'.length },
         ]);
       });
 
       it('errors on spread assignments in compose', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           const base = { '--color': 'red' };
           css.compose({ ...base });
         `);
@@ -2160,7 +2160,7 @@ describe('ts plugin', () => {
       });
 
       it('errors on computed property names in compose', () => {
-        const diagnostics = ctx.diagnostics(`
+        const diagnostics = getDiagnosticsWithConfig(`
           const key = '--color';
           css.compose({ [key]: 'red' });
         `);
@@ -2288,7 +2288,7 @@ it('reports a conflicting selector even when the query comes from a preset', () 
 it('accepts equivalent shared names and flags extra selector constraints', () => {
   const rule = '@media print';
   const source = "createConfig({ queries: { paper: '@media print' }, ...preset })";
-  const diagnostics = getDiagnosticsWithConfig(source, {
+  const diagnostics = getConfigDiagnostics(source, {
     ...testConfig,
     queries: { print: rule, page: rule, paper: rule },
     selectors: { print: [rule, '&'], page: rule, paper: [rule, '&:hover'] },
