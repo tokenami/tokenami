@@ -35,6 +35,19 @@ it.each([false, true])('reports unknown tokens with strict=%s', (strict) => {
   ]);
 });
 
+it('checks uppercase VAR() references', () => {
+  expect(check("css({ '--color': 'VAR(--color_missing)' })")).toEqual([
+    { text: '--color_missing', message: "Unknown theme token 'color.missing'." },
+  ]);
+});
+
+it('underlines the whole literal when escapes shift token offsets', () => {
+  const literal = String.raw`'\x20var(--color_missing)'`;
+  expect(check(`css({ '--color': ${literal} })`)).toEqual([
+    { text: literal, message: "Unknown theme token 'color.missing'." },
+  ]);
+});
+
 it('checks standalone references against property mappings, including aliases and variants', () => {
   const errors = check(`css.compose({
     '--md_hover_fg': 'var(--radii_sm)',
@@ -61,6 +74,7 @@ it('allows raw values, mode tokens, quoted content, property references and exte
     '--margin-top': 'var(--radii_sm)',
     '--background': 'var(--color-surface, var(---local))',
     '--accent': 'var(--hover_color)',
+    '--background-color': 'var(--md_color)',
     '--content': '"var(--color_unknown)"',
   })`)
   ).toEqual([]);
