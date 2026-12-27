@@ -165,7 +165,10 @@ function run() {
       }
 
       const loader = utils.createConfigLoader(ts, reloadConfig);
-      const configWatcher = watch(cwd, [configPath]);
+      // Chokidar can drop a second config save within its change throttle window.
+      const configWatcher = ts.sys.watchFile?.(configPath, reloadConfig, 500, {
+        watchFile: ts.WatchFileKind.DynamicPriorityPolling,
+      });
       let tokenWatcher: chokidar.FSWatcher | undefined;
       let config: Tokenami.Config;
 
@@ -183,11 +186,10 @@ function run() {
         }
       }
 
-      configWatcher.on('all', (_, file) => reloadConfig(file));
       process.once('SIGINT', async () => {
         loader.dispose();
         await tokenWatcher?.close();
-        await configWatcher.close();
+        configWatcher?.close();
       });
       await reloadConfig();
     });
