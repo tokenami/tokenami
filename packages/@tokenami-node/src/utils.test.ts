@@ -1,8 +1,9 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
-import { findTokens, getConfigAtPath } from './utils';
+import ts from 'typescript/lib/tsserverlibrary.js';
+import { createConfigLoader, findTokens, getConfigAtPath } from './utils';
 
 it('loads a config function and rejects a plain object with migration guidance', () => {
   const dir = mkdtempSync(join(tmpdir(), 'tokenami-'));
@@ -40,4 +41,34 @@ it('reads ordinary selectors alongside escaped JS keys without skipping adjacent
     '--{&:active}_color',
     '--display',
   ]);
+});
+
+it.each(['deleted', 'invalid'])('keeps watching a previously loaded %s JSON import', (state) => {
+  const cwd = realpathSync(mkdtempSync(join(tmpdir(), 'tokenami-')));
+  const config = join(cwd, 'config.ts');
+  const theme = join(cwd, 'theme.json');
+  const watched = new Set<string>();
+  const sys = {
+    ...ts.sys,
+    watchFile(file: string) {
+      watched.add(file);
+      return { close: () => watched.delete(file) };
+    },
+  };
+  const loader = createConfigLoader({ sys, WatchFileKind: ts.WatchFileKind }, () => {});
+  try {
+    writeFileSync(config, "import theme from './theme.json'; export default () => ({ theme })");
+    writeFileSync(theme, '{}');
+    loader.load(config);
+    expect(watched.has(theme)).toBe(true);
+    if (state === 'deleted') rmSync(theme);
+    else writeFileSync(theme, '{');
+    expect(() => loader.load(config)).toThrow();
+    expect(watched.has(theme)).toBe(true);
+    writeFileSync(theme, '{"color":{"accent":"red"}}');
+    expect(loader.load(config).theme).toEqual({ color: { accent: 'red' } });
+  } finally {
+    loader.dispose();
+    rmSync(cwd, { recursive: true });
+  }
 });

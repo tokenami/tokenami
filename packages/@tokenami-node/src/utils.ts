@@ -97,20 +97,38 @@ function createConfigLoader(
     delete require.cache[root];
     const existing = new Set(Object.keys(require.cache));
     const imports = new Set<string>();
-    let config: Tokenami.Config;
-    try {
-      const module = lazyJiti({ cache: true })(root);
-      config = resolveConfig(path, module);
-    } finally {
-      // Leave unrelated modules alone and avoid sharing stale imports across projects.
-      for (const file of Object.keys(require.cache)) {
-        if (existing.has(file)) continue;
-        if (file !== root && pathe.normalize(file).includes('/node_modules/')) continue;
-        delete require.cache[file];
-        if (file !== root) imports.add(file);
-      }
+    function track(file: string) {
+      if (file !== root && !pathe.normalize(file).includes('/node_modules/')) imports.add(file);
     }
 
+    // Failed modules disappear from require.cache. Bypass Jiti's disk cache
+    // so the transform sees each import before it can fail.
+    const loadModule = createJiti(__filename, {
+      cache: false,
+      interopDefault: true,
+      transform(options) {
+        if (options.filename) track(options.filename);
+        return transformConfig(options);
+      },
+    });
+    let config: Tokenami.Config | undefined;
+    try {
+      config = resolveConfig(path, loadModule(root));
+      return config;
+    } finally {
+      for (const file of Object.keys(require.cache)) {
+        if (!existing.has(file)) track(file);
+      }
+      for (const file of [root, ...imports]) delete require.cache[file];
+      // A failed load may stop before reaching a previously watched import.
+      if (!config) {
+        for (const file of watchers.keys()) imports.add(file);
+      }
+      updateWatchers(imports);
+    }
+  }
+
+  function updateWatchers(imports: Set<string>) {
     for (const [file, watcher] of watchers) {
       if (imports.has(file)) continue;
       watcher.close();
@@ -124,7 +142,6 @@ function createConfigLoader(
       });
       if (watcher) watchers.set(file, watcher);
     }
-    return config;
   }
 
   function dispose() {
@@ -332,10 +349,14 @@ type Options = { cache?: boolean };
 type Jiti = ReturnType<typeof createJiti>;
 const jitiCache: Record<string, Jiti> = {};
 
+function transformConfig({ source }: { source: string }) {
+  return transform(source, { transforms: ['typescript', 'imports'] });
+}
+
 function lazyJiti(options: Options = {}) {
   const cacheId = JSON.stringify(options);
   return (jitiCache[cacheId] ??= createJiti(__filename, {
-    transform: (opts) => transform(opts.source, { transforms: ['typescript', 'imports'] }),
+    transform: transformConfig,
     interopDefault: true,
     requireCache: options.cache,
   }));

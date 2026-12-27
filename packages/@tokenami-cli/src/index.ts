@@ -16,7 +16,6 @@ import {
 } from '@tokenami/node';
 import pkgJson from './../package.json';
 
-type Writeable<T> = { -readonly [P in keyof T]: T[P] };
 type GenerateSheetParams = Parameters<typeof generateSheet>[0];
 
 const questions = [
@@ -134,14 +133,17 @@ function run() {
       const browsers = browsersConfig.length ? browsersConfig : ['supports css-cascade-layers'];
       const targets = browserslistToTargets(browsers);
 
-      const loader = flags.watch ? utils.createConfigLoader(ts, reloadConfig) : undefined;
-      let config: Writeable<Tokenami.Config> = loader
-        ? loader.load(configPath)
-        : utils.getConfigAtPath(configPath);
-      config.include = flags.files || config.include;
-      if (!config.include.length) log.error('Provide a glob pattern to include files');
+      function prepareConfig(config: Tokenami.Config) {
+        const include = flags.files || config.include;
+        if (!include.length) {
+          const message = 'Provide a glob pattern to include files';
+          if (!flags.watch) log.error(message);
+          throw new Error(message);
+        }
+        return { ...config, include };
+      }
 
-      async function regenerateStylesheet(file?: string) {
+      async function regenerateStylesheet(config: Tokenami.Config, file?: string) {
         const generateTime = startTimer();
         const tokens = await findUsedTokens(cwd, config);
         generateStyles({
@@ -153,37 +155,48 @@ function run() {
           targets,
         });
         if (file) log.debug(`Generated styles from ${file} in ${generateTime()}ms.`);
+        else log.debug(`Ready in ${startTime()}ms.`);
       }
 
-      function reloadConfig(file: string) {
-        if (!loader) return;
+      if (!flags.watch) {
+        const config = prepareConfig(utils.getConfigAtPath(configPath));
+        await regenerateStylesheet(config);
+        return;
+      }
+
+      const loader = utils.createConfigLoader(ts, reloadConfig);
+      // Chokidar can drop a second config save within its change throttle window.
+      const configWatcher = ts.sys.watchFile?.(configPath, reloadConfig, 500, {
+        watchFile: ts.WatchFileKind.DynamicPriorityPolling,
+      });
+      let tokenWatcher: chokidar.FSWatcher | undefined;
+      let config: Tokenami.Config;
+
+      async function reloadConfig(file?: string) {
         try {
-          config = loader.load(configPath);
-          config.include = flags.files || config.include;
-          regenerateStylesheet(file);
+          const next = prepareConfig(loader.load(configPath));
+          await regenerateStylesheet(next, file);
+          config = next;
+          if (!tokenWatcher) {
+            tokenWatcher = watch(cwd, config.include, config.exclude);
+            tokenWatcher.on('all', (_, file) => {
+              regenerateStylesheet(config, file).catch((error) =>
+                log.debug(`Failed to generate styles from ${file}: ${error}`)
+              );
+            });
+            log.debug(`Watching for changes to ${config.include}.`);
+          }
         } catch (e) {
-          log.debug(`Skipped change to ${file} with ${e}`);
+          log.debug(`Failed to load ${configPath}: ${e}`);
         }
       }
 
-      if (loader) {
-        const configWatcher = watch(cwd, [configPath]);
-        const tokenWatcher = watch(cwd, config.include, config.exclude);
-        log.debug(`Watching for changes to ${config.include}.`);
-
-        tokenWatcher.on('all', (_, file) => regenerateStylesheet(file));
-
-        configWatcher.on('all', (_, file) => reloadConfig(file));
-
-        process.once('SIGINT', async () => {
-          loader.dispose();
-          await tokenWatcher.close();
-          await configWatcher.close();
-        });
-      }
-
-      await regenerateStylesheet();
-      log.debug(`Ready in ${startTime()}ms.`);
+      process.once('SIGINT', async () => {
+        loader.dispose();
+        await tokenWatcher?.close();
+        configWatcher?.close();
+      });
+      await reloadConfig();
     });
 
   cli.help();
