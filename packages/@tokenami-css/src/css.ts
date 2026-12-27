@@ -369,23 +369,36 @@ export function createCss<K extends ClassProp = 'className'>(
     let properties = runtime.properties;
     type SelectionEntry = Entry & { result?: ComponentResult; override?: typeof css };
     let selections = new CacheNode<SelectionEntry>();
+    let size = 0;
 
-    function select(selected?: Selection<T>): SelectionEntry {
+    function select(selected?: Record<string, unknown>): SelectionEntry {
       if (properties !== runtime.properties) {
         properties = runtime.properties;
         selections = new CacheNode();
+        size = 0;
       }
-      // Never retain a caller’s selection when rebuilding includes.
-      const node = selected ? selections.walk(selected, true) : selections;
+      // Includes can read selection keys that the outer component doesn't declare.
+      let node = selections.walk(selected, true);
       if (!node.result) {
+        if (size === cacheLimit) {
+          selections = new CacheNode();
+          node = selections.walk(selected, true);
+          size = 0;
+        }
+        size++;
+        // Match CacheNode.walk: prototype getters are not part of the cache key.
+        const choices: Record<string, unknown> = Object.create(null);
+        for (const key in selected) choices[key] = selected[key];
         const inputs: TokenamiOverride[] = includes.map((item) => {
-          if (typeof item === 'function') return components.get(item)!(selected).style;
+          if (typeof item === 'function') return components.get(item)!(choices).style;
           return refresh(item.style);
         });
         if (base) inputs.push(defaults);
-        for (const key in selected) {
-          const group = variants?.[key as keyof T];
-          const value = group?.[selected[key] as keyof typeof group];
+        for (const key in variants) {
+          const choice = choices[key];
+          if (choice === undefined) continue;
+          const group = variants[key];
+          const value = group[choice as keyof typeof group];
           if (value) inputs.push(value);
         }
         node.result = resolve(inputs, undefined, defaults, base);

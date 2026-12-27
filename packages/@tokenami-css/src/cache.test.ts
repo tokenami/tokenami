@@ -93,3 +93,43 @@ it('scopes nested longhands to their own selector and handles mixed aliases', ()
     '--padding': 'calc(3 * var(--padding__calc, 1))',
   });
 });
+
+it('applies conflicting variants in definition order regardless of prop order', () => {
+  const css = createCss({});
+  const button = css.compose({
+    variants: {
+      active: { true: { '--color': 'red' } },
+      disabled: { true: { '--color': 'blue' } },
+    },
+  });
+  expect(button({ active: true, disabled: true })[1]).toEqual({ '--color': 'blue' });
+  expect(button({ disabled: true, active: true })[1]).toEqual({ '--color': 'blue' });
+});
+
+it('retires old selections when callers forward fresh props on every render', () => {
+  const css = createCss({});
+  const card = css.compose({ variants: { active: { true: { '--display': 'block' } } } });
+  const props = { active: true, onClick: () => {} };
+  const first = card(props, props);
+  expect(card(props, props)).toBe(first);
+  for (let i = 0; i < 750; i++) {
+    const next = { active: true, onClick: () => {} };
+    card(next, next);
+  }
+  expect(card(props, props)).not.toBe(first);
+  expect(card(props, props)).toEqual(first);
+});
+
+it('does not cache prototype accessors as the empty variant selection', () => {
+  const css = createCss({});
+  const card = css.compose({ variants: { active: { true: { '--color': 'red' } } } });
+  class Element {
+    get active() {
+      return true;
+    }
+  }
+
+  expect(card(new Element())[1]).toEqual({});
+  expect(card()[1]).toEqual({});
+  expect(card({ active: true })[1]).toEqual({ '--color': 'red' });
+});
