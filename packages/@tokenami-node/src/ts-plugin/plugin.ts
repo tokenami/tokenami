@@ -2,7 +2,7 @@ import type ts from 'typescript/lib/tsserverlibrary.js';
 import * as pathe from 'pathe';
 import * as culori from 'culori';
 import * as TokenamiConfig from '@tokenami/config';
-import { createSourceMatcher } from '../source-files';
+import { createSourceMatcher, isCheckableSource } from '../source-files';
 import * as tokenami from '../utils';
 import {
   getReferenceTheme,
@@ -169,6 +169,7 @@ type TokenamiPluginContext = {
 
 class TokenamiPlugin {
   #diagnostics: TokenamiDiagnostics;
+  #checkedCoverage = false;
   #matchesSource: (fileName: string) => boolean;
   #config: TokenamiConfig.Config;
   #ctx: TokenamiPluginContext;
@@ -176,7 +177,13 @@ class TokenamiPlugin {
   #completionsForPosition: CompletionEntries | null = null;
 
   constructor(config: TokenamiConfig.Config, context: TokenamiPluginContext) {
-    this.#matchesSource = createSourceMatcher(context.info.project.getCurrentDirectory(), config);
+    const projectDir = context.info.project.getCurrentDirectory();
+    const configDir = pathe.dirname(context.configPath);
+    const root = pathe.basename(configDir) === '.tokenami' ? pathe.dirname(configDir) : configDir;
+    // A nested tsconfig can reference a shared config above the project.
+    const relative = pathe.relative(root, projectDir);
+    const cwd = relative === '..' || relative.startsWith('../') ? projectDir : root;
+    this.#matchesSource = createSourceMatcher(cwd, config);
     this.#config = config;
     this.#ctx = context;
     const referenceTheme = getReferenceTheme(config.theme);
@@ -190,10 +197,29 @@ class TokenamiPlugin {
   }
 
   handlesFile(fileName: string) {
-    return (
-      this.#matchesSource(fileName) ||
-      pathe.normalize(fileName) === pathe.normalize(this.#ctx.configPath)
+    if (this.#diagnostics.isConfigFile({ fileName })) return true;
+    if (!isCheckableSource(fileName)) return false;
+    const matches = this.#matchesSource(fileName);
+    if (!this.#checkedCoverage) {
+      this.#checkedCoverage = true;
+      if (!matches) this.#checkProjectCoverage();
+    }
+    return matches;
+  }
+
+  #checkProjectCoverage() {
+    const files = this.#ctx.info.project.getFileNames();
+    const covered = files.some(
+      (fileName) =>
+        isCheckableSource(fileName) &&
+        !this.#diagnostics.isConfigFile({ fileName }) &&
+        this.#matchesSource(fileName)
     );
+    if (!covered) {
+      this.#ctx.logger.log(
+        `No project sources match include and exclude patterns in ${this.#ctx.configPath}`
+      );
+    }
   }
 
   dispose() {
@@ -668,10 +694,7 @@ const createServiceProxy = (
 
     proxy[key] = (...args: unknown[]) => {
       const plugin = getPlugin();
-      if (
-        key in plugin &&
-        (!(plugin instanceof TokenamiPlugin) || plugin.handlesFile(args[0] as string))
-      ) {
+      if (key in plugin && plugin.handlesFile?.(args[0] as string) !== false) {
         return (plugin[key as keyof TokenamiPlugin] as Function).apply(plugin, args);
       }
       // from the ts plugin docs:

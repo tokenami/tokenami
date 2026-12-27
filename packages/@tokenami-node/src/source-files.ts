@@ -2,12 +2,15 @@ import type { Config } from '@tokenami/config';
 import glob from 'fast-glob';
 import * as fs from 'fs';
 import micromatch from 'micromatch';
+import { posix } from 'node:path';
 import * as pathe from 'pathe';
 
-function sourcePatterns(cwd: string, config: Config) {
-  const include = [...config.include];
-  const options = { cwd, ignore: [...(config.exclude ?? [])] };
-  return { include, options };
+export function isCheckableSource(fileName: string) {
+  return (
+    /\.(?:[cm]?[jt]s|[jt]sx)$/i.test(fileName) &&
+    !/\.d\.[cm]?ts$/i.test(fileName) &&
+    !/(^|[\\/])node_modules[\\/]/.test(fileName)
+  );
 }
 
 function readDirectory(path: string): string[];
@@ -20,15 +23,15 @@ function readDirectory(path: string, options?: { withFileTypes: true }) {
 }
 
 export async function findSourceFiles(cwd: string, config: Config) {
-  const { include, options } = sourcePatterns(cwd, config);
   const matches = createSourceMatcher(cwd, config);
   // First use breaks cascade ties. Walk one directory at a time in name order
   // so async completion cannot reorder siblings. A global sort would also
   // reorder explicit files, glob roots and parent files relative to children.
   // Prune excluded directories during discovery, then apply the same path
   // predicate used for editor buffers and live CSS updates.
-  const candidates = glob.sync(include, {
-    ...options,
+  const candidates = glob.sync([...config.include], {
+    cwd,
+    ignore: [...(config.exclude ?? [])],
     fs: { readdirSync: readDirectory },
   });
   return candidates.filter(matches);
@@ -37,30 +40,44 @@ export async function findSourceFiles(cwd: string, config: Config) {
 // Use fast-glob's expanded patterns and matching engine without walking the
 // filesystem. Editor buffers may not have been saved yet.
 export function createSourceMatcher(cwd: string, config: Config) {
-  const { include, options } = sourcePatterns(cwd, config);
-  const tasks = glob.generateTasks(include, options);
-  function compile(patterns: string[], dot: boolean) {
-    const matchers = patterns.map((pattern) => {
-      const absolute = pathe.isAbsolute(pattern);
-      const regex = micromatch.makeRe(pattern, { dot });
-      return (path: string, relative: string) => regex.test(absolute ? path : relative);
-    });
-    return (path: string, relative: string) => matchers.some((match) => match(path, relative));
+  const tasks = glob.generateTasks([...config.include], {
+    cwd,
+    ignore: [...(config.exclude ?? [])],
+  });
+  // Normalize .. against the same root as file paths. Preserve glob escapes
+  // such as \[id\] by using POSIX operations on patterns.
+  const root = glob.escapePath(pathe.resolve(cwd));
+  function compile(pattern: string, dot = false) {
+    const absolute = pathe.isAbsolute(pattern)
+      ? posix.normalize(pattern)
+      : posix.join(root, pattern);
+    return micromatch.makeRe(absolute, { dot });
   }
-  const included = compile(
-    tasks.flatMap((task) => task.positive),
-    false
-  );
-  // Every task shares the same exclusions, including negated include patterns.
-  // A literal directory exclusion prunes its descendants during traversal.
-  // Apply it to individual buffers and explicitly listed files as well.
-  const exclusions = (tasks[0]?.negative ?? []).map((pattern) =>
-    glob.isDynamicPattern(pathe.basename(pattern)) ? pattern : pathe.join(pattern, '**')
-  );
-  const excluded = compile(exclusions, true);
+
+  const files: RegExp[] = [];
+  const globs: RegExp[] = [];
+  for (const task of tasks) {
+    const target = task.dynamic ? globs : files;
+    for (const pattern of task.positive) target.push(compile(pattern));
+  }
+
+  // fast-glob prunes directories during traversal, but an explicitly listed
+  // file inside one is still eligible unless an exclusion matches it directly.
+  const excluded: RegExp[] = [];
+  const pruned: RegExp[] = [];
+  for (const raw of tasks[0]?.negative ?? []) {
+    const pattern = raw.replace(/\/+$/, '');
+    if (!pattern) continue;
+    excluded.push(compile(pattern, true));
+    if (!glob.isDynamicPattern(posix.basename(pattern))) {
+      pruned.push(compile(`${pattern}/**`, true));
+    }
+  }
+
   return (fileName: string) => {
     const path = pathe.resolve(cwd, fileName);
-    const relative = pathe.relative(cwd, path);
-    return included(path, relative) && !excluded(path, relative);
+    const matches = (regex: RegExp) => regex.test(path);
+    if (excluded.some(matches)) return false;
+    return files.some(matches) || (globs.some(matches) && !pruned.some(matches));
   };
 }

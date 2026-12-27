@@ -1,3 +1,4 @@
+import { isCheckableSource } from '../source-files';
 import type ts from 'typescript/lib/tsserverlibrary.js';
 import * as TokenamiConfig from '@tokenami/config';
 import type { createSelectorMatcher } from './matching-selector';
@@ -166,7 +167,7 @@ export class RepeatedSelectors {
     if (cached) return cached;
     const { sites, record } = this.createCollector(file);
     this.#selectorSites.set(file, sites);
-    if (file.isDeclarationFile || file.fileName.includes('/node_modules/')) return sites;
+    if (file.isDeclarationFile || !isCheckableSource(file.fileName)) return sites;
     if (this.matchesSource && !this.matchesSource(file.fileName)) return sites;
     if (!mayContainTokenProperty(file.text)) return sites;
 

@@ -1,6 +1,6 @@
 import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
-import { join } from 'path';
+import { dirname, join } from 'path';
 import { fileURLToPath } from 'url';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
@@ -44,18 +44,21 @@ function createPluginTestContext(
   relativePath = 'test.tsx',
   config = testConfig,
   cwd = createTokenamiProject(config),
-  options: ts.CompilerOptions = {}
+  options: ts.CompilerOptions = {},
+  configPath?: string
 ) {
   const fileName = join(cwd, relativePath);
   const files = new Map([[fileName, code]]);
   const languageService = createLanguageService(files, options);
   const refreshDiagnostics = vi.fn();
+  const log = vi.fn();
   const plugin = createTSPlugin({ typescript: ts }).create({
     languageService,
-    config: {},
+    config: { configPath },
     project: {
       getCurrentDirectory: () => cwd,
-      projectService: { logger: { info: () => {} } },
+      getFileNames: () => [...files.keys()],
+      projectService: { logger: { info: log } },
       refreshDiagnostics,
     },
   } as unknown as ts.server.PluginCreateInfo);
@@ -70,6 +73,7 @@ function createPluginTestContext(
   const semanticDiagnostics = (path = relativePath) => plugin.getSemanticDiagnostics(join(cwd, path));
   return {
     fileName,
+    log,
     languageService,
     refreshDiagnostics,
     dispose,
@@ -797,6 +801,41 @@ describe('ts plugin', () => {
       expect(dispose).toHaveBeenCalledTimes(1);
       vi.runAllTimers();
       expect(editor.refreshDiagnostics).not.toHaveBeenCalled();
+    });
+
+    it('resolves shared config patterns from the workspace root', () => {
+      const config = { ...testConfig, include: ['./apps/*/src/**/*.ts'] };
+      const root = createTokenamiProject(config);
+      const cwd = join(root, 'apps/web');
+      mkdirSync(cwd, { recursive: true });
+      const editor = createPluginTestContext(
+        "const style = { '--hvoer_color': 'red' }",
+        'src/a.ts',
+        config,
+        cwd,
+        {},
+        '../../.tokenami/tokenami.config.cjs'
+      );
+      expect(editor.semanticDiagnostics()).toMatchObject([
+        { messageText: expect.stringContaining("Selector 'hvoer'") },
+      ]);
+    });
+
+    it('logs unmatched project patterns once', () => {
+      const editor = createPluginTestContext('export {}', 'other.ts', { ...testConfig, include: ['src/**'] });
+      editor.semanticDiagnostics();
+      editor.semanticDiagnostics();
+      expect(editor.log.mock.calls.filter(([message]) => message.includes('No project sources'))).toHaveLength(1);
+    });
+
+    it('skips dependencies and declarations even with broad include patterns', () => {
+      const editor = createPluginTestContext();
+      for (const path of ['node_modules/lib/a.ts', 'src/a.d.ts']) {
+        editor.setFile(path, "export const style = { '--hvoer_color': 'red' }");
+        expect(editor.semanticDiagnostics(path)).toEqual(
+          editor.languageService.getSemanticDiagnostics(join(dirname(editor.fileName), path))
+        );
+      }
     });
 
     it('limits editor diagnostics and repeated selectors to configured sources', ({ onTestFinished }) => {

@@ -1,6 +1,6 @@
 export type * from './declarations';
 export * from './core';
-export { createSourceMatcher } from './source-files';
+export * from './source-files';
 export * from './ts-plugin';
 export * as log from './log';
 export * as utils from './utils';

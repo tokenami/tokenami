@@ -372,5 +372,5 @@ function findSheetComposeBlocks(fileContents: string, utilities: Tokenami.TokenP
   return blocks;
 }
 
-export { TokenStore, findSourceFiles, findUsedTokens };
+export { TokenStore, findUsedTokens };
 export type { UsedTokens, ComposeBlocks };

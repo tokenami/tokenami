@@ -89,7 +89,7 @@ class TokenamiDiagnostics {
     context.logger?.log('Setting up diagnostics');
   }
 
-  isConfigFile(sourceFile: ts.SourceFile) {
+  isConfigFile(sourceFile: Pick<ts.SourceFile, 'fileName'>) {
     return (
       !!this.#configPath &&
       pathe.normalize(sourceFile.fileName) === pathe.normalize(this.#configPath)
