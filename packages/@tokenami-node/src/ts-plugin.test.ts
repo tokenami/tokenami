@@ -328,7 +328,7 @@ describe('ts plugin', () => {
 
   it.each([
     ['hover', '&:hover'],
-    ['md_hover', '@media (min-width: 768px)\n\n&:hover'],
+    ['md_hover', '@media (min-width: 768px), &:hover'],
   ])('describes %s property suggestions as Markdown text', (variant, description) => {
     const prefix = `interface TokenamiStyle {} const style: TokenamiStyle = { '--${variant}_col`;
     const ctx = createPluginTestContext(prefix + "': '' }");

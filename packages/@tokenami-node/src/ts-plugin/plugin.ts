@@ -361,7 +361,7 @@ class TokenamiPlugin {
 
     if ('selector' in entry.details) {
       const { selector } = entry.details;
-      const text = Array.isArray(selector) ? selector.join('\n\n') : selector;
+      const text = Array.isArray(selector) ? selector.join(', ') : selector;
       return text ? createEntryDetails(original, entry, text) : original;
     }
 
