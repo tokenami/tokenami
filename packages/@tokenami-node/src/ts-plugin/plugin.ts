@@ -19,7 +19,7 @@ import {
   MATCHING_TOKEN,
 } from './error-codes';
 import { TokenamiDiagnostics } from './diagnostics';
-import { TokenamiCompletions } from './completions';
+import { type PropertyKeyKind, TokenamiCompletions } from './completions';
 
 const FIX_NAMES = new Map([
   [INVALID_VALUE, 'tokenami.correctToken'],
@@ -287,16 +287,17 @@ class TokenamiPlugin {
     const sourceFile = program?.getSourceFile(fileName);
     if (!sourceFile) return original();
 
-    const node = findNodeAtPosition(ts, sourceFile, position);
-    if (!node) return original();
+    const cursorNode = findNodeAtPosition(ts, sourceFile, position);
+    if (!cursorNode) return original();
 
     if (this.#diagnostics.isConfigFile(sourceFile)) {
-      const results = this.#completions.themeValueSearch(node, position);
+      const results = this.#completions.themeValueSearch(cursorNode, position);
       if (results) return this.#completionInfo(results);
     }
 
-    const kind = this.#getCompletionKind(node, fileName, position);
-    if (!kind) return original();
+    const context = this.#getCompletionContext(cursorNode, fileName, position);
+    if (!context) return original();
+    const { node, kind } = context;
 
     const literal = ts.isStringLiteralLike(node) ? node : undefined;
     const span = literal
@@ -308,8 +309,8 @@ class TokenamiPlugin {
       ? { start: node.getStart(), length: node.getWidth() }
       : undefined;
 
-    if (kind === 'property') {
-      const results = this.#completions.propertySearch(literal?.text ?? node.getText(), !literal);
+    if (kind !== 'value') {
+      const results = this.#completions.propertySearch(literal?.text ?? node.getText(), kind);
       return this.#completionInfo(results, span);
     }
 
@@ -412,20 +413,42 @@ class TokenamiPlugin {
     return { ...original, documentation: [{ text, kind: 'markdown' }] };
   }
 
-  #getCompletionKind(node: ts.Node, fileName: string, position: number) {
+  #getCompletionContext(
+    node: ts.Node,
+    fileName: string,
+    position: number
+  ): { kind: PropertyKeyKind | 'value'; node: ts.Node } | null {
     const ts = this.#ctx.typescript;
     const objLit = ts.findAncestor(node, ts.isObjectLiteralExpression);
     if (!objLit) {
-      return ts.isStringLiteralLike(node) && this.#isTokenValueContext(node) ? 'value' : null;
+      return ts.isStringLiteralLike(node) && this.#isTokenValueContext(node)
+        ? { kind: 'value', node }
+        : null;
     }
 
     const prop = objLit.properties.find((p) => p.getStart() <= position && position <= p.getEnd());
-    if (!prop) return null;
+    if (!prop?.name) return null;
     const isTokenami = this.#isTokenamiObject(objLit, fileName);
-    if (!ts.isPropertyAssignment(prop) || position < prop.name.end) {
-      return isTokenami ? 'property' : null;
+    if (position > prop.name.end) {
+      if (!ts.isPropertyAssignment(prop)) return null;
+      return isTokenami || this.#isTokenValueContext(prop.initializer)
+        ? { kind: 'value', node }
+        : null;
     }
-    return isTokenami || this.#isTokenValueContext(prop.initializer) ? 'value' : null;
+    if (!isTokenami) return null;
+    if (ts.isShorthandPropertyAssignment(prop)) {
+      return { kind: 'shorthand', node: prop.name };
+    }
+    if (!ts.isPropertyAssignment(prop)) return null;
+    if (ts.isIdentifier(prop.name)) {
+      // TypeScript parses bare reserved words like `in` as assignments without a colon.
+      const kind = prop.end === prop.name.end ? 'shorthand' : 'unquoted';
+      return { kind, node: prop.name };
+    }
+    if (ts.isStringLiteral(prop.name) && position < prop.name.end) {
+      return { kind: 'quoted', node: prop.name };
+    }
+    return null;
   }
 
   #isTokenValueContext(node: ts.Expression): boolean {

@@ -258,6 +258,39 @@ describe('ts plugin', () => {
   });
 
   it.each([
+    ['pad|', '--padding', '"--padding": ${1}'],
+    ["pad|: '4px'", '--padding', '"--padding"'],
+    ["hov|: 'red'", '--hover_', '"--hover_${1}"'],
+    ["hov|: 'red'", '--{}_', '"--{${1}}_${2}"'],
+    ['in|', '--inset', '"--inset": ${1}'],
+    ['in|:', '--inset', '"--inset"'],
+  ])('completes %s with %s', (input, name, insertText) => {
+    const [key, rest] = input.split('|');
+    const prefix = `
+      interface TokenamiStyle {}
+      declare function css(style: TokenamiStyle): void;
+      css({ '--color': 'var(--color_accent)', `;
+    const ctx = createPluginTestContext(prefix + key + rest + ' })');
+    const result = ctx.completionInfoAfter(prefix + key);
+    const entry = result?.entries.find((entry) => entry.name === name);
+    expect(entry?.insertText).toBe(insertText);
+    expect(Boolean(entry?.isSnippet)).toBe(insertText.includes('${'));
+    expect(result?.optionalReplacementSpan).toEqual({
+      start: prefix.length,
+      length: input.indexOf('|'),
+    });
+    ctx.dispose();
+  });
+
+  it('leaves computed keys to TypeScript', () => {
+    const ctx = createPluginTestContext(
+      "interface TokenamiStyle {} const style: TokenamiStyle = { [pad]: '4px' }"
+    );
+    expect(ctx.completionsAfter('pad').some((entry) => entry.name === '--padding')).toBe(false);
+    ctx.dispose();
+  });
+
+  it.each([
     ['col', '"--{${1}}_${2}": ${3}'],
     ["'col'", '--{${1}}_'],
   ])('inserts an arbitrary selector at %s', (key, insertText) => {
