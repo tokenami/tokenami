@@ -8,7 +8,7 @@ it('can cache a prefix, a longer style and a different branch independently', ()
   const tall = css(base, { '--height': 2 }).style;
   const wide = css({ '--width': 2 }).style;
   expect(css({ '--width': 1 }, { '--height': 2 }).style).toBe(tall);
-  // Argument boundaries matter when replaying includes after an alias change.
+  // Argument boundaries keep a variant selection apart from its override.
   const combined = css({ '--width': 1, '--height': 2 }).style;
   expect(combined).toEqual(tall);
   expect(combined).not.toBe(tall);
@@ -41,15 +41,14 @@ it('replays order after keys are deleted and reinserted on the same input', () =
   });
 });
 
-it('promotes hits across both generations and retires unused entries', () => {
+it('starts again once the cache is full', () => {
   const css = createCss({});
   const first = css({ '--width': 0 }).style;
-  const stale = css({ '--width': 1 }).style;
-  for (let i = 2; i <= 750; i++) css({ '--width': i });
+  for (let i = 1; i < 749; i++) css({ '--width': i });
   expect(css({ '--width': 0 }).style).toBe(first);
-  for (let i = 751; i <= 1500; i++) css({ '--width': i });
-  expect(css({ '--width': 0 }).style).toBe(first);
-  expect(css({ '--width': 1 }).style).not.toBe(stale);
+  for (let i = 749; i <= 750; i++) css({ '--width': i });
+  expect(css({ '--width': 0 }).style).not.toBe(first);
+  expect(css({ '--width': 0 }).style).toEqual(first);
 });
 
 it('distinguishes private composition data even for empty public outputs', () => {

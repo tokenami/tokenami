@@ -6,22 +6,19 @@ const multiply = (word: number) => Math.imul(word, 0x5bd1e995);
 
 function hashNumber(input: string) {
   let h = 0;
+  let word = 0;
   let i = 0;
   while (i < input.length) {
-    let word = 0;
-    let shift = 0;
-    while (shift < 32 && i < input.length) {
-      word |= (input.charCodeAt(i++) & 255) << shift;
-      shift += 8;
-    }
-    // A partial final word is mixed directly into the hash.
-    if (shift < 32) {
-      h = multiply(h ^ word);
-    } else {
+    // Shifts wrap at 32, so this fills one byte of the current word.
+    word |= (input.charCodeAt(i) & 255) << (i * 8);
+    if (++i % 4 === 0) {
       word = multiply(word);
       h = multiply(h) ^ multiply(word ^ (word >>> 24));
+      word = 0;
     }
   }
+  // A partial final word is mixed directly into the hash.
+  if (i % 4) h = multiply(h ^ word);
   h = multiply(h ^ (h >>> 13));
   return (h ^ (h >>> 15)) >>> 0;
 }
@@ -310,9 +307,7 @@ function parsedResetClass(name: string) {
  * -----------------------------------------------------------------------------------------------*/
 
 function generateClassName(properties: Record<string, any>) {
-  const entries = Object.entries(properties).sort(([keyA], [keyB]) =>
-    keyA < keyB ? -1 : keyA > keyB ? 1 : 0
-  );
+  const entries = Object.entries(properties).sort(([keyA], [keyB]) => (keyA < keyB ? -1 : 1));
   return 't-' + hash(JSON.stringify(entries));
 }
 

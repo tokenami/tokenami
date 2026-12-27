@@ -244,10 +244,12 @@ it('does not duplicate generated classes when the caller passes the output of cs
   const css = createCss({});
   const button = css.compose({ '--display': 'block' } as {});
   const props = css({ '--margin': '2px' } as {});
-  expect(button(props)).toEqual([
-    [generateClassName({ '--display': 'block' }), propertyClass('--margin')].join(' '),
-    { '--margin': '2px' },
-  ]);
+  const generated = [generateClassName({ '--display': 'block' }), propertyClass('--margin')];
+  expect(button(props)).toEqual([generated.join(' '), { '--margin': '2px' }]);
+  // The caller can add its own class on either side.
+  expect(button({ ...props, className: 'before ' + props.className })[0]).toBe(
+    [...generated, 'before'].join(' ')
+  );
 });
 
 it('does not read unrelated props or mutate the input', () => {

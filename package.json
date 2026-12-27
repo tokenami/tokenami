@@ -54,7 +54,7 @@
   "size-limit": [
     {
       "path": "packages/@tokenami-css/dist/index.js",
-      "limit": "3.5 kB",
+      "limit": "2.8 kB",
       "gzip": true
     }
   ],

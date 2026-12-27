@@ -5,7 +5,7 @@ declare const __DEV__: boolean;
 
 // Apps and design systems can load separate builds. Keep the shared Runtime
 // and Entry field names unmangled and bump this key if their shapes diverge.
-const runtimeKey = Symbol.for('@tokenami/css.v6');
+const runtimeKey = Symbol.for('@tokenami/css.v7');
 const cacheLimit = 750;
 
 // return type purposfully isn't `TokenamiProperties` bcos frameworks limit the `style`
@@ -20,91 +20,76 @@ type VariantValue<T> = VariantNumber<VariantBoolean<T>>;
 type Selection<C> = undefined extends C ? {} : { [V in keyof C]?: VariantValue<keyof C[V]> };
 type ParsedProperty = [
   property: Tokenami.TokenProperty,
-  baseProperty: Tokenami.TokenProperty,
-  overrides: Tokenami.TokenProperty[],
-  id: string
+  baseProperty: Tokenami.TokenProperty | undefined,
+  longhands: Tokenami.TokenProperty[]
 ];
 
 /* -------------------------------------------------------------------------------------------------
  * getProperties
  * -----------------------------------------------------------------------------------------------*/
 
-function getProperties(key: string): ParsedProperty[] | null {
-  let properties = runtime.properties.get(key);
-  if (properties !== undefined) return properties;
+const isProperty = (key: string) => /^--[^-]/.test(key);
 
-  properties = null;
-  if (/^--[^-]/.test(key)) {
-    const [scope, alias] = Tokenami.splitPropertyAlias(key);
-    const names = Tokenami.getCSSPropertiesForAlias(alias, runtime.aliases);
-    properties = names.map<ParsedProperty>((name) => {
-      const escaped = Tokenami.escapeProperty(name);
-      const property = (scope + escaped) as Tokenami.TokenProperty;
-      return [
-        property,
-        `--${escaped}`,
-        getLonghands(name).map((key) => (scope + key) as Tokenami.TokenProperty),
-        Tokenami.parsedPropertyClass(property),
-      ];
-    });
+function getProperties(key: string): ParsedProperty[] {
+  let properties = runtime.properties.get(key);
+  if (!properties) {
+    // Custom variables and native styles pass through as they are.
+    properties = [[key as Tokenami.TokenProperty, undefined, []]];
+    if (isProperty(key)) {
+      const [scope, alias] = Tokenami.splitPropertyAlias(key);
+      const scoped = (name: string) => (scope + name) as Tokenami.TokenProperty;
+      properties = Tokenami.getCSSPropertiesForAlias(alias, runtime.aliases).map((name) => [
+        scoped(name),
+        `--${name}`,
+        Tokenami.getLonghands(name).map(scoped),
+      ]);
+    }
+    runtime.properties.set(key, properties);
   }
-  runtime.properties.set(key, properties);
   return properties;
 }
 
-// Cache unprefixed descendants once per shorthand, across selectors and css
-// instances. The shared config map must keep its direct edges for layer ordering.
-const longhands = new Map<string, string[]>();
-function getLonghands(name: string): string[] {
-  const cached = longhands.get(name);
-  if (cached) return cached;
-  const parts = Tokenami.shorthandParts.get(name);
-  if (!parts) return [];
-  const keys = new Set<string>();
-  for (const part of parts.split(' ')) {
-    const key = part[0] === '-' ? name + part : part;
-    keys.add(key);
-    for (const child of getLonghands(key)) keys.add(child);
-  }
-  const result = [...keys];
-  longhands.set(name, result);
-  return result;
+/* -------------------------------------------------------------------------------------------------
+ * memoize
+ * -----------------------------------------------------------------------------------------------*/
+
+// Alternate levels of the tree hold keys and values, in the order they were
+// written. Reading them on every call lets callers pass fresh or mutated objects.
+type CacheNode = Map<unknown, any>;
+
+function step(node: CacheNode, key: unknown): CacheNode {
+  let next = node.get(key);
+  if (!next) node.set(key, (next = new Map()));
+  return next;
 }
 
-// Each edge is one ordered key/value pair. A single successor only needs
-// fields on the node. Allocate Maps when a different pair shares this prefix.
-class CacheNode<T> {
-  key?: string | symbol;
-  value?: unknown;
-  child?: CacheNode<T>;
-  branches?: Map<string | symbol, Map<unknown, CacheNode<T>>>;
-  result?: T;
+function memoize<A extends unknown[], T>(resolve: (...styles: A) => T) {
+  let properties: Runtime['properties'];
+  let root: CacheNode;
+  let size = 0;
 
-  step(key: string | symbol, value: unknown, write: boolean): CacheNode<T> {
-    if (this.key === key && this.value === value) return this.child!;
-    let values = this.branches?.get(key);
-    let next = values?.get(value);
-    if (next || !write) return next || empty;
-    next = new CacheNode();
-    if (!this.child) {
-      this.key = key;
-      this.value = value;
-      this.child = next;
-    } else {
-      if (!values) (this.branches ??= new Map()).set(key, (values = new Map()));
-      values.set(value, next);
+  return (...styles: A): T => {
+    // Start again when the aliases change or the tree is full.
+    if (properties !== runtime.properties || size === cacheLimit) {
+      properties = runtime.properties;
+      root = new Map();
+      size = 0;
     }
-    return next;
-  }
-
-  walk(style: TokenamiCSSResult | undefined, write: boolean) {
-    let node: CacheNode<T> = this;
-    for (let key in style) node = node.step(key, style[key], write);
-    return node;
-  }
+    let node = root;
+    for (const style of styles as TokenamiCSSResult[]) {
+      if (!style) continue;
+      // Equal styles can carry different extracted defaults. This step also
+      // separates a variant selection from the override that follows it.
+      node = step(node, cache.get(style));
+      for (const key in style) node = step(step(node, key), style[key]);
+    }
+    if (!node.has(cache)) {
+      size++;
+      node.set(cache, resolve(...styles));
+    }
+    return node.get(cache);
+  };
 }
-
-const empty = new CacheNode<never>();
 
 /* ---------------------------------------------------------------------------------------------- */
 
@@ -149,12 +134,11 @@ export type { TokenamiCSS };
 type Entry = {
   props: Props;
   classes: string[];
-  ids: Record<string, string | undefined>;
-  composed?: TokenamiCSSResult;
-  sources?: TokenamiOverride[];
+  composed: TokenamiCSSResult;
+  result?: ComponentResult;
 };
 type Runtime = Pick<Tokenami.Config, 'aliases'> & {
-  properties: Map<string, ParsedProperty[] | null>;
+  properties: Map<string, ParsedProperty[]>;
   cache: WeakMap<object, Entry>;
   components: WeakMap<object, (selected?: {}) => Props>;
 };
@@ -167,20 +151,20 @@ const runtime: Runtime = ((globalThis as any)[runtimeKey] ??= {
 });
 const { cache, components } = runtime;
 
+const joinClasses = (classes: string[]) => [...new Set(classes)].join(' ');
+
 // A lazy library can supply a subset of the aliases the app already composed.
 function resolveAliases(incoming: Tokenami.Aliases | undefined) {
   const current = runtime.aliases;
-  if (!current || !incoming || incoming === current) return incoming;
+  if (!current || !incoming) return incoming;
   const keys = Object.keys(incoming);
   const names = Object.keys(current);
-  if (keys.length < names.length && keys.every((key) => Object.hasOwn(current, key))) {
-    return current;
-  }
+  if (keys.length < names.length && keys.every((key) => key in current)) return current;
 
   if (__DEV__) {
-    const missing = names.find((key) => !Object.hasOwn(incoming, key));
+    const missing = names.find((key) => !(key in incoming));
     if (missing !== undefined) {
-      const added = keys.find((key) => !Object.hasOwn(current, key));
+      const added = keys.find((key) => !(key in current));
       throw new Error(`Include both "${missing}" and "${added}" in your aliases.`);
     }
   }
@@ -199,156 +183,72 @@ export function createCss<K extends ClassProp = 'className'>(
     runtime.properties = new Map();
   }
 
-  // Keep two generations like createLRUCache. A previous-generation hit is promoted
-  // by reference. Reads must never grow the old tree.
-  function memoizeStyles(base?: Entry) {
-    let properties = runtime.properties;
-    let root = new CacheNode<Props>();
-    let previous: CacheNode<Props> | undefined;
-    let size = 0;
-
-    return (...styles: TokenamiOverride[]): Pick<Props, K | 'style'> => {
-      if (properties !== runtime.properties) {
-        properties = runtime.properties;
-        root = new CacheNode();
-        previous = undefined;
-        size = 0;
-      }
-      let node = lookup(root, styles, true);
-      if (base && node === root) return base.props;
-      if (!node.result) {
-        const result =
-          (previous && lookup(previous, styles, false).result) || resolve(styles, base).props;
-        if (size === cacheLimit) {
-          previous = root;
-          root = new CacheNode();
-          node = lookup(root, styles, true);
-          size = 0;
-        }
-        size++;
-        node.result = result;
-      }
-      return node.result;
-    };
-  }
-
-  function lookup(node: CacheNode<Props>, styles: TokenamiOverride[], write: boolean) {
-    const root = node;
-    for (const style of styles) {
-      if (!style) continue;
-      // Preserve argument boundaries for replaying includes after a config change.
-      const forwarded = cache.get(style);
-      if (forwarded || node !== root) node = node.step(runtimeKey, forwarded, write);
-      // Still read public keys and values on every call, including fresh inline objects.
-      node = node.walk(style, write);
-    }
-    return node;
-  }
-
   function resolve(
     styles: TokenamiOverride[],
-    seed?: Entry,
-    defaults?: TokenamiCSSResult,
-    base?: string
+    seed?: Partial<Entry>,
+    defaults?: TokenamiCSSResult
   ): Entry {
-    const classes = seed ? seed.classes.slice() : base ? [base] : [];
-    const result: TokenamiCSSResult = { ...seed?.props.style };
-    let composed = seed?.composed;
-    const names: Entry['ids'] = { ...seed?.ids };
+    const classes = [...(seed?.classes ?? [])];
+    const composed: TokenamiCSSResult = { ...seed?.composed };
+    const result: TokenamiCSSResult = { ...seed?.props?.style };
 
-    let removed = false;
-    function remove(key: string) {
-      if (key in result) {
-        delete result[key];
-        removed = true;
-      }
-    }
-
-    function apply(style: TokenamiCSSResult, extracted?: TokenamiCSSResult) {
-      for (let key in style) {
-        let value = style[key];
-        let properties = getProperties(key);
-        if (!properties) {
-          // The stylesheet supplies the first default. Keep conflicts inline
-          // because include order can differ from stylesheet order.
-          if (extracted && Tokenami.isCustomVariable(key) && extracted[key] === undefined) {
-            remove(key);
-            extracted[key] = value;
-          } else result[key] = value;
-          continue;
-        }
-        for (let [property, baseProperty, overrides, id] of properties) {
-          names[property] = id;
-          // Deleting an inline longhand would expose a component default again.
-          // Mask it with initial so var() falls back to the new shorthand's layer.
+    function apply(style: TokenamiCSSResult, extract?: boolean) {
+      for (const key in style) {
+        const value = style[key];
+        for (const [property, baseProperty, longhands] of getProperties(key)) {
           if (value !== undefined) {
-            for (let longhand of overrides) {
-              if (composed?.[longhand] !== undefined) result[longhand] = 'initial';
-              else remove(longhand);
+            for (const longhand of longhands) {
+              delete result[longhand];
+              // Deleting an inline longhand would expose a component default again.
+              // Mask it with initial so var() falls back to the new shorthand's layer.
+              if (composed[longhand] !== undefined) result[longhand] = 'initial';
             }
           }
-          if (extracted && extracted[property] === undefined) {
-            // An earlier inline include would otherwise beat this extracted default.
-            remove(property);
-            extracted[property] = value;
+          // Reinsert a masked longhand after its shorthand for forwarded styles.
+          if (extract || result[property] === 'initial') delete result[property];
+          // The stylesheet supplies the first default. Keep conflicts inline
+          // because include order can differ from stylesheet order.
+          if (extract && property[0] === '-' && composed[property] === undefined) {
+            composed[property] = value;
           } else {
-            // Reinsert a masked longhand after its shorthand for forwarded styles.
-            if (result[property] === 'initial') remove(property);
-            result[property] = Tokenami.parseValue(value, baseProperty);
+            result[property] = baseProperty ? Tokenami.parseValue(value, baseProperty) : value;
           }
         }
       }
     }
 
-    for (let i = 0; i < styles.length; i++) {
-      const style = styles[i];
+    for (const style of styles) {
       if (!style) continue;
       const forwarded = cache.get(style);
-      const source = style === defaults ? style : forwarded?.composed;
-      if (source) {
-        if (composed === seed?.composed) composed = { ...composed };
-        apply(source, composed);
-        if (style === defaults) continue;
+      if (forwarded) {
+        classes.push(...forwarded.classes);
+        apply(forwarded.composed, true);
       }
-      if (forwarded) classes.push(...forwarded.classes);
-      else if (!seed && !defaults) styles[i] = { ...style };
-      apply(style);
+      apply(style, style === defaults);
     }
 
     // Only extracted component classes need forwarding. Utility classes follow
     // the surviving longhands after all aliases and overrides have resolved.
-    const ids = classes.length > 1 ? [...new Set(classes)] : classes.slice();
+    const ids = [...classes];
     for (const key in result) {
       const value = result[key];
-      if (value == null || value === '') continue;
-      if (composed?.[key] !== undefined) {
-        // Pair with the explicit WebKit rollback in createSheet. Only the CLI
-        // knows which logical shorthands have an extracted declaration.
-        if (value === 'initial' && Tokenami.needsLogicalReset(key)) {
-          ids.push(Tokenami.parsedResetClass(key));
-        }
-        continue;
+      if (!value || !isProperty(key)) continue;
+      if (composed[key] === undefined) ids.push(Tokenami.parsedPropertyClass(key));
+      // Pair with the explicit WebKit rollback in createSheet. Only the CLI
+      // knows which logical shorthands have an extracted declaration.
+      else if (value === 'initial' && Tokenami.needsLogicalReset(key)) {
+        ids.push(Tokenami.parsedResetClass(key));
       }
-      const id = names[key];
-      if (id) ids.push(id);
     }
     // Copy after deletes so repeated reads of the cached style stay fast.
-    const style = removed ? { ...result } : result;
-    const props: Props = { style: style as TokenamiCSS };
-    if (ids.length) props[classProp] = ids.join(' ');
-    const entry: Entry = { props, classes, composed, ids: names };
-    // Utilities used by includes must be replayable after an app config change.
-    if (!seed && !defaults) entry.sources = styles;
-    cache.set(style, entry);
+    const props: Props = { style: { ...result } };
+    if (ids.length) props[classProp] = joinClasses(ids);
+    const entry: Entry = { props, classes, composed };
+    cache.set(props.style, entry);
     return entry;
   }
 
-  const css: Css<K> = memoizeStyles();
-
-  function refresh(style: TokenamiOverride): TokenamiOverride {
-    const sources = style && cache.get(style)?.sources;
-    return sources ? css(...sources.map(refresh)).style : style;
-  }
+  const css: Css<K> = memoize((...styles: TokenamiOverride[]) => resolve(styles).props);
 
   // Check both to exclude `any` (accepts unknown) and disjoint unions (no shared keys).
   function compose<T>(
@@ -365,76 +265,41 @@ export function createCss<K extends ClassProp = 'className'>(
     const hasVariants = Object.keys(variants ?? {}).length;
     // Match the CLI once per definition. The resolver uses the defaults to
     // mask overridden longhands without putting the values back inline.
-    const base = Object.keys(defaults).length ? Tokenami.generateClassName(defaults) : undefined;
-    let properties = runtime.properties;
-    type SelectionEntry = Entry & { result?: ComponentResult; override?: typeof css };
-    let selections = new CacheNode<SelectionEntry>();
-    let size = 0;
+    const classes = Object.keys(defaults).length ? [Tokenami.generateClassName(defaults)] : [];
 
-    function select(selected?: Record<string, unknown>): SelectionEntry {
-      if (properties !== runtime.properties) {
-        properties = runtime.properties;
-        selections = new CacheNode();
-        size = 0;
+    // Includes can read selection keys that the outer component doesn't declare.
+    const select = memoize((selected?: {}) => {
+      // Prototype getters are not part of the cache key.
+      const choices: Record<string, any> = { ...selected };
+      const inputs: TokenamiOverride[] = includes.map((item) =>
+        typeof item === 'function' ? components.get(item)!(choices).style : item.style
+      );
+      inputs.push(defaults);
+      for (const key in variants) {
+        inputs.push((variants[key] as Record<string, TokenamiProperties>)[choices[key]]);
       }
-      // Includes can read selection keys that the outer component doesn't declare.
-      let node = selections.walk(selected, true);
-      if (!node.result) {
-        if (size === cacheLimit) {
-          selections = new CacheNode();
-          node = selections.walk(selected, true);
-          size = 0;
-        }
-        size++;
-        // Match CacheNode.walk: prototype getters are not part of the cache key.
-        const choices: Record<string, unknown> = Object.create(null);
-        for (const key in selected) choices[key] = selected[key];
-        const inputs: TokenamiOverride[] = includes.map((item) => {
-          if (typeof item === 'function') return components.get(item)!(choices).style;
-          return refresh(item.style);
-        });
-        if (base) inputs.push(defaults);
-        for (const key in variants) {
-          const choice = choices[key];
-          if (choice === undefined) continue;
-          const group = variants[key];
-          const value = group[choice as keyof typeof group];
-          if (value) inputs.push(value);
-        }
-        node.result = resolve(inputs, undefined, defaults, base);
-      }
-      return node.result;
-    }
+      return resolve(inputs, { classes }, defaults);
+    });
+    const override = memoize((selected: {}, style: TokenamiOverride) =>
+      resolve([style], select(selected))
+    );
 
     function component(
-      selected?: Selection<T>,
+      selected: Selection<T> | ComponentProps<ClassProp> = {},
       props?: ComponentProps<ClassProp>
     ): ComponentResult {
       if (!hasVariants) {
         props = selected as ComponentProps<ClassProp>;
-        selected = undefined;
+        selected = {};
       }
-      const entry = select(selected);
-      const override = props?.style;
-      let external: string | undefined = props?.[classProp] || undefined;
-      if (!override && !external) {
-        return (entry.result ??= [entry.props[classProp], entry.props.style]);
-      }
-
-      const resolved: Props = override
-        ? (entry.override ??= memoizeStyles(entry))(override)
-        : entry.props;
+      const style = props?.style;
+      const external: string | undefined = props?.[classProp] || undefined;
+      const entry = style ? override(selected, style) : select(selected);
+      const result = (entry.result ??= [entry.props[classProp], entry.props.style]);
+      if (!external) return result;
+      const className = result[0] ? result[0] + ' ' + external : external;
       // A caller passing css() already supplied the classes for its style.
-      if (override && external) {
-        const previous = cache.get(override)?.props[classProp];
-        if (previous === external) external = undefined;
-        else if (previous && external.startsWith(previous + ' ')) {
-          external = external.slice(previous.length + 1);
-        }
-      }
-      const generated = resolved[classProp];
-      const className = generated && external ? generated + ' ' + external : generated || external;
-      return [className, resolved.style];
+      return [style ? joinClasses(className.split(' ')) : className, result[1]];
     }
     components.set(component, (selected) => select(selected).props);
     return component;
