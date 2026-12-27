@@ -109,6 +109,9 @@ function createPluginTestContext(
 function createLanguageService(files: Map<string, string>) {
   const compilerOptions: ts.CompilerOptions = {
     allowJs: true,
+    // Avoid loading browser globals and workspace @types for every editor fixture.
+    lib: ['lib.esnext.d.ts'],
+    types: [],
     module: ts.ModuleKind.ESNext,
     target: ts.ScriptTarget.ESNext,
   };
