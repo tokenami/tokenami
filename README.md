@@ -94,7 +94,6 @@ npx tokenami init
 
 - Make sure your editor uses the workspace TypeScript version (see [VS Code docs](https://code.visualstudio.com/docs/typescript/typescript-compiling#_using-the-workspace-version-of-typescript)).
 - For VS Code–based editors, [enable string suggestions](#user-content-enable-string-completions).
-- If your Tokenami config has a custom name or location, [set `configPath`](#user-content-use-a-custom-tokenami-config).
 
 #### 4. Add the Vite plugin
 
@@ -147,7 +146,6 @@ npx tokenami init
 
 - Make sure your editor uses the workspace TypeScript version (see [VS Code docs](https://code.visualstudio.com/docs/typescript/typescript-compiling#_using-the-workspace-version-of-typescript)).
 - For VS Code–based editors, [enable string suggestions](#user-content-enable-string-completions).
-- If your Tokenami config has a custom name or location, [set `configPath`](#user-content-use-a-custom-tokenami-config).
 
 #### 4. Start the Tokenami CLI build process
 
