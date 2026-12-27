@@ -35,6 +35,20 @@ const FIX_NAMES = new Map([
 
 type ModeValues = Record<string, string>;
 
+function isAssignmentError({ code, messageText }: ts.Diagnostic) {
+  const isMismatch = (code: number) =>
+    code === TYPE_NOT_ASSIGNABLE || code === TYPE_NOT_ASSIGNABLE_WITH_SUGGESTION;
+  if (code !== NO_MATCHING_OVERLOAD) return isMismatch(code);
+
+  // Overloaded css() wraps each signature's assignment error in TS2769.
+  if (typeof messageText === 'string' || !messageText.next?.length) return false;
+  return messageText.next.every(({ next }) => {
+    if (next?.length !== 1) return false;
+    const [reason] = next;
+    return !!reason && !reason.next?.length && isMismatch(reason.code);
+  });
+}
+
 function missingEnvDiagnostic(file: ts.SourceFile, typescript: typeof ts): ts.Diagnostic {
   const statement = file.statements.find(
     (node) =>
@@ -185,16 +199,16 @@ class TokenamiPlugin {
 
     if (!original.length) return diagnostics;
 
-    const missingTokenKeys = new Set<number>();
-    for (const { missingTokenKey } of diagnostics) {
-      if (missingTokenKey !== undefined) missingTokenKeys.add(missingTokenKey);
+    const missingTokens = new Map<number, ts.PropertyAssignment>();
+    for (const { missingTokenAssignment: assignment } of diagnostics) {
+      if (assignment) missingTokens.set(assignment.name.getStart(file), assignment);
     }
 
     // TypeScript can also report TS2590 on the entire call when comparing framework
     // props with the generated styles. Only remove it for a confirmed argument error.
     const invalidCalls = new Map<number, number>();
     const errors = original.map((error) => {
-      if (error.start == null) return error;
+      if (error.start == null || missingTokens.has(error.start)) return error;
       if (error.code !== NO_MATCHING_OVERLOAD && error.code !== ARGUMENT_NOT_ASSIGNABLE) return error;
       const node = findNodeAtPosition(ts, file, error.start);
       const call = node && ts.findAncestor(node, ts.isCallExpression);
@@ -231,14 +245,9 @@ class TokenamiPlugin {
       ...errors.filter((error) => {
         if (error.start == null || error.length == null) return true;
         if (error.code === UNION_TOO_COMPLEX) return invalidCalls.get(error.start) !== error.length;
-        const isAssignmentError =
-          error.code === TYPE_NOT_ASSIGNABLE || error.code === TYPE_NOT_ASSIGNABLE_WITH_SUGGESTION;
-        if (!isAssignmentError) return true;
-        if (!missingTokenKeys.has(error.start)) return true;
-        const key = findNodeAtPosition(ts, file, error.start);
-        if (!key || key.getWidth(file) !== error.length || !ts.isPropertyAssignment(key.parent))
-          return true;
-        return !this.#isTokenValueContext(key.parent.initializer);
+        const assignment = missingTokens.get(error.start);
+        if (!assignment || assignment.name.getWidth(file) !== error.length) return true;
+        return !isAssignmentError(error) || !this.#isTokenValueContext(assignment.initializer);
       }),
     ];
   }

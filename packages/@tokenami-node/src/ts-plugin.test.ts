@@ -1,6 +1,7 @@
 import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import { join } from 'path';
+import { fileURLToPath } from 'url';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import { TokenProperty, type Config } from '@tokenami/config';
@@ -42,11 +43,12 @@ function createPluginTestContext(
   code = '',
   relativePath = 'test.tsx',
   config = testConfig,
-  cwd = createTokenamiProject(config)
+  cwd = createTokenamiProject(config),
+  options: ts.CompilerOptions = {}
 ) {
   const fileName = join(cwd, relativePath);
   const files = new Map([[fileName, code]]);
-  const languageService = createLanguageService(files);
+  const languageService = createLanguageService(files, options);
   const refreshDiagnostics = vi.fn();
   const plugin = createTSPlugin({ typescript: ts }).create({
     languageService,
@@ -109,7 +111,7 @@ function createPluginTestContext(
   };
 }
 
-function createLanguageService(files: Map<string, string>) {
+function createLanguageService(files: Map<string, string>, options: ts.CompilerOptions = {}) {
   const compilerOptions: ts.CompilerOptions = {
     allowJs: true,
     // Avoid loading browser globals and workspace @types for every editor fixture.
@@ -117,6 +119,7 @@ function createLanguageService(files: Map<string, string>) {
     types: [],
     module: ts.ModuleKind.ESNext,
     target: ts.ScriptTarget.ESNext,
+    ...options,
   };
 
   const host: ts.LanguageServiceHost = {
@@ -1011,6 +1014,51 @@ describe('ts plugin', () => {
       vi.runAllTimers();
       expect(editor.warnings()).toEqual([]);
       expect(editor.warnings('other.ts')).toEqual([]);
+    });
+
+    it('keeps the token fix and independent overload errors with the real strict css types', () => {
+      const input = `
+        import { css } from '@tokenami/css';
+        import 'tokenami';
+        declare module 'tokenami' {
+          interface TokenamiConfig {
+            strict: true;
+            properties: { color: ['color']; padding: ['space'] };
+            theme: { color: { accent: 'red' }; space: { sm: '4px' } };
+          }
+        }
+        css({ '--color': 'var(--color_accentt)' });
+        css({ '--color': 'var(--color_missing)' });
+        css({ '--color': 'var(--color_accentt)', '--padding': 'invalid' });
+      `;
+      const editor = createPluginTestContext(input, 'test.ts', testConfig, undefined, {
+        strict: true,
+        moduleResolution: ts.ModuleResolutionKind.NodeJs,
+        baseUrl: fileURLToPath(new URL('..', import.meta.url)),
+        paths: {
+          tokenami: ['src/declarations'],
+          '@tokenami/css': ['../@tokenami-css/src'],
+          '@tokenami/config': ['../@tokenami-config/src'],
+        },
+      });
+      const location = ({ code, start }: ts.Diagnostic) => ({ code, start });
+      const original = editor.languageService.getSemanticDiagnostics(editor.fileName);
+      const missingKey = input.lastIndexOf("'--color'", input.indexOf('--color_missing'));
+      const callError = { code: NO_MATCHING_OVERLOAD, start: input.lastIndexOf('css(') };
+      expect(original.map(location)).toEqual([
+        { code: NO_MATCHING_OVERLOAD, start: input.indexOf("'--color'") },
+        { code: NO_MATCHING_OVERLOAD, start: missingKey },
+        callError,
+      ]);
+      expect(editor.semanticDiagnostics().map(location)).toEqual([
+        { code: INVALID_VALUE, start: input.indexOf('--color_accentt') },
+        { code: INVALID_VALUE, start: input.indexOf('--color_missing') },
+        { code: INVALID_VALUE, start: input.lastIndexOf('--color_accentt') },
+        callError,
+      ]);
+      expect(editor.fixesFor('--color_accentt', INVALID_VALUE)).toMatchObject([
+        { description: "Use '--color_accent'" },
+      ]);
     });
 
     it.each([
