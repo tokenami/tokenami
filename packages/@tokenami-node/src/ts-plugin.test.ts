@@ -73,7 +73,7 @@ function createPluginTestContext(
     semanticDiagnostics,
     warnings: (path = relativePath) =>
       semanticDiagnostics(path).filter((d) => d.code === REPEATED_ARBITRARY_SELECTOR),
-    fixesFor(literal: string, codeNumber = MATCHING_TOKEN) {
+    fixesFor(literal: string, codeNumber = MATCHING_TOKEN, preferences: ts.UserPreferences = {}) {
       const start = code.indexOf(literal);
       return plugin.getCodeFixesAtPosition(
         fileName,
@@ -81,7 +81,7 @@ function createPluginTestContext(
         start + literal.length,
         [codeNumber],
         {},
-        {}
+        preferences
       );
     },
     diagnostics(input: string) {
@@ -1291,6 +1291,27 @@ describe('ts plugin', () => {
         ]);
       });
 
+      it('keeps TypeScript fixes and uses the preferred quotes for numeric values', () => {
+        const code = "const style = { '--font-weight': 700 }";
+        const editor = createPluginTestContext(code, 'test.tsx', config);
+        const original = { fixName: 'typescript', description: 'TypeScript fix', changes: [] };
+        vi.spyOn(editor.languageService, 'getCodeFixesAtPosition').mockReturnValueOnce([original]);
+
+        expect(editor.fixesFor('700', MATCHING_TOKEN, { quotePreference: 'double' })).toMatchObject([
+          original,
+          { changes: [{ textChanges: [{ newText: '"var(--weight_bold)"' }] }] },
+        ]);
+      });
+
+      it('withholds a fix if the token name would terminate the string', () => {
+        const editor = createPluginTestContext("const style = { '--color': 'red' }", 'test.tsx', {
+          ...config,
+          theme: { color: { "brand's": 'red' } },
+        });
+        expect(editor.semanticDiagnostics()).toMatchObject([{ code: MATCHING_TOKEN }]);
+        expect(editor.fixesFor("'red'")).toEqual([]);
+      });
+
       it('ignores stale, ambiguous and unrelated fix requests', () => {
         const code = "const style = { '--padding': '8px', '--margin': '0.5rem' }";
         const editor = createPluginTestContext(code, 'test.tsx', config);
@@ -1307,6 +1328,33 @@ describe('ts plugin', () => {
         expect(diagnostics.map((d) => d.messageText)).toEqual([
           expect.stringContaining('var(--color_accent)'),
           expect.stringContaining('var(--weight_bold)'),
+        ]);
+      });
+
+      it('skips conflicting scales, conflicting alias targets and CSS-wide keywords', () => {
+        const diagnostics = getDiagnosticsWithConfig(
+          `css({
+            '--gap': '8px',
+            '--px': '8px',
+            '--padding': 'inherit',
+            '--padding-left': '8px',
+            '--padding-right': '8px',
+          })`,
+          {
+            ...testConfig,
+            theme: { space: { sm: '8px', parent: 'inherit' }, size: { md: '8px' } },
+            properties: {
+              gap: ['space', 'size'],
+              padding: ['space'],
+              'padding-left': ['space'],
+              'padding-right': ['size'],
+            },
+            aliases: { px: ['padding-left', 'padding-right'] },
+          }
+        );
+        expect(diagnostics.map((d) => d.messageText)).toEqual([
+          expect.stringContaining('var(--space_sm)'),
+          expect.stringContaining('var(--size_md)'),
         ]);
       });
 
