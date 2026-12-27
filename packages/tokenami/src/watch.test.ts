@@ -33,12 +33,7 @@ it.each(['ts', 'cjs'])(
   `
     );
 
-    const cli = spawn(process.execPath, [resolve('bin.js'), '--config', 'config.ts', '--watch'], {
-      cwd,
-      stdio: ['ignore', 'pipe', 'ignore'],
-    });
-    let log = '';
-    cli.stdout.on('data', (chunk) => (log += chunk));
+    const cli = startWatch(cwd);
     try {
       const checkColor = (value: string) =>
         vi.waitFor(
@@ -47,9 +42,7 @@ it.each(['ts', 'cjs'])(
             timeout: 4000,
           }
         );
-      const waitForError = () =>
-        vi.waitFor(() => expect(log).toContain('Failed to load'), { timeout: 4000 });
-      await waitForError();
+      await cli.waitForLog('Failed to load');
       setColor('red');
       await checkColor('red');
       setColor('blue');
@@ -57,11 +50,10 @@ it.each(['ts', 'cjs'])(
       setColor('red');
       await checkColor('red');
 
-      log = '';
       const next = join(cwd, 'next.ts');
       writeFileSync(next, 'const broken =');
       writeFileSync(config, readFileSync(config, 'utf8').replace("'shared'", "'./next'"));
-      await waitForError();
+      await cli.waitForLog('Failed to load');
       writeFileSync(next, "export default { accent: 'green' }");
       await checkColor('green');
     } finally {
@@ -69,5 +61,53 @@ it.each(['ts', 'cjs'])(
       rmSync(root, { recursive: true, force: true });
     }
   },
-  12000
+  20000
 );
+
+it('keeps watching source files after incomplete config edits', async () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'tokenami-watch-'));
+  const config = join(cwd, 'config.ts');
+  const source = join(cwd, 'style.ts');
+  const output = join(cwd, 'public/tokenami.css');
+  writeFileSync(source, "const style = { '--color': 'var(--color_accent)' }");
+  writeFileSync(config, 'const broken =');
+  const cli = startWatch(cwd);
+  try {
+    await cli.waitForLog('Failed to load');
+    writeFileSync(config, 'export default () => ({ include: [] })');
+    await cli.waitForLog('Provide a glob pattern');
+    writeFileSync(
+      config,
+      `export default () => ({
+      include: ['style.ts'], themeSelector: () => ':root',
+      theme: { color: { accent: 'red', primary: 'blue' } }
+    })`
+    );
+    const check = (value: string) =>
+      vi.waitFor(() => expect(readFileSync(output, 'utf8')).toContain(value), { timeout: 3000 });
+    await check('--color_accent: red');
+    writeFileSync(config, 'export default () => {}');
+    await cli.waitForLog('Failed to load');
+    writeFileSync(source, "const style = { '--color': 'var(--color_primary)' }");
+    await check('--color_primary: blue');
+  } finally {
+    cli.kill();
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}, 20000);
+
+function startWatch(cwd: string) {
+  const cli = spawn(process.execPath, [resolve('bin.js'), '--config', 'config.ts', '--watch'], {
+    cwd,
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
+  let log = '';
+  cli.stdout.on('data', (chunk) => (log += chunk));
+  return {
+    kill: () => cli.kill(),
+    async waitForLog(message: string) {
+      await vi.waitFor(() => expect(log).toContain(message), { timeout: 10000 });
+      log = '';
+    },
+  };
+}

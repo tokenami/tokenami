@@ -111,14 +111,19 @@ function createConfigLoader(
         return transformConfig(options);
       },
     });
+    let config: Tokenami.Config | undefined;
     try {
-      return resolveConfig(path, loadModule(root));
+      config = resolveConfig(path, loadModule(root));
+      return config;
     } finally {
       for (const file of Object.keys(require.cache)) {
         if (!existing.has(file)) track(file);
       }
-      delete require.cache[root];
-      for (const file of imports) delete require.cache[file];
+      for (const file of [root, ...imports]) delete require.cache[file];
+      // A failed load may stop before reaching a previously watched import.
+      if (!config) {
+        for (const file of watchers.keys()) imports.add(file);
+      }
       updateWatchers(imports);
     }
   }

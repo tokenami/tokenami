@@ -16,7 +16,6 @@ import {
 } from '@tokenami/node';
 import pkgJson from './../package.json';
 
-type Writeable<T> = { -readonly [P in keyof T]: T[P] };
 type GenerateSheetParams = Parameters<typeof generateSheet>[0];
 
 const questions = [
@@ -134,11 +133,17 @@ function run() {
       const browsers = browsersConfig.length ? browsersConfig : ['supports css-cascade-layers'];
       const targets = browserslistToTargets(browsers);
 
-      const loader = flags.watch ? utils.createConfigLoader(ts, reloadConfig) : undefined;
-      let config: Writeable<Tokenami.Config>;
-      let tokenWatcher: chokidar.FSWatcher | undefined;
+      function prepareConfig(config: Tokenami.Config) {
+        const include = flags.files || config.include;
+        if (!include.length) {
+          const message = 'Provide a glob pattern to include files';
+          if (!flags.watch) log.error(message);
+          throw new Error(message);
+        }
+        return { ...config, include };
+      }
 
-      async function regenerateStylesheet(file?: string) {
+      async function regenerateStylesheet(config: Tokenami.Config, file?: string) {
         const generateTime = startTimer();
         const tokens = await findUsedTokens(cwd, config);
         generateStyles({
@@ -150,39 +155,40 @@ function run() {
           targets,
         });
         if (file) log.debug(`Generated styles from ${file} in ${generateTime()}ms.`);
+        else log.debug(`Ready in ${startTime()}ms.`);
       }
+
+      if (!flags.watch) {
+        const config = prepareConfig(utils.getConfigAtPath(configPath));
+        await regenerateStylesheet(config);
+        return;
+      }
+
+      const loader = utils.createConfigLoader(ts, reloadConfig);
+      const configWatcher = watch(cwd, [configPath]);
+      let tokenWatcher: chokidar.FSWatcher | undefined;
+      let config: Tokenami.Config;
 
       async function reloadConfig(file?: string) {
         try {
-          config = loader ? loader.load(configPath) : utils.getConfigAtPath(configPath);
+          config = prepareConfig(loader.load(configPath));
+          if (!tokenWatcher) {
+            tokenWatcher = watch(cwd, config.include, config.exclude);
+            tokenWatcher.on('all', (_, file) => regenerateStylesheet(config, file));
+            log.debug(`Watching for changes to ${config.include}.`);
+          }
+          await regenerateStylesheet(config, file);
         } catch (e) {
-          if (!loader) throw e;
           log.debug(`Failed to load ${configPath}: ${e}`);
-          return;
         }
-        config.include = flags.files || config.include;
-        if (!file && !config.include.length) log.error('Provide a glob pattern to include files');
-
-        if (loader && !tokenWatcher) {
-          tokenWatcher = watch(cwd, config.include, config.exclude);
-          tokenWatcher.on('all', (_, file) => regenerateStylesheet(file));
-          log.debug(`Watching for changes to ${config.include}.`);
-        }
-        await regenerateStylesheet(file);
-        if (!file) log.debug(`Ready in ${startTime()}ms.`);
       }
 
-      if (loader) {
-        const configWatcher = watch(cwd, [configPath]);
-        configWatcher.on('all', (_, file) => reloadConfig(file));
-
-        process.once('SIGINT', async () => {
-          loader.dispose();
-          await tokenWatcher?.close();
-          await configWatcher.close();
-        });
-      }
-
+      configWatcher.on('all', (_, file) => reloadConfig(file));
+      process.once('SIGINT', async () => {
+        loader.dispose();
+        await tokenWatcher?.close();
+        await configWatcher.close();
+      });
       await reloadConfig();
     });
 
