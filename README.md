@@ -569,8 +569,6 @@ export default () => createConfig({
 });
 ```
 
-You can add aliases like `gutter` or reuse an existing alias with the same CSS properties. Changing an inherited alias can break components that rely on the design system’s published CSS. The editor and `tokenami check` report an error if you change its targets. Give the new mapping a different name instead.
-
 Import only the app’s generated stylesheet. Tokenami scans the design system CSS in `include` and builds one set of cascade layers for both. If the app doesn’t use Tokenami, load the design system stylesheet first, then the app’s CSS.
 
 ### Global styles
