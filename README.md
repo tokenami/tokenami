@@ -854,7 +854,7 @@ Common questions and how to solve them. If you need additional support or encoun
 
 The TypeScript plugin looks for `.tokenami/tokenami.config.{js,ts,cjs,mjs}` in your project directory. For a different name or location, set `configPath` relative to your `tsconfig.json` or `jsconfig.json`.
 
-The plugin resolves Tokenami's `include` and `exclude` patterns from the TypeScript project directory. For example, in `apps/web/tsconfig.json`, `./src/**` matches `apps/web/src/**` even with a shared config:
+The plugin resolves Tokenami's `include` and `exclude` patterns from the TypeScript project directory. In this example from `apps/web/tsconfig.json`, `./src/**` matches `apps/web/src/**`.
 
 ```json
 {
