@@ -690,7 +690,7 @@ describe('ts plugin', () => {
     ]);
   });
 
-  it('reports only the missing env file until tokenami.env.d.ts is restored', ({ onTestFinished }) => {
+  it('keeps TypeScript errors and reports a missing env file only on the config', ({ onTestFinished }) => {
     const cwd = mkdtempSync(join(tmpdir(), 'tokenami-ts-plugin-'));
     onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
     const configPath = join(cwd, 'tokenami.config.ts');
@@ -711,11 +711,14 @@ describe('ts plugin', () => {
     }
 
     let sourceFile = saveConfig('sky1');
+    const original = { code: 2322, messageText: 'Type mismatch' };
+    const getSemanticDiagnostics = vi.fn(() => [original]);
     const getCompletionsAtPosition = vi.fn();
     const plugin = createTSPlugin({ typescript: ts }).create({
       languageService: {
         getCompletionsAtPosition,
-        getSemanticDiagnostics: () => [],
+        getSemanticDiagnostics,
+        dispose: vi.fn(),
         getProgram: () => ({ getSourceFile: () => sourceFile, getSourceFiles: () => [sourceFile] }),
       },
       config: { configPath: './tokenami.config.ts' },
@@ -725,6 +728,7 @@ describe('ts plugin', () => {
         refreshDiagnostics,
       },
     } as unknown as ts.server.PluginCreateInfo);
+    onTestFinished(() => plugin.dispose());
     const envPath = join(cwd, 'tokenami.env.d.ts');
     const missingEnv = {
       category: ts.DiagnosticCategory.Error,
@@ -732,7 +736,9 @@ describe('ts plugin', () => {
       start: sourceFile.text.indexOf('export default'),
       length: 'export'.length,
     };
-    expect(plugin.getSemanticDiagnostics(configPath)).toMatchObject([missingEnv]);
+    expect(plugin.getSemanticDiagnostics(configPath)).toMatchObject([missingEnv, original]);
+    expect(plugin.getSemanticDiagnostics(join(cwd, 'app.ts'))).toEqual([original]);
+    getSemanticDiagnostics.mockReturnValue([]);
 
     plugin.getCompletionsAtPosition(configPath, 0, undefined);
     expect(getCompletionsAtPosition).toHaveBeenCalledWith(configPath, 0, undefined);
@@ -828,10 +834,24 @@ describe('ts plugin', () => {
     it('cancels pending indexing when the editor service closes', ({ onTestFinished }) => {
       mockBatches(onTestFinished);
       const editor = createPluginTestContext("const a = { '--{&_svg}_color': 'blue' }");
+      const dispose = vi.spyOn(editor.languageService, 'dispose');
       editor.semanticDiagnostics();
       editor.dispose();
+      expect(dispose).toHaveBeenCalledTimes(1);
       vi.runAllTimers();
       expect(editor.refreshDiagnostics).not.toHaveBeenCalled();
+    });
+
+    it('ignores declarations and dependencies when counting repeated selectors in the editor', () => {
+      const style = "const style = { '--{&_svg}_color': 'red' }";
+      const file = createSourceFile(style);
+      const files = ['types.d.ts', '/app/node_modules/lib/styles.ts'].map((name) =>
+        ts.createSourceFile(name, style, ts.ScriptTarget.Latest, true)
+      );
+      const diagnostics = new TokenamiDiagnostics(testConfig);
+      expect(diagnostics.getSemanticDiagnostics(file, [file, ...files])).toEqual([]);
+      const repeated = diagnostics.getSemanticDiagnostics(file, [file, createSourceFile(style)]);
+      expect(repeated).toMatchObject([{ code: REPEATED_ARBITRARY_SELECTOR }]);
     });
 
     it('reports repeated selectors in project order and refreshes after edits', ({
@@ -1095,6 +1115,13 @@ describe('ts plugin', () => {
         });
         expect(editor.semanticDiagnostics()).toMatchObject([
           { messageText: expect.stringContaining('Expected Tokenami properties') },
+          { code: 2769 },
+        ]);
+      });
+
+      it('keeps the overload error when the result has a non-Tokenami style', () => {
+        const code = declarations.replaceAll('style: TokenamiCSS', 'style: NativeStyle');
+        expect(createPluginTestContext(code + 'css(props);').semanticDiagnostics()).toMatchObject([
           { code: 2769 },
         ]);
       });
@@ -1609,6 +1636,13 @@ describe('ts plugin', () => {
       ])('skips uncertain values for %s', (name, value) => {
         const source = `css({ '--${name}': '${value}' })`;
         expect(getDiagnosticsWithConfig(source, testConfig)).toEqual([]);
+      });
+
+      it('skips CSS grammar checks for custom properties sharing a CSS name', () => {
+        const source = "css({ '--width': '8p' })";
+        expect(getDiagnosticsWithConfig(source)).toMatchObject([{ code: INVALID_VALUE }]);
+        const config: Config = { ...testConfig, customProperties: { width: ['size'] } };
+        expect(getDiagnosticsWithConfig(source, config)).toEqual([]);
       });
 
       it('allows valid dimensions and leaves dynamic and experimental values alone', () => {
@@ -2228,6 +2262,11 @@ describe('ts plugin', () => {
           '...styles',
           'dynamic',
         ]);
+      });
+
+      it('allows a dynamic includes list alongside static compose styles', () => {
+        const source = "css.compose({ includes: shared, '--color': 'red' })";
+        expect(getDiagnosticsWithConfig(source)).toEqual([]);
       });
 
       it('checks later variants after a valid nested object', () => {
