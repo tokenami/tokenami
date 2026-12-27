@@ -134,17 +134,17 @@ class TokenamiDiagnostics {
     if (!this.#configDiagnostics.length) return [];
     if (this.#configPath && !this.isConfigFile(sourceFile)) return [];
 
-    const config = getCreateConfigObject(this.#ts, sourceFile);
+    const { config, initializers, exported } = getConfigSource(this.#ts, sourceFile);
     if (!config && !this.#configPath) return [];
 
-    const initializers = config && getConfigInitializerMap(this.#ts, config);
     return this.#configDiagnostics.map((diagnostic) => {
       const pathKey = getConfigPathLabel(diagnostic.path);
       const alternate = diagnostic.alternatePath && getConfigPathLabel(diagnostic.alternatePath);
       const initializer =
-        initializers?.get(pathKey) ??
-        (alternate ? initializers?.get(alternate) : undefined) ??
+        initializers.get(pathKey) ??
+        (alternate ? initializers.get(alternate) : undefined) ??
         config ??
+        exported?.getFirstToken(sourceFile) ??
         sourceFile.getFirstToken() ??
         sourceFile;
 
@@ -338,7 +338,9 @@ function getConfigDiagnostics(config: TokenamiConfig.Config, referenceTheme: Tok
       path: ['aliases', name],
       alternatePath: ['aliases'],
       code: ERROR_CODES.INVALID_VALUE,
-      messageText: `'aliases.${name}' ${mapping}, but the design system maps it to '${original.join(', ')}'. Keep the original mapping or choose a new alias.`,
+      messageText: `'aliases.${name}' ${mapping}, but the design system maps it to '${original.join(
+        ', '
+      )}'. Keep the original mapping or choose a new alias.`,
     });
   }
 
@@ -478,57 +480,110 @@ function getInvalidTokenProperty(
   return `selector '${variants.join('_')}' does not exist in the Tokenami config`;
 }
 
-function getCreateConfigObject(typescript: typeof ts, sourceFile: ts.SourceFile) {
-  let config: ts.ObjectLiteralExpression | undefined;
-  let fallback: ts.ObjectLiteralExpression | undefined;
+type ConfigValue = ts.Expression | ts.FunctionDeclaration;
+type TypeScript = typeof ts;
 
-  function visit(node: ts.Node) {
-    if (config) return;
-
-    if (
-      typescript.isCallExpression(node) &&
-      typescript.isIdentifier(node.expression) &&
-      node.expression.text === 'createConfig' &&
-      node.arguments[0] &&
-      typescript.isObjectLiteralExpression(node.arguments[0])
-    ) {
-      // A preset declared earlier in this file may also call createConfig.
-      const returned =
-        typescript.isArrowFunction(node.parent) || typescript.isReturnStatement(node.parent);
-      if (returned) config = node.arguments[0];
-      else fallback ??= node.arguments[0];
-      return;
-    }
-
-    typescript.forEachChild(node, visit);
+function getConfigExport(ts: TypeScript, statement: ts.Statement) {
+  if (ts.isExportAssignment(statement)) return statement.expression;
+  if (ts.isFunctionDeclaration(statement)) {
+    if (ts.getCombinedModifierFlags(statement) & ts.ModifierFlags.Default) return statement;
   }
-
-  visit(sourceFile);
-  return config ?? fallback;
+  if (ts.isExportDeclaration(statement)) {
+    const clause = statement.exportClause;
+    if (!clause || !ts.isNamedExports(clause)) return;
+    const specifier = clause.elements.find((item) => item.name.text === 'default');
+    return specifier?.propertyName ?? specifier?.name;
+  }
+  if (!ts.isExpressionStatement(statement)) return;
+  const assignment = statement.expression;
+  if (
+    !ts.isBinaryExpression(assignment) ||
+    assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken
+  )
+    return;
+  const target = assignment.left.getText();
+  if (target === 'module.exports' || target === 'exports.default') return assignment.right;
 }
 
-function getConfigInitializerMap(typescript: typeof ts, config: ts.ObjectLiteralExpression) {
+function getConfigSource(ts: TypeScript, file: ts.SourceFile) {
+  const bindings = new Map<string, ConfigValue>();
   const initializers = new Map<string, ts.Expression>();
+  let exported: ts.Statement | undefined;
+  let root: ConfigValue | undefined;
 
-  for (const { path, initializer } of getConfigValueInitializerEntries(typescript, config)) {
-    initializers.set(path, initializer);
+  function bind(statement: ts.Statement) {
+    if (ts.isFunctionDeclaration(statement) && statement.name) {
+      bindings.set(statement.name.text, statement);
+    }
+    if (!ts.isVariableStatement(statement)) return;
+    for (const { name, initializer } of statement.declarationList.declarations) {
+      if (ts.isIdentifier(name) && initializer) bindings.set(name.text, initializer);
+    }
   }
 
-  // The config template exports a shared aliases object for createCss.
-  const aliases = initializers.get('aliases');
-  if (aliases && typescript.isIdentifier(aliases)) {
-    for (const statement of config.getSourceFile().statements) {
-      if (!typescript.isVariableStatement(statement)) continue;
-      for (const { name, initializer } of statement.declarationList.declarations) {
-        if (!typescript.isIdentifier(name) || name.text !== aliases.text || !initializer) continue;
-        const value = unwrapExpression(typescript, initializer);
-        for (const entry of getConfigValueInitializerEntries(typescript, value, ['aliases'])) {
-          initializers.set(entry.path, entry.initializer);
-        }
+  function resolve(value?: ConfigValue): ConfigValue | undefined {
+    const seen = new Set<string>();
+    while (value && !ts.isFunctionDeclaration(value)) {
+      value = unwrapExpression(ts, value);
+      if (!ts.isIdentifier(value)) return value;
+      if (seen.has(value.text)) return;
+      seen.add(value.text);
+      value = bindings.get(value.text);
+    }
+    return value;
+  }
+
+  function isCreateConfig(value?: ConfigValue): value is ts.CallExpression {
+    return (
+      !!value &&
+      ts.isCallExpression(value) &&
+      ts.isIdentifier(value.expression) &&
+      value.expression.text === 'createConfig'
+    );
+  }
+
+  for (const statement of file.statements) {
+    bind(statement);
+    const value = getConfigExport(ts, statement);
+    if (value) {
+      exported = statement;
+      root = value;
+    } else if (
+      !exported &&
+      ts.isExpressionStatement(statement) &&
+      isCreateConfig(statement.expression)
+    ) {
+      // Standalone config snippets have no module export.
+      root = statement.expression;
+    }
+  }
+
+  // Follow only the exported factory's own return, never a nested helper's.
+  let value = resolve(root);
+  if (
+    value &&
+    (ts.isFunctionDeclaration(value) || ts.isArrowFunction(value) || ts.isFunctionExpression(value))
+  ) {
+    const body = value.body;
+    if (body && ts.isBlock(body)) {
+      for (const statement of body.statements) bind(statement);
+      value = resolve(body.statements.find(ts.isReturnStatement)?.expression);
+    } else value = resolve(body);
+  }
+  if (isCreateConfig(value)) value = resolve(value.arguments[0]);
+  const config = value && ts.isObjectLiteralExpression(value) ? value : undefined;
+  if (config) {
+    for (const entry of getConfigValueInitializerEntries(ts, config)) {
+      initializers.set(entry.path, entry.initializer);
+    }
+    const aliases = resolve(initializers.get('aliases'));
+    if (aliases && ts.isObjectLiteralExpression(aliases)) {
+      for (const entry of getConfigValueInitializerEntries(ts, aliases, ['aliases'])) {
+        initializers.set(entry.path, entry.initializer);
       }
     }
   }
-  return initializers;
+  return { config, initializers, exported };
 }
 
 function* getConfigValueInitializerEntries(

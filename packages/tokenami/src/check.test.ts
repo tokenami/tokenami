@@ -428,6 +428,7 @@ it.each(["['background-color']", 'undefined'])('rejects an app alias override of
     join(cwd, 'config.ts'),
     `import { createConfig } from ${css};
      import { config, aliases as dsAliases } from './design-system.cjs';
+     const preset = () => createConfig({ aliases: { tone: ['color'] } });
      export const aliases = { ...dsAliases, tone: ${target}, gutter: ['gap'] };
      export default () => createConfig({ ...config(), aliases, include: ['app.ts'] });`
   );
@@ -436,7 +437,7 @@ it.each(["['background-color']", 'undefined'])('rejects an app alias override of
   const result = runCheck(cwd);
   expect(result.status).toBe(1);
   const output = stripVTControlCharacters(result.stdout);
-  expect(output).toContain('config.ts:3:');
+  expect(output).toContain('config.ts:4:');
   const mapping =
     target === 'undefined' ? 'has an invalid target list' : "maps to 'background-color'";
   expect(output).toContain(`'aliases.tone' ${mapping}`);
