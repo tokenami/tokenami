@@ -306,8 +306,10 @@ function parsedResetClass(name: string) {
  * -----------------------------------------------------------------------------------------------*/
 
 function generateClassName(properties: Record<string, any>) {
-  const entries = Object.entries(properties).sort(([keyA], [keyB]) => keyA.localeCompare(keyB));
-  return 't-' + hash(String(entries));
+  const entries = Object.entries(properties).sort(([keyA], [keyB]) =>
+    keyA < keyB ? -1 : keyA > keyB ? 1 : 0
+  );
+  return 't-' + hash(JSON.stringify(entries));
 }
 
 /* -------------------------------------------------------------------------------------------------
