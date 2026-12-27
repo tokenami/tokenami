@@ -8,7 +8,7 @@ it('can cache a prefix, a longer style and a different branch independently', ()
   const tall = css(base, { '--height': 2 }).style;
   const wide = css({ '--width': 2 }).style;
   expect(css({ '--width': 1 }, { '--height': 2 }).style).toBe(tall);
-  // Argument boundaries matter when replaying includes after an alias change.
+  // Argument boundaries keep a variant selection apart from its override.
   const combined = css({ '--width': 1, '--height': 2 }).style;
   expect(combined).toEqual(tall);
   expect(combined).not.toBe(tall);
@@ -41,15 +41,14 @@ it('replays order after keys are deleted and reinserted on the same input', () =
   });
 });
 
-it('promotes hits across both generations and retires unused entries', () => {
+it('reuses every style in a full cache and starts again on the next new one', () => {
   const css = createCss({});
-  const first = css({ '--width': 0 }).style;
-  const stale = css({ '--width': 1 }).style;
-  for (let i = 2; i <= 750; i++) css({ '--width': i });
-  expect(css({ '--width': 0 }).style).toBe(first);
-  for (let i = 751; i <= 1500; i++) css({ '--width': i });
-  expect(css({ '--width': 0 }).style).toBe(first);
-  expect(css({ '--width': 1 }).style).not.toBe(stale);
+  const styles = Array.from({ length: 1500 }, (_, i) => css({ '--width': i }).style);
+  const [first] = styles;
+  expect(styles.every((style, i) => css({ '--width': i }).style === style)).toBe(true);
+  css({ '--width': 1500 });
+  expect(css({ '--width': 0 }).style).not.toBe(first);
+  expect(css({ '--width': 0 }).style).toEqual(first);
 });
 
 it('distinguishes private composition data even for empty public outputs', () => {
@@ -132,4 +131,21 @@ it('does not cache prototype accessors as the empty variant selection', () => {
   expect(card(new Element())[1]).toEqual({});
   expect(card()[1]).toEqual({});
   expect(card({ active: true })[1]).toEqual({ '--color': 'red' });
+});
+
+it('reuses selections with NaN values', () => {
+  const card = createCss({}).compose({ variants: { active: { true: { '--width': 1 } } } });
+  const props = { active: true, value: NaN };
+  expect(card({ ...props })).toBe(card(props));
+});
+
+it('keeps inherited object names distinct on cache branches', () => {
+  const card = createCss({}).compose({ variants: { active: { true: { '--width': 1 } } } });
+  const select = (props: object) => card({ active: true, ...props });
+  select({ other: 'a' });
+  const first = select({ constructor: 'a' });
+  const second = select({ toString: 'a' });
+  expect(second).not.toBe(first);
+  expect(select({ toString: 'b' })).not.toBe(second);
+  expect(select({ constructor: 'a' })).toBe(first);
 });

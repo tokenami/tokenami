@@ -131,7 +131,7 @@ it('preserves shared aliases when configuring utility options with null', () => 
   expect(result.class).toBeTruthy();
 });
 
-it('retires both generations and leaves outputs already handed to the caller alone', () => {
+it('retires cached styles and leaves outputs already handed to the caller alone', () => {
   const ds = createCss({ aliases: { n: ['width'] } });
   const first = ds({ '--n': 0 } as any).style;
   for (let i = 1; i <= 750; i++) ds({ '--n': i } as any).style;
@@ -155,26 +155,20 @@ it('skips the function include check in production', () => {
   expect(() => css.compose({ includes: [() => base()] })).not.toThrow();
 });
 
-it('resolves utility includes with the app config across copies, even before first use', async () => {
+it('resolves component includes with the app aliases and leaves utility results as they were', async () => {
   const ds = createCss({ aliases: { pad: ['padding'] } });
-  const source = { '--pad': '4px' };
-  const utility = ds(source as {}, { '--display': 'block' } as {});
-  const warm = ds.compose({ includes: [utility] });
-  const nested = ds.compose({ includes: [ds(utility.style, { '--gap': '1px' } as {})] });
-  const cold = ds.compose({ includes: [utility] });
-  const before = warm();
-  source['--pad'] = '9px';
+  const utility = ds({ '--pad': '4px' } as {});
+  const inner = ds.compose({ variants: { active: { true: { '--pad': '2px' } as {} } } });
+  const component = ds.compose({ includes: [inner], variants: { active: { true: {} } } });
+  const button = ds.compose({ includes: [utility] });
+  expect(component({ active: true })[1]).toEqual({ '--padding': '2px' });
+  const before = button();
   vi.resetModules();
   const app = await vi.importActual<typeof import('./css')>('./css');
-  const css = app.createCss({ aliases: { pad: ['margin'] } });
-  const expected = css({ '--pad': '4px' } as {}, { '--display': 'block' } as {});
-  const expectedNested = css(expected.style, { '--gap': '1px' } as {});
-  expect(warm()).toEqual([expected.className, expected.style]);
-  expect(cold()).toEqual(warm());
-  expect(nested()).toEqual([expectedNested.className, expectedNested.style]);
-  expect(app.css.compose({ includes: [warm] })()).toEqual(warm());
-  expect(before[1]).toHaveProperty('--padding', '4px');
-  expect(utility.style).toHaveProperty('--padding', '4px');
+  app.createCss({ aliases: { pad: ['margin'] } });
+  expect(component({ active: true })[1]).toEqual({ '--margin': '2px' });
+  expect(button()).toEqual(before);
+  expect(app.css.compose({ includes: [button] })()).toEqual(before);
 });
 
 it('does not retain a mutable selection when rebuilding nested includes', () => {

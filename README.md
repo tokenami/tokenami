@@ -64,7 +64,7 @@
 
 ## Installation
 
-Jump right in with our [Vite starter](https://github.com/tokenami/tokenami-vite), or configure your own project. Tokenami generates static styles, provides a lightweight [~3kB](https://bundlephobia.com/package/@tokenami/css) utility for specificity-safe style composition, and includes a TypeScript plugin to enhance the developer experience.
+Jump right in with our [Vite starter](https://github.com/tokenami/tokenami-vite), or configure your own project. Tokenami generates static styles, provides a lightweight [~2.8kB](https://bundlephobia.com/package/@tokenami/css) utility for specificity-safe style composition, and includes a TypeScript plugin to enhance the developer experience.
 
 <details>
 <summary>Using Vite</summary>
@@ -526,6 +526,8 @@ import { aliases } from '../.tokenami/tokenami.config';
 
 export const css = createCss({ aliases });
 ```
+
+Always import `css` from this file. Styles created before `createCss` runs won't use your aliases.
 
 If your framework uses `class` instead of `className`, set `classProp` to `class`.
 
