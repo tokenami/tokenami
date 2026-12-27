@@ -31,7 +31,7 @@ import { createCss } from '@tokenami/css';
 export const css = createCss({ aliases });
 ```
 
-If you add your own aliases, share the merged map between `createConfig` and `createCss` as in the [Next.js example](../../examples/nextjs/.tokenami/tokenami.config.ts).
+If you add your own aliases, spread the design system’s aliases last so they take precedence, as in the [design system example](../../examples/design-system/src/aliases.ts). Pass the merged map to both `createConfig` and `createCss`.
 
 ## Theme selector
 

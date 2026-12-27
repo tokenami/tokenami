@@ -558,8 +558,8 @@ import dsConfig, { aliases as dsAliases } from '@acme/design-system';
 import { createConfig, type Aliases } from '@tokenami/css';
 
 export const aliases = {
-  ...dsAliases,
   gutter: ['column-gap'],
+  ...dsAliases,
 } satisfies Aliases;
 
 export default () => createConfig({
