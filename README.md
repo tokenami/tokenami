@@ -852,24 +852,18 @@ Common questions and how to solve them. If you need additional support or encoun
 
 ### Use a custom Tokenami config
 
-By default, the TypeScript plugin looks for `.tokenami/tokenami.config.{js,ts,cjs,mjs}` next to your `tsconfig.json` or `jsconfig.json`. It doesn't search parent directories.
+The TypeScript plugin looks for `.tokenami/tokenami.config.{js,ts,cjs,mjs}` in your project directory. For a different name or location, set `configPath` relative to your `tsconfig.json` or `jsconfig.json`.
 
-If your config has a different name or location, set `configPath` relative to the directory containing your `tsconfig.json` or `jsconfig.json`. Include the `tokenami.env.d.ts` file alongside that config in your TypeScript project.
-
-For example, an app in `apps/web` can use the repository's root config with this `apps/web/tsconfig.json`:
+For example, to use the repository root config from `apps/web/tsconfig.json`:
 
 ```json
 {
   "include": ["../../.tokenami/tokenami.env.d.ts", "src"],
   "compilerOptions": {
-    "plugins": [
-      { "name": "tokenami", "configPath": "../../.tokenami/tokenami.config.ts" }
-    ]
+    "plugins": [{ "name": "tokenami", "configPath": "../../.tokenami/tokenami.config.ts" }]
   }
 }
 ```
-
-In this example, the plugin resolves Tokenami's `include` and `exclude` patterns from the repository root. The `configPath` option only affects the TypeScript plugin.
 
 ### Enable string completions
 
