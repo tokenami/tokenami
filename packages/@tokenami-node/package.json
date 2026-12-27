@@ -45,12 +45,14 @@
     "fast-glob": "^3.2.12",
     "jiti": "^1.21.0",
     "lightningcss": "1.29.1",
+    "micromatch": "^4.0.8",
     "pathe": "^1.1.1",
     "sucrase": "^3.35.1"
   },
   "devDependencies": {
     "@types/css-tree": "^2.3.8",
     "@types/culori": "^2.1.0",
+    "@types/micromatch": "^4.0.10",
     "@types/node": "^20.3.1",
     "tsup": "^8.4.0",
     "typescript": "^5.1.3",

@@ -8,6 +8,7 @@ import * as chokidar from 'chokidar';
 import * as pathe from 'pathe';
 import {
   findSourceFiles,
+  isCheckableSource,
   findUsedTokens,
   generateSheet,
   TokenamiDiagnostics,
@@ -229,10 +230,9 @@ function getProjectConfig(cwd: string) {
 
 function* checkSources(cwd: string, files: string[], configPath: string) {
   for (const file of files) {
-    if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file) || /\.d\.[cm]?ts$/i.test(file)) continue;
+    if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file)) continue;
     const fileName = pathe.resolve(cwd, file);
-    // The glob exclusion doesn't match paths that start with ../.
-    if (fileName === configPath || fileName.includes('/node_modules/')) continue;
+    if (fileName === configPath || !isCheckableSource(fileName)) continue;
     const sourceFile = createSourceFile(fileName);
     if (sourceFile) yield sourceFile;
   }

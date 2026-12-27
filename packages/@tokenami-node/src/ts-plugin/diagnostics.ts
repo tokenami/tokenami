@@ -31,6 +31,7 @@ interface TokenamiDiagnosticContext {
   typescript?: typeof ts;
   logger?: Logger;
   referenceTheme?: TokenamiConfig.Theme;
+  matchesSource?: (fileName: string) => boolean;
   refreshDiagnostics?: () => void;
   configPath?: string;
 }
@@ -82,12 +83,13 @@ class TokenamiDiagnostics {
         this.isConfigFile(file) ||
         this.#shouldSuppressDiagnosticForNode(node, file) ||
         isIgnoredLine(file, node.getStart(file)),
-      context.refreshDiagnostics
+      context.refreshDiagnostics,
+      context.matchesSource
     );
     context.logger?.log('Setting up diagnostics');
   }
 
-  isConfigFile(sourceFile: ts.SourceFile) {
+  isConfigFile(sourceFile: Pick<ts.SourceFile, 'fileName'>) {
     return (
       !!this.#configPath &&
       pathe.normalize(sourceFile.fileName) === pathe.normalize(this.#configPath)
