@@ -76,30 +76,13 @@ type ExactConfig<Shape, T> = T extends Shape
     : Shape
   : Shape;
 
-// Configs can come from separate copies of @tokenami/config.
-const publishedAliases = Symbol.for('@tokenami/config.publishedAliases');
-const inheritedAliases = Symbol.for('@tokenami/config.inheritedAliases');
-type ConfigAliases = { [publishedAliases]?: Aliases; [inheritedAliases]?: Aliases };
-
-function getAliasDefaults(config: Config): Aliases | undefined {
-  const aliases = config as Config & ConfigAliases;
-  return aliases[inheritedAliases] ?? aliases[publishedAliases];
-}
-
 function createConfig<
   C extends Config,
   T extends ThemeConfig,
   P extends Properties,
   CP extends CustomProperties
 >(config: ExactConfig<Config, C> & Config<T, P, CP>): C {
-  const inherited = (config as Config & ConfigAliases)[publishedAliases];
-  if (!inherited && !config.aliases) return config as C;
-
-  // Spread only this layer's targets into the next config. Keep its parent's
-  // targets non-enumerable so a consumer never inherits a grandparent's rules.
-  const result = { ...config, [publishedAliases]: config.aliases };
-  if (inherited) Object.defineProperty(result, inheritedAliases, { value: inherited });
-  return result as C;
+  return config as C;
 }
 
 /* ---------------------------------------------------------------------------------------------- */
@@ -107,4 +90,4 @@ function createConfig<
 export type { Config };
 export type { Theme, ThemeModes, Aliases, Selector };
 export type { CSSProperties, CSSProperty };
-export { createConfig, getAliasDefaults };
+export { createConfig };

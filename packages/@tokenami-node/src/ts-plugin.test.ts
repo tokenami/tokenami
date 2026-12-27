@@ -4,7 +4,7 @@ import { join } from 'path';
 import { fileURLToPath } from 'url';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
-import { createConfig, TokenProperty, type Config } from '@tokenami/config';
+import { TokenProperty, type Config } from '@tokenami/config';
 import {
   TYPE_NOT_ASSIGNABLE,
   NO_PROPERTIES_IN_COMMON,
@@ -2294,111 +2294,4 @@ it('counts only selector uses without a more specific suggestion in both scans',
     expect(warnings(cli)).toHaveLength(count);
     expect(warnings(editor)).toEqual(warnings(cli));
   }
-});
-
-it.each(["['background-color']", 'undefined'])('highlights an alias override of %s', (target) => {
-  const cwd = createTokenamiProject(testConfig);
-  const path = '.tokenami/tokenami.config.cjs';
-  const configModule = fileURLToPath(
-    new URL('../../@tokenami-config/dist/index.cjs', import.meta.url)
-  );
-  const source = `
-    const { createConfig } = require(${JSON.stringify(configModule)});
-    const ds = require('./ds.cjs');
-    const preset = createConfig({ ...ds.config() });
-    const aliases = { ...ds.aliases, tone: ${target}, gutter: ['gap'] };
-    module.exports = () => createConfig({ ...preset, aliases });
-  `;
-  writeFileSync(join(cwd, path), source);
-  writeFileSync(
-    join(cwd, '.tokenami/ds.cjs'),
-    `const { createConfig } = require(${JSON.stringify(configModule)});
-     exports.aliases = { tone: ['color'] };
-     exports.config = () => createConfig({ ...require('./fixture.json'), aliases: exports.aliases });`
-  );
-  const editor = createPluginTestContext(source, path, testConfig, cwd);
-  expect(editor.semanticDiagnostics()).toMatchObject([
-    {
-      start: source.indexOf(target),
-      length: target.length,
-      category: ts.DiagnosticCategory.Error,
-      messageText: expect.stringContaining("design system maps it to 'color'"),
-    },
-  ]);
-});
-
-it('allows new aliases and equivalent targets across layers of design systems', () => {
-  const base = createConfig({
-    ...testConfig,
-    aliases: { px: ['padding-left', 'padding-right'] },
-  });
-  const ds = createConfig({
-    ...base,
-    aliases: { ...base.aliases, tone: ['color'] },
-  });
-  const app = createConfig({
-    ...ds,
-    aliases: { px: ['padding-right', 'padding-left'], tone: ['color'], gutter: ['gap'] },
-  });
-  expect(getConfigDiagnostics('createConfig({ ...ds, aliases })', app)).toEqual([]);
-
-  const source = "createConfig({ ...app, aliases: { ...aliases, px: ['padding-left'] } })";
-  const conflict = createConfig({ ...app, aliases: { ...app.aliases, px: ['padding-left'] } });
-  expect(getConfigDiagnostics(source, conflict)).toMatchObject([
-    {
-      start: source.indexOf("['padding-left']"),
-      messageText: expect.stringContaining(
-        "design system maps it to 'padding-right, padding-left'"
-      ),
-    },
-  ]);
-});
-
-it('checks only the alias changes introduced by the current config', () => {
-  const base = createConfig({ ...testConfig, aliases: { tone: ['color'] } });
-  const ds = createConfig({ ...base, aliases: { tone: ['background-color'] } });
-  const app = createConfig({ ...ds, aliases: { ...ds.aliases, gutter: ['gap'] } });
-  const source = 'createConfig({ ...ds, aliases })';
-  expect(getConfigDiagnostics(source, ds)).toHaveLength(1);
-  expect(getConfigDiagnostics(source, app)).toEqual([]);
-  expect(getConfigDiagnostics(source, { ...ds })).toEqual([]);
-  expect(getConfigDiagnostics(source, { ...ds, aliases: { tone: ['color'] } })).toHaveLength(1);
-
-  const reverted = createConfig({ ...ds, aliases: { tone: ['color'] } });
-  expect(getConfigDiagnostics(source, reverted)).toMatchObject([
-    { messageText: expect.stringContaining("design system maps it to 'background-color'") },
-  ]);
-});
-
-it.each([
-  'export default () => createConfig(TARGET)',
-  'export default function config() { function local() { return preset(); } return createConfig(TARGET); }',
-  'const config = () => createConfig(TARGET); export default config;',
-  'const config = () => { const result = createConfig(TARGET); return result; }; const app = config; export default app;',
-  'export default config; function config() { return createConfig(TARGET); }',
-  'const config = () => createConfig(TARGET); export { config as default };',
-  'module.exports = () => createConfig(TARGET)',
-  'exports.default = function () { return createConfig(TARGET); }',
-])('locates the alias in the exported config for %s', (declaration) => {
-  const ds = createConfig({ ...testConfig, aliases: { tone: ['color'] } });
-  const app = createConfig({ ...ds, aliases: { tone: ['background-color'] } });
-  const source = `
-    function preset() { return createConfig({ aliases: { tone: ['color'] } }); }
-    ${declaration.replace('TARGET', "{ ...preset(), aliases: { tone: ['background-color'] } }")}
-  `;
-  expect(getConfigDiagnostics(source, app)).toMatchObject([
-    { start: source.indexOf("['background-color']"), length: "['background-color']".length },
-  ]);
-});
-
-it('does not attribute an unresolved default export to another config', () => {
-  const source = `
-    const preset = () => createConfig({ aliases: { tone: ['color'] } });
-    export default importedConfig;
-  `;
-  const ds = createConfig({ ...testConfig, aliases: { tone: ['color'] } });
-  const app = createConfig({ ...ds, aliases: { tone: ['background-color'] } });
-  expect(getConfigDiagnostics(source, app)).toMatchObject([
-    { start: source.indexOf('export default') },
-  ]);
 });
