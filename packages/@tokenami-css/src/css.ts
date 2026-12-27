@@ -41,7 +41,8 @@ function getProperties(key: string): ParsedProperty[] {
       properties = Tokenami.getCSSPropertiesForAlias(alias, runtime.aliases).map((name) => [
         scoped(name),
         `--${name}`,
-        Tokenami.getLonghands(name).map(scoped),
+        // Shorthands like border reach the same longhand by several routes.
+        [...new Set(Tokenami.getLonghands(name))].map(scoped),
       ]);
     }
     runtime.properties.set(key, properties);
@@ -221,14 +222,17 @@ export function createCss<K extends ClassProp = 'className'>(
         for (const [property, baseProperty, longhands] of getProperties(key)) {
           if (value !== undefined) {
             for (const longhand of longhands) {
-              delete result[longhand];
+              // Deleting a missing key is slow, and most longhands are never set.
+              if (longhand in result) delete result[longhand];
               // Deleting an inline longhand would expose a component default again.
               // Mask it with initial so var() falls back to the new shorthand's layer.
               if (composed[longhand] !== undefined) result[longhand] = 'initial';
             }
           }
           // Reinsert a masked longhand after its shorthand for forwarded styles.
-          if (extract || result[property] === 'initial') delete result[property];
+          if (property in result && (extract || result[property] === 'initial')) {
+            delete result[property];
+          }
           // The stylesheet supplies the first default. Keep conflicts inline
           // because include order can differ from stylesheet order.
           if (extract && property[0] === '-' && composed[property] === undefined) {
