@@ -415,7 +415,7 @@ it('rejects conflicting query and selector definitions in the loaded config', ()
   expect(result.stdout).toContain('Found 1 error.');
 });
 
-it('rejects an app alias that changes a design system property', () => {
+it.each(["['background-color']", 'undefined'])('rejects an app alias override of %s', (target) => {
   const cwd = createProject();
   const css = JSON.stringify(resolve('../@tokenami-css/dist/index.cjs'));
   writeFileSync(
@@ -428,7 +428,7 @@ it('rejects an app alias that changes a design system property', () => {
     join(cwd, 'config.ts'),
     `import { createConfig } from ${css};
      import { config, aliases as dsAliases } from './design-system.cjs';
-     export const aliases = { ...dsAliases, tone: ['background-color'], gutter: ['gap'] };
+     export const aliases = { ...dsAliases, tone: ${target}, gutter: ['gap'] };
      export default () => createConfig({ ...config(), aliases, include: ['app.ts'] });`
   );
   writeFileSync(join(cwd, 'app.ts'), 'export const app = true');
@@ -437,7 +437,25 @@ it('rejects an app alias that changes a design system property', () => {
   expect(result.status).toBe(1);
   const output = stripVTControlCharacters(result.stdout);
   expect(output).toContain('config.ts:3:');
-  expect(output).toContain("'aliases.tone' maps to 'background-color'");
+  const mapping =
+    target === 'undefined' ? 'has an invalid target list' : "maps to 'background-color'";
+  expect(output).toContain(`'aliases.tone' ${mapping}`);
   expect(output).toContain("design system maps it to 'color'");
   expect(output).toContain('Checked 1 file. Found 1 error.');
+});
+
+it('accepts the immediate design system aliases even when they differ from its base', () => {
+  const cwd = createProject();
+  const css = JSON.stringify(resolve('../@tokenami-css/dist/index.cjs'));
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `import { createConfig } from ${css};
+     const base = createConfig({ theme: {}, include: ['app.ts'], aliases: { tone: ['color'] } });
+     const ds = createConfig({ ...base, aliases: { tone: ['background-color'] } });
+     export default () => createConfig({ ...ds });`
+  );
+  writeFileSync(join(cwd, 'app.ts'), 'export const app = true');
+  const result = runCheck(cwd);
+  expect(result.status).toBe(0);
+  expect(result.stdout).toContain('Checked 1 file. Found 0 errors.');
 });

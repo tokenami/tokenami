@@ -329,14 +329,16 @@ function getConfigDiagnostics(config: TokenamiConfig.Config, referenceTheme: Tok
   const defaults = TokenamiConfig.getAliasDefaults(config);
   for (const [name, targets] of Object.entries(config.aliases ?? {})) {
     const original = defaults?.[name];
-    if (!original || original === targets) continue;
-    if ([...original].sort().join(' ') === [...targets].sort().join(' ')) continue;
+    if (!Array.isArray(original) || original === targets) continue;
+    const validTargets = Array.isArray(targets);
+    if (validTargets && [...original].sort().join(' ') === [...targets].sort().join(' ')) continue;
 
+    const mapping = validTargets ? `maps to '${targets.join(', ')}'` : 'has an invalid target list';
     diagnostics.push({
       path: ['aliases', name],
       alternatePath: ['aliases'],
       code: ERROR_CODES.INVALID_VALUE,
-      messageText: `'aliases.${name}' maps to '${targets.join(', ')}', but the design system maps it to '${original.join(', ')}'. Keep the original mapping or choose a new alias.`,
+      messageText: `'aliases.${name}' ${mapping}, but the design system maps it to '${original.join(', ')}'. Keep the original mapping or choose a new alias.`,
     });
   }
 
@@ -478,6 +480,7 @@ function getInvalidTokenProperty(
 
 function getCreateConfigObject(typescript: typeof ts, sourceFile: ts.SourceFile) {
   let config: ts.ObjectLiteralExpression | undefined;
+  let fallback: ts.ObjectLiteralExpression | undefined;
 
   function visit(node: ts.Node) {
     if (config) return;
@@ -489,7 +492,11 @@ function getCreateConfigObject(typescript: typeof ts, sourceFile: ts.SourceFile)
       node.arguments[0] &&
       typescript.isObjectLiteralExpression(node.arguments[0])
     ) {
-      config = node.arguments[0];
+      // A preset declared earlier in this file may also call createConfig.
+      const returned =
+        typescript.isArrowFunction(node.parent) || typescript.isReturnStatement(node.parent);
+      if (returned) config = node.arguments[0];
+      else fallback ??= node.arguments[0];
       return;
     }
 
@@ -497,7 +504,7 @@ function getCreateConfigObject(typescript: typeof ts, sourceFile: ts.SourceFile)
   }
 
   visit(sourceFile);
-  return config;
+  return config ?? fallback;
 }
 
 function getConfigInitializerMap(typescript: typeof ts, config: ts.ObjectLiteralExpression) {

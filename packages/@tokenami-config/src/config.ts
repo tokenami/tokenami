@@ -76,12 +76,14 @@ type ExactConfig<Shape, T> = T extends Shape
     : Shape
   : Shape;
 
-// Object spread carries the original targets into the consuming config, even
-// when the design system and app load separate copies of @tokenami/config.
-const aliasDefaults = Symbol.for('@tokenami/config.aliasDefaults');
+// Configs can come from separate copies of @tokenami/config.
+const publishedAliases = Symbol.for('@tokenami/config.publishedAliases');
+const inheritedAliases = Symbol.for('@tokenami/config.inheritedAliases');
+type ConfigAliases = { [publishedAliases]?: Aliases; [inheritedAliases]?: Aliases };
 
 function getAliasDefaults(config: Config): Aliases | undefined {
-  return (config as Config & { [aliasDefaults]?: Aliases })[aliasDefaults];
+  const aliases = config as Config & ConfigAliases;
+  return aliases[inheritedAliases] ?? aliases[publishedAliases];
 }
 
 function createConfig<
@@ -90,9 +92,14 @@ function createConfig<
   P extends Properties,
   CP extends CustomProperties
 >(config: ExactConfig<Config, C> & Config<T, P, CP>): C {
-  if (!config.aliases) return config as C;
-  const defaults = { ...config.aliases, ...getAliasDefaults(config) };
-  return { ...config, [aliasDefaults]: defaults } as C;
+  const inherited = (config as Config & ConfigAliases)[publishedAliases];
+  if (!inherited && !config.aliases) return config as C;
+
+  // Spread only this layer's targets into the next config. Keep its parent's
+  // targets non-enumerable so a consumer never inherits a grandparent's rules.
+  const result = { ...config, [publishedAliases]: config.aliases };
+  if (inherited) Object.defineProperty(result, inheritedAliases, { value: inherited });
+  return result as C;
 }
 
 /* ---------------------------------------------------------------------------------------------- */

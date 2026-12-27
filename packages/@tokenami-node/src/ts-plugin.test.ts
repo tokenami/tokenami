@@ -2296,7 +2296,7 @@ it('counts only selector uses without a more specific suggestion in both scans',
   }
 });
 
-it('highlights the incompatible alias in a shared app alias map', () => {
+it.each(["['background-color']", 'undefined'])('highlights an alias override of %s', (target) => {
   const cwd = createTokenamiProject(testConfig);
   const path = '.tokenami/tokenami.config.cjs';
   const configModule = fileURLToPath(
@@ -2305,8 +2305,9 @@ it('highlights the incompatible alias in a shared app alias map', () => {
   const source = `
     const { createConfig } = require(${JSON.stringify(configModule)});
     const ds = require('./ds.cjs');
-    const aliases = { ...ds.aliases, tone: ['background-color'], gutter: ['gap'] };
-    module.exports = () => createConfig({ ...ds.config(), aliases });
+    const preset = createConfig({ ...ds.config() });
+    const aliases = { ...ds.aliases, tone: ${target}, gutter: ['gap'] };
+    module.exports = () => createConfig({ ...preset, aliases });
   `;
   writeFileSync(join(cwd, path), source);
   writeFileSync(
@@ -2318,10 +2319,10 @@ it('highlights the incompatible alias in a shared app alias map', () => {
   const editor = createPluginTestContext(source, path, testConfig, cwd);
   expect(editor.semanticDiagnostics()).toMatchObject([
     {
-      start: source.indexOf("['background-color']"),
-      length: "['background-color']".length,
+      start: source.indexOf(target),
+      length: target.length,
       category: ts.DiagnosticCategory.Error,
-      messageText: expect.stringContaining("'aliases.tone' maps to 'background-color'"),
+      messageText: expect.stringContaining("design system maps it to 'color'"),
     },
   ]);
 });
@@ -2346,7 +2347,25 @@ it('allows new aliases and equivalent targets across layers of design systems', 
   expect(getConfigDiagnostics(source, conflict)).toMatchObject([
     {
       start: source.indexOf("['padding-left']"),
-      messageText: expect.stringContaining("design system maps it to 'padding-left, padding-right'"),
+      messageText: expect.stringContaining(
+        "design system maps it to 'padding-right, padding-left'"
+      ),
     },
+  ]);
+});
+
+it('checks only the alias changes introduced by the current config', () => {
+  const base = createConfig({ ...testConfig, aliases: { tone: ['color'] } });
+  const ds = createConfig({ ...base, aliases: { tone: ['background-color'] } });
+  const app = createConfig({ ...ds, aliases: { ...ds.aliases, gutter: ['gap'] } });
+  const source = 'createConfig({ ...ds, aliases })';
+  expect(getConfigDiagnostics(source, ds)).toHaveLength(1);
+  expect(getConfigDiagnostics(source, app)).toEqual([]);
+  expect(getConfigDiagnostics(source, { ...ds })).toEqual([]);
+  expect(getConfigDiagnostics(source, { ...ds, aliases: { tone: ['color'] } })).toHaveLength(1);
+
+  const reverted = createConfig({ ...ds, aliases: { tone: ['color'] } });
+  expect(getConfigDiagnostics(source, reverted)).toMatchObject([
+    { messageText: expect.stringContaining("design system maps it to 'background-color'") },
   ]);
 });
