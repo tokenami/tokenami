@@ -108,7 +108,7 @@ it('reports no source files when only a hoisted dependency matches', () => {
   expect(result.stdout).toContain('Checked 0 files. Found 1 error.');
 });
 
-it('resolves source patterns from the working directory even with --config', () => {
+function createProjectWithNestedConfig() {
   const cwd = createProject();
   const configDir = join(cwd, '.tokenami');
   mkdirSync(configDir);
@@ -119,13 +119,21 @@ it('resolves source patterns from the working directory even with --config', () 
   mkdirSync(join(cwd, 'src'));
   writeFileSync(join(cwd, 'src/app.ts'), 'export const app = true');
 
+  return { cwd, configDir };
+}
+
+it('reports no matching sources when run from the config directory', () => {
+  const { configDir } = createProjectWithNestedConfig();
   const nested = runCheck(configDir, 'tokenami.config.ts');
   expect(nested.status).toBe(1);
   expect(nested.stderr).toContain('project root');
   expect(nested.stderr).toContain('include');
   expect(nested.stderr).toContain('exclude');
   expect(nested.stdout).toContain('Checked 0 files. Found 1 error.');
+});
 
+it('resolves source patterns from the project root when --config points to a nested file', () => {
+  const { cwd } = createProjectWithNestedConfig();
   const root = runCheck(cwd, '.tokenami/tokenami.config.ts');
   expect(root.status).toBe(0);
   expect(root.stdout).toContain('Checked 1 file. Found 0 errors.');
