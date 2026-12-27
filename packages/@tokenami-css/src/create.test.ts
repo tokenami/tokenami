@@ -1,6 +1,5 @@
 import { describe, afterEach, beforeEach, it, expect } from 'vitest';
 import { createCss } from './css';
-import { hasStyles, hasSomeStyles } from './test-utils';
 
 /* -------------------------------------------------------------------------------------------------
  * setup
@@ -54,30 +53,11 @@ describe('css returned from createCss', () => {
       ).style;
     });
 
-    it<TestContext>('should remove base padding styles', (context) => {
-      const unexpected = {
-        '--padding': '10px',
-        '--padding-left': '30px',
-      };
-      expect(hasSomeStyles(context.output, unexpected)).toBe(false);
-    });
-
-    it<TestContext>('should remove first override padding styles', (context) => {
-      const unexpected = { '--padding-left': 'calc(10 * var(--padding-left__calc, 1))' };
-      expect(hasSomeStyles(context.output, unexpected)).toBe(false);
-    });
-
-    it<TestContext>('should remove second override padding styles', (context) => {
-      const unexpected = {
-        '--padding-left': 'calc(20 * var(--padding-left__calc, 1))',
-        '--padding-right': 'calc(20 * var(--padding-right__calc, 1))',
-      };
-      expect(hasSomeStyles(context.output, unexpected)).toBe(false);
-    });
-
-    it<TestContext>('should keep final override style', (context) => {
-      const expected = { '--padding': 'calc(40 * var(--padding__calc, 1))' };
-      expect(hasStyles(context.output, expected)).toBe(true);
+    it<TestContext>('keeps only the final padding override and unrelated styles', (context) => {
+      expect(context.output).toStrictEqual({
+        '--color': 'red',
+        '--padding': 'calc(40 * var(--padding__calc, 1))',
+      });
     });
 
     describe('when invoked with reordered aliases', () => {

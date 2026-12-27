@@ -297,6 +297,10 @@ function resetClass(key: string) {
   return parsedResetClass(parseProperty(key as TokenProperty));
 }
 
+function needsLogicalReset(name: string) {
+  return /-(block|inline)$/.test(name);
+}
+
 function parsedResetClass(name: string) {
   return 'tx-' + hash(name);
 }
@@ -472,6 +476,7 @@ export {
   parsedPropertyClass,
   resetClass,
   parsedResetClass,
+  needsLogicalReset,
   iterateAliasProperties,
   hash,
   createLRUCache,
