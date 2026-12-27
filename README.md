@@ -844,6 +844,8 @@ tokenami check && tsc --noEmit
 
 `tokenami check` validates your Tokenami config and the JavaScript and TypeScript source files matched by its `include` and `exclude` patterns. It resolves these patterns relative to the working directory. The `--config` option selects the config file without changing that directory.
 
+The TypeScript plugin uses the same patterns relative to the TypeScript project directory. Files outside those patterns still receive standard TypeScript diagnostics and completions. The plugin always checks the Tokenami config itself.
+
 For an intentional exception, put `// tokenami-ignore-next-line` immediately above the line that reports the error or warning. This suppresses Tokenami’s custom diagnostics on that line. TypeScript type errors are still reported.
 
 ## Troubleshooting

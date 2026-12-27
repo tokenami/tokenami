@@ -2,6 +2,7 @@ import type ts from 'typescript/lib/tsserverlibrary.js';
 import * as pathe from 'pathe';
 import * as culori from 'culori';
 import * as TokenamiConfig from '@tokenami/config';
+import { createSourceMatcher } from '../source-files';
 import * as tokenami from '../utils';
 import {
   getReferenceTheme,
@@ -168,21 +169,31 @@ type TokenamiPluginContext = {
 
 class TokenamiPlugin {
   #diagnostics: TokenamiDiagnostics;
+  #matchesSource: (fileName: string) => boolean;
   #config: TokenamiConfig.Config;
   #ctx: TokenamiPluginContext;
   #completions: TokenamiCompletions;
   #completionsForPosition: CompletionEntries | null = null;
 
   constructor(config: TokenamiConfig.Config, context: TokenamiPluginContext) {
+    this.#matchesSource = createSourceMatcher(context.info.project.getCurrentDirectory(), config);
     this.#config = config;
     this.#ctx = context;
     const referenceTheme = getReferenceTheme(config.theme);
     this.#diagnostics = new TokenamiDiagnostics(config, {
+      matchesSource: this.#matchesSource,
       referenceTheme,
       ...context,
       refreshDiagnostics: () => context.info.project.refreshDiagnostics(),
     });
     this.#completions = new TokenamiCompletions(config, referenceTheme, context.typescript);
+  }
+
+  handlesFile(fileName: string) {
+    return (
+      this.#matchesSource(fileName) ||
+      pathe.normalize(fileName) === pathe.normalize(this.#ctx.configPath)
+    );
   }
 
   dispose() {
@@ -657,7 +668,10 @@ const createServiceProxy = (
 
     proxy[key] = (...args: unknown[]) => {
       const plugin = getPlugin();
-      if (key in plugin) {
+      if (
+        key in plugin &&
+        (!(plugin instanceof TokenamiPlugin) || plugin.handlesFile(args[0] as string))
+      ) {
         return (plugin[key as keyof TokenamiPlugin] as Function).apply(plugin, args);
       }
       // from the ts plugin docs:

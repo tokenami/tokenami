@@ -119,7 +119,8 @@ export class RepeatedSelectors {
     private compose: ComposeMatcher,
     private suggestion: ReturnType<typeof createSelectorMatcher>['suggestion'],
     private suppressed: (node: ts.Node, file: ts.SourceFile) => boolean,
-    refresh?: () => void
+    refresh?: () => void,
+    private matchesSource?: (fileName: string) => boolean
   ) {
     this.#refreshDiagnostics = refresh;
   }
@@ -166,6 +167,7 @@ export class RepeatedSelectors {
     const { sites, record } = this.createCollector(file);
     this.#selectorSites.set(file, sites);
     if (file.isDeclarationFile || file.fileName.includes('/node_modules/')) return sites;
+    if (this.matchesSource && !this.matchesSource(file.fileName)) return sites;
     if (!mayContainTokenProperty(file.text)) return sites;
 
     const visit = (node: ts.Node) => {
