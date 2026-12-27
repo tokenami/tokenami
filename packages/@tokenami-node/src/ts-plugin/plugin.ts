@@ -13,6 +13,11 @@ import { LanguageServiceLogger } from './logger';
 import {
   FILE_NOT_FOUND,
   INVALID_CSS_ARGUMENT,
+  TYPE_NOT_ASSIGNABLE,
+  ARGUMENT_NOT_ASSIGNABLE,
+  UNION_TOO_COMPLEX,
+  NO_MATCHING_OVERLOAD,
+  TYPE_NOT_ASSIGNABLE_WITH_SUGGESTION,
   INVALID_VALUE,
   MATCHING_SELECTOR,
   SELECTOR_ORDER,
@@ -180,11 +185,17 @@ class TokenamiPlugin {
 
     if (!original.length) return diagnostics;
 
+    const missingTokenKeys = new Set<number>();
+    for (const { missingTokenKey } of diagnostics) {
+      if (missingTokenKey !== undefined) missingTokenKeys.add(missingTokenKey);
+    }
+
     // TypeScript can also report TS2590 on the entire call when comparing framework
     // props with the generated styles. Only remove it for a confirmed argument error.
-    const calls = new Map<number, number>();
+    const invalidCalls = new Map<number, number>();
     const errors = original.map((error) => {
-      if ((error.code !== 2769 && error.code !== 2345) || error.start == null) return error;
+      if (error.start == null) return error;
+      if (error.code !== NO_MATCHING_OVERLOAD && error.code !== ARGUMENT_NOT_ASSIGNABLE) return error;
       const node = findNodeAtPosition(ts, file, error.start);
       const call = node && ts.findAncestor(node, ts.isCallExpression);
       if (!call) return error;
@@ -204,7 +215,7 @@ class TokenamiPlugin {
       const style = ts.isPropertyAccessExpression(arg) && arg.name.text === 'style';
       if (!style && !checker.getTypeAtLocation(arg).getProperty('style')) return error;
 
-      calls.set(call.getStart(file), call.getWidth(file));
+      invalidCalls.set(call.getStart(file), call.getWidth(file));
       return {
         file,
         start: error.start,
@@ -217,13 +228,18 @@ class TokenamiPlugin {
     });
     return [
       ...diagnostics,
-      ...errors.filter(
-        (error) =>
-          error.code !== 2590 ||
-          error.start == null ||
-          error.length == null ||
-          calls.get(error.start) !== error.length
-      ),
+      ...errors.filter((error) => {
+        if (error.start == null || error.length == null) return true;
+        if (error.code === UNION_TOO_COMPLEX) return invalidCalls.get(error.start) !== error.length;
+        const isAssignmentError =
+          error.code === TYPE_NOT_ASSIGNABLE || error.code === TYPE_NOT_ASSIGNABLE_WITH_SUGGESTION;
+        if (!isAssignmentError) return true;
+        if (!missingTokenKeys.has(error.start)) return true;
+        const key = findNodeAtPosition(ts, file, error.start);
+        if (!key || key.getWidth(file) !== error.length || !ts.isPropertyAssignment(key.parent))
+          return true;
+        return !this.#isTokenValueContext(key.parent.initializer);
+      }),
     ];
   }
 

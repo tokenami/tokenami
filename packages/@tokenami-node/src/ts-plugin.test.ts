@@ -5,6 +5,12 @@ import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import { TokenProperty, type Config } from '@tokenami/config';
 import {
+  TYPE_NOT_ASSIGNABLE,
+  NO_PROPERTIES_IN_COMMON,
+  UNION_TOO_COMPLEX,
+  NO_MATCHING_OVERLOAD,
+  TYPE_NOT_ASSIGNABLE_WITH_SUGGESTION,
+  EXPECT_EXTRACTABLE_COMPOSE,
   INVALID_VALUE,
   MATCHING_SELECTOR,
   MATCHING_TOKEN,
@@ -61,6 +67,7 @@ function createPluginTestContext(
 
   const semanticDiagnostics = (path = relativePath) => plugin.getSemanticDiagnostics(join(cwd, path));
   return {
+    fileName,
     languageService,
     refreshDiagnostics,
     dispose,
@@ -421,7 +428,7 @@ describe('ts plugin', () => {
           length: "'('".length,
           messageText: expect.stringContaining('Invalid composeFunctions[2]'),
         },
-        { start: source.indexOf('dynamic'), code: 2790 },
+        { start: source.indexOf('dynamic'), code: EXPECT_EXTRACTABLE_COMPOSE },
       ]);
       expect(plugin.completionsAfter("keyword: 'pur")).toContainEqual(
         expect.objectContaining({ name: 'var(--color_purple11)' })
@@ -1006,6 +1013,37 @@ describe('ts plugin', () => {
       expect(editor.warnings('other.ts')).toEqual([]);
     });
 
+    it.each([
+      [TYPE_NOT_ASSIGNABLE_WITH_SUGGESTION, "'var(--color_accent)' | 'var(--color_other)'"],
+      [TYPE_NOT_ASSIGNABLE, "'var(--color_accent)'"],
+    ])('keeps the token quick fix instead of a duplicate TS%s', (code, type) => {
+      const input = `
+        declare function css(style: { '--color': ${type}, other: number }): void;
+        css({ '--color': 'var(--color_accentt)', other: 'invalid' });
+      `;
+      const editor = createPluginTestContext(input);
+      const original = editor.languageService.getSemanticDiagnostics(editor.fileName);
+      expect(original[0]?.code).toBe(code);
+      expect(editor.semanticDiagnostics()).toMatchObject([
+        { start: input.indexOf('--color_accentt'), length: '--color_accentt'.length },
+        { code: TYPE_NOT_ASSIGNABLE, start: input.indexOf("other: 'invalid'") },
+      ]);
+      expect(editor.fixesFor('--color_accentt', INVALID_VALUE)).toMatchObject([
+        { description: "Use '--color_accent'" },
+      ]);
+    });
+
+    it.each([
+      ['number', 'var(--color_missing)'],
+      ["'var(--color_accent)'", 'linear-gradient(var(--color_missing), red)'],
+    ])('keeps independent assignment errors for %s and %s', (type, value) => {
+      const input = `const style: { '--color': ${type} } = { '--color': '${value}' }`;
+      expect(createPluginTestContext(input).semanticDiagnostics()).toMatchObject([
+        { start: input.indexOf('--color_missing') },
+        { code: TYPE_NOT_ASSIGNABLE, start: input.lastIndexOf("'--color'") },
+      ]);
+    });
+
     describe('forwarded styles', () => {
       const declarations = `
         interface TokenamiProperties { '--display'?: string }
@@ -1050,7 +1088,7 @@ describe('ts plugin', () => {
         });
         expect(editor.semanticDiagnostics()).toMatchObject([
           { messageText: expect.stringContaining('Expected Tokenami properties') },
-          { code: 2769 },
+          { code: NO_MATCHING_OVERLOAD },
         ]);
       });
 
@@ -1072,7 +1110,7 @@ describe('ts plugin', () => {
             file: service.getProgram()!.getSourceFile(fileName),
             start: code.indexOf(call),
             length: call.length,
-            code: 2590,
+            code: UNION_TOO_COMPLEX,
             category: ts.DiagnosticCategory.Error,
             messageText: 'Expression produces a union type that is too complex to represent.',
           });
@@ -1080,7 +1118,7 @@ describe('ts plugin', () => {
         });
         expect(editor.semanticDiagnostics()).toMatchObject([
           { start: code.indexOf('props);') },
-          { code: 2590, start: code.indexOf('css({})') },
+          { code: UNION_TOO_COMPLEX, start: code.indexOf('css({})') },
         ]);
       });
 
@@ -1093,8 +1131,8 @@ describe('ts plugin', () => {
           css({ '--display': 123 });
         `;
         expect(createPluginTestContext(code).semanticDiagnostics()).toMatchObject([
-          { code: 2559 },
-          { code: 2769 },
+          { code: NO_PROPERTIES_IN_COMMON },
+          { code: NO_MATCHING_OVERLOAD },
         ]);
       });
     });
@@ -1279,7 +1317,8 @@ describe('ts plugin', () => {
         const editor = createPluginTestContext(code, 'test.tsx', config);
         expect(editor.fixesFor("'8px'")).toEqual([]);
         expect(editor.fixesFor("'0.5")).toEqual([]);
-        expect(editor.fixesFor("'0.5rem'", 999999)).toEqual([]);
+        const unrelatedCode = 999999;
+        expect(editor.fixesFor("'0.5rem'", unrelatedCode)).toEqual([]);
       });
 
       it('matches an external CSS variable and a numeric token', () => {
@@ -2072,7 +2111,7 @@ it('keeps TypeScript errors and later Tokenami errors in the editor', () => {
     const other = { '--focsu_color': 'red' };
   `);
   const diagnostics = ctx.semanticDiagnostics();
-  expect(diagnostics.some((d) => d.code === 2322)).toBe(true);
+  expect(diagnostics.some((d) => d.code === TYPE_NOT_ASSIGNABLE)).toBe(true);
   expect(diagnostics.map((d) => d.messageText).join(' ')).toContain("Selector 'focsu'");
   expect(diagnostics.map((d) => d.messageText).join(' ')).not.toContain("Selector 'hvoer'");
 });

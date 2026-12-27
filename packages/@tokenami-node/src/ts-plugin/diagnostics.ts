@@ -112,7 +112,7 @@ class TokenamiDiagnostics {
   }
 
   #fileDiagnostics(sourceFile: ts.SourceFile, scan?: ReturnType<typeof createSelectorScan>) {
-    const diagnostics = this.#validateConfig(sourceFile);
+    const diagnostics: TokenamiDiagnostic[] = this.#validateConfig(sourceFile);
     const collector = scan && this.#repeated.createCollector(sourceFile);
     const visit = (node: ts.Node) => {
       const nodeDiagnostics = this.#processNode(node, sourceFile, collector?.record);
