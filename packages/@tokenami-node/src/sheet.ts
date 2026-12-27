@@ -153,7 +153,7 @@ function createSheet(params: CreateSheetParams): string {
     // bypasses that path only when a composed shorthand has been masked.
     let reset: string | undefined;
     if (
-      /-(block|inline)$/.test(name) &&
+      Tokenami.needsLogicalReset(name) &&
       Tokenami.mapShorthandToLonghands.has(name as any) &&
       componentKeys.has(key)
     ) {

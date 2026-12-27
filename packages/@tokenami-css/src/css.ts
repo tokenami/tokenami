@@ -36,7 +36,8 @@ function getProperties(key: string): ParsedProperty[] | null {
   properties = null;
   if (/^--[^-]/.test(key)) {
     const [scope, alias] = Tokenami.splitPropertyAlias(key);
-    properties = (runtime.aliases?.[alias] || [alias]).map<ParsedProperty>((name) => {
+    const names = Tokenami.getCSSPropertiesForAlias(alias, runtime.aliases);
+    properties = names.map<ParsedProperty>((name) => {
       const escaped = Tokenami.escapeProperty(name);
       const property = (scope + escaped) as Tokenami.TokenProperty;
       return [
@@ -255,16 +256,24 @@ export function createCss<K extends ClassProp = 'className'>(
     let composed = seed?.composed;
     const names: Entry['ids'] = { ...seed?.ids };
 
-    function apply(style: TokenamiCSSResult, source?: TokenamiCSSResult) {
+    let removed = false;
+    function remove(key: string) {
+      if (key in result) {
+        delete result[key];
+        removed = true;
+      }
+    }
+
+    function apply(style: TokenamiCSSResult, extracted?: TokenamiCSSResult) {
       for (let key in style) {
         let value = style[key];
         let properties = getProperties(key);
         if (!properties) {
           // The stylesheet supplies the first default. Keep conflicts inline
           // because include order can differ from stylesheet order.
-          if (source === style && Tokenami.isCustomVariable(key) && composed![key] === undefined) {
-            delete result[key];
-            composed![key] = value;
+          if (extracted && Tokenami.isCustomVariable(key) && extracted[key] === undefined) {
+            remove(key);
+            extracted[key] = value;
           } else result[key] = value;
           continue;
         }
@@ -275,19 +284,16 @@ export function createCss<K extends ClassProp = 'className'>(
           if (value !== undefined) {
             for (let longhand of overrides) {
               if (composed?.[longhand] !== undefined) result[longhand] = 'initial';
-              else if (longhand in result) delete result[longhand];
+              else remove(longhand);
             }
           }
-          if (
-            (source === style || source?.[key] !== undefined) &&
-            composed![property] === undefined
-          ) {
+          if (extracted && extracted[property] === undefined) {
             // An earlier inline include would otherwise beat this extracted default.
-            if (property in result) delete result[property];
-            composed![property] = value;
+            remove(property);
+            extracted[property] = value;
           } else {
             // Reinsert a masked longhand after its shorthand for forwarded styles.
-            if (result[property] === 'initial') delete result[property];
+            if (result[property] === 'initial') remove(property);
             result[property] = Tokenami.parseValue(value, baseProperty);
           }
         }
@@ -301,12 +307,12 @@ export function createCss<K extends ClassProp = 'className'>(
       const source = style === defaults ? style : forwarded?.composed;
       if (source) {
         if (composed === seed?.composed) composed = { ...composed };
-        apply(source, source);
+        apply(source, composed);
         if (style === defaults) continue;
       }
       if (forwarded) classes.push(...forwarded.classes);
       else if (!seed && !defaults) styles[i] = { ...style };
-      apply(style, source);
+      apply(style);
     }
 
     // Only extracted component classes need forwarding. Utility classes follow
@@ -318,19 +324,22 @@ export function createCss<K extends ClassProp = 'className'>(
       if (composed?.[key] !== undefined) {
         // Pair with the explicit WebKit rollback in createSheet. Only the CLI
         // knows which logical shorthands have an extracted declaration.
-        if (value === 'initial' && /-(block|inline)$/.test(key))
+        if (value === 'initial' && Tokenami.needsLogicalReset(key)) {
           ids.push(Tokenami.parsedResetClass(key));
+        }
         continue;
       }
       const id = names[key];
       if (id) ids.push(id);
     }
-    const props: Props = { style: result as TokenamiCSS };
+    // Copy after deletes so repeated reads of the cached style stay fast.
+    const style = removed ? { ...result } : result;
+    const props: Props = { style: style as TokenamiCSS };
     if (ids.length) props[classProp] = ids.join(' ');
     const entry: Entry = { props, classes, composed, ids: names };
     // Utilities used by includes must be replayable after an app config change.
     if (!seed && !defaults) entry.sources = styles;
-    cache.set(result, entry);
+    cache.set(style, entry);
     return entry;
   }
 
@@ -384,9 +393,6 @@ export function createCss<K extends ClassProp = 'className'>(
       return node.result;
     }
 
-    function component<P extends object = {}>(
-      ...args: ComponentArgs<T, P & ComponentProps<K>>
-    ): ComponentResult;
     function component(
       selected?: Selection<T>,
       props?: ComponentProps<ClassProp>

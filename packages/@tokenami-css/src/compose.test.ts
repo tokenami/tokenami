@@ -1,7 +1,6 @@
 import { describe, beforeEach, it, expect } from 'vitest';
 import { generateClassName } from '@tokenami/config';
 import { createCss, css } from './css';
-import { hasStyles, hasSomeStyles } from './test-utils';
 
 /* -------------------------------------------------------------------------------------------------
  * setup
@@ -13,12 +12,6 @@ const baseStyles = Object.freeze({
   '--md_padding': 2,
   '--border': '1px solid',
   '--margin-left': 2,
-}) as {};
-
-const baseStylesOutput = Object.freeze({
-  ...baseStyles,
-  '--md_padding': 'calc(2 * var(--padding__calc, 1))',
-  '--margin-left': 'calc(2 * var(--margin-left__calc, 1))',
 }) as {};
 
 const disabledStyles = Object.freeze({
@@ -110,71 +103,29 @@ describe('css compose', () => {
     });
   });
 
-  describe('when invoked with a variant', () => {
-    beforeEach<TestContext>((context) => {
-      context.output = button({ type: 'primary' })[1];
-    });
+  it('returns only the selected variant inline', () => {
+    expect(button({ type: 'primary' })[1]).toStrictEqual(primaryStyles);
+  });
 
-    it<TestContext>('should not include base styles', (context) => {
-      expect(hasStyles(context.output, baseStylesOutput)).toBe(false);
-    });
-
-    it<TestContext>('should include variant styles', (context) => {
-      expect(hasStyles(context.output, primaryStyles)).toBe(true);
-    });
-
-    it<TestContext>('should not include other variant styles', (context) => {
-      expect(hasStyles(context.output, disabledStyles)).toBe(false);
+  it('applies overrides after the selected variant', () => {
+    const { style } = css({ '--color': 'red' } as {}, { '--border-color': 'red' } as {});
+    expect(button({ type: 'secondary' }, { style })[1]).toStrictEqual({
+      '--color': 'red',
+      '--border-color': 'red',
+      '--font-family': 'serif',
     });
   });
 
-  describe('when invoked with style overrides', () => {
-    beforeEach<TestContext>((context) => {
-      context.output = button(
-        { type: 'secondary' },
-        { style: css({ '--color': 'red' } as any, { '--border-color': 'red' } as any).style }
-      )[1];
-    });
-
-    it<TestContext>('should not include base styles', (context) => {
-      expect(hasStyles(context.output, baseStylesOutput)).toBe(false);
-    });
-
-    it<TestContext>('should include override styles', (context) => {
-      const expected = { '--color': 'red', '--border-color': 'red', '--font-family': 'serif' };
-      expect(hasStyles(context.output, expected)).toBe(true);
-    });
-  });
-
-  describe('when invoked with shorthand override', () => {
-    beforeEach<TestContext>((context) => {
-      context.output = button(
-        { type: 'secondary' },
-        {
-          style: css(
-            { '--padding-left': 10, '--border': '1px dashed' } as any,
-            { '--font': 'arial', '--padding': 30 } as any
-          ).style,
-        }
-      )[1];
-    });
-
-    it<TestContext>('should remove longhand styles', (context) => {
-      const unexpected = {
-        '--border-color': 'lightgray',
-        '--font-family': 'serif',
-        '--padding-left': 'calc(10 * var(--padding-left__calc, 1))',
-      };
-      expect(hasSomeStyles(context.output, unexpected)).toBe(false);
-    });
-
-    it<TestContext>('should add shorthand styles', (context) => {
-      const expected = {
-        '--font': 'arial',
-        '--padding': 'calc(30 * var(--padding__calc, 1))',
-        '--border': '1px dashed',
-      };
-      expect(hasStyles(context.output, expected)).toBe(true);
+  it('removes overridden longhands while preserving unrelated variant styles', () => {
+    const { style } = css(
+      { '--padding-left': 10, '--border': '1px dashed' } as {},
+      { '--font': 'arial', '--padding': 30 } as {}
+    );
+    expect(button({ type: 'secondary' }, { style })[1]).toStrictEqual({
+      '--color': 'gray',
+      '--font': 'arial',
+      '--padding': 'calc(30 * var(--padding__calc, 1))',
+      '--border': '1px dashed',
     });
   });
 
