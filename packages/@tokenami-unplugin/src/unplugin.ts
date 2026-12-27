@@ -1,10 +1,17 @@
 import type * as Tokenami from '@tokenami/config';
-import { findUsedTokens, generateSheet, TokenStore, type UsedTokens, utils } from '@tokenami/node';
+import {
+  createSourceMatcher,
+  findUsedTokens,
+  generateSheet,
+  TokenStore,
+  type UsedTokens,
+  utils,
+} from '@tokenami/node';
 import * as fs from 'node:fs';
 import { isDeepStrictEqual } from 'node:util';
 import * as pathe from 'pathe';
 import { createUnplugin } from 'unplugin';
-import { createFilter, normalizePath, type ResolveFn, type ViteDevServer } from 'vite';
+import type { ResolveFn, ViteDevServer } from 'vite';
 
 const PLUGIN_NAME = 'tokenami';
 
@@ -75,7 +82,7 @@ const tokenami = /* #__PURE__ */ createUnplugin<TokenamiUnpluginOptions | undefi
 
     function shouldScanFile(file: string) {
       if (pathe.resolve(file) === outputPath) return false;
-      return sourceFilter(normalizePath(file));
+      return !file.includes('\0') && sourceFilter(file);
     }
 
     async function getStylesheetModules(server: ViteDevServer) {
@@ -213,10 +220,10 @@ function getFileFromId(id: string) {
 }
 
 function createSourceFilter(cwd: string, config: Tokenami.Config) {
-  const resolvePath = (pattern: string) => normalizePath(pathe.resolve(cwd, pattern));
-  const include = config.include.filter((p) => !isExternalStylesheet(p)).map(resolvePath);
-  const exclude = (config.exclude ?? []).map(resolvePath);
-  return createFilter(include, exclude);
+  return createSourceMatcher(cwd, {
+    ...config,
+    include: config.include.filter((pattern) => !isExternalStylesheet(pattern)),
+  });
 }
 
 function mergeTokens(a: UsedTokens, b: UsedTokens): UsedTokens {

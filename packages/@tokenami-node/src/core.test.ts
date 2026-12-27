@@ -74,8 +74,8 @@ it('preserves explicit file order, glob root order, exclusions and order within 
 it('matches editor paths against the files selected for generation and check', async () => {
   const cwd = await mkdtemp(join(tmpdir(), 'tokenami-'));
   const config: Config = {
-    include: ['./src/**/*.{ts,tsx}', '!src/generated/**', 'single.js'],
-    exclude: ['**/*.test.ts'],
+    include: ['./src/**/*.{ts,tsx}', '!src/generated/**', 'single.js', 'src/private/a.ts'],
+    exclude: ['**/*.test.ts', 'src/private'],
     theme: {},
     themeSelector: () => ':root',
   };
@@ -85,16 +85,20 @@ it('matches editor paths against the files selected for generation and check', a
     'src/.hidden.ts',
     'src/a.test.ts',
     'src/generated/a.ts',
+    'src/private/a.ts',
     'single.js',
     'other.js',
   ];
   try {
+    await mkdir(join(cwd, 'src/private'), { recursive: true });
     await mkdir(join(cwd, 'src/generated'), { recursive: true });
     for (const path of paths) await writeFile(join(cwd, path), '');
     const matches = createSourceMatcher(cwd, config);
     const files = await findSourceFiles(cwd, config);
     const absolute = (path: string) => join(cwd, path);
-    expect(paths.map(absolute).filter(matches).sort()).toEqual(files.map(absolute).sort());
+    const expected = ['single.js', 'src/a.ts', 'src/b.tsx'].map(absolute);
+    expect(paths.map(absolute).filter(matches).sort()).toEqual(expected);
+    expect(files.map(absolute).sort()).toEqual(expected);
   } finally {
     await rm(cwd, { recursive: true, force: true });
   }

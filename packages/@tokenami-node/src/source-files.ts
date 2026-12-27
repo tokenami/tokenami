@@ -21,13 +21,17 @@ function readDirectory(path: string, options?: { withFileTypes: true }) {
 
 export async function findSourceFiles(cwd: string, config: Config) {
   const { include, options } = sourcePatterns(cwd, config);
+  const matches = createSourceMatcher(cwd, config);
   // First use breaks cascade ties. Walk one directory at a time in name order
   // so async completion cannot reorder siblings. A global sort would also
   // reorder explicit files, glob roots and parent files relative to children.
-  return glob.sync(include, {
+  // Prune excluded directories during discovery, then apply the same path
+  // predicate used for editor buffers and live CSS updates.
+  const candidates = glob.sync(include, {
     ...options,
     fs: { readdirSync: readDirectory },
   });
+  return candidates.filter(matches);
 }
 
 // Use fast-glob's expanded patterns and matching engine without walking the
@@ -48,7 +52,12 @@ export function createSourceMatcher(cwd: string, config: Config) {
     false
   );
   // Every task shares the same exclusions, including negated include patterns.
-  const excluded = compile(tasks[0]?.negative ?? [], true);
+  // A literal directory exclusion prunes its descendants during traversal.
+  // Apply it to individual buffers and explicitly listed files as well.
+  const exclusions = (tasks[0]?.negative ?? []).map((pattern) =>
+    glob.isDynamicPattern(pathe.basename(pattern)) ? pattern : pathe.join(pattern, '**')
+  );
+  const excluded = compile(exclusions, true);
   return (fileName: string) => {
     const path = pathe.resolve(cwd, fileName);
     const relative = pathe.relative(cwd, path);
