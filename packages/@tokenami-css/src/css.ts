@@ -53,41 +53,62 @@ function getProperties(key: string): ParsedProperty[] {
  * memoize
  * -----------------------------------------------------------------------------------------------*/
 
-// Alternate levels of the tree hold keys and values, in the order they were
-// written. Reading them on every call lets callers pass fresh or mutated objects.
-type CacheNode = Map<unknown, any>;
+// Store the first key/value pair directly. Only prefixes shared by
+// different pairs need maps for the remaining branches.
+class CacheNode<T> {
+  key?: string | symbol;
+  value?: unknown;
+  child?: CacheNode<T>;
+  // Only allocate these fields on forks and completed paths.
+  declare branches?: Record<string | symbol, Map<unknown, CacheNode<T>>>;
+  declare result?: T;
 
-function step(node: CacheNode, key: unknown): CacheNode {
-  let next = node.get(key);
-  if (!next) node.set(key, (next = new Map()));
-  return next;
+  step(key: string | symbol, value: unknown): CacheNode<T> {
+    if (this.key === key && this.value === value) return this.child!;
+    // Leave NaN to the map, where repeated NaN values compare equal.
+    if (!this.child && value === value) {
+      this.key = key;
+      this.value = value;
+      return (this.child = new CacheNode());
+    }
+    const branches: NonNullable<typeof this.branches> = (this.branches ??= Object.create(null));
+    const values = (branches[key] ??= new Map<unknown, CacheNode<T>>());
+    let next = values.get(value);
+    if (!next) values.set(value, (next = new CacheNode()));
+    return next;
+  }
 }
 
-function memoize<A extends unknown[], T>(resolve: (...styles: A) => T) {
+function memoize<A extends unknown[], T extends object>(
+  resolve: (...styles: A) => T,
+  selectionOnly = false
+) {
   let properties: Runtime['properties'];
-  let root: CacheNode;
+  let root: CacheNode<T>;
   let size = 0;
 
-  return (...styles: A): T => {
+  return function (...styles: A): T {
     // Start again when the aliases change or the tree is full.
     if (properties !== runtime.properties || size === cacheLimit) {
       properties = runtime.properties;
-      root = new Map();
+      root = new CacheNode();
       size = 0;
     }
     let node = root;
-    for (const style of styles as TokenamiCSSResult[]) {
+    // Read arguments directly so V8 can defer the rest array until a miss.
+    for (let i = 0; i < arguments.length; i++) {
+      const style = arguments[i] as TokenamiCSSResult;
       if (!style) continue;
       // Equal styles can carry different extracted defaults. This step also
       // separates a variant selection from the override that follows it.
-      node = step(node, cache.get(style));
-      for (const key in style) node = step(step(node, key), style[key]);
+      if (!selectionOnly) node = node.step(runtimeKey, cache.get(style));
+      for (const key in style) node = node.step(key, style[key]);
     }
-    if (!node.has(cache)) {
+    if (!node.result) {
       size++;
-      node.set(cache, resolve(...styles));
+      node.result = resolve(...styles);
     }
-    return node.get(cache);
+    return node.result;
   };
 }
 
@@ -151,6 +172,8 @@ const runtime: Runtime = ((globalThis as any)[runtimeKey] ??= {
 });
 const { cache, components } = runtime;
 
+// Class IDs depend only on the resolved property, regardless of aliases.
+const utilityIds: Record<string, string> = Object.create(null);
 const joinClasses = (classes: string[]) => [...new Set(classes)].join(' ');
 
 // A lazy library can supply a subset of the aliases the app already composed.
@@ -233,7 +256,9 @@ export function createCss<K extends ClassProp = 'className'>(
     for (const key in result) {
       const value = result[key];
       if (!value || !isProperty(key)) continue;
-      if (composed[key] === undefined) ids.push(Tokenami.parsedPropertyClass(key));
+      if (composed[key] === undefined) {
+        ids.push((utilityIds[key] ??= Tokenami.parsedPropertyClass(key)));
+      }
       // Pair with the explicit WebKit rollback in createSheet. Only the CLI
       // knows which logical shorthands have an extracted declaration.
       else if (value === 'initial' && Tokenami.needsLogicalReset(key)) {
@@ -279,7 +304,7 @@ export function createCss<K extends ClassProp = 'className'>(
         inputs.push((variants[key] as Record<string, TokenamiProperties>)[choices[key]]);
       }
       return resolve(inputs, { classes }, defaults);
-    });
+    }, true);
     const override = memoize((selected: {}, style: TokenamiOverride) =>
       resolve([style], select(selected))
     );

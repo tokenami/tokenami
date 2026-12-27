@@ -132,3 +132,20 @@ it('does not cache prototype accessors as the empty variant selection', () => {
   expect(card()[1]).toEqual({});
   expect(card({ active: true })[1]).toEqual({ '--color': 'red' });
 });
+
+it('reuses selections with NaN values', () => {
+  const card = createCss({}).compose({ variants: { active: { true: { '--width': 1 } } } });
+  const props = { active: true, value: NaN };
+  expect(card({ ...props })).toBe(card(props));
+});
+
+it('keeps inherited object names distinct on cache branches', () => {
+  const card = createCss({}).compose({ variants: { active: { true: { '--width': 1 } } } });
+  const select = (props: object) => card({ active: true, ...props });
+  select({ other: 'a' });
+  const first = select({ constructor: 'a' });
+  const second = select({ toString: 'a' });
+  expect(second).not.toBe(first);
+  expect(select({ toString: 'b' })).not.toBe(second);
+  expect(select({ constructor: 'a' })).toBe(first);
+});
