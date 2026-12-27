@@ -373,13 +373,16 @@ export function createCss<K extends ClassProp = 'className'>(
           size = 0;
         }
         size++;
+        // Match CacheNode.walk: prototype getters are not part of the cache key.
+        const choices: Record<string, unknown> = Object.create(null);
+        for (const key in selected) choices[key] = selected[key];
         const inputs: TokenamiOverride[] = includes.map((item) => {
-          if (typeof item === 'function') return components.get(item)!(selected).style;
+          if (typeof item === 'function') return components.get(item)!(choices).style;
           return refresh(item.style);
         });
         if (base) inputs.push(defaults);
         for (const key in variants) {
-          const choice = selected?.[key];
+          const choice = choices[key];
           if (choice === undefined) continue;
           const group = variants[key];
           const value = group[choice as keyof typeof group];

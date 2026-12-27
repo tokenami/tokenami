@@ -119,3 +119,17 @@ it('retires old selections when callers forward fresh props on every render', ()
   expect(card(props, props)).not.toBe(first);
   expect(card(props, props)).toEqual(first);
 });
+
+it('does not cache prototype accessors as the empty variant selection', () => {
+  const css = createCss({});
+  const card = css.compose({ variants: { active: { true: { '--color': 'red' } } } });
+  class Element {
+    get active() {
+      return true;
+    }
+  }
+
+  expect(card(new Element())[1]).toEqual({});
+  expect(card()[1]).toEqual({});
+  expect(card({ active: true })[1]).toEqual({ '--color': 'red' });
+});
