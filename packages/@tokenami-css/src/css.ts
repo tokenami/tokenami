@@ -272,9 +272,11 @@ export function createCss<K extends ClassProp = 'className'>(
           names[property] = id;
           // Deleting an inline longhand would expose a component default again.
           // Mask it with initial so var() falls back to the new shorthand's layer.
-          for (let longhand of overrides) {
-            if (composed?.[longhand] !== undefined) result[longhand] = 'initial';
-            else if (longhand in result) delete result[longhand];
+          if (value !== undefined) {
+            for (let longhand of overrides) {
+              if (composed?.[longhand] !== undefined) result[longhand] = 'initial';
+              else if (longhand in result) delete result[longhand];
+            }
           }
           if (
             (source === style || source?.[key] !== undefined) &&
@@ -284,6 +286,8 @@ export function createCss<K extends ClassProp = 'className'>(
             if (property in result) delete result[property];
             composed![property] = value;
           } else {
+            // Reinsert a masked longhand after its shorthand for forwarded styles.
+            if (result[property] === 'initial') delete result[property];
             result[property] = Tokenami.parseValue(value, baseProperty);
           }
         }

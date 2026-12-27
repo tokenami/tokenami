@@ -422,3 +422,24 @@ it('preserves custom variable precedence across utility and composed includes', 
   expect(css.compose({ includes: [extended] })()[1]).toEqual({ '---scale': 3 });
   expect(utility.style).toEqual({ '---scale': 1 });
 });
+
+it('keeps extracted and inline longhands when an optional shorthand is undefined', () => {
+  const css = createCss({});
+  const box = css.compose({ '--padding-left': '10px' });
+  const optional = { '--padding': undefined };
+  expect(box({ style: optional })[1]).not.toHaveProperty('--padding-left');
+  expect(css({ '--padding-left': '5px' }, optional).style).toHaveProperty('--padding-left', '5px');
+});
+
+it('keeps a longhand following its shorthand through includes and forwarded styles', () => {
+  const css = createCss({});
+  const base = css.compose({
+    '--padding-left': '1px',
+    variants: { size: { lg: { '--padding': '2px', '--padding-left': '5px' } } },
+  });
+  const box = css.compose({ includes: [base], variants: { size: { lg: {} } } });
+  const direct = base({ size: 'lg' });
+  expect(direct[1]).toEqual({ '--padding': '2px', '--padding-left': '5px' });
+  expect(box({ size: 'lg' })).toEqual(direct);
+  expect(css(direct[1]).style).toEqual(direct[1]);
+});
