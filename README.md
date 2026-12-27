@@ -94,6 +94,7 @@ npx tokenami init
 
 - Make sure your editor uses the workspace TypeScript version (see [VS Code docs](https://code.visualstudio.com/docs/typescript/typescript-compiling#_using-the-workspace-version-of-typescript)).
 - For VS Code–based editors, [enable string suggestions](#user-content-enable-string-completions).
+- If your Tokenami config has a custom name or location, [set `configPath`](#user-content-use-a-custom-tokenami-config).
 
 #### 4. Add the Vite plugin
 
@@ -146,6 +147,7 @@ npx tokenami init
 
 - Make sure your editor uses the workspace TypeScript version (see [VS Code docs](https://code.visualstudio.com/docs/typescript/typescript-compiling#_using-the-workspace-version-of-typescript)).
 - For VS Code–based editors, [enable string suggestions](#user-content-enable-string-completions).
+- If your Tokenami config has a custom name or location, [set `configPath`](#user-content-use-a-custom-tokenami-config).
 
 #### 4. Start the Tokenami CLI build process
 
@@ -849,6 +851,27 @@ For an intentional exception, put `// tokenami-ignore-next-line` immediately abo
 ## Troubleshooting
 
 Common questions and how to solve them. If you need additional support or encounter any issues, Need help? Join the [Discord server](https://discord.gg/CAU4HNR4XK).
+
+### Use a custom Tokenami config
+
+By default, the TypeScript plugin looks for `.tokenami/tokenami.config.{js,ts,cjs,mjs}` next to your `tsconfig.json` or `jsconfig.json`. It doesn't search parent directories.
+
+If your config has a different name or location, set `configPath` relative to the directory containing your `tsconfig.json` or `jsconfig.json`. Include the `tokenami.env.d.ts` file alongside that config in your TypeScript project.
+
+For example, an app in `apps/web` can use the repository's root config with this `apps/web/tsconfig.json`:
+
+```json
+{
+  "include": ["../../.tokenami/tokenami.env.d.ts", "src"],
+  "compilerOptions": {
+    "plugins": [
+      { "name": "tokenami", "configPath": "../../.tokenami/tokenami.config.ts" }
+    ]
+  }
+}
+```
+
+In this example, the plugin resolves Tokenami's `include` and `exclude` patterns from the repository root. The `configPath` option only affects the TypeScript plugin.
 
 ### Enable string completions
 
