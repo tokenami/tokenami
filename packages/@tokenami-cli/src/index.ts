@@ -174,13 +174,18 @@ function run() {
 
       async function reloadConfig(file?: string) {
         try {
-          config = prepareConfig(loader.load(configPath));
+          const next = prepareConfig(loader.load(configPath));
+          await regenerateStylesheet(next, file);
+          config = next;
           if (!tokenWatcher) {
             tokenWatcher = watch(cwd, config.include, config.exclude);
-            tokenWatcher.on('all', (_, file) => regenerateStylesheet(config, file));
+            tokenWatcher.on('all', (_, file) => {
+              regenerateStylesheet(config, file).catch((error) =>
+                log.debug(`Failed to generate styles from ${file}: ${error}`)
+              );
+            });
             log.debug(`Watching for changes to ${config.include}.`);
           }
-          await regenerateStylesheet(config, file);
         } catch (e) {
           log.debug(`Failed to load ${configPath}: ${e}`);
         }

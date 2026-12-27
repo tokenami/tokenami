@@ -90,6 +90,11 @@ it('keeps watching source files after incomplete config edits', async () => {
     await cli.waitForLog('Failed to load');
     writeFileSync(source, "const style = { '--color': 'var(--color_primary)' }");
     await check('--color_primary: blue');
+
+    writeFileSync(config, "export default () => ({ include: ['style.ts'] })");
+    await cli.waitForLog('Failed to load');
+    writeFileSync(source, "const style = { '--color': 'var(--color_accent)' }");
+    await check('--color_accent: red');
   } finally {
     cli.kill();
     rmSync(cwd, { recursive: true, force: true });
