@@ -7,7 +7,6 @@ import * as pathe from 'pathe';
 
 export function isCheckableSource(fileName: string) {
   return (
-    /\.(?:[cm]?[jt]s|[jt]sx)$/i.test(fileName) &&
     !/\.d\.[cm]?ts$/i.test(fileName) &&
     !/(^|[\\/])node_modules[\\/]/.test(fileName)
   );
@@ -54,15 +53,8 @@ export function createSourceMatcher(cwd: string, config: Config) {
     return micromatch.makeRe(absolute, { dot });
   }
 
-  const files: RegExp[] = [];
-  const globs: RegExp[] = [];
-  for (const task of tasks) {
-    const target = task.dynamic ? globs : files;
-    for (const pattern of task.positive) target.push(compile(pattern));
-  }
-
-  // fast-glob prunes directories during traversal, but an explicitly listed
-  // file inside one is still eligible unless an exclusion matches it directly.
+  // Direct file exclusions apply to every task. Directory exclusions only
+  // prune directories that fast-glob visits below a task's starting point.
   const excluded: RegExp[] = [];
   const pruned: RegExp[] = [];
   for (const raw of tasks[0]?.negative ?? []) {
@@ -74,10 +66,18 @@ export function createSourceMatcher(cwd: string, config: Config) {
     }
   }
 
+  const groups = tasks.map((task) => {
+    const base = pathe.resolve(cwd, task.base);
+    return {
+      included: task.positive.map((pattern) => compile(pattern)),
+      pruned: task.dynamic ? pruned.filter((regex) => !regex.test(base)) : [],
+    };
+  });
+
   return (fileName: string) => {
     const path = pathe.resolve(cwd, fileName);
     const matches = (regex: RegExp) => regex.test(path);
     if (excluded.some(matches)) return false;
-    return files.some(matches) || (globs.some(matches) && !pruned.some(matches));
+    return groups.some((group) => group.included.some(matches) && !group.pruned.some(matches));
   };
 }

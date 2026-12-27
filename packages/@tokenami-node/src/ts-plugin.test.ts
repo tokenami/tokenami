@@ -45,7 +45,7 @@ function createPluginTestContext(
   config = testConfig,
   cwd = createTokenamiProject(config),
   options: ts.CompilerOptions = {},
-  configPath?: string
+  pluginOptions: { configPath?: string; cwd?: string } = {}
 ) {
   const fileName = join(cwd, relativePath);
   const files = new Map([[fileName, code]]);
@@ -54,7 +54,7 @@ function createPluginTestContext(
   const log = vi.fn();
   const plugin = createTSPlugin({ typescript: ts }).create({
     languageService,
-    config: { configPath },
+    config: pluginOptions,
     project: {
       getCurrentDirectory: () => cwd,
       getFileNames: () => [...files.keys()],
@@ -803,18 +803,34 @@ describe('ts plugin', () => {
       expect(editor.refreshDiagnostics).not.toHaveBeenCalled();
     });
 
-    it('resolves shared config patterns from the workspace root', () => {
-      const config = { ...testConfig, include: ['./apps/*/src/**/*.ts'] };
+    it.each([
+      { include: './src/**/*.ts', cwd: undefined },
+      { include: './apps/*/src/**/*.ts', cwd: '../..' },
+    ])('resolves shared config pattern $include with cwd $cwd', ({ include, cwd }) => {
+      const config = { ...testConfig, include: [include] };
       const root = createTokenamiProject(config);
-      const cwd = join(root, 'apps/web');
-      mkdirSync(cwd, { recursive: true });
+      const app = join(root, 'apps/web');
+      mkdirSync(app, { recursive: true });
       const editor = createPluginTestContext(
         "const style = { '--hvoer_color': 'red' }",
         'src/a.ts',
         config,
-        cwd,
+        app,
         {},
-        '../../.tokenami/tokenami.config.cjs'
+        { configPath: '../../.tokenami/tokenami.config.cjs', cwd }
+      );
+      expect(editor.semanticDiagnostics()).toMatchObject([
+        { messageText: expect.stringContaining("Selector 'hvoer'") },
+      ]);
+    });
+
+    it('checks Vue sources provided by the editor language service', () => {
+      const editor = createPluginTestContext(
+        "const style = { '--hvoer_color': 'red' }",
+        'src/App.vue',
+        { ...testConfig, include: ['src/**/*.vue'] },
+        undefined,
+        { allowNonTsExtensions: true } as ts.CompilerOptions
       );
       expect(editor.semanticDiagnostics()).toMatchObject([
         { messageText: expect.stringContaining("Selector 'hvoer'") },

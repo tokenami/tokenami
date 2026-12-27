@@ -854,13 +854,15 @@ Common questions and how to solve them. If you need additional support or encoun
 
 The TypeScript plugin looks for `.tokenami/tokenami.config.{js,ts,cjs,mjs}` in your project directory. For a different name or location, set `configPath` relative to your `tsconfig.json` or `jsconfig.json`.
 
-For example, to use the repository root config from `apps/web/tsconfig.json`:
+Set `cwd` if Tokenami’s patterns are relative to a different directory. For example, an app in `apps/web` that runs Tokenami from the repository root would use this `tsconfig.json`:
 
 ```json
 {
   "include": ["../../.tokenami/tokenami.env.d.ts", "src"],
   "compilerOptions": {
-    "plugins": [{ "name": "tokenami", "configPath": "../../.tokenami/tokenami.config.ts" }]
+    "plugins": [
+      { "name": "tokenami", "configPath": "../../.tokenami/tokenami.config.ts", "cwd": "../.." }
+    ]
   }
 }
 ```

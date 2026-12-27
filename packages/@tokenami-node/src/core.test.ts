@@ -103,6 +103,12 @@ it.each([
     rejected: ['src/a.ts'],
   },
   {
+    include: ['./src/**/*.ts', 'node_modules/@acme/ds/*.css'],
+    exclude: ['node_modules', '**/ignored.css'],
+    accepted: ['src/app.ts', 'node_modules/@acme/ds/tokenami.css'],
+    rejected: ['node_modules/@acme/ds/ignored.css', 'node_modules/other/a.css'],
+  },
+  {
     include: ['**/*.css', 'node_modules/@acme/ds/tokenami.css', 'ignored.css'],
     exclude: ['node_modules', 'ignored.css'],
     accepted: ['node_modules/@acme/ds/tokenami.css'],

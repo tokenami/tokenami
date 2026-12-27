@@ -178,11 +178,7 @@ class TokenamiPlugin {
 
   constructor(config: TokenamiConfig.Config, context: TokenamiPluginContext) {
     const projectDir = context.info.project.getCurrentDirectory();
-    const configDir = pathe.dirname(context.configPath);
-    const root = pathe.basename(configDir) === '.tokenami' ? pathe.dirname(configDir) : configDir;
-    // A nested tsconfig can reference a shared config above the project.
-    const relative = pathe.relative(root, projectDir);
-    const cwd = relative === '..' || relative.startsWith('../') ? projectDir : root;
+    const cwd = pathe.resolve(projectDir, context.info.config.cwd ?? '.');
     this.#matchesSource = createSourceMatcher(cwd, config);
     this.#config = config;
     this.#ctx = context;

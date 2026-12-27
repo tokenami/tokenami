@@ -230,6 +230,7 @@ function getProjectConfig(cwd: string) {
 
 function* checkSources(cwd: string, files: string[], configPath: string) {
   for (const file of files) {
+    if (!/\.(?:[cm]?[jt]s|[jt]sx)$/i.test(file)) continue;
     const fileName = pathe.resolve(cwd, file);
     if (fileName === configPath || !isCheckableSource(fileName)) continue;
     const sourceFile = createSourceFile(fileName);
