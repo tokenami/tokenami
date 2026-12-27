@@ -10,7 +10,7 @@ import {
 import { getThemeFromConfig } from '../utils';
 
 export type TokenamiDiagnostic = ts.Diagnostic & {
-  missingTokenKey?: number;
+  missingTokenAssignment?: ts.PropertyAssignment;
   fix?: { text: string; quote: boolean };
 };
 
