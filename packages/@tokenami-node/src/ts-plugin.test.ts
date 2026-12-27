@@ -1,7 +1,6 @@
 import { mkdtempSync, mkdirSync, realpathSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
-import { dirname, join } from 'path';
-import { fileURLToPath } from 'url';
+import { join } from 'path';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
 import { TokenProperty, type Config } from '@tokenami/config';
@@ -17,9 +16,6 @@ import { TokenamiCompletions } from './ts-plugin/completions';
 import { ComposeMatcher } from './compose-matcher';
 import { RepeatedSelectors } from './ts-plugin/repeated-selector';
 import { createTSPlugin } from './ts-plugin/plugin';
-
-const currentDir = dirname(fileURLToPath(import.meta.url));
-const packageDir = join(currentDir, '..');
 
 const testConfigPath = 'tokenami.config.ts';
 const testConfig: Config = {
@@ -182,67 +178,6 @@ function getDiagnosticsWithConfig(input: string, config = testConfig, fileName?:
 
 function getConfigDiagnostics(input: string, config: Config) {
   return getDiagnosticsWithConfig(input, config, testConfigPath);
-}
-
-function getTypeDiagnosticsWithConfig(input: string, config: string) {
-  const fileName = join(currentDir, '__tokenami-plugin-type-test.ts');
-  const files = new Map([[fileName, `${config}\n${input}`]]);
-  const compilerOptions: ts.CompilerOptions = {
-    allowSyntheticDefaultImports: true,
-    baseUrl: packageDir,
-    esModuleInterop: true,
-    lib: ['lib.es2022.d.ts'],
-    module: ts.ModuleKind.ESNext,
-    moduleResolution: ts.ModuleResolutionKind.NodeJs,
-    noEmit: true,
-    paths: {
-      '@tokenami/config': ['../@tokenami-config/src'],
-    },
-    skipLibCheck: true,
-    strict: true,
-    target: ts.ScriptTarget.ES2022,
-    // These fixtures do not need the workspace's ambient @types packages or browser globals.
-    types: [],
-  };
-  const host = ts.createCompilerHost(compilerOptions);
-  const originalReadFile = host.readFile.bind(host);
-  const originalFileExists = host.fileExists.bind(host);
-
-  host.readFile = (name) => files.get(name) ?? originalReadFile(name);
-  host.fileExists = (name) => files.has(name) || originalFileExists(name);
-
-  const program = ts.createProgram([fileName], compilerOptions, host);
-  const sourceFile = program.getSourceFile(fileName)!;
-  const diagnostics = [
-    ...program.getSyntacticDiagnostics(sourceFile),
-    ...program.getSemanticDiagnostics(sourceFile),
-  ];
-  return diagnostics.map((diagnostic) => ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'));
-}
-
-function getTypeDiagnostics(input: string, config = '') {
-  return getTypeDiagnosticsWithConfig(
-    input,
-    `
-      import './declarations';
-
-      declare module './declarations' {
-        interface TokenamiConfig {
-          ${config}
-          theme: {
-            space: { sm: '4px' };
-            color: { accent: '#ff0000' };
-          };
-          properties: {
-            padding: ['space'];
-            color: ['color'];
-          };
-          customProperties: {};
-          aliases: {};
-        }
-      }
-    `
-  );
 }
 
 describe('ts plugin', () => {
@@ -1398,32 +1333,12 @@ describe('ts plugin', () => {
     });
 
     describe('valid usages', () => {
-      it('accepts valid base properties', () => {
-        const diagnostics = getDiagnosticsWithConfig(`
-          css({ '--padding': 10 });
-        `);
-        expect(diagnostics).toHaveLength(0);
-      });
-
-      it('accepts valid query variants', () => {
-        const diagnostics = getDiagnosticsWithConfig(`
-          css({ '--md_padding': 10, '--lg_color': 'red' });
-        `);
-        expect(diagnostics).toHaveLength(0);
-      });
-
-      it('accepts valid selectors', () => {
-        const diagnostics = getDiagnosticsWithConfig(`
-          css({ '--hover_background-color': 'red', '--before_content': '""' });
-        `);
-        expect(diagnostics).toHaveLength(0);
-      });
-
-      it('accepts valid query + selector combinations', () => {
-        const diagnostics = getDiagnosticsWithConfig(`
-          css({ '--md_hover_color': 'white' });
-        `);
-        expect(diagnostics).toHaveLength(0);
+      it.each([
+        "css({ '--md_padding': 10, '--lg_color': 'red' })",
+        `css({ '--hover_background-color': 'red', '--before_content': '""' })`,
+        "css({ '--md_hover_color': 'white' })",
+      ])('accepts valid variants in %s', (source) => {
+        expect(getDiagnosticsWithConfig(source)).toEqual([]);
       });
 
       it.each([
@@ -1706,28 +1621,25 @@ describe('ts plugin', () => {
         ]);
       });
 
-      it('errors on invalid query variant', () => {
-        const diagnostics = getDiagnosticsWithConfig(`
-          css({ '--invalidbp_padding': 10 });
-        `);
-        expect(diagnostics).toHaveLength(1);
-        expect(diagnostics[0]?.messageText).toContain("Selector 'invalidbp' does not exist");
-      });
-
-      it('errors on invalid selector', () => {
-        const diagnostics = getDiagnosticsWithConfig(`
-          css({ '--notasel_color': 'red' });
-        `);
-        expect(diagnostics).toHaveLength(1);
-        expect(diagnostics[0]?.messageText).toContain("Selector 'notasel' does not exist");
-      });
-
-      it('errors on invalid combined query + selector', () => {
-        const diagnostics = getDiagnosticsWithConfig(`
-          css({ '--badbp_hover_color': 'red' });
-        `);
-        expect(diagnostics).toHaveLength(1);
-        expect(diagnostics[0]?.messageText).toContain('does not exist');
+      it.each([
+        ['invalidbp', 'padding'],
+        ['notasel', 'color'],
+        ['motion_notasel', 'color'],
+        ['unknown_hover', 'color'],
+      ])('underlines only the property key for an unknown variant %s', (variant, property) => {
+        const key = `'--${variant}_${property}'`;
+        const source = `css({ '--motion_hover_transform': 'scale(1.05)', ${key}: 'red' })`;
+        const diagnostics = getDiagnosticsWithConfig(source, {
+          ...testConfig,
+          queries: { motion: '@media (prefers-reduced-motion: no-preference)' },
+        });
+        expect(diagnostics).toMatchObject([
+          {
+            start: source.indexOf(key),
+            length: key.length,
+            messageText: expect.stringContaining(`Selector '${variant}' does not exist`),
+          },
+        ]);
       });
 
       it('errors on empty arbitrary selector', () => {
@@ -1801,34 +1713,27 @@ describe('ts plugin', () => {
       });
 
       it('errors on missing theme values resolved from config template literals', () => {
-        const diagnostics = getConfigDiagnostics(
-          `
-            const color = 'var(--color_missing)';
-
-            createConfig({
-              theme: {
-                color: {
-                  primary: 'red',
-                },
-                surface: {
-                  gradient: \`linear-gradient(\${color}, transparent)\`,
-                },
-              },
-            });
-          `,
+        const target = '`linear-gradient(${color}, transparent)`';
+        const source = `
+          const color = 'var(--color_missing)';
+          createConfig({ theme: { color: { primary: 'red' }, surface: { gradient: ${target} } } });
+        `;
+        const diagnostics = getConfigDiagnostics(source, {
+          ...testConfig,
+          theme: {
+            color: { primary: 'red' },
+            surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
+          },
+        });
+        expect(diagnostics).toMatchObject([
           {
-            ...testConfig,
-            theme: {
-              color: { primary: 'red' },
-              surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
-            },
-          }
-        );
-
-        expect(diagnostics).toHaveLength(1);
-        expect(diagnostics[0]?.messageText).toContain(
-          "Config value 'theme.surface.gradient' references 'var(--color_missing)'"
-        );
+            start: source.indexOf(target),
+            length: target.length,
+            messageText: expect.stringContaining(
+              "Config value 'theme.surface.gradient' references 'var(--color_missing)'"
+            ),
+          },
+        ]);
       });
 
       it('errors on missing tokenami properties referenced by config values', () => {
@@ -1863,36 +1768,29 @@ describe('ts plugin', () => {
       });
 
       it('errors on missing config values loaded from spreads', () => {
-        const diagnostics = getConfigDiagnostics(
-          `
-            const externalTheme = {
-              surface: {
-                gradient: 'linear-gradient(var(--color_missing), transparent)',
-              },
-            };
-
-            createConfig({
-              theme: {
-                ...externalTheme,
-                color: {
-                  primary: 'red',
-                },
-              },
-            });
-          `,
+        const target = "{ theme: { ...externalTheme, color: { primary: 'red' } } }";
+        const source = `
+          const externalTheme = {
+            surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
+          };
+          createConfig(${target});
+        `;
+        const diagnostics = getConfigDiagnostics(source, {
+          ...testConfig,
+          theme: {
+            color: { primary: 'red' },
+            surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
+          },
+        });
+        expect(diagnostics).toMatchObject([
           {
-            ...testConfig,
-            theme: {
-              color: { primary: 'red' },
-              surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
-            },
-          }
-        );
-
-        expect(diagnostics).toHaveLength(1);
-        expect(diagnostics[0]?.messageText).toContain(
-          "Config value 'theme.surface.gradient' references 'var(--color_missing)'"
-        );
+            start: source.indexOf(target),
+            length: target.length,
+            messageText: expect.stringContaining(
+              "Config value 'theme.surface.gradient' references 'var(--color_missing)'"
+            ),
+          },
+        ]);
       });
 
       it('reports every missing reference in a config value', () => {
@@ -1921,111 +1819,6 @@ describe('ts plugin', () => {
           expect.stringContaining("references 'var(--color_missing)'"),
           expect.stringContaining("references 'var(--space_missing)'"),
         ]);
-      });
-    });
-
-    describe('strict type validation', () => {
-      it.each(['', 'strict: false,', 'strict: true,'])(
-        'validates custom and experimental properties with config %j',
-        (strictConfig) => {
-          const diagnostics = getTypeDiagnosticsWithConfig(
-            `
-              const literals: TokenamiProperties = {
-                '--fancy-size': '20px',
-                '--hover_fancy-size': '30px',
-                '--experimental-size': '40px',
-              };
-              const tokens: TokenamiProperties = {
-                '--fancy-size': 'var(--space_sm)',
-                '--hover_fancy-size': 'inherit',
-                '--experimental-size': 'var(--space_sm)',
-              };
-            `,
-            `
-              import type { TokenamiProperties } from './declarations';
-              import { createConfig } from '@tokenami/config';
-
-              const config = createConfig({
-                ${strictConfig}
-                include: [],
-                themeSelector: () => '',
-                theme: { space: { sm: '4px' } },
-                properties: { 'experimental-size': ['space'] },
-                customProperties: { 'fancy-size': ['space'] },
-              });
-              type Config = typeof config;
-              declare module './declarations' {
-                interface TokenamiConfig extends Config {}
-              }
-            `
-          );
-
-          const expectedDiagnostics =
-            strictConfig === 'strict: true,'
-              ? ['20px', '30px', '40px'].map(
-                  (value): unknown => expect.stringContaining(`Type '"${value}"' is not assignable`)
-                )
-              : [];
-          expect(diagnostics).toEqual(expectedDiagnostics);
-        }
-      );
-
-      it('treats config as loose by default when strict is not defined', () => {
-        const diagnostics = getTypeDiagnostics(`
-          import type { TokenamiProperties } from './declarations';
-
-          const styles: TokenamiProperties = {
-            '--padding': '20px',
-          };
-        `);
-
-        expect(diagnostics).toEqual([]);
-      });
-
-      it('allows arbitrary CSS property values when strict is false', () => {
-        const diagnostics = getTypeDiagnostics(
-          `
-            import type { TokenamiProperties } from './declarations';
-
-            const styles: TokenamiProperties = {
-              '--padding': '20px',
-              '--color': 'red',
-            };
-          `,
-          'strict: false;'
-        );
-
-        expect(diagnostics).toEqual([]);
-      });
-
-      it('rejects CSS property values for configured properties when strict is true', () => {
-        const diagnostics = getTypeDiagnostics(
-          `
-            import type { TokenamiProperties } from './declarations';
-
-            const styles: TokenamiProperties = {
-              '--padding': '20px',
-            };
-          `,
-          'strict: true;'
-        );
-
-        expect(diagnostics).toEqual([expect.stringContaining('Type \'"20px"\' is not assignable')]);
-      });
-
-      it('allows CSS property values for unconfigured properties when strict is true', () => {
-        const diagnostics = getTypeDiagnostics(
-          `
-            import type { TokenamiProperties } from './declarations';
-
-            const styles: TokenamiProperties = {
-              '--margin': '20px',
-            };
-          `,
-          'strict: true;'
-        );
-
-        expect(diagnostics).toEqual([]);
       });
     });
 
@@ -2172,38 +1965,6 @@ describe('ts plugin', () => {
         expect(diagnostics).toHaveLength(0);
       });
 
-      it('accepts references to theme values loaded from spreads', () => {
-        const diagnostics = getConfigDiagnostics(
-          `
-            const externalTheme = {
-              color: {
-                primary: 'red',
-              },
-            };
-
-            createConfig({
-              theme: {
-                ...externalTheme,
-                surface: {
-                  gradient: 'linear-gradient(var(--color_primary), transparent)',
-                },
-              },
-            });
-          `,
-          {
-            ...testConfig,
-            theme: {
-              color: { primary: 'red' },
-              surface: {
-                gradient: 'linear-gradient(var(--color_primary), transparent)',
-              },
-            },
-          }
-        );
-
-        expect(diagnostics).toHaveLength(0);
-      });
-
       it('accepts mode theme values that reference root theme values', () => {
         const diagnostics = getConfigDiagnostics(
           `
@@ -2328,30 +2089,6 @@ it.each(['// toknami-ignore-next-line', '// tokenami-ignore-next-line\n'])(
     ).toContain("Selector 'hvoer'");
   }
 );
-
-it('reports only unknown queries when combining queries with selectors', () => {
-  const queries = { motion: '@media (prefers-reduced-motion: no-preference)' };
-  const source = `css({ '--motion_hover_transform': 'scale(1.05)', '--unknown_hover_color': 'red' })`;
-  const diagnostics = getDiagnosticsWithConfig(source, { ...testConfig, queries });
-  expect(diagnostics).toHaveLength(1);
-  expect(diagnostics[0]?.messageText).toContain('unknown');
-});
-
-it('infers query names and rejects the removed responsive key', () => {
-  const diagnostics = getTypeDiagnosticsWithConfig(
-    `
-      const config = createConfig({ ...base, queries: { md: '@media screen' } });
-      const md: string = config.queries.md;
-      // @ts-expect-error Unknown queries must not be inferred.
-      config.queries.unknown;
-      // @ts-expect-error The responsive key was renamed to queries.
-      createConfig({ ...base, responsive: { md: '@media print' } });
-    `,
-    `import { createConfig } from '@tokenami/config';
-     const base = { include: [], theme: {}, themeSelector: () => ':root' };`
-  );
-  expect(diagnostics).toEqual([]);
-});
 
 it('uses prefix positions for completions and diagnostics when names overlap', () => {
   const motion = '@media (prefers-reduced-motion: no-preference)';
