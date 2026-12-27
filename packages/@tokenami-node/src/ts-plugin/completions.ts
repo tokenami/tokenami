@@ -10,14 +10,17 @@ interface CompletionEntry extends ts.CompletionEntry {
 }
 
 interface SelectorCompletionEntry extends CompletionEntry {
-  details: { selector: string | string[] };
+  details: { selector: TokenamiConfig.Selector };
 }
 
 interface ValueCompletionEntry extends CompletionEntry {
   details: { themeKey: string; token: string };
 }
 
-type CompletionEntries = { [entryName: string]: CompletionEntry };
+export type CompletionEntries = Record<
+  string,
+  CompletionEntry | SelectorCompletionEntry | ValueCompletionEntry
+>;
 type SelectorCompletionEntries = { [entryName: string]: SelectorCompletionEntry };
 type ValueCompletionEntries = Record<string, ValueCompletionEntry>;
 
