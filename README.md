@@ -64,6 +64,10 @@ Want a head start? [`@tokenami/ds`](./packages/@tokenami-ds/README.md) includes 
 
 Tokenami is in beta. Check the [existing issues](https://github.com/tokenami/tokenami/issues) before reporting a bug, or ask for help on [Discord](https://discord.gg/CAU4HNR4XK).
 
-Thanks to Paweł Błaszczyk ([@pawelblaszczyk\_](https://twitter.com/pawelblaszczyk_)) for contributing.
+### Contributors
+
+- Paweł Błaszczyk ([@pawelblaszczyk\_](https://twitter.com/pawelblaszczyk_))
+
+### Credits
 
 Inspired by [Tailwind v3](https://v3.tailwindcss.com/), [Stitches](https://stitches.dev/) and [CSS Hooks](https://css-hooks.com/). Built with [Lightning CSS](https://lightningcss.dev/).
