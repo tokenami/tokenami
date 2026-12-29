@@ -15,10 +15,7 @@ for (const create of [createCss, require('@tokenami/css').createCss]) {
 
   if (development) {
     assert.throws(conflict, /Include both "pad" and "ink" in your aliases\./);
-    assert.throws(
-      wrapper,
-      /Pass composed styles directly to includes without wrapping them in a function\./
-    );
+    assert.throws(wrapper, /Composed styles in includes must not be wrapped in a function\./);
   } else {
     assert.doesNotThrow(conflict);
     assert.doesNotThrow(wrapper);
