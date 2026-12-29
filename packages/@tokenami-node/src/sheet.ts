@@ -553,7 +553,18 @@ function renderGridStyles({ baseSheet, gridProperties }: Sheet, { system }: Toke
     (property) => `${property}: var(${gridProperty});`
   );
   if (!baseSheet && system.grid) declarations.unshift(`${gridProperty}: ${system.grid};`);
-  return declarations.length ? `${rootSelector} { ${declarations.join(' ')} }` : '';
+  if (!declarations.length) return '';
+  const body = declarations.join(' ');
+  return renderNested(rootSelector, (element) => `${element} { ${body} }`);
+}
+
+// An array selector lists its wrappers from the outermost in, ending with the element.
+function renderNested(selector: Tokenami.Selector, renderRules: (element: string) => string) {
+  const path = [selector].flat();
+  const element = path.at(-1) ?? '';
+  const parents = path.slice(0, -1);
+  const rules = renderRules(element);
+  return parents.reduceRight((body, parent) => `${parent} { ${body} }`, rules);
 }
 
 function renderComponents(components: ComposeBlocks) {
@@ -595,7 +606,11 @@ function renderThemeStyles(
     const selectors = project.themes[index]?.selectors ?? [];
     const canJoin = selectors.every((selector) => typeof selector === 'string');
     const targets = canJoin ? [selectors.join(', ')] : selectors;
-    return targets.map((selector) => renderThemeTokens(selector, tokens, scopes, sheet.baseSheet));
+    return targets.map((selector) =>
+      renderNested(selector, (element) =>
+        renderThemeTokens(element, tokens, scopes, sheet.baseSheet)
+      )
+    );
   });
   return styles.join(' ');
 }
@@ -688,14 +703,11 @@ function getAffectedKeys(
 }
 
 function renderThemeTokens(
-  selector: Tokenami.Selector,
+  element: string,
   tokens: Record<string, string>,
   scopes: ReadonlyMap<string, ReadonlySet<string>>,
   baseSheet?: Sheet
 ) {
-  const path = [selector].flat();
-  const element = path.at(-1) ?? '';
-  const parents = path.slice(0, -1);
   const elements = scopes.size ? parseSelectorList(element) : [];
   const groups = new Map<string, Record<string, string>>();
   for (const [key, value] of Object.entries(tokens)) {
@@ -712,11 +724,10 @@ function renderThemeTokens(
     group[key] = value;
     groups.set(groupSelector, group);
   }
-  const rules = Array.from(
+  return Array.from(
     groups,
     ([groupSelector, group]) => `${groupSelector} { ${stringify(group)} }`
   ).join(' ');
-  return parents.reduceRight((body, parent) => `${parent} { ${body} }`, rules);
 }
 
 /* -------------------------------------------------------------------------------------------------

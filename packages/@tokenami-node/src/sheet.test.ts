@@ -145,6 +145,20 @@ describe('sheet', () => {
     expect(sheet).not.toContain('__calc: initial');
   });
 
+  it('nests grid styles when the root theme selector is an array', () => {
+    const sheet = createSheet({
+      config: {
+        ...testConfig,
+        system: { ...testConfig.system, themeSelector: () => ['@media screen', ':root'] },
+      },
+      tokens: { properties: ['--height'], utilities: [], values: [], composeBlocks: {} },
+    });
+
+    expect(sheet).toMatch(
+      /@media screen\s*{\s*:root\s*{\s*--_grid: 0\.25rem;\s*--block-size__calc: var\(--_grid\);?\s*}\s*}/
+    );
+  });
+
   it('converts composed numbers while preserving strings, variables and keywords', () => {
     const sheet = createSheet({
       config: {
