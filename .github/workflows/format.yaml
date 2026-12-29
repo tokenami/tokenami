@@ -1,11 +1,8 @@
-name: format-markdown
+name: format
 
-# The build workflow checks formatting too, but skips changes that only touch Markdown.
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-    paths:
-      - '**/*.md'
 
 permissions:
   contents: read
