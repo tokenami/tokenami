@@ -1,10 +1,14 @@
 ![Tokenami](./.github/banner.webp)
 
+<div align="center">
+
 # What if `hover:bg-${color}` just worked?
 
 Utility-first CSS for dynamic UIs, built for type-safe design systems.
 
 [Website](https://tokenami.com) · [Guide](./GUIDE.md) · [Vite starter](https://github.com/tokenami/tokenami-vite) · [Discord](https://discord.gg/CAU4HNR4XK)
+
+</div>
 
 ```tsx
 <a {...css({ '--color': 'var(--color_ink)', '--hover_color': accent })}>Read the docs</a>
