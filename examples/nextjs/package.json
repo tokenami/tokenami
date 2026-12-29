@@ -19,7 +19,7 @@
   "dependencies": {
     "@tokenami/css": "workspace:*",
     "@tokenami/example-design-system": "workspace:*",
-    "next": "15.5.18",
+    "next": "15.5.31",
     "react": "19.1.1",
     "react-dom": "19.1.1"
   },
