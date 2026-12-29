@@ -70,7 +70,8 @@ function createPluginTestContext(
   }
   onTestFinished(dispose);
 
-  const semanticDiagnostics = (path = relativePath) => plugin.getSemanticDiagnostics(join(cwd, path));
+  const semanticDiagnostics = (path = relativePath) =>
+    plugin.getSemanticDiagnostics(join(cwd, path));
   return {
     fileName,
     log,
@@ -600,7 +601,10 @@ describe('ts plugin', () => {
   it.each(['ts', 'js', 'cjs'])('tracks .%s imports across config edits', (ext) => {
     const cwd = realpathSync(createTokenamiProject(testConfig));
     writeFileSync(join(cwd, 'package.json'), '{"type":"module"}');
-    const config = join(cwd, ext === 'js' ? '.tokenami/tokenami.config.js' : '.tokenami/tokenami.config.ts');
+    const config = join(
+      cwd,
+      ext === 'js' ? '.tokenami/tokenami.config.js' : '.tokenami/tokenami.config.ts'
+    );
     const exportValue = ext === 'cjs' ? 'module.exports =' : 'export default';
     const theme = join(cwd, `theme.${ext}`);
     const colors = join(cwd, `colors.${ext}`);
@@ -608,9 +612,10 @@ describe('ts plugin', () => {
       config,
       `import theme from '../theme.${ext}'; export default () => ({ include: ['**/*'], theme });`
     );
-    const source = ext === 'cjs'
-      ? "module.exports = { color: require('./colors.cjs') };"
-      : `import color from './colors.${ext}'; export default { color };`;
+    const source =
+      ext === 'cjs'
+        ? "module.exports = { color: require('./colors.cjs') };"
+        : `import color from './colors.${ext}'; export default { color };`;
     writeFileSync(theme, source);
     writeFileSync(colors, `${exportValue} {`);
 
@@ -651,7 +656,9 @@ describe('ts plugin', () => {
     ]);
   });
 
-  it('keeps TypeScript errors and reports a missing env file only on the config', ({ onTestFinished }) => {
+  it('keeps TypeScript errors and reports a missing env file only on the config', ({
+    onTestFinished,
+  }) => {
     const cwd = mkdtempSync(join(tmpdir(), 'tokenami-ts-plugin-'));
     onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
     const configPath = join(cwd, 'tokenami.config.ts');
@@ -835,10 +842,15 @@ describe('ts plugin', () => {
     });
 
     it('logs unmatched project patterns once', () => {
-      const editor = createPluginTestContext('export {}', 'other.ts', { ...testConfig, include: ['src/**'] });
+      const editor = createPluginTestContext('export {}', 'other.ts', {
+        ...testConfig,
+        include: ['src/**'],
+      });
       editor.semanticDiagnostics();
       editor.semanticDiagnostics();
-      expect(editor.log.mock.calls.filter(([message]) => message.includes('No project sources'))).toHaveLength(1);
+      expect(
+        editor.log.mock.calls.filter(([message]) => message.includes('No project sources'))
+      ).toHaveLength(1);
     });
 
     it('skips dependencies and declarations even with broad include patterns', () => {
@@ -851,7 +863,9 @@ describe('ts plugin', () => {
       }
     });
 
-    it('limits editor diagnostics and repeated selectors to configured sources', ({ onTestFinished }) => {
+    it('limits editor diagnostics and repeated selectors to configured sources', ({
+      onTestFinished,
+    }) => {
       mockBatches(onTestFinished);
       const style = "export const style = { '--{&_svg}_color': 'red', '--hvoer_color': 'red' }";
       const editor = createPluginTestContext(style, 'src/a.ts', {
@@ -935,9 +949,7 @@ describe('ts plugin', () => {
       expect(editor.warnings('b.ts')).toMatchObject(expected);
     });
 
-    it('warns at every site as styles are added, removed or reordered', ({
-      onTestFinished,
-    }) => {
+    it('warns at every site as styles are added, removed or reordered', ({ onTestFinished }) => {
       mockBatches(onTestFinished);
       const style = "{ '--{&_svg}_color': 'blue' }";
       const editor = createPluginTestContext(`export const a = ${style}`, 'a.ts');
@@ -1206,7 +1218,9 @@ describe('ts plugin', () => {
       });
 
       it('distinguishes a renamed utility from a configured compose function', () => {
-        const code = declarations + `
+        const code =
+          declarations +
+          `
           const styles = css;
           declare const ui: {
             button: {
@@ -1432,10 +1446,9 @@ describe('ts plugin', () => {
         const original = { fixName: 'typescript', description: 'TypeScript fix', changes: [] };
         vi.spyOn(editor.languageService, 'getCodeFixesAtPosition').mockReturnValueOnce([original]);
 
-        expect(editor.fixesFor('700', MATCHING_TOKEN, { quotePreference: 'double' })).toMatchObject([
-          original,
-          { changes: [{ textChanges: [{ newText: '"var(--weight_bold)"' }] }] },
-        ]);
+        expect(editor.fixesFor('700', MATCHING_TOKEN, { quotePreference: 'double' })).toMatchObject(
+          [original, { changes: [{ textChanges: [{ newText: '"var(--weight_bold)"' }] }] }]
+        );
       });
 
       it('withholds a fix if the token name would terminate the string', () => {
@@ -1597,17 +1610,25 @@ describe('ts plugin', () => {
         expect(editor.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
           { changes: [{ textChanges: [{ newText: "'--md_hover_color'" }] }] },
         ]);
-        for (const selector of ['&:disabled:hover', '&.hover', '&_button:hover', '&::hover', '&:hover:not(:disabled)']) {
+        for (const selector of [
+          '&:disabled:hover',
+          '&.hover',
+          '&_button:hover',
+          '&::hover',
+          '&:hover:not(:disabled)',
+        ]) {
           expect(editor.diagnostics(code.replace('&:hover', selector))).toEqual([]);
         }
       });
 
       it('prefers an equivalent selector over a matching name', () => {
         const code = "css({ '--{&:active}_color': 'red' })";
-        expect(getDiagnosticsWithConfig(code, {
-          ...testConfig,
-          selectors: { active: '&[data-active]', pressed: '&:active' },
-        })).toMatchObject([{ messageText: "Use the named selector 'pressed' instead." }]);
+        expect(
+          getDiagnosticsWithConfig(code, {
+            ...testConfig,
+            selectors: { active: '&[data-active]', pressed: '&:active' },
+          })
+        ).toMatchObject([{ messageText: "Use the named selector 'pressed' instead." }]);
       });
 
       it('ignores selector names that split into multiple variants', () => {
@@ -1665,7 +1686,8 @@ describe('ts plugin', () => {
           {
             category: ts.DiagnosticCategory.Warning,
             code: SELECTOR_ORDER,
-            messageText: 'Name this selector or sort its conditions alphabetically to reduce stylesheet size',
+            messageText:
+              'Name this selector or sort its conditions alphabetically to reduce stylesheet size',
           },
         ]);
         expect(editor.fixesFor(`'${key}'`, SELECTOR_ORDER)).toMatchObject([
@@ -2314,7 +2336,8 @@ it('only suggests a shared selector name after a query', () => {
 });
 
 it('reports a conflicting selector even when the query comes from a preset', () => {
-  const source = "createConfig({ ...ds, selectors: { ...ds.selectors, compact: '&[data-compact]' } })";
+  const source =
+    "createConfig({ ...ds, selectors: { ...ds.selectors, compact: '&[data-compact]' } })";
   const editor = createPluginTestContext(source, '.tokenami/tokenami.config.cjs', {
     ...testConfig,
     queries: { compact: '@media (width < 20rem)' },
@@ -2347,7 +2370,13 @@ it('accepts equivalent shared names and flags extra selector constraints', () =>
 
 it('skips selector matching until a second scope uses the selector', () => {
   const suggestion = vi.fn();
-  const index = new RepeatedSelectors(ts, testConfig, new ComposeMatcher(), suggestion, () => false);
+  const index = new RepeatedSelectors(
+    ts,
+    testConfig,
+    new ComposeMatcher(),
+    suggestion,
+    () => false
+  );
   const file = createSourceFile("css({ '--{&_svg}_color': 'red', '--{&_svg}_width': '1px' })");
   const other = createSourceFile("css({ '--{&_a}_color': 'blue' })");
   expect(index.getWarnings(file, [file, other])).toEqual([]);
@@ -2367,7 +2396,8 @@ it('counts only selector uses without a more specific suggestion in both scans',
   });
   const plain = "css({ '--{&[data-compact]}_color': 'red' });";
   const scoped = "css({ '--md_{&[data-compact]}_color': 'blue' });";
-  const mixed = "css({ '--md_{&[data-compact]}_color': 'blue', '--{&[data-compact]}_color': 'red' });";
+  const mixed =
+    "css({ '--md_{&[data-compact]}_color': 'blue', '--{&[data-compact]}_color': 'red' });";
   for (const [source, count] of [
     [plain + scoped, 0],
     [scoped + plain + plain, 2],

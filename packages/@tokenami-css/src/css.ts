@@ -207,7 +207,7 @@ function resolveAliases(incoming: Tokenami.Aliases | undefined) {
 type ParsedProperty = [
   property: Tokenami.TokenProperty,
   baseProperty: Tokenami.TokenProperty | undefined,
-  longhands: Tokenami.TokenProperty[]
+  longhands: Tokenami.TokenProperty[],
 ];
 
 function getProperties(key: string): ParsedProperty[] {

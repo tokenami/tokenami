@@ -1,20 +1,20 @@
-import type { ComponentProps } from 'react'
-import { css, type TokenamiStyle } from '@/css'
+import type { ComponentProps } from 'react';
+import { css, type TokenamiStyle } from '@/css';
 
 export function Root(props: TokenamiStyle<ComponentProps<'section'>>) {
-  const [className, style] = section(props)
-  return <section {...props} className={className} style={style} />
+  const [className, style] = section(props);
+  return <section {...props} className={className} style={style} />;
 }
 
 const section = css.compose({
   '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
   '--fluid-py-min': 11.25,
   '--fluid-py-max': 20.25,
-})
+});
 
 export function Title(props: TokenamiStyle<ComponentProps<'h2'>>) {
-  const [className, style] = title(props)
-  return <h2 {...props} className={className} style={style} />
+  const [className, style] = title(props);
+  return <h2 {...props} className={className} style={style} />;
 }
 
 const title = css.compose({
@@ -24,11 +24,11 @@ const title = css.compose({
   '--line-height': 'var(--leading_tight)',
   '--font-weight': 'var(--weight_medium)',
   '--letter-spacing': 'var(--tracking_title)',
-})
+});
 
 export function Description(props: TokenamiStyle<ComponentProps<'p'>>) {
-  const [className, style] = description(props)
-  return <p {...props} className={className} style={style} />
+  const [className, style] = description(props);
+  return <p {...props} className={className} style={style} />;
 }
 
 const description = css.compose({
@@ -38,11 +38,11 @@ const description = css.compose({
   '--letter-spacing': 'var(--tracking_copy)',
   '--max-width': '52.8125rem',
   '--text-wrap': 'pretty',
-})
+});
 
 export function LiveDot() {
-  const [className, style] = liveDot()
-  return <i aria-hidden="true" className={className} style={style} />
+  const [className, style] = liveDot();
+  return <i aria-hidden="true" className={className} style={style} />;
 }
 
 const liveDot = css.compose({
@@ -50,17 +50,17 @@ const liveDot = css.compose({
   '--height': '0.5rem',
   '--border-radius': 'var(--radius_round)',
   '--background': 'var(--color_mint)',
-})
+});
 
 type HeaderProps = {
-  layout: 'fluid' | 'fixed'
-  label: React.ReactNode
-  children: React.ReactNode
-}
+  layout: 'fluid' | 'fixed';
+  label: React.ReactNode;
+  children: React.ReactNode;
+};
 
 export function Header({ layout, label, children }: HeaderProps) {
-  const [className, style] = header({ layout })
-  const [labelCn, labelSx] = headerLabel()
+  const [className, style] = header({ layout });
+  const [labelCn, labelSx] = headerLabel();
   return (
     <div className={className} style={style}>
       <div className={labelCn} style={labelSx}>
@@ -68,7 +68,7 @@ export function Header({ layout, label, children }: HeaderProps) {
       </div>
       {children}
     </div>
-  )
+  );
 }
 
 const header = css.compose({
@@ -109,7 +109,7 @@ const header = css.compose({
       },
     },
   },
-})
+});
 
 const headerLabel = css.compose({
   '--display': 'flex',
@@ -117,4 +117,4 @@ const headerLabel = css.compose({
   '--gap': 'var(--fluid-gap-clamp_sm-xl)',
   '--fluid-gap-min': 1.5,
   '--fluid-gap-max': 3,
-})
+});

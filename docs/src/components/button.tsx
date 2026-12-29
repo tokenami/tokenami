@@ -1,11 +1,11 @@
-import type { ComponentProps } from 'react'
-import { css, type TokenamiStyle, type Variants } from '@/css'
+import type { ComponentProps } from 'react';
+import { css, type TokenamiStyle, type Variants } from '@/css';
 
-type ButtonProps = TokenamiStyle<ComponentProps<'button'>> & Variants<typeof button>
+type ButtonProps = TokenamiStyle<ComponentProps<'button'>> & Variants<typeof button>;
 
 export function Button({ size, tone, ...props }: ButtonProps) {
-  const [className, style] = button({ size, tone }, props)
-  return <button type="button" {...props} className={className} style={style} />
+  const [className, style] = button({ size, tone }, props);
+  return <button type="button" {...props} className={className} style={style} />;
 }
 
 const button = css.compose({
@@ -31,4 +31,4 @@ const button = css.compose({
       mint: { '--background-color': 'var(--color_mint)' },
     },
   },
-})
+});

@@ -178,7 +178,7 @@ function createSheet(params: CreateSheetParams): string {
         // index so specificity and selector text determine their relative order.
         const selectorIndex = arbitrary
           ? selectorOrder.size
-          : selectorOrder.get(prop.selector ?? '') ?? -1;
+          : (selectorOrder.get(prop.selector ?? '') ?? -1);
         const queryIndex = queryOrder.get(prop.query ?? '') ?? -1;
         layer = { prop, queryIndex, condition, selectorIndex, specificity, queries: new Map() };
         layers.set(scope, layer);

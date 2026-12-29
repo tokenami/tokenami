@@ -1,16 +1,16 @@
-import * as Code from './code'
-import * as Demo from './demo'
-import { color, css } from '@/css'
-import { Panel } from './panel'
+import * as Code from './code';
+import * as Demo from './demo';
+import { color, css } from '@/css';
+import { Panel } from './panel';
 
 export function Compilation() {
-  const [headingCn, headingSx] = heading()
-  const [rowCn, rowSx] = row()
-  const [sourceCn, sourceSx] = source()
-  const [resultCn, resultSx] = result()
-  const [labelCn, labelSx] = label()
-  const [emphasisCn, emphasisSx] = emphasis()
-  const [noWrapCn, noWrapSx] = noWrap()
+  const [headingCn, headingSx] = heading();
+  const [rowCn, rowSx] = row();
+  const [sourceCn, sourceSx] = source();
+  const [resultCn, resultSx] = result();
+  const [labelCn, labelSx] = label();
+  const [emphasisCn, emphasisSx] = emphasis();
+  const [noWrapCn, noWrapSx] = noWrap();
 
   return (
     <Demo.Root id="compilation" aria-labelledby="intent-driven-compilation">
@@ -167,7 +167,7 @@ export function Compilation() {
         </dl>
       </Panel>
     </Demo.Root>
-  )
+  );
 }
 
 const heading = css.compose({
@@ -175,14 +175,14 @@ const heading = css.compose({
   '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
   '--fluid-px-min': 4,
   '--fluid-px-max': 7,
-})
+});
 
 const row = css.compose({
   '--display': 'grid',
   '--grid-template-columns': 'repeat(2, minmax(0, 1fr))',
   '--border-top': 'var(--border_panel)',
   '--tablet_grid-template-columns': 'minmax(0, 1fr)',
-})
+});
 
 const source = css.compose({
   '--display': 'flex',
@@ -194,7 +194,7 @@ const source = css.compose({
   '--fluid-px-min': 4,
   '--fluid-px-max': 7,
   '--background': 'var(--color_code)',
-})
+});
 
 const result = css.compose({
   '--display': 'flex',
@@ -211,7 +211,7 @@ const result = css.compose({
   '--color': 'var(--color_dim)',
   '--font-size': 'var(--font-size_demo-result)',
   '--letter-spacing': 'var(--tracking_copy)',
-})
+});
 
 const label = css.compose({
   '--letter-spacing': 'var(--tracking_copy)',
@@ -222,8 +222,8 @@ const label = css.compose({
   '--fluid-text-size-min': 'var(--fluid-text-size_base)',
   '--fluid-text-size-max': 'var(--fluid-text-size_lg)',
   '--color': 'var(--color_paper)',
-})
+});
 
-const emphasis = css.compose({ '--color': 'var(--color_peach)', '--font-style': 'normal' })
+const emphasis = css.compose({ '--color': 'var(--color_peach)', '--font-style': 'normal' });
 
-const noWrap = css.compose({ '--display': 'inline-block', '--white-space': 'nowrap' })
+const noWrap = css.compose({ '--display': 'inline-block', '--white-space': 'nowrap' });

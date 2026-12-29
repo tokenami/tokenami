@@ -1,12 +1,12 @@
-import { css, type Variants } from '@/css'
+import { css, type Variants } from '@/css';
 
 export function Garden({ variant }: Required<Variants<typeof garden>>) {
-  const [cn, sx] = garden({ variant })
+  const [cn, sx] = garden({ variant });
   return (
     <svg aria-hidden="true" viewBox="0 0 400 240" className={cn} style={sx}>
       <use href={`/paper-garden.svg#${variant}`} />
     </svg>
-  )
+  );
 }
 
 const garden = css.compose({
@@ -44,4 +44,4 @@ const garden = css.compose({
       },
     },
   },
-})
+});

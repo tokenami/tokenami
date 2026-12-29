@@ -1,22 +1,22 @@
-import { Garden } from '@/art/garden'
-import { color, css } from '@/css'
-import { Butterfly } from '@/art/butterfly'
-import { Framework, Frameworks } from '@/components/frameworks'
-import * as Hero from '@/components/hero'
-import * as Compare from '@/components/compare'
-import { Compilation } from '@/components/compilation'
-import { IntelliSense } from '@/components/intellisense'
-import * as Variants from '@/components/variants'
-import { ButtonSource } from '@/components/button-source'
-import * as Aliases from '@/components/aliases'
-import * as Properties from '@/components/properties'
-import * as Specificity from '@/components/specificity'
-import * as Selectors from '@/components/selectors'
+import { Garden } from '@/art/garden';
+import { color, css } from '@/css';
+import { Butterfly } from '@/art/butterfly';
+import { Framework, Frameworks } from '@/components/frameworks';
+import * as Hero from '@/components/hero';
+import * as Compare from '@/components/compare';
+import { Compilation } from '@/components/compilation';
+import { IntelliSense } from '@/components/intellisense';
+import * as Variants from '@/components/variants';
+import { ButtonSource } from '@/components/button-source';
+import * as Aliases from '@/components/aliases';
+import * as Properties from '@/components/properties';
+import * as Specificity from '@/components/specificity';
+import * as Selectors from '@/components/selectors';
 
 function Logo() {
-  const [logoCn, logoSx] = logo()
-  const [logoMarkCn, logoMarkSx] = logoMark()
-  const [betaBadgeCn, betaBadgeSx] = betaBadge()
+  const [logoCn, logoSx] = logo();
+  const [logoMarkCn, logoMarkSx] = logoMark();
+  const [betaBadgeCn, betaBadgeSx] = betaBadge();
 
   return (
     <div className={logoCn} style={logoSx}>
@@ -45,7 +45,7 @@ function Logo() {
         beta
       </span>
     </div>
-  )
+  );
 }
 
 const logo = css.compose({
@@ -59,9 +59,9 @@ const logo = css.compose({
   '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
   '--fluid-text-size-min': 'var(--fluid-text-size_lg)',
   '--fluid-text-size-max': 'var(--fluid-text-size_2xl)',
-})
+});
 
-const logoMark = css.compose({ '--width': '.66em', '--height': 'auto' })
+const logoMark = css.compose({ '--width': '.66em', '--height': 'auto' });
 
 const betaBadge = css.compose({
   '--margin-inline-start': '0.25rem',
@@ -75,24 +75,24 @@ const betaBadge = css.compose({
   '--font-size': 'var(--font-size_xs)',
   '--font-weight': 'var(--weight_medium)',
   '--letter-spacing': 'var(--tracking_normal)',
-})
+});
 
 function ExternalArrow() {
-  const [externalArrowCn, externalArrowSx] = externalArrow()
+  const [externalArrowCn, externalArrowSx] = externalArrow();
 
   return (
     <svg className={externalArrowCn} style={externalArrowSx} viewBox="0 0 14 14" aria-hidden="true">
       <path d="M2 12 12 2M3 2h9v9" fill="none" stroke="currentColor" strokeWidth="1.5" />
     </svg>
-  )
+  );
 }
 
-const externalArrow = css.compose({ '--width': '0.8125rem', '--height': 'auto' })
+const externalArrow = css.compose({ '--width': '0.8125rem', '--height': 'auto' });
 
 function Navigation() {
-  const [navigationCn, navigationSx] = navigation()
-  const [navLinkCn, navLinkSx] = navLink()
-  const [navDividerCn, navDividerSx] = navDivider()
+  const [navigationCn, navigationSx] = navigation();
+  const [navLinkCn, navLinkSx] = navLink();
+  const [navDividerCn, navDividerSx] = navDivider();
 
   return (
     <nav className={navigationCn} style={navigationSx} aria-label="Main">
@@ -111,7 +111,7 @@ function Navigation() {
         <GitHubMark />
       </a>
     </nav>
-  )
+  );
 }
 
 const navigation = css.compose({
@@ -123,7 +123,7 @@ const navigation = css.compose({
   '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
   '--fluid-text-size-min': 'var(--fluid-text-size_sm)',
   '--fluid-text-size-max': 'var(--fluid-text-size_base)',
-})
+});
 
 const navLink = css.compose({
   '--gap': 2.5,
@@ -137,15 +137,15 @@ const navLink = css.compose({
   '--align-items': 'center',
   '--hover_background': 'var(--gradient_none)',
   '--hover_color': 'var(--color_peach)',
-})
+});
 
 const navDivider = css.compose({
   '--height': '1.4375rem',
   '--border-left': 'var(--border_divider)',
-})
+});
 
 function GitHubMark() {
-  const [githubMarkCn, githubMarkSx] = githubMark()
+  const [githubMarkCn, githubMarkSx] = githubMark();
   return (
     <svg className={githubMarkCn} style={githubMarkSx} viewBox="0 0 24 24" aria-hidden="true">
       <path
@@ -153,24 +153,24 @@ function GitHubMark() {
         d="M12 0A12 12 0 0 0 8.2 23.4Q9 23.6 9 22.8V20C5.6 20.7 5 18.4 5 18.4Q4.4 17 3.4 16.6Q3 16 4 16Q5.3 16 6.2 17.5Q7.2 19 9 18.2Q9 17.2 9.9 16.6C5.8 16 4 14.3 4 10.7Q4 8.6 5.6 7Q5 5.6 5.8 3.8Q7 3.5 9.3 5.1Q12 4.4 14.7 5.1Q17 3.5 18.2 3.8Q19 5.6 18.4 7Q20 8.6 20 10.7C20 14.3 18.2 16 14.1 16.6Q15 17.4 15 19V22.8Q15 23.6 15.8 23.4A12 12 0 0 0 12 0"
       />
     </svg>
-  )
+  );
 }
 
-const githubMark = css.compose({ '--width': '1.5rem', '--height': 'auto' })
+const githubMark = css.compose({ '--width': '1.5rem', '--height': 'auto' });
 
 export default function Home() {
-  const [mainCn, mainSx] = main()
-  const [heroContentCn, heroContentSx] = heroContent()
+  const [mainCn, mainSx] = main();
+  const [heroContentCn, heroContentSx] = heroContent();
   const [siteHeaderCn, siteHeaderSx] = siteHeader({
     className: heroContentCn,
     style: heroContentSx,
-  })
-  const [contentCn, contentSx] = content()
-  const [footerCn, footerSx] = footer()
-  const [footerLinkCn, footerLinkSx] = footerLink()
+  });
+  const [contentCn, contentSx] = content();
+  const [footerCn, footerSx] = footer();
+  const [footerLinkCn, footerLinkSx] = footerLink();
   const [endClass, endStyle] = footerLink({
     style: { '--color': 'var(--color_paper)', '--justify-self': 'end' },
-  })
+  });
 
   return (
     <>
@@ -400,7 +400,7 @@ export default function Home() {
         />
       </footer>
     </>
-  )
+  );
 }
 
 const siteHeader = css.compose({
@@ -412,9 +412,9 @@ const siteHeader = css.compose({
   '--justify-content': 'space-between',
   '--display': 'flex',
   '--align-items': 'center',
-})
+});
 
-const main = css.compose({ '--isolation': 'isolate', '--overflow-x': 'clip' })
+const main = css.compose({ '--isolation': 'isolate', '--overflow-x': 'clip' });
 
 const heroContent = css.compose({
   '--color': 'var(--color_paper)',
@@ -422,14 +422,14 @@ const heroContent = css.compose({
   '--max-width': '78rem',
   '--margin-inline': 'auto',
   '--phone_width': '90%',
-})
+});
 
 const content = css.compose({
   '--color': 'var(--color_paper)',
   '--max-width': '90rem',
   '--margin': 'auto',
   '--padding': 'var(--space_content)',
-})
+});
 
 const footer = css.compose({
   '--display': 'grid',
@@ -444,7 +444,7 @@ const footer = css.compose({
   '--padding-top': 5,
   '--padding-bottom': 'var(--space_footer-garden)',
   '--color': 'var(--color_dim)',
-})
+});
 
 const footerLink = css.compose({
   '--position': 'static',
@@ -459,4 +459,4 @@ const footerLink = css.compose({
   '--padding-inline': 4.0,
   '--border-radius': 'var(--radius_md)',
   '--hover_background': 'var(--color_hover)',
-})
+});

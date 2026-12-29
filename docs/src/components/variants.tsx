@@ -1,27 +1,27 @@
-'use client'
-import { Garden } from '@/art/garden'
-import * as Code from './code'
-import * as Demo from './demo'
-import { useRequiredContext } from './use-required-context'
-import { createContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import { css } from '@/css'
-import { Panel } from './panel'
-import { pressedProps } from './pressed-props'
-import { Button } from './button'
+'use client';
+import { Garden } from '@/art/garden';
+import * as Code from './code';
+import * as Demo from './demo';
+import { useRequiredContext } from './use-required-context';
+import { createContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { css } from '@/css';
+import { Panel } from './panel';
+import { pressedProps } from './pressed-props';
+import { Button } from './button';
 
-type Size = 'lg' | 'sm'
-type Tone = 'coral' | 'mint'
+type Size = 'lg' | 'sm';
+type Tone = 'coral' | 'mint';
 
 const Context = createContext<{
-  size: Size
-  setSize: (size: Size) => void
-  tone: Tone
-  setTone: (tone: Tone) => void
-} | null>(null)
+  size: Size;
+  setSize: (size: Size) => void;
+  tone: Tone;
+  setTone: (tone: Tone) => void;
+} | null>(null);
 
 export function Root({ children }: { children: ReactNode }) {
-  const [size, setSize] = useState<Size>('lg')
-  const [tone, setTone] = useState<Tone>('coral')
+  const [size, setSize] = useState<Size>('lg');
+  const [tone, setTone] = useState<Tone>('coral');
   return (
     <Demo.Root id="compose" aria-labelledby="component-variants">
       <header {...css({ '--margin-bottom': '2.25rem' })}>
@@ -40,15 +40,15 @@ export function Root({ children }: { children: ReactNode }) {
         </Context.Provider>{' '}
       </Panel>
     </Demo.Root>
-  )
+  );
 }
 
 export function Preview() {
-  const { size, setSize, tone, setTone } = useRequiredContext(Context)
-  const [previewHeaderCn, previewHeaderSx] = previewHeader()
-  const [previewLabelCn, previewLabelSx] = previewLabel()
-  const [choiceGroupCn, choiceGroupSx] = choiceGroup()
-  const [choiceCn, choiceSx] = choice()
+  const { size, setSize, tone, setTone } = useRequiredContext(Context);
+  const [previewHeaderCn, previewHeaderSx] = previewHeader();
+  const [previewLabelCn, previewLabelSx] = previewLabel();
+  const [choiceGroupCn, choiceGroupSx] = choiceGroup();
+  const [choiceCn, choiceSx] = choice();
 
   return (
     <div>
@@ -130,7 +130,7 @@ export function Preview() {
         </Button>
       </div>
     </div>
-  )
+  );
 }
 
 const previewHeader = css.compose({
@@ -147,7 +147,7 @@ const previewHeader = css.compose({
   '--gap': 4,
   '--tablet_flex-direction': 'column',
   '--tablet_align-items': 'stretch',
-})
+});
 
 const previewLabel = css.compose({
   '--before_content': "''",
@@ -158,7 +158,7 @@ const previewLabel = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
   '--gap': 2.5,
-})
+});
 
 const choiceGroup = css.compose({
   '--color': 'var(--color_dim)',
@@ -170,7 +170,7 @@ const choiceGroup = css.compose({
   '--phone_width': '100%',
   '--phone_display': 'grid',
   '--phone_grid-template-columns': '1fr 1.5fr 1.5fr',
-})
+});
 
 const choice = css.compose({
   '--color': 'var(--color_dim)',
@@ -197,11 +197,11 @@ const choice = css.compose({
   '--pressed_border-color': 'var(--color_edge-coral)',
   '--pressed_color': 'var(--color_peach)',
   '--hover_background': 'var(--color_hover)',
-})
+});
 
 export function VariantLine({ variant, children }: { variant?: string; children: ReactNode }) {
-  const { size, tone } = useRequiredContext(Context)
-  const [variantLineCn, variantLineSx] = variantLine()
+  const { size, tone } = useRequiredContext(Context);
+  const [variantLineCn, variantLineSx] = variantLine();
 
   return (
     <Code.Line
@@ -211,7 +211,7 @@ export function VariantLine({ variant, children }: { variant?: string; children:
     >
       {children}
     </Code.Line>
-  )
+  );
 }
 
 const variantLine = css.compose({
@@ -221,22 +221,22 @@ const variantLine = css.compose({
   '--padding-inline': 3,
   '--margin': '0 -0.75rem',
   '--border-radius': 'var(--radius_2xs)',
-})
+});
 
 export function ButtonCode({ children }: { children: ReactNode }) {
-  const [expanded, setExpanded] = useState(false)
-  const toggle = useRef<HTMLButtonElement>(null)
+  const [expanded, setExpanded] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!expanded && toggle.current === document.activeElement)
-      toggle.current?.scrollIntoView({ block: 'nearest' })
-  }, [expanded])
-  const [fileHeaderCn, fileHeaderSx] = fileHeader()
-  const [fileIconCn, fileIconSx] = fileIcon()
-  const [codePanelCn, codePanelSx] = codePanel()
-  const [buttonSourceCn, buttonSourceSx] = buttonSource({ collapsed: !expanded })
-  const [disclosureCn, disclosureSx] = disclosure({ collapsed: !expanded })
-  const [toggleButtonCn, toggleButtonSx] = toggleButton()
-  const [chevronCn, chevronSx] = chevron({ expanded: expanded })
+      toggle.current?.scrollIntoView({ block: 'nearest' });
+  }, [expanded]);
+  const [fileHeaderCn, fileHeaderSx] = fileHeader();
+  const [fileIconCn, fileIconSx] = fileIcon();
+  const [codePanelCn, codePanelSx] = codePanel();
+  const [buttonSourceCn, buttonSourceSx] = buttonSource({ collapsed: !expanded });
+  const [disclosureCn, disclosureSx] = disclosure({ collapsed: !expanded });
+  const [toggleButtonCn, toggleButtonSx] = toggleButton();
+  const [chevronCn, chevronSx] = chevron({ expanded: expanded });
 
   return (
     <div {...css({ '--border-top': 'var(--border_panel)' })}>
@@ -297,7 +297,7 @@ export function ButtonCode({ children }: { children: ReactNode }) {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 const fileHeader = css.compose({
@@ -312,15 +312,15 @@ const fileHeader = css.compose({
   '--display': 'flex',
   '--align-items': 'center',
   '--gap': 2.5,
-})
+});
 
 const fileIcon = css.compose({
   '--width': '1.5rem',
   '--height': '1.125rem',
   '--color': 'var(--color_peach)',
-})
+});
 
-const codePanel = css.compose({ '--position': 'relative', '--background': 'var(--color_code)' })
+const codePanel = css.compose({ '--position': 'relative', '--background': 'var(--color_code)' });
 
 const buttonSource = css.compose({
   '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
@@ -342,14 +342,14 @@ const buttonSource = css.compose({
       },
     },
   },
-})
+});
 
 const disclosure = css.compose({
   '--display': 'flex',
   '--justify-content': 'center',
   '--padding': 'var(--space_demo-disclosure-inset)',
   variants: { collapsed: { true: { '--position': 'absolute', '--inset': 'auto 0 0' } } },
-})
+});
 
 const toggleButton = css.compose({
   '--background': 'var(--color_tile)',
@@ -372,11 +372,11 @@ const toggleButton = css.compose({
   '--pressed_border-color': 'var(--color_edge-coral)',
   '--pressed_color': 'var(--color_peach)',
   '--hover_background': 'var(--color_hover)',
-})
+});
 
 const chevron = css.compose({
   '--color': 'var(--color_peach)',
   '--width': '0.875rem',
   '--height': '0.875rem',
   variants: { expanded: { true: { '--transform': 'rotate(180deg)' } } },
-})
+});

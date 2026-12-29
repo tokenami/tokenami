@@ -1,26 +1,26 @@
-'use client'
+'use client';
 
-import { useEffect, useRef, useState } from 'react'
-import { css } from '@/css'
-import * as Code from './code'
-import * as Demo from './demo'
-import { Panel } from './panel'
+import { useEffect, useRef, useState } from 'react';
+import { css } from '@/css';
+import * as Code from './code';
+import * as Demo from './demo';
+import { Panel } from './panel';
 
-const chapters = ['Autocomplete', 'Check tokens', 'Update config'] as const
+const chapters = ['Autocomplete', 'Check tokens', 'Update config'] as const;
 type Frame = {
-  chapter: (typeof chapters)[number]
-  duration: number
-  snapshot?: boolean
-  input?: string
-  popup?: 'properties' | 'colors' | 'typo' | 'error' | 'resolved'
-}
+  chapter: (typeof chapters)[number];
+  duration: number;
+  snapshot?: boolean;
+  input?: string;
+  popup?: 'properties' | 'colors' | 'typo' | 'error' | 'resolved';
+};
 
 function type(chapter: Frame['chapter'], text: string, prefix = ''): Frame[] {
   return Array.from(text, (_, i) => ({
     chapter,
     input: prefix + text.slice(0, i + 1),
     duration: 85,
-  }))
+  }));
 }
 
 const frames: Frame[] = [
@@ -38,17 +38,17 @@ const frames: Frame[] = [
   ...type(
     'Check tokens',
     'var(--color_mint),\n    var(--color_corl)',
-    "'--background': `linear-gradient(\n    ",
+    "'--background': `linear-gradient(\n    "
   ),
   { chapter: 'Check tokens', snapshot: true, popup: 'typo', duration: 5400 },
   { chapter: 'Check tokens', popup: 'error', duration: 2200 },
   ...type('Update config', "mint: '#9bcfbe',"),
   { chapter: 'Update config', snapshot: true, input: "mint: '#9bcfbe',", duration: 2400 },
   { chapter: 'Update config', popup: 'resolved', duration: 3600 },
-]
+];
 
 function snapshot(chapter: Frame['chapter']) {
-  return frames.findIndex((frame) => frame.chapter === chapter && frame.snapshot)
+  return frames.findIndex((frame) => frame.chapter === chapter && frame.snapshot);
 }
 
 export function IntelliSense() {
@@ -83,43 +83,43 @@ export function IntelliSense() {
       </header>
       <Editor />
     </Demo.Root>
-  )
+  );
 }
 
 function Editor() {
-  const editor = useRef<HTMLDivElement>(null)
-  const [index, setIndex] = useState(() => snapshot('Autocomplete'))
-  const [playing, setPlaying] = useState(false)
-  const [visible, setVisible] = useState(false)
-  const frame = frames[index]!
-  const config = frame.chapter === 'Update config' && !frame.popup
-  const [controlCn, controlSx] = control()
-  const [chapterCn, chapterSx] = chapterButton()
+  const editor = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(() => snapshot('Autocomplete'));
+  const [playing, setPlaying] = useState(false);
+  const [visible, setVisible] = useState(false);
+  const frame = frames[index]!;
+  const config = frame.chapter === 'Update config' && !frame.popup;
+  const [controlCn, controlSx] = control();
+  const [chapterCn, chapterSx] = chapterButton();
 
   useEffect(() => {
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    const motion = matchMedia('(prefers-reduced-motion: reduce)');
     if (!motion.matches) {
-      setIndex(0)
-      setPlaying(true)
+      setIndex(0);
+      setPlaying(true);
     }
-    const pause = () => setPlaying(false)
+    const pause = () => setPlaying(false);
     const observer = new IntersectionObserver(
       ([entry]) => setVisible(entry!.intersectionRatio >= 0.5),
-      { threshold: 0.5 },
-    )
-    observer.observe(editor.current!)
-    motion.addEventListener('change', pause)
+      { threshold: 0.5 }
+    );
+    observer.observe(editor.current!);
+    motion.addEventListener('change', pause);
     return () => {
-      observer.disconnect()
-      motion.removeEventListener('change', pause)
-    }
-  }, [])
+      observer.disconnect();
+      motion.removeEventListener('change', pause);
+    };
+  }, []);
 
   useEffect(() => {
-    if (!visible || !playing) return
-    const timer = window.setTimeout(() => setIndex((i) => (i + 1) % frames.length), frame.duration)
-    return () => clearTimeout(timer)
-  }, [visible, playing, index, frame.duration])
+    if (!visible || !playing) return;
+    const timer = window.setTimeout(() => setIndex((i) => (i + 1) % frames.length), frame.duration);
+    return () => clearTimeout(timer);
+  }, [visible, playing, index, frame.duration]);
 
   return (
     <div ref={editor}>
@@ -153,8 +153,8 @@ function Editor() {
               className={controlCn}
               style={controlSx}
               onClick={() => {
-                setIndex(0)
-                setPlaying(true)
+                setIndex(0);
+                setPlaying(true);
               }}
             >
               <svg
@@ -200,7 +200,7 @@ function Editor() {
         </div>
       </Panel>
     </div>
-  )
+  );
 }
 
 const control = css.compose({
@@ -209,7 +209,7 @@ const control = css.compose({
   '--padding': 2,
   '--color': 'var(--color_dim)',
   '--interactive_color': 'var(--color_paper)',
-})
+});
 
 const chapterButton = css.compose({
   '--flex': '1',
@@ -225,33 +225,33 @@ const chapterButton = css.compose({
   '--selected_background': 'var(--color_code)',
   '--focus_outline-offset': '-0.25rem',
   '--interactive_color': 'var(--color_paper)',
-})
+});
 
 const buttonStart = `const button = css.compose({
   '--display': 'inline-flex',
-  '--padding': 3,`
+  '--padding': 3,`;
 
 function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
-  const [lineCn, lineSx] = lineNumber()
-  const [caretCn, caretSx] = caret()
-  const { chapter, input, popup } = frame
-  const coral = popup === 'typo' ? '--color_corl' : '--color_coral'
+  const [lineCn, lineSx] = lineNumber();
+  const [caretCn, caretSx] = caret();
+  const { chapter, input, popup } = frame;
+  const coral = popup === 'typo' ? '--color_corl' : '--color_coral';
   const value =
     input ??
     `'--background': \`linear-gradient(
     var(--color_mint),
     var(${coral})
-  )\`,`
-  const errors = popup === 'typo' || popup === 'error'
-  const messages = []
-  if (errors) messages.push("Unknown theme token 'color.mint'.")
+  )\`,`;
+  const errors = popup === 'typo' || popup === 'error';
+  const messages = [];
+  if (errors) messages.push("Unknown theme token 'color.mint'.");
   if (popup === 'typo')
-    messages.push("Unknown theme token 'color.corl'.\nDid you mean 'var(--color_coral)'?")
-  if (popup === 'resolved') messages.push('No errors')
+    messages.push("Unknown theme token 'color.corl'.\nDid you mean 'var(--color_coral)'?");
+  if (popup === 'resolved') messages.push('No errors');
   const button =
     chapter === 'Autocomplete'
       ? `${buttonStart}\n  ${input}`
-      : `${buttonStart}\n  '--color': 'var(--color_ink)',\n  ${value}`
+      : `${buttonStart}\n  '--color': 'var(--color_ink)',\n  ${value}`;
   const source = config
     ? `export default () => createConfig({
   strict: true,
@@ -264,8 +264,8 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
     },
   },
 })`
-    : `${button}\n})`
-  const cursor = config ? 7 : button.split('\n').length - 1
+    : `${button}\n})`;
+  const cursor = config ? 7 : button.split('\n').length - 1;
   return (
     <Code.Root
       style={{
@@ -280,8 +280,8 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
     >
       <Code.Source
         renderLine={(text, content, i) => {
-          const [before, token, after] = text.split(/(--color_mint|--color_corl)/)
-          const gradient = !config && text.includes('linear-gradient(')
+          const [before, token, after] = text.split(/(--color_mint|--color_corl)/);
+          const gradient = !config && text.includes('linear-gradient(');
           return (
             <Code.Line key={i} className={lineCn} style={lineSx}>
               {gradient ? (
@@ -316,7 +316,7 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
                 <Popup kind={popup} />
               )}
             </Code.Line>
-          )
+          );
         }}
       >
         {source}
@@ -350,7 +350,7 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
         </span>
       ))}
     </Code.Root>
-  )
+  );
 }
 
 const lineNumber = css.compose({
@@ -362,7 +362,7 @@ const lineNumber = css.compose({
   '--before_color': 'var(--color_demo-line-number)',
   '--before_font-size': 'var(--font-size_demo-line-number)',
   '--phone_before_display': 'none',
-})
+});
 
 const caret = css.compose({
   '--display': 'inline-block',
@@ -370,13 +370,13 @@ const caret = css.compose({
   '--width': '0.125rem',
   '--height': '1.1em',
   '--background': 'var(--color_paper)',
-})
+});
 
-const colors = ['ink', 'coral', 'iris'] as const
+const colors = ['ink', 'coral', 'iris'] as const;
 
 function Popup({ kind }: { kind: 'colors' | 'properties' }) {
-  const [popupCn, popupSx] = popup({ values: kind === 'colors' })
-  const [rowCn, rowSx] = row()
+  const [popupCn, popupSx] = popup({ values: kind === 'colors' });
+  const [rowCn, rowSx] = row();
   return (
     <span className={popupCn} style={popupSx}>
       {kind === 'properties'
@@ -404,7 +404,7 @@ function Popup({ kind }: { kind: 'colors' | 'properties' }) {
             </span>
           ))}
     </span>
-  )
+  );
 }
 
 const popup = css.compose({
@@ -430,7 +430,7 @@ const popup = css.compose({
       },
     },
   },
-})
+});
 
 const row = css.compose({
   '--display': 'flex',
@@ -440,4 +440,4 @@ const row = css.compose({
   '--padding-block': 1,
   '--border-radius': 'var(--radius_2xs)',
   '--first-choice_background': 'var(--color_hover)',
-})
+});

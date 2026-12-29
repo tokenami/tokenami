@@ -2,3 +2,10 @@
 pnpm-lock.yaml
 tokenami.css
 packages/@tokenami-node/src/declarations.ts
+CHANGELOG.md
+examples/design-system/src/components/icons
+dist
+storylite-dist
+.turbo
+.next
+next-env.d.ts

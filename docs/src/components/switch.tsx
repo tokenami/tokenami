@@ -1,9 +1,9 @@
-import type { ComponentProps } from 'react'
-import { css, type TokenamiStyle } from '@/css'
+import type { ComponentProps } from 'react';
+import { css, type TokenamiStyle } from '@/css';
 
 export function Root(props: TokenamiStyle<ComponentProps<'label'>>) {
-  const [className, style] = label(props)
-  return <label {...props} className={className} style={style} />
+  const [className, style] = label(props);
+  return <label {...props} className={className} style={style} />;
 }
 
 const label = css.compose({
@@ -13,11 +13,11 @@ const label = css.compose({
   '--align-items': 'center',
   '--flex-wrap': 'wrap',
   '--justify-content': 'space-between',
-})
+});
 
 export function Input(props: TokenamiStyle<Omit<ComponentProps<'input'>, 'type'>>) {
-  const [className, style] = input(props)
-  return <input type="checkbox" {...props} className={className} style={style} />
+  const [className, style] = input(props);
+  return <input type="checkbox" {...props} className={className} style={style} />;
 }
 
 const input = css.compose({
@@ -37,4 +37,4 @@ const input = css.compose({
   '--checked_background-position': '100% center',
   '--focus_outline': 'var(--border_focus)',
   '--focus_outline-offset': '0.1875rem',
-})
+});

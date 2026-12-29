@@ -241,7 +241,8 @@ class TokenamiPlugin {
     const invalidCalls = new Map<number, number>();
     const errors = original.map((error) => {
       if (error.start == null || missingTokens.has(error.start)) return error;
-      if (error.code !== NO_MATCHING_OVERLOAD && error.code !== ARGUMENT_NOT_ASSIGNABLE) return error;
+      if (error.code !== NO_MATCHING_OVERLOAD && error.code !== ARGUMENT_NOT_ASSIGNABLE)
+        return error;
       const node = findNodeAtPosition(ts, file, error.start);
       const call = node && ts.findAncestor(node, ts.isCallExpression);
       if (!call) return error;
@@ -363,8 +364,8 @@ class TokenamiPlugin {
           length: literal.getWidth() - (literal.isUnterminated ? 1 : 2),
         }
       : ts.isIdentifier(node)
-      ? { start: node.getStart(), length: node.getWidth() }
-      : undefined;
+        ? { start: node.getStart(), length: node.getWidth() }
+        : undefined;
 
     if (kind !== 'value') {
       const results = this.#completions.propertySearch(literal?.text ?? node.getText(), kind);

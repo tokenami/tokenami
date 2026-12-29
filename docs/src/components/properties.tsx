@@ -1,11 +1,11 @@
-'use client'
-import * as Code from './code'
-import * as Demo from './demo'
-import { ConfigCode } from './config-code'
-import type { TokenValue, TokenamiStyle } from '@/css'
-import { createContext } from 'react'
-import { useRequiredContext } from './use-required-context'
-import * as TokenSelect from './token-select'
+'use client';
+import * as Code from './code';
+import * as Demo from './demo';
+import { ConfigCode } from './config-code';
+import type { TokenValue, TokenamiStyle } from '@/css';
+import { createContext } from 'react';
+import { useRequiredContext } from './use-required-context';
+import * as TokenSelect from './token-select';
 import {
   useRef,
   useState,
@@ -15,10 +15,10 @@ import {
   type ReactNode,
   type PointerEvent,
   type KeyboardEvent,
-} from 'react'
-import { css } from '@/css'
-import { Panel } from './panel'
-import { gradientColors, radialGradient } from '../gradient-colors'
+} from 'react';
+import { css } from '@/css';
+import { Panel } from './panel';
+import { gradientColors, radialGradient } from '../gradient-colors';
 
 const sizes = {
   xl: 'var(--fluid-text-size_xl)',
@@ -27,19 +27,19 @@ const sizes = {
   '4xl': 'var(--fluid-text-size_4xl)',
   '5xl': 'var(--fluid-text-size_5xl)',
   '6xl': 'var(--fluid-text-size_6xl)',
-} as const satisfies Record<string, TokenValue<'fluid-text-size'>>
-type Size = keyof typeof sizes
+} as const satisfies Record<string, TokenValue<'fluid-text-size'>>;
+type Size = keyof typeof sizes;
 const colors = {
   rose: 'var(--color_rose)',
   coral: 'var(--color_coral)',
   amber: 'var(--color_amber)',
   mint: 'var(--color_mint)',
   iris: 'var(--color_iris)',
-} as const satisfies Record<keyof typeof gradientColors, TokenValue<'color'>>
-type Color = keyof typeof colors
-const stops = ['from', 'via', 'to'] as const
-type Stop = (typeof stops)[number]
-const defaults: Record<Stop, Color> = { from: 'iris', via: 'amber', to: 'coral' }
+} as const satisfies Record<keyof typeof gradientColors, TokenValue<'color'>>;
+type Color = keyof typeof colors;
+const stops = ['from', 'via', 'to'] as const;
+type Stop = (typeof stops)[number];
+const defaults: Record<Stop, Color> = { from: 'iris', via: 'amber', to: 'coral' };
 
 function Editor({
   file,
@@ -48,33 +48,33 @@ function Editor({
   config,
   ...props
 }: TokenamiStyle<{
-  className?: string
-  file: 'type' | 'progress'
-  name: string
-  children: ReactNode
-  config: ReactNode
+  className?: string;
+  file: 'type' | 'progress';
+  name: string;
+  children: ReactNode;
+  config: ReactNode;
 }>) {
-  const [className, style] = editor(props)
-  const [index, setIndex] = useState(0)
-  const tabs = [name, 'tokenami.config.ts']
-  const tabId = (i: number) => file + (i ? '-config-file' : '-file')
-  const panelId = (i: number) => file + (i ? '-config' : '-component')
+  const [className, style] = editor(props);
+  const [index, setIndex] = useState(0);
+  const tabs = [name, 'tokenami.config.ts'];
+  const tabId = (i: number) => file + (i ? '-config-file' : '-file');
+  const panelId = (i: number) => file + (i ? '-config' : '-component');
   function navigate(e: KeyboardEvent) {
     const next: Record<string, number> = {
       ArrowRight: 1 - index,
       ArrowLeft: 1 - index,
       Home: 0,
       End: 1,
-    }
-    if (!(e.key in next)) return
-    e.preventDefault()
-    setIndex(next[e.key])
-    document.getElementById(tabId(next[e.key]))?.focus()
+    };
+    if (!(e.key in next)) return;
+    e.preventDefault();
+    setIndex(next[e.key]);
+    document.getElementById(tabId(next[e.key]))?.focus();
   }
-  const [tabListCn, tabListSx] = tabList()
-  const [tabCn, tabSx] = tab()
+  const [tabListCn, tabListSx] = tabList();
+  const [tabCn, tabSx] = tab();
 
-  const [tabPanelCn, tabPanelSx] = tabPanel()
+  const [tabPanelCn, tabPanelSx] = tabPanel();
 
   return (
     <div className={className} style={style}>
@@ -86,7 +86,7 @@ function Editor({
         onKeyDown={navigate}
       >
         {tabs.map((title, i) => {
-          const [iconCn, iconSx] = tabIcon({ selected: index === i })
+          const [iconCn, iconSx] = tabIcon({ selected: index === i });
           return (
             <button
               className={tabCn}
@@ -105,7 +105,7 @@ function Editor({
               </span>
               {title}
             </button>
-          )
+          );
         })}
       </div>
       {[children, config].map((content, i) => (
@@ -123,14 +123,14 @@ function Editor({
         </div>
       ))}
     </div>
-  )
+  );
 }
 
 const tabList = css.compose({
   '--display': 'flex',
   '--background': 'var(--color_panel)',
   '--border-bottom': 'var(--border_panel)',
-})
+});
 
 const tab = css.compose({
   '--background': 'var(--color_clear)',
@@ -156,7 +156,7 @@ const tab = css.compose({
   '--selected_box-shadow': 'inset 0 0.125rem var(--color_coral),0 0.0625rem var(--color_code)',
   '--focus_outline': 'var(--border_focus)',
   '--focus_outline-offset': '-0.1875rem',
-})
+});
 
 const tabIcon = css.compose({
   variants: { selected: { true: { '--color': 'var(--color_peach)' } } },
@@ -165,7 +165,7 @@ const tabIcon = css.compose({
   '--font-family': 'var(--font_mono)',
   '--color': 'var(--color_muted)',
   '--small-card_display': 'none',
-})
+});
 
 const tabPanel = css.compose({
   '--font-size': 'var(--font-size_code)',
@@ -179,7 +179,7 @@ const tabPanel = css.compose({
   '--focus_outline-offset': '-0.1875rem',
   '--desktop_height': '21.125rem',
   '--tiny-card_height': 'calc(9lh + 6.75rem)',
-})
+});
 
 const editor = css.compose({
   '--container-type': 'inline-size',
@@ -188,7 +188,7 @@ const editor = css.compose({
   '--min-width': '0',
   '--background-color': 'var(--color_code)',
   '--align-self': 'stretch',
-})
+});
 
 function Pick<T extends string>({
   label,
@@ -200,13 +200,13 @@ function Pick<T extends string>({
   style,
   className,
 }: TokenamiStyle<{
-  className?: string
-  label: string
-  value: T
-  options: Record<T, string>
-  change: (v: T) => void
-  disabled?: (i: number) => boolean
-  chip?: TokenValue<'color'>
+  className?: string;
+  label: string;
+  value: T;
+  options: Record<T, string>;
+  change: (v: T) => void;
+  disabled?: (i: number) => boolean;
+  chip?: TokenValue<'color'>;
 }>) {
   return (
     <TokenSelect.Root value={value} onValueChange={(v) => v && change(v)}>
@@ -222,12 +222,12 @@ function Pick<T extends string>({
         ))}
       </TokenSelect.Popup>
     </TokenSelect.Root>
-  )
+  );
 }
 
 function ColorChip({ color }: { color: TokenValue<'color'> }) {
-  const [className, style] = colorChip({ style: { '--background-color': color } })
-  return <span aria-hidden="true" className={className} style={style} />
+  const [className, style] = colorChip({ style: { '--background-color': color } });
+  return <span aria-hidden="true" className={className} style={style} />;
 }
 
 const colorChip = css.compose({
@@ -236,7 +236,7 @@ const colorChip = css.compose({
   '--height': '.84em',
   '--border-radius': 'var(--radius_round)',
   '--border': 'var(--border_demo-chip)',
-})
+});
 
 function CourseCard({
   label,
@@ -244,15 +244,15 @@ function CourseCard({
   detail,
   visual,
 }: {
-  label: string
-  children: ReactNode
-  detail: string
-  visual: ReactNode
+  label: string;
+  children: ReactNode;
+  detail: string;
+  visual: ReactNode;
 }) {
-  const [cardCn, cardSx] = courseCard()
-  const [copyCn, copySx] = courseCopy()
-  const [labelCn, labelSx] = courseLabel()
-  const [detailCn, detailSx] = courseDetail()
+  const [cardCn, cardSx] = courseCard();
+  const [copyCn, copySx] = courseCopy();
+  const [labelCn, labelSx] = courseLabel();
+  const [detailCn, detailSx] = courseDetail();
   return (
     <div className={cardCn} style={cardSx}>
       <div className={copyCn} style={copySx}>
@@ -266,7 +266,7 @@ function CourseCard({
       </div>
       {visual}
     </div>
-  )
+  );
 }
 
 const courseCard = css.compose({
@@ -289,7 +289,7 @@ const courseCard = css.compose({
   '--border': 'var(--border_panel)',
   '--border-radius': 'var(--radius_xl)',
   '--box-shadow': '0 0.5rem 1.5rem var(--color_blackA3)',
-})
+});
 
 const courseCopy = css.compose({
   '--padding-block': 4,
@@ -298,7 +298,7 @@ const courseCopy = css.compose({
   '--min-width': '0',
   '--position': 'relative',
   '--z-index': 1,
-})
+});
 
 const courseLabel = css.compose({
   '--color': 'var(--color_peach)',
@@ -306,7 +306,7 @@ const courseLabel = css.compose({
   '--small-card_font-size': 'var(--font-size_xs)',
   '--font-weight': 'var(--weight_medium)',
   '--line-height': 'var(--leading_tight)',
-})
+});
 
 const courseDetail = css.compose({
   '--font-size': 'var(--font-size_base)',
@@ -315,7 +315,7 @@ const courseDetail = css.compose({
   '--letter-spacing': 'var(--tracking_copy)',
   '--line-height': 'var(--leading_tight)',
   '--color': 'var(--color_dim)',
-})
+});
 
 const lessonTitle = css.compose({
   '--font-size': 'var(--fluid-text-size-clamp_sm-lg)',
@@ -324,7 +324,7 @@ const lessonTitle = css.compose({
   '--font-weight': 'var(--weight_semibold)',
   '--line-height': 'var(--leading_none)',
   '--letter-spacing': 'var(--tracking_title)',
-})
+});
 
 const lessonCrane = css.compose({
   '--transform': 'scaleX(-1)',
@@ -333,11 +333,11 @@ const lessonCrane = css.compose({
   '--max-width': 'var(--size_lesson-crane)',
   '--margin-right': 'var(--space_demo-course-inset)',
   '--filter': 'drop-shadow(0 0.375rem 0.25rem var(--color_blackA4))',
-})
+});
 
 function ResetButton(props: TokenamiStyle<ComponentProps<'button'>>) {
-  const [className, style] = resetButton(props)
-  const [resetIconCn, resetIconSx] = resetIcon()
+  const [className, style] = resetButton(props);
+  const [resetIconCn, resetIconSx] = resetIcon();
 
   return (
     <button {...props} type="button" className={className} style={style}>
@@ -356,10 +356,10 @@ function ResetButton(props: TokenamiStyle<ComponentProps<'button'>>) {
       </svg>
       Reset
     </button>
-  )
+  );
 }
 
-const resetIcon = css.compose({ '--width': '1rem', '--height': '1rem' })
+const resetIcon = css.compose({ '--width': '1rem', '--height': '1rem' });
 
 const resetButton = css.compose({
   '--background': 'var(--color_demo-reset)',
@@ -394,44 +394,44 @@ const resetButton = css.compose({
   '--disabled_background': 'var(--color_demo-reset-muted)',
   '--hover_background': 'var(--color_panel)',
   '--hover_border-color': 'var(--color_overlay-hover)',
-})
+});
 
-const defaultMin = '2xl'
-const defaultMax = '6xl'
+const defaultMin = '2xl';
+const defaultMax = '6xl';
 
 const fluidTextSize =
-  'var(--fluid-text-size-clamp_sm-lg)' satisfies TokenValue<'fluid-text-size-clamp'>
+  'var(--fluid-text-size-clamp_sm-lg)' satisfies TokenValue<'fluid-text-size-clamp'>;
 
 function Fluid() {
-  const { width, split, setSplit } = useRequiredContext(Context)
-  const [min, setMin] = useState<Size>(defaultMin)
-  const [max, setMax] = useState<Size>(defaultMax)
-  const heading = useRef<HTMLHeadingElement>(null)
-  const [px, setPx] = useState(0)
+  const { width, split, setSplit } = useRequiredContext(Context);
+  const [min, setMin] = useState<Size>(defaultMin);
+  const [max, setMax] = useState<Size>(defaultMax);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const [px, setPx] = useState(0);
   useEffect(() => {
-    const el = heading.current
-    if (!el) return
-    const measure = () => setPx(+parseFloat(getComputedStyle(el).fontSize).toFixed(1))
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(el)
-    return () => observer.disconnect()
-  }, [min, max, width])
-  const [demoHeaderCn, demoHeaderSx] = demoHeader()
-  const [demoTitleCn, demoTitleSx] = demoTitle()
-  const [descriptionCn, descriptionSx] = description()
-  const [dragHintCn, dragHintSx] = dragHint()
-  const [previewCn, previewSx] = preview()
+    const el = heading.current;
+    if (!el) return;
+    const measure = () => setPx(+parseFloat(getComputedStyle(el).fontSize).toFixed(1));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [min, max, width]);
+  const [demoHeaderCn, demoHeaderSx] = demoHeader();
+  const [demoTitleCn, demoTitleSx] = demoTitle();
+  const [descriptionCn, descriptionSx] = description();
+  const [dragHintCn, dragHintSx] = dragHint();
+  const [previewCn, previewSx] = preview();
   const [lessonTitleCn, lessonTitleSx] = lessonTitle({
     style: {
       '--fluid-text-size-min': sizes[min],
       '--fluid-text-size-max': sizes[max],
       '--preview-width': width / 4,
     },
-  })
-  const [lessonCraneCn, lessonCraneSx] = lessonCrane()
-  const [measurementCn, measurementSx] = measurement()
-  const [editorSourceCn, editorSourceSx] = editorSource()
+  });
+  const [lessonCraneCn, lessonCraneSx] = lessonCrane();
+  const [measurementCn, measurementSx] = measurement();
+  const [editorSourceCn, editorSourceSx] = editorSource();
 
   return (
     <Panel
@@ -474,9 +474,9 @@ function Fluid() {
           aria-label="Reset fluid type"
           disabled={min === defaultMin && max === defaultMax && split === 0.5}
           onClick={() => {
-            setMin(defaultMin)
-            setMax(defaultMax)
-            setSplit(0.5)
+            setMin(defaultMin);
+            setMax(defaultMax);
+            setSplit(0.5);
           }}
         />
         <div className={measurementCn} style={measurementSx} data-readout="" aria-hidden="true">
@@ -528,7 +528,7 @@ function Fluid() {
         </Code.Root>
       </Editor>
     </Panel>
-  )
+  );
 }
 
 const demoHeader = css.compose({
@@ -536,7 +536,7 @@ const demoHeader = css.compose({
   '--margin': '0',
   '--container-type': 'inline-size',
   '--padding': 'var(--space_demo-header-inset)',
-})
+});
 
 const demoTitle = css.compose({
   '--font-size': 'var(--font-size_2xl)',
@@ -551,7 +551,7 @@ const demoTitle = css.compose({
   '--flex-wrap': 'wrap',
   '--justify-content': 'space-between',
   '--gap': 3,
-})
+});
 
 const description = css.compose({
   '--margin': '0.4375rem 0 0',
@@ -562,9 +562,9 @@ const description = css.compose({
   '--text-wrap': 'pretty',
   '--small-card_font-size': 'var(--font-size_sm)',
   '--small-card_letter-spacing': 'var(--tracking_button)',
-})
+});
 
-const dragHint = css.compose({ '--display': 'none', '--desktop_display': 'inline' })
+const dragHint = css.compose({ '--display': 'none', '--desktop_display': 'inline' });
 
 const preview = css.compose({
   '--display': 'grid',
@@ -579,7 +579,7 @@ const preview = css.compose({
   '--fluid-size-min': 68,
   '--fluid-size-percent': 56,
   '--fluid-size-max': 88,
-})
+});
 
 const measurement = css.compose({
   '--tablet_display': 'none',
@@ -598,37 +598,37 @@ const measurement = css.compose({
   '--opacity': '0',
   '--resizing_opacity': '1',
   '--pointer-events': 'none',
-})
+});
 
 const editorSource = css.compose({
   '--padding': 'var(--space_demo-code-inset)',
-})
+});
 
-const radialBackground = 'var(--gradient_radial)' satisfies TokenValue<'gradient'>
+const radialBackground = 'var(--gradient_radial)' satisfies TokenValue<'gradient'>;
 
 function Gradient() {
-  const [palette, setPalette] = useState(defaults)
-  const [active, setActive] = useState<Stop>()
+  const [palette, setPalette] = useState(defaults);
+  const [active, setActive] = useState<Stop>();
   const reset = () => {
-    setPalette(defaults)
-    setActive(undefined)
-  }
-  const [demoHeaderCn, demoHeaderSx] = demoHeader()
-  const [demoTitleCn, demoTitleSx] = demoTitle()
-  const [descriptionCn, descriptionSx] = description()
-  const [previewCn, previewSx] = preview()
-  const [courseTitleCn, courseTitleSx] = courseTitle()
+    setPalette(defaults);
+    setActive(undefined);
+  };
+  const [demoHeaderCn, demoHeaderSx] = demoHeader();
+  const [demoTitleCn, demoTitleSx] = demoTitle();
+  const [descriptionCn, descriptionSx] = description();
+  const [previewCn, previewSx] = preview();
+  const [courseTitleCn, courseTitleSx] = courseTitle();
   const [progressCn, progressSx] = progress({
     style: {
       '--gradient-from': colors[palette.from],
       '--gradient-via': colors[palette.via],
       '--gradient-to': colors[palette.to],
     },
-  })
-  const [percentCn, percentSx] = percent()
-  const [editorSourceCn, editorSourceSx] = editorSource()
-  const [highlightCn, highlightSx] = configHighlight()
-  const highlight = { className: highlightCn, style: highlightSx }
+  });
+  const [percentCn, percentSx] = percent();
+  const [editorSourceCn, editorSourceSx] = editorSource();
+  const [highlightCn, highlightSx] = configHighlight();
+  const highlight = { className: highlightCn, style: highlightSx };
 
   return (
     <Panel
@@ -761,8 +761,8 @@ function Gradient() {
                   chip={colors[palette[k]]}
                   options={colors}
                   change={(value) => {
-                    setPalette({ ...palette, [k]: value })
-                    setActive(k)
+                    setPalette({ ...palette, [k]: value });
+                    setActive(k);
                   }}
                 />
                 )'
@@ -774,7 +774,7 @@ function Gradient() {
         </Code.Root>
       </Editor>
     </Panel>
-  )
+  );
 }
 
 const configHighlight = css.compose({
@@ -785,7 +785,7 @@ const configHighlight = css.compose({
   '--padding-inline': 2.25,
   '--margin': '0 -0.5625rem',
   '--border-radius': 'var(--radius_demo-change)',
-})
+});
 
 const courseTitle = css.compose({
   '--margin': '0',
@@ -793,7 +793,7 @@ const courseTitle = css.compose({
   '--line-height': 'var(--leading_none)',
   '--letter-spacing': 'var(--tracking_title)',
   '--font-weight': 'var(--weight_semibold)',
-})
+});
 
 const progress = css.compose({
   '--margin-right': 'var(--space_demo-course-inset)',
@@ -808,7 +808,7 @@ const progress = css.compose({
   '--border-radius': 'var(--radius_round)',
   '--background-color': 'var(--color_line)',
   '--background-image': 'var(--gradient_radial)',
-})
+});
 
 const percent = css.compose({
   '--display': 'grid',
@@ -820,18 +820,18 @@ const percent = css.compose({
   '--font-size': 'var(--font-size_demo-percent)',
   '--font-weight': 'var(--weight_semibold)',
   '--letter-spacing': 'var(--tracking_title)',
-})
+});
 
 const Context = createContext<{
-  split: number
-  setSplit: (split: number) => void
-  width: number
-} | null>(null)
+  split: number;
+  setSplit: (split: number) => void;
+  width: number;
+} | null>(null);
 
 export function Properties({ children }: { children: ReactNode }) {
-  const [split, setSplit] = useState(0.5)
-  const width = Math.round(640 + 384 * split)
-  const [panelsCn, panelsStyle] = panels({ style: { '--preview-split': split } })
+  const [split, setSplit] = useState(0.5);
+  const width = Math.round(640 + 384 * split);
+  const [panelsCn, panelsStyle] = panels({ style: { '--preview-split': split } });
 
   return (
     <Demo.Root
@@ -868,7 +868,7 @@ export function Properties({ children }: { children: ReactNode }) {
         <Context.Provider value={{ split, setSplit, width }}>{children}</Context.Provider>{' '}
       </div>
     </Demo.Root>
-  )
+  );
 }
 
 const panels = css.compose({
@@ -885,42 +885,42 @@ const panels = css.compose({
   '--desktop_grid-template-rows': 'var(--layout_preview-rows)',
   '--dragging_user-select': 'none',
   '--dragging_cursor': 'col-resize',
-})
+});
 
 function Divider() {
-  const { width, split, setSplit } = useRequiredContext(Context)
-  const [dragging, setDragging] = useState(false)
-  const drag = useRef<{ id: number; x: number; start: number } | null>(null)
-  const clamp = (value: number) => setSplit(Math.max(0, Math.min(1, value)))
+  const { width, split, setSplit } = useRequiredContext(Context);
+  const [dragging, setDragging] = useState(false);
+  const drag = useRef<{ id: number; x: number; start: number } | null>(null);
+  const clamp = (value: number) => setSplit(Math.max(0, Math.min(1, value)));
   function move(e: PointerEvent<HTMLDivElement>) {
-    if (drag.current?.id !== e.pointerId) return
-    const parent = e.currentTarget.parentElement
-    if (!parent) return
-    const available = parent.clientWidth - e.currentTarget.offsetWidth
-    const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize)
-    const travel = available - 2 * Math.max(19.375 * rootSize, available * 0.3)
-    if (travel <= 0) return
-    const next = drag.current.start + (e.clientX - drag.current.x) / travel
-    const snapDistance = Math.min(rootSize, travel * 0.06)
-    clamp(Math.abs(next - 0.5) * travel <= snapDistance ? 0.5 : next)
+    if (drag.current?.id !== e.pointerId) return;
+    const parent = e.currentTarget.parentElement;
+    if (!parent) return;
+    const available = parent.clientWidth - e.currentTarget.offsetWidth;
+    const rootSize = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const travel = available - 2 * Math.max(19.375 * rootSize, available * 0.3);
+    if (travel <= 0) return;
+    const next = drag.current.start + (e.clientX - drag.current.x) / travel;
+    const snapDistance = Math.min(rootSize, travel * 0.06);
+    clamp(Math.abs(next - 0.5) * travel <= snapDistance ? 0.5 : next);
   }
   function keyDown(e: KeyboardEvent) {
-    const step = (e.shiftKey ? 64 : 16) / 384
+    const step = (e.shiftKey ? 64 : 16) / 384;
     const values: Record<string, number> = {
       ArrowLeft: split - step,
       ArrowRight: split + step,
       Home: 0,
       End: 1,
       Enter: 0.5,
-    }
+    };
     if (e.key in values) {
-      e.preventDefault()
-      clamp(values[e.key])
+      e.preventDefault();
+      clamp(values[e.key]);
     }
   }
-  const [dividerCn, dividerSx] = divider()
-  const [gripCn, gripSx] = grip()
-  const [gripIconCn, gripIconSx] = gripIcon()
+  const [dividerCn, dividerSx] = divider();
+  const [gripCn, gripSx] = grip();
+  const [gripIconCn, gripIconSx] = gripIcon();
 
   return (
     <div
@@ -938,15 +938,15 @@ function Divider() {
       title="Drag or use the arrow keys to resize. Double-click to center."
       data-dragging={dragging ? '' : undefined}
       onPointerDown={(e) => {
-        if (!e.isPrimary || e.button) return
-        e.currentTarget.setPointerCapture(e.pointerId)
-        drag.current = { id: e.pointerId, x: e.clientX, start: split }
-        setDragging(true)
+        if (!e.isPrimary || e.button) return;
+        e.currentTarget.setPointerCapture(e.pointerId);
+        drag.current = { id: e.pointerId, x: e.clientX, start: split };
+        setDragging(true);
       }}
       onPointerMove={move}
       onLostPointerCapture={() => {
-        drag.current = null
-        setDragging(false)
+        drag.current = null;
+        setDragging(false);
       }}
       onDoubleClick={() => setSplit(0.5)}
       onKeyDown={keyDown}
@@ -966,7 +966,7 @@ function Divider() {
         </svg>
       </span>
     </div>
-  )
+  );
 }
 
 const divider = css.compose({
@@ -990,7 +990,7 @@ const divider = css.compose({
   '--handle_color': 'var(--color_night)',
   '--handle_background': 'var(--color_coral)',
   '--handle_border-color': 'var(--color_peach)',
-})
+});
 
 const grip = css.compose({
   '--focus-handle_outline': 'var(--border_focus)',
@@ -1005,13 +1005,13 @@ const grip = css.compose({
   '--color': 'var(--color_peach)',
   '--background': 'var(--color_tile)',
   '--box-shadow': '0 0.1875rem 0.75rem var(--color_blackA5)',
-})
+});
 
-const gripIcon = css.compose({ '--width': '1.625rem', '--height': '1.625rem' })
+const gripIcon = css.compose({ '--width': '1.625rem', '--height': '1.625rem' });
 
-export { Properties as Root, Fluid, Divider, Gradient }
+export { Properties as Root, Fluid, Divider, Gradient };
 function FluidConfig() {
-  const [editorSourceCn, editorSourceSx] = editorSource()
+  const [editorSourceCn, editorSourceSx] = editorSource();
 
   return (
     <Code.Root className={editorSourceCn} style={editorSourceSx}>
@@ -1060,5 +1060,5 @@ function FluidConfig() {
         {',\n    },\n  },'}
       </ConfigCode>
     </Code.Root>
-  )
+  );
 }

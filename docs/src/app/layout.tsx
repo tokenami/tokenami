@@ -1,15 +1,15 @@
-import { css } from '@/css'
-import type { Metadata } from 'next'
-import type { ReactNode } from 'react'
-import './fonts.css'
-import './tokenami.css'
+import { css } from '@/css';
+import type { Metadata } from 'next';
+import type { ReactNode } from 'react';
+import './fonts.css';
+import './tokenami.css';
 
 const socialImage = {
   url: 'https://tokenami.com/tokenami-og.png',
   width: 1200,
   height: 630,
   alt: 'Tokenami — Utility-first CSS for dynamic UIs',
-}
+};
 
 export const metadata: Metadata = {
   openGraph: { type: 'website', siteName: 'Tokenami', images: [socialImage] },
@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   description:
     'Utility-first CSS for dynamic UIs. Built for type-safe design systems, and powered by intent-driven compilation.',
   icons: { icon: '/logo.svg' },
-}
+};
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
@@ -34,5 +34,5 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       </head>
       <body>{children}</body>
     </html>
-  )
+  );
 }

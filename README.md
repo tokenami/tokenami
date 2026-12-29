@@ -246,20 +246,21 @@ Tokenami styles follow a small naming pattern:
 Tokenami relies on your theme to provide design system constraints. Create one in `.tokenami/tokenami.config`:
 
 ```ts
-export default () => createConfig({
-  theme: {
-    color: {
-      'slate-100': '#f1f5f9',
-      'slate-700': '#334155',
-      'sky-500': '#0ea5e9',
+export default () =>
+  createConfig({
+    theme: {
+      color: {
+        'slate-100': '#f1f5f9',
+        'slate-700': '#334155',
+        'sky-500': '#0ea5e9',
+      },
+      radii: {
+        rounded: '10px',
+        circle: '9999px',
+        none: 'none',
+      },
     },
-    radii: {
-      rounded: '10px',
-      circle: '9999px',
-      none: 'none',
-    },
-  },
-});
+  });
 ```
 
 Name your theme groups and tokens however you like. These names become part of your CSS variables.
@@ -269,31 +270,32 @@ Name your theme groups and tokens however you like. These names become part of y
 Use the `modes` key to define multiple themes. Choose any names for your modes. Tokens that are shared across themes should be placed in a `root` object:
 
 ```ts
-export default () => createConfig({
-  theme: {
-    modes: {
-      light: {
-        color: {
-          primary: '#f1f5f9',
-          secondary: '#334155',
+export default () =>
+  createConfig({
+    theme: {
+      modes: {
+        light: {
+          color: {
+            primary: '#f1f5f9',
+            secondary: '#334155',
+          },
+        },
+        dark: {
+          color: {
+            primary: '#0ea5e9',
+            secondary: '#f1f5f9',
+          },
         },
       },
-      dark: {
-        color: {
-          primary: '#0ea5e9',
-          secondary: '#f1f5f9',
+      root: {
+        radii: {
+          rounded: '10px',
+          circle: '9999px',
+          none: 'none',
         },
       },
     },
-    root: {
-      radii: {
-        rounded: '10px',
-        circle: '9999px',
-        none: 'none',
-      },
-    },
-  },
-});
+  });
 ```
 
 This creates `.theme-light` and `.theme-dark` classes. Add them to your page to switch themes.
@@ -301,9 +303,10 @@ This creates `.theme-light` and `.theme-dark` classes. Add them to your page to 
 Customise the theme selector using the `themeSelector` config:
 
 ```ts
-export default () => createConfig({
-  themeSelector: (mode) => (mode === 'root' ? ':root' : `[data-theme=${mode}]`),
-});
+export default () =>
+  createConfig({
+    themeSelector: (mode) => (mode === 'root' ? ':root' : `[data-theme=${mode}]`),
+  });
 ```
 
 ### Grid values
@@ -313,10 +316,11 @@ Tokenami uses a grid system for spacing. When you pass a number to properties li
 By default, the grid is set to `0.25rem`. You can change it in your config:
 
 ```ts
-export default () => createConfig({
-  grid: '10px',
-  // ... rest of your config
-});
+export default () =>
+  createConfig({
+    grid: '10px',
+    // ... rest of your config
+  });
 ```
 
 ### Named selectors
@@ -324,13 +328,14 @@ export default () => createConfig({
 Named selectors are reusable CSS selectors defined in your config. Tokenami includes [common selectors](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-node/stubs/tokenami.config.ts#L38) to get you started. Use `&` for the current element.
 
 ```ts
-export default () => createConfig({
-  selectors: {
-    'parent-hover': ['@media (hover: hover) and (pointer: fine)', '.parent:hover > &'],
-    hover: ['@media (hover: hover) and (pointer: fine)', '&:not(:disabled):hover'],
-    focus: '&:focus',
-  },
-});
+export default () =>
+  createConfig({
+    selectors: {
+      'parent-hover': ['@media (hover: hover) and (pointer: fine)', '.parent:hover > &'],
+      hover: ['@media (hover: hover) and (pointer: fine)', '&:not(:disabled):hover'],
+      focus: '&:focus',
+    },
+  });
 ```
 
 Prefix the property with the selector name and an underscore.
@@ -384,10 +389,11 @@ You can use one-off inline CSS values anywhere you need to step outside your the
 If you want TypeScript to prevent arbitrary values for properties configured in your design system, enable strict mode:
 
 ```ts
-export default () => createConfig({
-  strict: true,
-  // ...
-});
+export default () =>
+  createConfig({
+    strict: true,
+    // ...
+  });
 ```
 
 ## Styling
@@ -510,7 +516,7 @@ To combine styles, pass them as separate arguments. Later values win.
 
 ```tsx
 const layout = { '--display': 'grid', '--gap': 2 } as const;
-<div {...css(layout, { '--gap': 4 })} />
+<div {...css(layout, { '--gap': 4 })} />;
 ```
 
 Use literal property names. Computed keys and object spreads inside style objects aren’t supported.
@@ -564,11 +570,12 @@ export const aliases = {
   ...dsAliases,
 } satisfies Aliases;
 
-export default () => createConfig({
-  ...dsConfig(),
-  aliases,
-  include: ['./app/**/*.{ts,tsx}', 'node_modules/@acme/design-system/tokenami.css'],
-});
+export default () =>
+  createConfig({
+    ...dsConfig(),
+    aliases,
+    include: ['./app/**/*.{ts,tsx}', 'node_modules/@acme/design-system/tokenami.css'],
+  });
 ```
 
 Import only the app’s generated stylesheet. Tokenami scans the design system CSS in `include` and builds one set of cascade layers for both. If the app doesn’t use Tokenami, load the design system stylesheet first, then the app’s CSS.
@@ -578,19 +585,20 @@ Import only the app’s generated stylesheet. Tokenami scans the design system C
 Provide global styles in your config to include them as part of your design system.
 
 ```ts
-export default () => createConfig({
-  globalStyles: {
-    '*, *::before, *::after': {
-      boxSizing: 'border-box',
+export default () =>
+  createConfig({
+    globalStyles: {
+      '*, *::before, *::after': {
+        boxSizing: 'border-box',
+      },
+      body: {
+        fontFamily: 'system-ui, sans-serif',
+        lineHeight: 1.5,
+        margin: 0,
+        padding: 0,
+      },
     },
-    body: {
-      fontFamily: 'system-ui, sans-serif',
-      lineHeight: 1.5,
-      margin: 0,
-      padding: 0,
-    },
-  },
-});
+  });
 ```
 
 ### Breakpoints and queries
@@ -598,17 +606,18 @@ export default () => createConfig({
 Define breakpoints in your `queries` config. You can also use queries for container sizes, motion preferences and other media features.
 
 ```ts
-export default () => createConfig({
-  queries: {
-    md: '@media (min-width: 700px)',
-    lg: '@media (min-width: 1024px)',
-    'md-self': '@container (min-width: 400px)',
-    'motion-safe': '@media (prefers-reduced-motion: no-preference)',
-  },
-  selectors: {
-    hover: '&:hover',
-  },
-});
+export default () =>
+  createConfig({
+    queries: {
+      md: '@media (min-width: 700px)',
+      lg: '@media (min-width: 1024px)',
+      'md-self': '@container (min-width: 400px)',
+      'motion-safe': '@media (prefers-reduced-motion: no-preference)',
+    },
+    selectors: {
+      hover: '&:hover',
+    },
+  });
 ```
 
 Put the query first, followed by an optional selector and the property. Here the element scales on hover only when the user has no preference for reduced motion.
@@ -636,19 +645,20 @@ A property accepts at most one query and one selector. If a name appears in both
 Add keyframes to your config and reference them in your theme:
 
 ```ts
-export default () => createConfig({
-  keyframes: {
-    wiggle: {
-      '0%, 100%': { transform: 'rotate(-3deg)' },
-      '50%': { transform: 'rotate(3deg)' },
+export default () =>
+  createConfig({
+    keyframes: {
+      wiggle: {
+        '0%, 100%': { transform: 'rotate(-3deg)' },
+        '50%': { transform: 'rotate(3deg)' },
+      },
     },
-  },
-  theme: {
-    anim: {
-      wiggle: 'wiggle 1s ease-in-out infinite',
+    theme: {
+      anim: {
+        wiggle: 'wiggle 1s ease-in-out infinite',
+      },
     },
-  },
-});
+  });
 ```
 
 Use the animation:
@@ -699,25 +709,26 @@ Use aliases the same way as any other Tokenami property:
 Tokenami maps your properties to some [default theme keys](https://github.com/tokenami/tokenami/blob/main/packages/@tokenami-node/stubs/tokenami.config.ts#L53) out of the box. For example, `--border-color` accepts tokens from your `color` theme object, while `--padding` works with your grid system. You can customise these mappings in the `properties` key:
 
 ```ts
-export default () => createConfig({
-  grid: '0.25rem',
-  theme: {
-    container: {
-      half: '50%',
-      full: '100%',
+export default () =>
+  createConfig({
+    grid: '0.25rem',
+    theme: {
+      container: {
+        half: '50%',
+        full: '100%',
+      },
+      pet: {
+        cat: '"🐱"',
+        dog: '"🐶"',
+      },
     },
-    pet: {
-      cat: '"🐱"',
-      dog: '"🐶"',
+    properties: {
+      padding: ['grid'],
+      width: ['grid', 'container'],
+      height: ['grid', 'container'],
+      content: ['pet'],
     },
-  },
-  properties: {
-    padding: ['grid'],
-    width: ['grid', 'container'],
-    height: ['grid', 'container'],
-    content: ['pet'],
-  },
-});
+  });
 ```
 
 With this configuration, passing `--padding: 4` would use the `grid` mapping to output `1rem` of padding. Passing `var(--container_half)` to a `content` property would error because `container` does not exist in its property config, but `var(--pet_dog)` would be allowed:
@@ -737,22 +748,23 @@ With this configuration, passing `--padding: 4` would use the `grid` mapping to 
 Use `customProperties` to create your own properties for design system features. For example, you can define `gradient-from` and `gradient-to` so components can set both ends of a gradient with colour tokens.
 
 ```ts
-export default () => createConfig({
-  include: ['./src/**/*.{ts,tsx}'],
-  themeSelector: () => ':root',
-  queries: { md: '@media (min-width: 700px)' },
-  theme: {
-    color: { primary: '#f1f5f9', secondary: '#334155', accent: '#0ea5e9' },
-    gradient: {
-      radial: 'radial-gradient(circle at top, var(--gradient-from), var(--gradient-to) 80%)',
+export default () =>
+  createConfig({
+    include: ['./src/**/*.{ts,tsx}'],
+    themeSelector: () => ':root',
+    queries: { md: '@media (min-width: 700px)' },
+    theme: {
+      color: { primary: '#f1f5f9', secondary: '#334155', accent: '#0ea5e9' },
+      gradient: {
+        radial: 'radial-gradient(circle at top, var(--gradient-from), var(--gradient-to) 80%)',
+      },
     },
-  },
-  properties: { 'background-image': ['gradient'] },
-  customProperties: {
-    'gradient-from': ['color'],
-    'gradient-to': ['color'],
-  },
-});
+    properties: { 'background-image': ['gradient'] },
+    customProperties: {
+      'gradient-from': ['color'],
+      'gradient-to': ['color'],
+    },
+  });
 ```
 
 ```tsx
@@ -776,10 +788,11 @@ At 700px, `--md_gradient-from` changes the gradient's starting colour from `prim
 If you alias `css.compose`, register the alias in `composeFunctions` so Tokenami can extract its styles. Each regex matches the full function name.
 
 ```ts
-export default () => createConfig({
-  // ...
-  composeFunctions: ['styled', 'tokenami\\.compose'],
-});
+export default () =>
+  createConfig({
+    // ...
+    composeFunctions: ['styled', 'tokenami\\.compose'],
+  });
 ```
 
 ## TypeScript integration

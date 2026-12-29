@@ -17,7 +17,6 @@
     "@types/node": "^20",
     "@types/react": "19.1.13",
     "@types/react-dom": "19.1.9",
-    "prettier": "^3.10.2",
     "tokenami": "workspace:*",
     "typescript": "5.9"
   },

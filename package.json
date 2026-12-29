@@ -7,13 +7,15 @@
     "email": "175330+jjenzz@users.noreply.github.com"
   },
   "scripts": {
-    "postinstall": "pnpm build",
+    "postinstall": "husky && pnpm build",
     "dev:ds": "turbo run storylite:app --filter=@tokenami/example-design-system",
     "dev:nextjs": "turbo run dev:app dev:css --filter=@tokenami/example-nextjs",
     "build": "pnpm run \"/build:/\"",
     "build:tokenami": "turbo run build --filter=./packages/** --filter=./examples/design-system",
     "build:types": "tsx ./packages/@tokenami-node/scripts/generate-declarations.ts",
     "clean": "pnpm exec rm -rf node_modules .turbo && pnpm -r exec rm -rf node_modules .turbo dist",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "typecheck": "turbo run typecheck",
     "test": "turbo run test",
     "test:watch": "turbo run test:watch",
@@ -27,8 +29,10 @@
     "@size-limit/preset-small-lib": "^11.2.0",
     "@types/node": "^20.3.1",
     "auto": "^11.3.6",
+    "husky": "^9.1.7",
     "lerna": "^9.0.7",
-    "prettier": "^2.8.8",
+    "lint-staged": "^16.4.0",
+    "prettier": "^3.10.2",
     "size-limit": "^11.2.0",
     "tsx": "^4.21.0",
     "turbo": "2.9.18",
@@ -49,7 +53,11 @@
   },
   "prettier": {
     "singleQuote": true,
-    "printWidth": 100
+    "printWidth": 100,
+    "trailingComma": "es5"
+  },
+  "lint-staged": {
+    "*": "prettier --write --ignore-unknown"
   },
   "size-limit": [
     {

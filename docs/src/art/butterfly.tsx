@@ -1,21 +1,21 @@
-'use client'
-import { useState } from 'react'
-import { InkContext } from '@/components/hero'
-import { useRequiredContext } from '@/components/use-required-context'
-import { color, css, type TokenValue } from '@/css'
+'use client';
+import { useState } from 'react';
+import { InkContext } from '@/components/hero';
+import { useRequiredContext } from '@/components/use-required-context';
+import { color, css, type TokenValue } from '@/css';
 
-const mono = 'var(--font_mono)' satisfies TokenValue<'font'>
+const mono = 'var(--font_mono)' satisfies TokenValue<'font'>;
 
 export function Butterfly() {
-  const { ink: hoverInk } = useRequiredContext(InkContext)
-  const [hovered, setHovered] = useState(false)
-  const ink = hovered ? hoverInk : 'coral'
-  const [artworkCn, artworkSx] = artwork()
-  const [trailCn, trailSx] = trail()
-  const [captionCn, captionSx] = caption()
-  const [pointerCn, pointerSx] = pointer()
-  const [touchCn, touchSx] = touch()
-  const [sharedCn, sharedSx] = shared()
+  const { ink: hoverInk } = useRequiredContext(InkContext);
+  const [hovered, setHovered] = useState(false);
+  const ink = hovered ? hoverInk : 'coral';
+  const [artworkCn, artworkSx] = artwork();
+  const [trailCn, trailSx] = trail();
+  const [captionCn, captionSx] = caption();
+  const [pointerCn, pointerSx] = pointer();
+  const [touchCn, touchSx] = touch();
+  const [sharedCn, sharedSx] = shared();
 
   return (
     <svg
@@ -389,7 +389,7 @@ export function Butterfly() {
         </g>
       </g>
     </svg>
-  )
+  );
 }
 
 const artwork = css.compose({
@@ -402,14 +402,14 @@ const artwork = css.compose({
   '--height': 'auto',
   '--overflow': 'visible',
   '--position': 'relative',
-})
+});
 
-const trail = css.compose({ '--tablet_display': 'none' })
-const caption = css.compose({ '--display': 'none', '--tablet_display': 'inline' })
-const pointer = css.compose({ '--touch_display': 'none' })
-const touch = css.compose({ '--display': 'none', '--touch_display': 'inline' })
+const trail = css.compose({ '--tablet_display': 'none' });
+const caption = css.compose({ '--display': 'none', '--tablet_display': 'inline' });
+const pointer = css.compose({ '--touch_display': 'none' });
+const touch = css.compose({ '--display': 'none', '--touch_display': 'inline' });
 
-const shared = css.compose({ '--mix-blend-mode': 'overlay' })
+const shared = css.compose({ '--mix-blend-mode': 'overlay' });
 
 const pigments = {
   ff8653: { coral: '#ff8653', amber: '#ffc753', mint: '#7cd6cf', iris: '#6763ef' },
@@ -478,4 +478,4 @@ const pigments = {
   fff0c9: { coral: '#fff0c9', amber: '#fff0c9', mint: '#fff0c9', iris: '#fff0c9' },
   ffac5f: { coral: '#ffac5f', amber: '#ffda5f', mint: '#85d7d9', iris: '#7e6ef0' },
   f24625: { coral: '#f24625', amber: '#f2a025', mint: '#56c1b1', iris: '#3840df' },
-}
+};

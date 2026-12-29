@@ -1,10 +1,11 @@
-import * as Code from './code'
-import type { ReactNode } from 'react'
+import * as Code from './code';
+import type { ReactNode } from 'react';
 
 export function ConfigCode({ children }: { children: ReactNode }) {
   return (
     <Code.Inline>
-      <Code.Token kind="keyword">export default</Code.Token>{' () => '}
+      <Code.Token kind="keyword">export default</Code.Token>
+      {' () => '}
       <Code.Token kind="call">createConfig</Code.Token>
       {'({\n  '}
       <Code.Token kind="comment">{'// ...'}</Code.Token>
@@ -12,5 +13,5 @@ export function ConfigCode({ children }: { children: ReactNode }) {
       {children}
       {'\n})'}
     </Code.Inline>
-  )
+  );
 }
