@@ -1,0 +1,74 @@
+diff --git a/lib/dir.js b/lib/dir.js
+index f1d416fcfab0a4ab580272cc08730b9eda8ceea2..265b4f2ebd8eabf949ad713561dfc80955c90b7b 100644
+--- a/lib/dir.js
++++ b/lib/dir.js
+@@ -1,6 +1,7 @@
+ const { resolve, join } = require('node:path')
+ const { mkdtemp, writeFile, rm } = require('node:fs/promises')
+ const { tmpdir } = require('node:os')
++const { Readable } = require('node:stream')
+ const packlist = require('npm-packlist')
+ const runScript = require('@npmcli/run-script')
+ const tar = require('tar')
+@@ -83,7 +84,7 @@ class DirFetcher extends Fetcher {
+       })
+       .then(async files => {
+         const { options, cleanup } = await this.#tarOptions()
+-        const source = tar.c(options, files)
++        const source = Readable.fromWeb(tar.c(options, files))
+         // the strip temp file must outlive content consumption, so clean up once the stream is done
+         source.once('end', cleanup)
+         source.once('error', cleanup)
+diff --git a/lib/fetcher.js b/lib/fetcher.js
+index 20c0d67548a7d2d8b1614289c8917ba864f15bb7..bad74c5f06628e5ef43395f0b31c6937cb1f8aa4 100644
+--- a/lib/fetcher.js
++++ b/lib/fetcher.js
+@@ -385,28 +385,28 @@ class FetcherBase {
+     return this.#toFile(dest)
+   }
+ 
+-  #extract (dest, tarball) {
+-    const extractor = tar.x(this.#tarxOptions({ cwd: dest }))
+-    const p = new Promise((resolve, reject) => {
+-      extractor.on('end', () => {
+-        resolve({
+-          resolved: this.resolved,
+-          integrity: this.integrity && String(this.integrity),
+-          from: this.from,
+-        })
+-      })
+-
+-      extractor.on('error', er => {
+-        log.warn('tar', er.message)
+-        log.silly('tar', er)
+-        reject(er)
+-      })
+-
+-      tarball.on('error', er => reject(er))
++  async #extract (dest, tarball) {
++    const ended = new Promise((resolve, reject) => {
++      tarball.on('end', resolve)
++      tarball.on('error', reject)
+     })
+ 
+-    tarball.pipe(extractor)
+-    return p
++    const extracted = tar.x({ ...this.#tarxOptions({ cwd: dest }), input: tarball }).then(() => {
++      // tar stops at the end of the archive, but integrity covers every byte.
++      tarball.resume()
++    }, er => {
++      log.warn('tar', er.message)
++      log.silly('tar', er)
++      throw er
++    })
++
++    await Promise.all([extracted, ended])
++
++    return {
++      resolved: this.resolved,
++      integrity: this.integrity && String(this.integrity),
++      from: this.from,
++    }
+   }
+ 
+   // always ensure that entries are at least as permissive as our configured
