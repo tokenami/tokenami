@@ -12,6 +12,8 @@ import {
   VisuallyHidden,
 } from '@tokenami/example-design-system';
 
+import '../library.css';
+
 export default async function LibraryItemPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const item = mockLibrary.list.find((item) => item.id === id);

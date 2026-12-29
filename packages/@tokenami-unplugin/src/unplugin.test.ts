@@ -1,21 +1,91 @@
 import { randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { build as viteBuild, transformWithEsbuild } from 'vite';
+import { build as viteBuild, resolveConfig, transformWithEsbuild } from 'vite';
 import * as tokenami from './index';
 
 const timeout = 60_000;
 
 describe('@tokenami/unplugin', () => {
+  it(
+    'builds direct route CSS imports and updates only the changed route during HMR',
+    async () => {
+      const fixture = await createFixture({ importStyles: true });
+      try {
+        const route = join(fixture.root, 'src/route.js');
+        const stylesheet = join(fixture.root, 'src/route.css');
+        const config = await readFile(fixture.configPath, 'utf8');
+        await writeFile(
+          fixture.configPath,
+          config.replace(
+            'split: []',
+            "split: [{include: ['src/route.js'], output: 'src/route.css'}]"
+          )
+        );
+        await writeFile(
+          fixture.entry,
+          (await readFile(fixture.entry, 'utf8')) + "\nimport('./route.js');"
+        );
+        await writeFile(
+          route,
+          "import './route.css'; export const styles = {'--margin':'var(--space_sm)'};"
+        );
+        const options = { cwd: fixture.root };
+        await viteBuild({
+          root: fixture.root,
+          configFile: false,
+          logLevel: 'silent',
+          plugins: [tokenami.vite(options)],
+          build: { outDir: fixture.dist },
+        });
+        const asset = await findCssFile(fixture.dist, 'var(--margin');
+        const baseSheet = await findCssFile(fixture.dist, '--color_red');
+        expect(asset).not.toBe(baseSheet);
+        expect(await readCssFile(fixture.dist, asset)).not.toContain('--space_sm:');
+        expect(await readCssFile(fixture.dist, baseSheet)).not.toContain('var(--margin');
+        const plugin = createTestPlugin(options);
+        await plugin.buildStart.call({ addWatchFile() {}, emitFile() {} });
+        const invalidated: unknown[] = [];
+        await plugin.handleHotUpdate({
+          file: route,
+          read: async () => "css({'--margin':'8px','--padding':'4px','--opacity':1})",
+          modules: [],
+          server: {
+            moduleGraph: {
+              getModulesByFile(file) {
+                return new Set([{ id: file }]);
+              },
+              getModuleById() {
+                return undefined;
+              },
+              invalidateModule(module) {
+                invalidated.push(module);
+              },
+            },
+            ws: { send() {} },
+          },
+        });
+        expect(invalidated).toEqual([{ id: stylesheet }]);
+        expect(await readFile(stylesheet, 'utf8')).toContain('var(--opacity');
+        await rm(route);
+        await plugin.watchChange(route, { event: 'delete' });
+        expect(await readFile(stylesheet, 'utf8')).not.toContain('var(--opacity');
+      } finally {
+        await fixture.remove();
+      }
+    },
+    timeout
+  );
+
   it('rejects a missing output before writing CSS', async () => {
     const fixture = await createFixture();
     try {
       await writeFile(
         fixture.configPath,
-        'export default () => ({ include: [], system: { theme: {} } })'
+        'export default () => ({ include: [], split: [], system: { theme: {} } })'
       );
       expect(() => createTestPlugin({ cwd: fixture.root })).toThrow(
         '`output` must be a stylesheet path'
@@ -576,6 +646,48 @@ describe('@tokenami/unplugin', () => {
     }
   });
 
+  it.each([false, true])(
+    'tracks a linked stylesheet across rebuilds (split: %s)',
+    async (split) => {
+      const fixture = await createFixture();
+      try {
+        const logical = 'node_modules/@acme/ds/styles.css';
+        const linked = join(fixture.root, 'packages/ds');
+        const real = join(linked, 'styles.css');
+        await mkdir(linked, { recursive: true });
+        await mkdir(join(fixture.root, 'node_modules/@acme'), { recursive: true });
+        await symlink(linked, join(fixture.root, 'node_modules/@acme/ds'), 'junction');
+        const source = (name: string) => `@layer tkc { .${name} { --color: red; } }`;
+        await writeFile(real, source('before'));
+        const config = await readFile(fixture.configPath, 'utf8');
+        const splits = split
+          ? [{ include: ['node_modules/@acme/ds/**'], output: 'linked.css' }]
+          : [];
+        await writeFile(
+          fixture.configPath,
+          config
+            .replace(/include: \[.*\]/, `include: ['src/**/*.js','${logical}']`)
+            .replace('split: []', `split: ${JSON.stringify(splits)}`)
+        );
+        const plugin = createTestPlugin({ cwd: fixture.root });
+        await plugin.configResolved(await resolveConfig({ root: fixture.root }, 'serve'));
+        await plugin.buildStart.call({ addWatchFile() {}, emitFile() {} });
+        const output = split ? join(fixture.root, 'linked.css') : fixture.stylesheet;
+        expect(await readFile(output, 'utf8')).toContain('.before');
+        if (split) expect(await readFile(fixture.stylesheet, 'utf8')).not.toContain('.before');
+        await rm(real);
+        await plugin.watchChange(real, { event: 'delete' });
+        expect(await readFile(output, 'utf8')).not.toContain('.before');
+        await writeFile(real, source('after'));
+        await plugin.watchChange(real, { event: 'create' });
+        expect(await readFile(output, 'utf8')).toContain('.after');
+        if (split) expect(await readFile(fixture.stylesheet, 'utf8')).not.toContain('.after');
+      } finally {
+        await fixture.remove();
+      }
+    }
+  );
+
   it('updates generated CSS during external stylesheet hot updates', async () => {
     const fixture = await createFixture({
       externalStylesheet: '@layer tkc { .acme-initial { --color: var(--color_red); } }',
@@ -693,6 +805,7 @@ async function createFixture(
         ].filter(Boolean)
       )},`,
       `  output: ${JSON.stringify(options.output ?? 'tokenami.css')},`,
+      '  split: [],',
       '  system: {',
       "    themeSelector: (mode) => mode === 'root' ? ':root' : `[data-theme=${mode}]`,",
       '    theme: {',
@@ -757,7 +870,7 @@ interface TestBuildContext {
 }
 
 interface TestResolvedConfig {
-  build: { minify: boolean };
+  build: Pick<import('vite').ResolvedConfig['build'], 'minify'>;
   command: 'serve' | 'build';
   createResolver: () => (id: string) => Promise<string | undefined>;
 }

@@ -11,6 +11,10 @@ export default function config() {
       './node_modules/@tokenami/example-design-system/dist/tokenami.css',
     ],
     output: 'src/app/tokenami.css',
+    split: [
+      { include: ['src/app/page.tsx'], output: 'src/app/dashboard.css' },
+      { include: ['src/app/library/**'], output: 'src/app/library/library.css' },
+    ],
     system,
   });
 }

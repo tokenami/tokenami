@@ -60,8 +60,10 @@ interface Config<
 > {
   include: string[];
   exclude?: string[];
-  /** Stylesheet path relative to the project root. */
+  /** Base stylesheet path relative to the project root. */
   output: string;
+  /** Additional stylesheets for subsets of include. Paths are relative to the project root. */
+  split?: { include: string[]; output: string }[];
   /** Additional regex patterns matching the full name of a css.compose alias. */
   composeFunctions?: readonly string[];
   strict?: boolean;
