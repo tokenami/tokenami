@@ -65,6 +65,38 @@ describe('sheet', () => {
     expect(sheet).not.toContain('--color_unused:');
   });
 
+  it.each([
+    ['a referenced theme value', 'var(--anim_loading)' as const, {}, true],
+    ['a global animation', undefined, { '.loader': { animation: 'fade 1s' } }, true],
+    ['a global animation name', undefined, { '.a': { color: 'red', animationName: 'fade' } }, true],
+    ['a selector', undefined, { '::-webkit-inner-fade-button': { height: 'auto' } }, false],
+    ['an unrelated value', undefined, { '.a': { transitionProperty: 'fade' } }, false],
+  ])(
+    'emits keyframes and their theme tokens only when used: %s',
+    (_, value, globalStyles, used) => {
+      const sheet = createSheet({
+        config: {
+          ...testConfig,
+          theme: {
+            anim: { loading: 'var(--anim_enter)', enter: 'fade 1s' },
+            alpha: { start: '0.1' },
+          },
+          keyframes: { fade: { from: { opacity: 'var(--alpha_start)' } } },
+          globalStyles,
+        },
+        tokens: {
+          properties: ['--animation'],
+          utilities: ['--animation'],
+          values: value ? [value] : [],
+          composeBlocks: {},
+        },
+      });
+
+      expect(sheet.includes('@keyframes fade')).toBe(used);
+      expect(sheet.includes('--alpha_start:')).toBe(used);
+    }
+  );
+
   it('emits only used grid multipliers at the root, shared by aliases and variants', () => {
     const sheet = createSheet({
       config: {
