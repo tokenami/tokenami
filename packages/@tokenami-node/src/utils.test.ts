@@ -85,6 +85,7 @@ it.each(['ts', 'js', 'cjs', 'mjs'])('sets output defaults in the %s stub', (ext)
   const config = generateConfig("'src/**/*'", `tokenami.config.${ext}`);
   expect(config).toContain('exclude: []');
   expect(config).toContain("output: 'tokenami.css'");
+  expect(config).toContain('split: []');
 });
 
 it('names a missing include or system when loading a config', () => {

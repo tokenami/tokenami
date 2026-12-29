@@ -70,21 +70,24 @@ class TokenStore {
     return this.#tokensByFile.size;
   }
 
-  getTokens(): UsedTokens {
+  getTokens(include?: (file: string) => boolean, updates?: TokenStore): UsedTokens {
     const utilities = new Set<Tokenami.TokenProperty>();
     const publishedUtilities = new Set<Tokenami.TokenProperty>();
     const properties = new Set<Tokenami.TokenProperty>();
     const values = new Set<Tokenami.TokenValue>();
     const composeBlocks: ComposeBlocks = {};
 
-    for (const { current, prevComposeBlocks } of this.#tokensByFile.values()) {
-      for (const key of current.utilities) utilities.add(key);
-      for (const key of current.publishedUtilities ?? []) publishedUtilities.add(key);
-      for (const key of current.properties) properties.add(key);
-      for (const value of current.values) values.add(value);
-      Object.assign(composeBlocks, ...prevComposeBlocks, current.composeBlocks);
+    // Vite transforms can introduce tokens that aren't present in the source.
+    for (const source of updates ? [this, updates] : [this]) {
+      for (const [file, { current, prevComposeBlocks }] of source.#tokensByFile) {
+        if (include && !include(file)) continue;
+        for (const key of current.utilities) utilities.add(key);
+        for (const key of current.publishedUtilities ?? []) publishedUtilities.add(key);
+        for (const key of current.properties) properties.add(key);
+        for (const value of current.values) values.add(value);
+        Object.assign(composeBlocks, ...prevComposeBlocks, current.composeBlocks);
+      }
     }
-
     return {
       properties: [...properties],
       values: [...values],

@@ -8,6 +8,7 @@ module.exports = function config() {
     include: [],
     exclude: [],
     output: 'tokenami.css',
+    split: [],
     composeFunctions: ['css\\.compose'],
     system: {
       grid: '0.25rem',

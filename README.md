@@ -48,6 +48,7 @@
   - [Theming properties](#user-content-theming-properties)
   - [Custom properties](#user-content-custom-properties)
   - [Custom compose functions](#user-content-custom-compose-functions)
+  - [Splitting stylesheets](#user-content-splitting-stylesheets)
 - [TypeScript integration](#user-content-typescript-integration)
   - [Utility types](#user-content-utility-types)
   - [CI setup](#user-content-ci-setup)
@@ -852,6 +853,42 @@ export default () =>
     // ...
     composeFunctions: ['styled', 'tokenami\\.compose'],
   });
+```
+
+### Splitting stylesheets
+
+Use `split` to load styles only where you need them. Keep all source files in `include`
+and choose a subset for each additional stylesheet. Paths are relative to the project root.
+
+Splitting helps when part of your app has many styles that other pages don't use. For small apps, one
+stylesheet is usually smaller.
+
+```ts
+// .tokenami/tokenami.config.ts
+import { createConfig } from '@tokenami/css';
+
+export default () =>
+  createConfig({
+    include: ['src/**/*.{ts,tsx}'],
+    output: 'styles/base.css',
+    split: [{ include: ['src/dashboard/**'], output: 'styles/dashboard.css' }],
+    system: {
+      themeSelector: () => ':root',
+      theme: {},
+    },
+  });
+```
+
+Import the base stylesheet in your app and the dashboard stylesheet in the dashboard entry file.
+
+```ts
+// src/main.ts
+import '../styles/base.css';
+```
+
+```ts
+// src/dashboard/index.ts
+import '../../styles/dashboard.css';
 ```
 
 ## TypeScript integration

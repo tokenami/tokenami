@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { css } from '@/css';
 import {
   Button,
@@ -33,6 +34,21 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" data-theme="dark">
       <body className={bodyClassName} style={bodyStyle}>
         <header className={headerClassName}>
+          <Link
+            href="/"
+            {...css({
+              '--display': 'grid',
+              '--place-items': 'center',
+              '--size': 10,
+              '--border-radius': 'var(--radii_full)',
+              '--background-color': 'var(--color_gray2)',
+              '--transition': 'var(--morph_colors)',
+              '--hover_background-color': 'var(--color_gray5)',
+            })}
+          >
+            <Icon name="home-5-line" size="lg" role="presentation" />
+            <VisuallyHidden>Home</VisuallyHidden>
+          </Link>
           <Search />
         </header>
 
@@ -192,6 +208,7 @@ const body = css.compose({
 const header = css.compose({
   '--display': 'flex',
   '--place-content': 'center',
+  '--gap': 2,
 });
 
 const libraryHeader = css.compose({

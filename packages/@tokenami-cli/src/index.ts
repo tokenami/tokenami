@@ -4,20 +4,20 @@ import browserslist from 'browserslist';
 import { browserslistToTargets } from 'lightningcss';
 import cac from 'cac';
 import * as fs from 'fs';
+import { once } from 'node:events';
+import { isDeepStrictEqual } from 'node:util';
 import * as chokidar from 'chokidar';
 import * as pathe from 'pathe';
 import {
   findSourceFiles,
   isCheckableSource,
-  findUsedTokens,
-  generateSheet,
+  generateSheets,
+  writeSheets,
   TokenamiDiagnostics,
   utils,
   log,
 } from '@tokenami/node';
 import pkgJson from './../package.json';
-
-type GenerateSheetParams = Parameters<typeof generateSheet>[0];
 
 const questions = [
   {
@@ -145,14 +145,8 @@ function run() {
 
       async function regenerateStylesheet(config: Tokenami.Config, file?: string) {
         const generateTime = startTimer();
-        const tokens = await findUsedTokens(cwd, config);
-        generateStyles({
-          tokens,
-          cwd,
-          config,
-          minify,
-          targets,
-        });
+        const sheets = await generateSheets({ cwd, config, minify, targets });
+        writeSheets(sheets);
         if (file) log.debug(`Generated styles from ${file} in ${generateTime()}ms.`);
         else log.debug(`Ready in ${startTime()}ms.`);
       }
@@ -175,30 +169,52 @@ function run() {
       });
       let tokenWatcher: chokidar.FSWatcher | undefined;
       let config: Tokenami.Config;
+      let reloads = Promise.resolve();
+      let stopped = false;
 
-      async function reloadConfig(file?: string) {
+      function reloadConfig(file?: string) {
+        // The config and its imports have independent file watchers.
+        reloads = reloads
+          .then(() => applyConfig(file))
+          .catch((error) => log.debug(`Failed to load ${configPath}: ${error}`));
+        return reloads;
+      }
+
+      async function applyConfig(file?: string) {
+        if (stopped) return;
+        const next = prepareConfig(loader.load(configPath));
+        const reuse =
+          tokenWatcher &&
+          isDeepStrictEqual(next.include, config.include) &&
+          isDeepStrictEqual(next.exclude, config.exclude);
+        const replacement = reuse ? undefined : watch(cwd, next.include, next.exclude);
         try {
-          const next = prepareConfig(loader.load(configPath));
+          // Scan after ready so edits during discovery are included.
+          if (replacement) await once(replacement, 'ready');
           await regenerateStylesheet(next, file);
-          config = next;
-          if (!tokenWatcher) {
-            tokenWatcher = watch(cwd, config.include, config.exclude);
-            tokenWatcher.on('all', (_, file) => {
-              regenerateStylesheet(config, file).catch((error) =>
-                log.debug(`Failed to generate styles from ${file}: ${error}`)
-              );
-            });
-            log.debug(`Watching for changes to ${config.include}.`);
-          }
-        } catch (e) {
-          log.debug(`Failed to load ${configPath}: ${e}`);
+        } catch (error) {
+          await replacement?.close();
+          throw error;
         }
+        config = next;
+        if (!replacement) return;
+        const previous = tokenWatcher;
+        tokenWatcher = replacement;
+        replacement.on('all', (_, source) => {
+          regenerateStylesheet(config, source).catch((error) =>
+            log.debug(`Failed to generate styles from ${source}: ${error}`)
+          );
+        });
+        await previous?.close();
+        log.debug(`Watching for changes to ${config.include}.`);
       }
 
       process.once('SIGINT', async () => {
-        loader.dispose();
-        await tokenWatcher?.close();
+        stopped = true;
         configWatcher?.close();
+        loader.dispose();
+        await reloads;
+        await tokenWatcher?.close();
       });
       await reloadConfig();
     });
@@ -250,18 +266,6 @@ function createSourceFile(fileName: string) {
 
 function formatCount(count: number, noun: string) {
   return `${count.toLocaleString('en-US')} ${noun}${count === 1 ? '' : 's'}`;
-}
-
-/* -------------------------------------------------------------------------------------------------
- * generateStyles
- * -----------------------------------------------------------------------------------------------*/
-
-function generateStyles(params: Omit<GenerateSheetParams, 'output'> & { cwd: string }) {
-  const { cwd, ...generateParams } = params;
-  const outPath = utils.getOutputPath(cwd, params.config.output);
-  const output = generateSheet({ ...generateParams, output: outPath });
-  fs.mkdirSync(pathe.dirname(outPath), { recursive: true });
-  fs.writeFileSync(outPath, output, { flag: 'w' });
 }
 
 /* -------------------------------------------------------------------------------------------------

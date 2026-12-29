@@ -114,6 +114,8 @@ function startWatch(cwd: string) {
   let log = '';
   cli.stdout.on('data', (chunk) => (log += chunk));
   return {
+    process: cli,
+    logs: () => log,
     kill: () => cli.kill(),
     async waitForLog(message: string) {
       await vi.waitFor(() => expect(log).toContain(message), { timeout: 10000 });
@@ -121,3 +123,85 @@ function startWatch(cwd: string) {
     },
   };
 }
+
+it('regenerates route styles on creation, change and deletion', async () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'tokenami-split-'));
+  const route = join(cwd, 'route.ts');
+  const output = join(cwd, 'styles/route.css');
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({ include: ['*.ts'], output: 'styles/base.css', split: [{ include: ['route.ts'], output: 'styles/route.css' }],
+    system: {
+      themeSelector: () => ':root',
+      theme: {},
+    },
+  })`
+  );
+  writeFileSync(join(cwd, 'base.ts'), "css({'--color':'red'})");
+  const cli = startWatch(cwd);
+  try {
+    await cli.waitForLog('Watching for changes');
+    expect(readFileSync(join(cwd, 'styles/base.css'), 'utf8')).toContain('var(--color');
+    const empty = readFileSync(output, 'utf8');
+    expect(empty).not.toContain('var(--color');
+    writeFileSync(route, "css({'--display':'grid'})");
+    await vi.waitFor(() => expect(readFileSync(output, 'utf8')).toContain('var(--display'), {
+      timeout: 4000,
+    });
+    writeFileSync(route, "css({'--opacity':1})");
+    await vi.waitFor(() => expect(readFileSync(output, 'utf8')).toContain('var(--opacity'), {
+      timeout: 4000,
+    });
+    expect(readFileSync(output, 'utf8')).not.toContain('var(--display');
+    rmSync(route);
+    await vi.waitFor(() => expect(readFileSync(output, 'utf8')).toBe(empty), { timeout: 4000 });
+  } finally {
+    cli.kill();
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}, 20000);
+
+it('keeps one watcher through overlapping config saves and exits on SIGINT', async () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'tokenami-reload-'));
+  const config = join(cwd, 'config.ts');
+  const dependency = join(cwd, 'theme.ts');
+  const output = join(cwd, 'styles.css');
+  const save = (file: string, color: string) => {
+    writeFileSync(dependency, `export default { color: { accent: '${color}' } }`);
+    writeFileSync(
+      config,
+      `import theme from './theme';
+      export default () => ({ include: ['${file}'], output: 'styles.css',
+        system: {
+          themeSelector: () => ':root',
+          theme,
+        },
+      });`
+    );
+  };
+  for (const file of ['one.ts', 'two.ts']) {
+    writeFileSync(join(cwd, file), "css({'--color':'var(--color_accent)'})");
+  }
+  save('one.ts', 'red');
+  const cli = startWatch(cwd);
+  try {
+    await cli.waitForLog('Watching for changes');
+    for (const color of ['blue', 'green', 'pink']) {
+      save('two.ts', color);
+      await vi.waitFor(
+        () => expect(readFileSync(output, 'utf8')).toContain(`--color_accent: ${color}`),
+        { timeout: 4000 }
+      );
+    }
+    writeFileSync(join(cwd, 'two.ts'), "css({'--opacity':1})");
+    await vi.waitFor(() => expect(readFileSync(output, 'utf8')).toContain('var(--opacity'), {
+      timeout: 4000,
+    });
+    cli.process.kill('SIGINT');
+    await vi.waitFor(() => expect(cli.process.exitCode).toBe(0), { timeout: 4000 });
+    expect(cli.logs().match(/Generated styles from two\.ts/g)).toHaveLength(1);
+  } finally {
+    cli.kill();
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}, 25000);

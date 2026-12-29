@@ -437,3 +437,22 @@ it('rejects conflicting query and selector definitions in the loaded config', ()
   expect(result.stdout).toContain("'system.selectors.dark' and 'system.queries.dark'");
   expect(result.stdout).toContain('Found 1 error.');
 });
+
+it('checks both base and split files using the root include', () => {
+  const cwd = createProject();
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({ include: ['*.ts'], split: [{include:['route.ts'],output:'route.css'}],
+    system: {
+      theme:{},
+    },
+  })`
+  );
+  for (const file of ['base.ts', 'route.ts']) {
+    writeFileSync(join(cwd, file), "css({'--padding':'auto'})");
+  }
+  const result = runCheck(cwd);
+  expect(result.status).toBe(1);
+  expect(result.stdout).toContain('base.ts');
+  expect(result.stdout).toContain('route.ts');
+});
