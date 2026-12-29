@@ -1,5 +1,7 @@
 import type * as CSS from 'csstype';
 
+declare const __DEV__: boolean;
+
 // CSS.PropertiesHyphen without vendor and obsolete properties
 interface CSSProperties<TLength = (string & {}) | 0, TTime = string & {}>
   extends CSS.StandardPropertiesHyphen<TLength, TTime>, CSS.SvgPropertiesHyphen<TLength, TTime> {}
@@ -87,6 +89,8 @@ type ExactConfig<Shape, T> = T extends Shape
     : Shape
   : Shape;
 
+let warned = false;
+
 function createConfig<
   C extends Config,
   T extends ThemeConfig,
@@ -95,6 +99,12 @@ function createConfig<
 >(
   config: ExactConfig<Config, C> & { system: ExactConfig<System, C['system']> } & Config<T, P, CP>
 ): C {
+  if (typeof window !== 'undefined' && __DEV__ && !warned) {
+    warned = true;
+    console.warn(
+      'Tokenami: your config is running in the browser, which can add your whole design system to the bundle. If you only need `aliases`, import them separately instead of reading them from the config.'
+    );
+  }
   return config as C;
 }
 

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { createCss } from '@tokenami/css';
+import { createConfig, createCss } from '@tokenami/css';
 
 const require = createRequire(import.meta.url);
 const development = process.execArgv.includes('--conditions=development');
@@ -20,4 +20,23 @@ for (const create of [createCss, require('@tokenami/css').createCss]) {
     assert.doesNotThrow(conflict);
     assert.doesNotThrow(wrapper);
   }
+}
+
+// Configs should only run in build tools, so development warns once in the browser.
+const warnings = [];
+console.warn = (message) => warnings.push(message);
+
+for (const create of [createConfig, require('@tokenami/css').createConfig]) {
+  const config = { include: [], output: 'tokenami.css', system: {} };
+  warnings.length = 0;
+  assert.equal(create(config), config);
+  assert.equal(warnings.length, 0);
+
+  globalThis.window = {};
+  assert.equal(create(config), config);
+  create(config);
+  delete globalThis.window;
+
+  assert.equal(warnings.length, development ? 1 : 0);
+  if (development) assert.match(warnings[0], /config is running in the browser/);
 }

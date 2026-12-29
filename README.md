@@ -253,6 +253,8 @@ Tokenami relies on your theme to provide design system constraints. Create one i
 ```ts
 export default () =>
   createConfig({
+    include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       theme: {
         color: {
@@ -279,6 +281,8 @@ Use the `modes` key to define multiple themes. Choose any names for your modes. 
 ```ts
 export default () =>
   createConfig({
+    include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       theme: {
         modes: {
@@ -314,6 +318,8 @@ Customise the theme selector using the `themeSelector` config:
 ```ts
 export default () =>
   createConfig({
+    include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       themeSelector: (mode) => (mode === 'root' ? ':root' : `[data-theme=${mode}]`),
     },
@@ -329,6 +335,8 @@ By default, the grid is set to `0.25rem`. You can change it in your config:
 ```ts
 export default () =>
   createConfig({
+    include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       grid: '10px',
       // ...
@@ -344,6 +352,8 @@ Named selectors are reusable CSS selectors defined in your config. Tokenami incl
 ```ts
 export default () =>
   createConfig({
+    include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       selectors: {
         'parent-hover': ['@media (hover: hover) and (pointer: fine)', '.parent:hover > &'],
@@ -613,15 +623,17 @@ export const aliases = {
   ...dsAliases,
 } satisfies Aliases;
 
-export default () =>
-  createConfig({
+export default () => {
+  const ds = designSystem();
+  return createConfig({
     include: ['./app/**/*.{ts,tsx}', 'node_modules/@acme/design-system/tokenami.css'],
     output: 'tokenami.css',
     system: {
-      ...designSystem().system,
+      ...ds.system,
       aliases,
     },
   });
+};
 ```
 
 Import only the app’s generated stylesheet. If the app doesn’t use Tokenami, load the design system stylesheet before the app’s CSS.
@@ -633,6 +645,8 @@ Provide global styles in your config to include them as part of your design syst
 ```ts
 export default () =>
   createConfig({
+    include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       globalStyles: {
         '*, *::before, *::after': {
@@ -656,6 +670,8 @@ Define breakpoints in your `queries` config. You can also use queries for contai
 ```ts
 export default () =>
   createConfig({
+    include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       queries: {
         md: '@media (min-width: 700px)',
@@ -697,6 +713,8 @@ Add keyframes to your config and reference them in your theme:
 ```ts
 export default () =>
   createConfig({
+    include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       keyframes: {
         wiggle: {
@@ -766,6 +784,8 @@ Tokenami maps your properties to some [default theme keys](https://github.com/to
 ```ts
 export default () =>
   createConfig({
+    include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       grid: '0.25rem',
       theme: {
