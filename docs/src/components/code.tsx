@@ -54,21 +54,40 @@ export function Line({
     { highlight: highlighted === true ? 'current' : highlighted || undefined },
     props
   );
-  return <span {...props} className={className} style={style} />;
+  return (
+    <span
+      {...props}
+      data-highlighted={highlighted ? '' : undefined}
+      className={className}
+      style={style}
+    />
+  );
 }
 
+// Highlights are painted behind the line so they never move the code. Adjacent ones join up.
 const line = css.compose({
   '--display': 'block',
   '--min-height': '1lh',
+  '--position': 'relative',
+  '--after_position': 'absolute',
+  '--after_inset': '0 -0.375rem',
+  '--after_z-index': -1,
+  '--after_border-radius': 'var(--radius_2xs)',
+  '--highlight-above_border-top-left-radius': 0,
+  '--highlight-above_border-top-right-radius': 0,
+  '--highlight-below_border-bottom-left-radius': 0,
+  '--highlight-below_border-bottom-right-radius': 0,
   variants: {
     highlight: {
       current: {
-        '--background': 'var(--color_demo-highlight)',
-        '--box-shadow': 'inset 0.1875rem 0 var(--color_prop)',
+        '--isolation': 'isolate',
+        '--after_content': "''",
+        '--after_background': 'var(--color_demo-highlight)',
       },
       previous: {
-        '--background': 'var(--color_soft)',
-        '--box-shadow': 'inset 0.1875rem 0 var(--color_peach)',
+        '--isolation': 'isolate',
+        '--after_content': "''",
+        '--after_background': 'var(--color_soft)',
       },
     },
   },

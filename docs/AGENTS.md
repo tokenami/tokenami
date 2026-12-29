@@ -7,4 +7,5 @@ Follow the styling conventions in [public/llms.txt](public/llms.txt) when editin
 - Use `css()` for one-off layouts and utilities. Pass overrides directly to components that accept `TokenamiStyle`. Pass props to the composed function and apply the returned `[className, style]` after spreading props.
 - Check `.tokenami/tokenami.config.ts` for existing tokens, queries and selectors. Use the theme’s colour and typography scales. Preserve intentional fluid type.
 - Use `Code.Token` with a `kind` prop for manually highlighted snippets and `Code.Source` for plain JSX source.
+- Highlight lines of code with the `highlighted` prop on `Code.Line`, and part of a line with `Code.Highlight`. Change how highlights look in `code.tsx` instead of overriding them in a snippet.
 - Run `pnpm typecheck` from this directory after changing styles or components. This runs TypeScript and `tokenami check`.

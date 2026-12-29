@@ -115,7 +115,6 @@ export default function config() {
         'language-group': 'calc(var(--radius_xs) + 0.25rem)',
 
         // Demos
-        'demo-change': '0 0.25rem 0.25rem 0',
         'demo-meter': '0.1875rem',
       },
       space: {
@@ -244,6 +243,8 @@ export default function config() {
       within: '&:focus-within',
       selected: '&[data-selected]',
       highlight: '&[data-highlighted]',
+      'highlight-above': '[data-highlighted] + &::after',
+      'highlight-below': '&:has(+ [data-highlighted])::after',
       disabled: '&:disabled',
       dragging: '&:has(> [data-dragging])',
       resizing:
