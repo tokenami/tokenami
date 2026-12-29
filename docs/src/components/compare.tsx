@@ -148,7 +148,7 @@ export function Intro() {
           <Code.Token kind="call">{'DocsLink'}</Code.Token>
           {' } '}
           <Code.Token kind="keyword">{'from'}</Code.Token>{' '}
-          <Code.Token kind="string">{"'./DocsLink'"}</Code.Token>
+          <Code.Token kind="string">{"'./DocsLink'"}</Code.Token>;
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}></Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
@@ -192,7 +192,7 @@ export function Intro() {
           {'    />'}
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
-          {'  )'}
+          {'  );'}
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
           {'}'}
@@ -205,7 +205,7 @@ export function Intro() {
           <Code.Token kind="call">{'DocsLink'}</Code.Token>
           {' } '}
           <Code.Token kind="keyword">{'from'}</Code.Token>{' '}
-          <Code.Token kind="string">{"'./DocsLink'"}</Code.Token>
+          <Code.Token kind="string">{"'./DocsLink'"}</Code.Token>;
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}></Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
@@ -243,7 +243,7 @@ export function Intro() {
           {'    />'}
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
-          {'  )'}
+          {'  );'}
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
           {'}'}
@@ -329,7 +329,7 @@ export function DocsLink() {
           <Code.Token kind="call">{'clsx'}</Code.Token>
           {' } '}
           <Code.Token kind="keyword">{'from'}</Code.Token>{' '}
-          <Code.Token kind="string">{"'clsx'"}</Code.Token>
+          <Code.Token kind="string">{"'clsx'"}</Code.Token>;
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}></Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
@@ -387,7 +387,7 @@ export function DocsLink() {
           {'    </a>'}
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
-          {'  )'}
+          {'  );'}
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
           {'}'}
@@ -400,7 +400,7 @@ export function DocsLink() {
           <Code.Token kind="call">{'css'}</Code.Token>
           {' } '}
           <Code.Token kind="keyword">{'from'}</Code.Token>{' '}
-          <Code.Token kind="string">{"'@/css'"}</Code.Token>
+          <Code.Token kind="string">{"'@/css'"}</Code.Token>;
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}></Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
@@ -450,7 +450,7 @@ export function DocsLink() {
           {'    </a>'}
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
-          {'  )'}
+          {'  );'}
         </Code.Line>
         <Code.Line className={codeLineCn} style={codeLineSx}>
           {'}'}

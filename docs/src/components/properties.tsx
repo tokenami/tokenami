@@ -487,16 +487,17 @@ function Fluid() {
         <Code.Root className={editorSourceCn} style={editorSourceSx}>
           {'<'}
           <Code.Token kind="tag">h2</Code.Token>
-          {' {...'}
+          {'\n  {...'}
           <Code.Token kind="call">css</Code.Token>
-          {'({\n  '}
+          {'({\n    '}
           <Code.Token kind="key">'--font-size'</Code.Token>
-          {':\n  '}
-          <span {...css({ '--tiny-card_display': 'none' })}>{'  '}</span>
+          {':'}
+          <span {...css({ '--small-card_after_content': "'\\A      '" })}> </span>
           <Code.Token kind="string">{`'${fluidTextSize}'`}</Code.Token>
-          {',\n  '}
+          {',\n    '}
           <Code.Token kind="key">'--fluid-text-size-min'</Code.Token>
           {':\n    '}
+          <span {...css({ '--tiny-card_display': 'none' })}>{'  '}</span>
           <Code.Token kind="string">
             'var(--fluid-text-size_
             <Pick
@@ -508,9 +509,10 @@ function Fluid() {
             />
             )'
           </Code.Token>
-          {',\n  '}
+          {',\n    '}
           <Code.Token kind="key">'--fluid-text-size-max'</Code.Token>
           {':\n    '}
+          <span {...css({ '--tiny-card_display': 'none' })}>{'  '}</span>
           <Code.Token kind="string">
             'var(--fluid-text-size_
             <Pick
@@ -522,7 +524,7 @@ function Fluid() {
             />
             )'
           </Code.Token>
-          {',\n})}>\n  Paper crane\n</'}
+          {',\n  })}\n>\n  Paper crane\n</'}
           <Code.Token kind="tag">h2</Code.Token>
           {'>'}
         </Code.Root>
@@ -682,39 +684,39 @@ function Gradient() {
               {': {'}
               {stops.map((k) => (
                 <Code.Line key={k} highlighted={active === k}>
-                  {"    'gradient-" + k + "': ["}
+                  {"      'gradient-" + k + "': ["}
                   <Code.Token kind="string">'color'</Code.Token>
                   {'],'}
                 </Code.Line>
               ))}
-              {'  },\n  '}
+              {'    },\n    '}
               <Code.Token kind="property">theme</Code.Token>
-              {': {\n    '}
+              {': {\n      '}
               <Code.Token kind="property">color</Code.Token>
               {': {'}
               {Object.entries(gradientColors).map(([name, value]) => (
                 <Code.Line key={name} highlighted={active && name === palette[active]}>
-                  {'      '}
+                  {'        '}
                   <Code.Token kind="property">{name}</Code.Token>
                   {': '}
                   <Code.Token kind="string">'{value}'</Code.Token>,{' '}
                   <ColorChip color={colors[name as Color]} />
                 </Code.Line>
               ))}
-              {'    },\n    '}
+              {'      },\n      '}
               <Code.Token kind="property">gradient</Code.Token>
-              {': {\n      '}
+              {': {\n        '}
               <Code.Token kind="property">radial</Code.Token>
               {': '}
               <Code.Token kind="string">
-                {'`' + radialGradient.replaceAll('\n', '\n        ') + '`'}
+                {'`' + radialGradient.replaceAll('\n', '\n          ') + '`'}
               </Code.Token>
-              {',\n    },\n  },\n  '}
+              {',\n      },\n    },\n    '}
               <Code.Token kind="property">properties</Code.Token>
               {': {'}
               <span
                 {...css({
-                  '--small-card_after_content': "'\\A  '",
+                  '--small-card_after_content': "'\\A    '",
                 })}
               >
                 {' '}
@@ -722,7 +724,7 @@ function Gradient() {
               <Code.Token kind="string">'background-image'</Code.Token>
               {': ['}
               <Code.Token kind="string">'gradient'</Code.Token>
-              {'] }'}
+              {'] },'}
             </ConfigCode>
           </Code.Root>
         }
@@ -730,13 +732,13 @@ function Gradient() {
         <Code.Root className={editorSourceCn} style={editorSourceSx}>
           {'<'}
           <Code.Token kind="tag">div</Code.Token>
-          {' {...'}
+          {'\n  {...'}
           <Code.Token kind="call">css</Code.Token>
-          {'({\n  '}
+          {'({\n    '}
           <Code.Token kind="key">'--background-image'</Code.Token>:
           <span
             {...css({
-              '--tiny-card_after_content': "'\\A    '",
+              '--tiny-card_after_content': "'\\A      '",
             })}
           >
             {' '}
@@ -745,9 +747,10 @@ function Gradient() {
           {',\n'}
           {stops.map((k) => (
             <Fragment key={k}>
-              {'  '}
+              {'    '}
               <Code.Token kind="key">'--gradient-{k}'</Code.Token>
-              {':\n    '}
+              {':'}
+              <span {...css({ '--small-card_after_content': "'\\A      '" })}> </span>
               <Code.Token kind="string">
                 'var(--color_
                 <Pick
@@ -765,7 +768,7 @@ function Gradient() {
               {',\n'}
             </Fragment>
           ))}
-          {'})} />'}
+          {'  })}\n/>'}
         </Code.Root>
       </Editor>
     </Panel>
@@ -1002,47 +1005,47 @@ function FluidConfig() {
     <Code.Root className={editorSourceCn} style={editorSourceSx}>
       <ConfigCode>
         <Code.Token kind="property">{'customProperties'}</Code.Token>
-        {': {\n    '}
+        {': {\n      '}
         <Code.Token kind="key">{"'fluid-text-size-min'"}</Code.Token>
         {': ['}
         <Code.Token kind="string">{"'fluid-text-size'"}</Code.Token>
-        {'],\n    '}
+        {'],\n      '}
         <Code.Token kind="key">{"'fluid-text-size-max'"}</Code.Token>
         {': ['}
         <Code.Token kind="string">{"'fluid-text-size'"}</Code.Token>
-        {'],\n  },\n  '}
+        {'],\n    },\n    '}
         <Code.Token kind="property">{'properties'}</Code.Token>
-        {': {\n    '}
+        {': {\n      '}
         <Code.Token kind="key">{"'font-size'"}</Code.Token>
         {': ['}
         <Code.Token kind="string">{"'fluid-text-size-clamp'"}</Code.Token>
-        {'],\n  },\n  '}
+        {'],\n    },\n    '}
         <Code.Token kind="property">{'theme'}</Code.Token>
-        {': {\n    '}
+        {': {\n      '}
         <Code.Token kind="key">{"'fluid-text-size'"}</Code.Token>
-        {': {\n      '}
-        <Code.Token kind="string">{"'xl'"}</Code.Token>
-        {': 1.25, '}
+        {': {\n        '}
+        <Code.Token kind="string">xl</Code.Token>
+        {': 1.25,\n        '}
         <Code.Token kind="string">{"'2xl'"}</Code.Token>
-        {': 1.5, '}
+        {': 1.5,\n        '}
         <Code.Token kind="string">{"'3xl'"}</Code.Token>
-        {': 1.875,\n      '}
+        {': 1.875,\n        '}
         <Code.Token kind="string">{"'4xl'"}</Code.Token>
-        {': 2.25, '}
+        {': 2.25,\n        '}
         <Code.Token kind="string">{"'5xl'"}</Code.Token>
-        {': 3, '}
+        {': 3,\n        '}
         <Code.Token kind="string">{"'6xl'"}</Code.Token>
-        {': 3.75,\n    },\n    '}
+        {': 3.75,\n      },\n      '}
         <Code.Token kind="key">{"'fluid-text-size-clamp'"}</Code.Token>
-        {': {\n      '}
+        {': {\n        '}
         <Code.Token kind="string">{"'sm-lg'"}</Code.Token>
         {': '}
         <Code.Token kind="string">
           {
-            '`clamp(\n        var(--fluid-text-size-min) * 1rem,\n        var(--fluid-text-size-min) * 1rem +\n          (var(--fluid-text-size-max) - var(--fluid-text-size-min)) *\n          (var(--preview-width) - 40rem) / 24,\n        var(--fluid-text-size-max) * 1rem\n      )`'
+            '`clamp(\n          var(--fluid-text-size-min) * 1rem,\n          var(--fluid-text-size-min) * 1rem +\n            (var(--fluid-text-size-max) - var(--fluid-text-size-min)) *\n            (var(--preview-width) - 40rem) / 24,\n          var(--fluid-text-size-max) * 1rem\n        )`'
           }
         </Code.Token>
-        {',\n    },\n  },'}
+        {',\n      },\n    },'}
       </ConfigCode>
     </Code.Root>
   );

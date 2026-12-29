@@ -17,9 +17,11 @@ it('orders queries by config and composed defaults by file across directory list
   const cwd = await mkdtemp(join(tmpdir(), 'tokenami-'));
   const config: Config = {
     include: ['src/**/*.ts'],
-    theme: {},
-    themeSelector: () => ':root',
-    queries: { small: '@media (max-width: 640px)', touch: '@media (pointer: coarse)' },
+    system: {
+      theme: {},
+      themeSelector: () => ':root',
+      queries: { small: '@media (max-width: 640px)', touch: '@media (pointer: coarse)' },
+    },
   };
 
   try {
@@ -62,8 +64,10 @@ it('preserves explicit file order, glob root order, exclusions and order within 
     const tokens = await findUsedTokens(cwd, {
       include: ['z.ts', 'a.ts', 'lib/*.ts', 'app/*.ts'],
       exclude: ['app/ignored.ts'],
-      theme: {},
-      themeSelector: () => ':root',
+      system: {
+        theme: {},
+        themeSelector: () => ':root',
+      },
     });
     expect(tokens.properties).toEqual(['--width', '--height', '--color', '--padding', '--margin']);
   } finally {
@@ -119,7 +123,11 @@ it.each([
   async ({ include, exclude, accepted, rejected }) => {
     const root = await mkdtemp(join(tmpdir(), 'tokenami-'));
     const cwd = join(root, 'packages/app');
-    const config: Config = { include, exclude, theme: {}, themeSelector: () => ':root' };
+    const config: Config = {
+      include,
+      exclude,
+      system: { theme: {}, themeSelector: () => ':root' },
+    };
     const absolute = (path: string) => join(cwd, path);
     try {
       const paths = [...accepted, ...rejected].map(absolute);

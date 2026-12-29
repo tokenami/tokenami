@@ -13,11 +13,11 @@ it('loads a config function and rejects a plain object with migration guidance',
       path,
       `
       export const aliases = { p: ['padding'] };
-      const config = { include: [], theme: {}, themeSelector: () => ':root', aliases };
+      const config = { include: [], system: { theme: {}, themeSelector: () => ':root', aliases } };
       export default () => config;
     `
     );
-    expect(getConfigAtPath(path).aliases).toEqual({ p: ['padding'] });
+    expect(getConfigAtPath(path).system.aliases).toEqual({ p: ['padding'] });
     const legacy = join(dir, 'legacy.ts');
     writeFileSync(legacy, 'export default { include: [], theme: {} };');
     expect(() => getConfigAtPath(legacy)).toThrow(
@@ -62,7 +62,10 @@ it.each(['deleted', 'invalid'])('keeps watching a previously loaded %s JSON impo
   };
   const loader = createConfigLoader({ sys, WatchFileKind: ts.WatchFileKind }, () => {});
   try {
-    writeFileSync(config, "import theme from './theme.json'; export default () => ({ theme })");
+    writeFileSync(
+      config,
+      "import theme from './theme.json'; export default () => ({ include: [], system: { theme } })"
+    );
     writeFileSync(theme, '{}');
     loader.load(config);
     expect(watched.has(theme)).toBe(true);
@@ -71,9 +74,22 @@ it.each(['deleted', 'invalid'])('keeps watching a previously loaded %s JSON impo
     expect(() => loader.load(config)).toThrow();
     expect(watched.has(theme)).toBe(true);
     writeFileSync(theme, '{"color":{"accent":"red"}}');
-    expect(loader.load(config).theme).toEqual({ color: { accent: 'red' } });
+    expect(loader.load(config).system.theme).toEqual({ color: { accent: 'red' } });
   } finally {
     loader.dispose();
     rmSync(cwd, { recursive: true });
+  }
+});
+
+it('names a missing include or system when loading a config', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'tokenami-'));
+  try {
+    const path = join(dir, 'tokenami.config.ts');
+    writeFileSync(path, 'export default () => ({ theme: {} })');
+    expect(() => getConfigAtPath(path)).toThrow('`include` must be an array');
+    writeFileSync(path, "export default () => ({ include: ['*.ts'], theme: {} })");
+    expect(() => getConfigAtPath(path, { cache: false })).toThrow('`system` is missing');
+  } finally {
+    rmSync(dir, { recursive: true });
   }
 });

@@ -53,16 +53,18 @@ function getTypeDiagnostics(input: string, config = '') {
       declare module './declarations' {
         interface TokenamiConfig {
           ${config}
-          theme: {
-            space: { sm: '4px' };
-            color: { accent: '#ff0000' };
+          system: {
+            theme: {
+              space: { sm: '4px' };
+              color: { accent: '#ff0000' };
+            };
+            properties: {
+              padding: ['space'];
+              color: ['color'];
+            };
+            customProperties: {};
+            aliases: {};
           };
-          properties: {
-            padding: ['space'];
-            color: ['color'];
-          };
-          customProperties: {};
-          aliases: {};
         }
       }
     `
@@ -93,10 +95,12 @@ describe('strict type validation', () => {
           const config = createConfig({
             ${strictConfig}
             include: [],
-            themeSelector: () => '',
-            theme: { space: { sm: '4px' } },
-            properties: { 'experimental-size': ['space'] },
-            customProperties: { 'fancy-size': ['space'] },
+            system: {
+              themeSelector: () => '',
+              theme: { space: { sm: '4px' } },
+              properties: { 'experimental-size': ['space'] },
+              customProperties: { 'fancy-size': ['space'] },
+            },
           });
           type Config = typeof config;
           declare module './declarations' {
@@ -177,15 +181,39 @@ describe('strict type validation', () => {
 it('infers query names and rejects the removed responsive key', () => {
   const diagnostics = getTypeDiagnosticsWithConfig(
     `
-      const config = createConfig({ ...base, queries: { md: '@media screen' } });
-      const md: string = config.queries.md;
+      const config = createConfig({ include: [], system: { ...system, queries: { md: '@media screen' } } });
+      const md: string = config.system.queries.md;
       // @ts-expect-error Unknown queries must not be inferred.
-      config.queries.unknown;
+      config.system.queries.unknown;
       // @ts-expect-error The responsive key was renamed to queries.
-      createConfig({ ...base, responsive: { md: '@media print' } });
+      createConfig({ include: [], system: { ...system, responsive: { md: '@media print' } } });
     `,
     `import { createConfig } from '@tokenami/config';
-     const base = { include: [], theme: {}, themeSelector: () => ':root' };`
+     const system = { theme: {}, themeSelector: () => ':root' };`
+  );
+  expect(diagnostics).toEqual([]);
+});
+
+it('reuses and extends the system from another config without its project settings', () => {
+  const diagnostics = getTypeDiagnosticsWithConfig(
+    `
+      const config = createConfig({ include: ['app'], system: library.system });
+      const accent: string = config.system.theme.color.accent;
+      // @ts-expect-error Unknown theme tokens stay unknown.
+      config.system.theme.color.missing;
+      createConfig({ include: ['app'], system: { ...library.system, properties: { color: ['color'] } } });
+      // @ts-expect-error Properties must use keys from the theme.
+      createConfig({ include: ['app'], system: { ...library.system, properties: { color: ['missing'] } } });
+      // @ts-expect-error Each project sets its own include.
+      createConfig({ system: library.system });
+      // @ts-expect-error Design settings belong in system.
+      createConfig({ include: ['app'], system: library.system, theme: {} });
+    `,
+    `import { createConfig } from '@tokenami/config';
+     const library = createConfig({
+       include: ['src'],
+       system: { theme: { color: { accent: 'red' } }, themeSelector: () => ':root' },
+     });`
   );
   expect(diagnostics).toEqual([]);
 });

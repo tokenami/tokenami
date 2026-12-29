@@ -223,7 +223,7 @@ function getTokenPropertyParts(tokenProperty: TokenProperty, config: Config): Pr
 
 function getValidSelector(selector: string | undefined, config: Config) {
   if (!selector) return;
-  const configSelector = config.selectors?.[selector!];
+  const configSelector = config.system.selectors?.[selector!];
   return (getArbitrarySelector(selector) || configSelector) && selector;
 }
 
@@ -233,7 +233,7 @@ function getValidSelector(selector: string | undefined, config: Config) {
 
 function getValidQuery(query: string | undefined, config: Config) {
   if (!query) return;
-  return config.queries?.[query] && query;
+  return config.system.queries?.[query] && query;
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -264,7 +264,7 @@ function getTokenValueParts(tokenValue: TokenValue) {
  * and `padding-right`, so this gets an array of CSS properties for a given alias.
  * -----------------------------------------------------------------------------------------------*/
 
-function getCSSPropertiesForAlias(alias: string, aliases: Config['aliases']): string[] {
+function getCSSPropertiesForAlias(alias: string, aliases: Config['system']['aliases']): string[] {
   return (aliases as any)?.[alias] || [alias];
 }
 
@@ -376,7 +376,7 @@ function stringifyProperty<T extends string>(property: T) {
 
 function* iterateAliasProperties(
   styleEntries: [key: string, value: any][],
-  config: Pick<Config, 'aliases'>
+  config: Pick<Config['system'], 'aliases'>
 ): Generator<[string, any, { cssProperties: string[] }]> {
   for (const [key, value] of styleEntries) {
     const tokenProperty = key as TokenProperty;

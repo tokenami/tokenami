@@ -58,7 +58,7 @@ export function Compilation() {
                 <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
                   2
                 </Code.Token>
-                {' })\n\n'}
+                {' });\n\n'}
                 <Code.Token kind="keyword">const</Code.Token>{' '}
                 <Code.Token kind="variable">container</Code.Token>
                 {' = '}
@@ -80,7 +80,7 @@ export function Compilation() {
                 <Code.Token kind="number" style={{ '--color': 'var(--color_prop)' }}>
                   4
                 </Code.Token>
-                {',\n})'}
+                {',\n});'}
               </Code.Root>
             </dt>
             <dd className={resultCn} style={resultSx}>
@@ -147,7 +147,7 @@ export function Compilation() {
                 >
                   {`'${color.coral}'`}
                 </Code.Token>
-                {',\n})'}
+                {',\n});'}
               </Code.Root>
             </dt>
             <dd className={resultCn} style={resultSx}>

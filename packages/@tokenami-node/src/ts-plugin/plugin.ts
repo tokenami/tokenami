@@ -181,7 +181,7 @@ class TokenamiPlugin {
     this.#matchesSource = createSourceMatcher(projectDir, config);
     this.#config = config;
     this.#ctx = context;
-    const referenceTheme = getReferenceTheme(config.theme);
+    const referenceTheme = getReferenceTheme(config.system.theme);
     this.#diagnostics = new TokenamiDiagnostics(config, {
       matchesSource: this.#matchesSource,
       referenceTheme,
@@ -425,7 +425,7 @@ class TokenamiPlugin {
 
     const { themeKey, token } = entry.details;
     const tokenValue = TokenamiConfig.tokenValue(themeKey, token);
-    const modeValues = tokenami.getThemeValuesByThemeMode(tokenValue, this.#config.theme);
+    const modeValues = tokenami.getThemeValuesByThemeMode(tokenValue, this.#config.system.theme);
     const themeEntries = Object.entries(modeValues);
     const [mode, firstValue] = themeEntries[0] || [];
     if (!firstValue) return original;
@@ -463,7 +463,10 @@ class TokenamiPlugin {
     const propertyParts = TokenamiConfig.getTokenPropertyParts(tokenProperty.output, this.#config);
     if (!propertyParts && variants.length) return;
 
-    const modeValues = tokenami.getThemeValuesByThemeMode(tokenValue.output, this.#config.theme);
+    const modeValues = tokenami.getThemeValuesByThemeMode(
+      tokenValue.output,
+      this.#config.system.theme
+    );
     const text = isColorThemeEntry(modeValues)
       ? createColorTokenDescription(modeValues)
       : createTokenDescription(modeValues);

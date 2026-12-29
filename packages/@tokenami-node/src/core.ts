@@ -47,7 +47,7 @@ class TokenStore {
   }
 
   updateFile(filePath: string, content: string, options?: { mode?: 'hmr' | 'build' }) {
-    const tokens = scanFileContent(filePath, content, this.#config.theme, this.#compose);
+    const tokens = scanFileContent(filePath, content, this.#config.system.theme, this.#compose);
     const fileTokens = this.#tokensByFile.get(filePath);
     const isHmr = options?.mode === 'hmr';
     const prevComposeBlocks = isHmr && fileTokens ? this.#mergePrevComposeBlocks(fileTokens) : [];
@@ -103,7 +103,7 @@ class TokenStore {
 function scanFileContent(
   file: string,
   content: string,
-  theme: Tokenami.Config['theme'],
+  theme: Tokenami.Config['system']['theme'],
   compose: ComposeMatcher
 ): UsedTokens {
   const counts = new Map<string, number>();
@@ -283,7 +283,7 @@ function getComposeBlockStyles(node: ts.ObjectLiteralExpression): ComposeBlock |
   return styles;
 }
 
-function matchTokens(keys: string[], theme: Tokenami.Config['theme']) {
+function matchTokens(keys: string[], theme: Tokenami.Config['system']['theme']) {
   const variableMatches = keys.filter((match) => match !== Tokenami.gridProperty());
 
   const values = variableMatches.flatMap((match) => {

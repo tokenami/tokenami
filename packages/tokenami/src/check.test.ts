@@ -37,10 +37,12 @@ function checkSources(token: string, first: string, second = '') {
     `const createConfig = (config) => config;
      export default () => createConfig({
        include: ['*.ts'],
-       properties: { color: ['color'] },
-       theme: { color: { base: 'red', accent: 'var(--color_${token})' } },
-       queries: { md: '@media screen' },
-       selectors: { hover: '&:hover', focus: '&:focus' },
+       system: {
+         properties: { color: ['color'] },
+         theme: { color: { base: 'red', accent: 'var(--color_${token})' } },
+         queries: { md: '@media screen' },
+         selectors: { hover: '&:hover', focus: '&:focus' },
+       },
      })`
   );
   writeFileSync(join(cwd, 'a.ts'), first);
@@ -58,7 +60,9 @@ it('checks only Tokenami source files, even when imports and tsconfig include ot
     `export default () => ({
       include: ['src/**/*'],
       exclude: ['src/ignored.ts'],
-      theme: {},
+      system: {
+        theme: {},
+      },
     })`
   );
   writeFileSync(join(cwd, 'src/app.tsx'), "import '../outside'; css({ '--hvoer_color': 'red' })");
@@ -77,7 +81,7 @@ it('skips dependencies matched by broad globs while preserving project exclusion
   const cwd = createProject();
   writeFileSync(
     join(cwd, 'config.ts'),
-    "export default () => ({ include: ['**/*.{js,ts}'], exclude: ['ignored.ts'], theme: {} })"
+    "export default () => ({ include: ['**/*.{js,ts}'], exclude: ['ignored.ts'], system: { theme: {} } })"
   );
   for (const dir of ['node_modules/lib', 'packages/ui/node_modules/lib']) {
     mkdirSync(join(cwd, dir), { recursive: true });
@@ -99,7 +103,7 @@ it('reports no source files when only a hoisted dependency matches', () => {
   writeFileSync(join(root, 'node_modules/lib/index.js'), 'export const lib = true');
   writeFileSync(
     join(cwd, 'config.ts'),
-    "export default () => ({ include: ['../node_modules/lib/*.js'], theme: {} })"
+    "export default () => ({ include: ['../node_modules/lib/*.js'], system: { theme: {} } })"
   );
 
   const result = runCheck(cwd);
@@ -114,7 +118,7 @@ function createProjectWithNestedConfig() {
   mkdirSync(configDir);
   writeFileSync(
     join(configDir, 'tokenami.config.ts'),
-    "export default () => ({ include: ['src/**/*.ts'], theme: {} })"
+    "export default () => ({ include: ['src/**/*.ts'], system: { theme: {} } })"
   );
   mkdirSync(join(cwd, 'src'));
   writeFileSync(join(cwd, 'src/app.ts'), 'export const app = true');
@@ -146,7 +150,9 @@ it('reports config errors even when no matched files qualify as sources', () => 
     `export default () => ({
       include: ['*'],
       exclude: ['ignored.js'],
-      theme: { color: { accent: 'var(--color_missing)' } },
+      system: {
+        theme: { color: { accent: 'var(--color_missing)' } },
+      },
     })`
   );
   for (const file of ['ignored.js', 'types.d.ts', 'types.d.cts', 'types.d.mts', 'styles.css']) {
@@ -161,7 +167,10 @@ it('reports config errors even when no matched files qualify as sources', () => 
 
 it('checks JavaScript without a tsconfig or jsconfig', () => {
   const cwd = createProject();
-  writeFileSync(join(cwd, 'config.ts'), "export default () => ({ include: ['*.js'], theme: {} })");
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    "export default () => ({ include: ['*.js'], system: { theme: {} } })"
+  );
   writeFileSync(join(cwd, 'app.js'), "css({ '--hvoer_color': 'red', '--focsu_color': 'blue' })");
 
   const result = runCheck(cwd);
@@ -179,7 +188,10 @@ it('rejects a misspelled style token without strict mode', () => {
 
 it('checks static theme references in both branches of a conditional', () => {
   const cwd = createProject();
-  writeFileSync(join(cwd, 'config.ts'), "export default () => ({ include: ['*.ts'], theme: {} })");
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    "export default () => ({ include: ['*.ts'], system: { theme: {} } })"
+  );
   writeFileSync(
     join(cwd, 'app.ts'),
     "css({ '--color': active ? 'var(--color_missing)' : `var(--color_${tone}, var(--color_base))` })"
@@ -213,8 +225,11 @@ it('requires a named pseudo-class even when its definition adds conditions', () 
   writeFileSync(
     join(cwd, 'config.ts'),
     `export default () => ({
-      include: ['app.ts'], theme: {},
-      selectors: { hover: ['@media (pointer: fine)', '&:not(:disabled):hover'] }
+      include: ['app.ts'],
+      system: {
+        theme: {},
+        selectors: { hover: ['@media (pointer: fine)', '&:not(:disabled):hover'] },
+      },
     })`
   );
   writeFileSync(join(cwd, 'app.ts'), "css({ '--{&:hover}_color': 'red' })");
@@ -370,12 +385,14 @@ it('ignores only the next line in config and source files', () => {
     const createConfig = (config) => config;
     export default () => createConfig({
       include: ['*.ts'],
-      properties: { color: ['color'] },
-      theme: { color: {
-        // tokenami-ignore-next-line
-        accent: 'var(--color_missing)',
-      } },
-      selectors: { hover: '&:hover' },
+      system: {
+        properties: { color: ['color'] },
+        theme: { color: {
+          // tokenami-ignore-next-line
+          accent: 'var(--color_missing)',
+        } },
+        selectors: { hover: '&:hover' },
+      },
     });
   `
   );
@@ -400,19 +417,24 @@ it('rejects conflicting query and selector definitions in the loaded config', ()
     join(cwd, 'config.ts'),
     `const dark = '@media (prefers-color-scheme: dark)';
      const preset = {
-       queries: { dark, print: '@media print' },
-       selectors: { dark: [dark, '&'], print: ['@media print', '&'] },
+       system: {
+         queries: { dark, print: '@media print' },
+         selectors: { dark: [dark, '&'], print: ['@media print', '&'] },
+       },
      };
      export default () => ({
        ...preset,
        include: ['app.ts'],
-       theme: {},
-       selectors: { ...preset.selectors, dark: '.dark &' },
+       system: {
+         ...preset.system,
+         theme: {},
+         selectors: { ...preset.system.selectors, dark: '.dark &' },
+       },
      })`
   );
   writeFileSync(join(cwd, 'app.ts'), "css({ '--dark_color': 'white' })");
   const result = runCheck(cwd);
   expect(result.status).toBe(1);
-  expect(result.stdout).toContain("'selectors.dark' and 'queries.dark'");
+  expect(result.stdout).toContain("'system.selectors.dark' and 'system.queries.dark'");
   expect(result.stdout).toContain('Found 1 error.');
 });

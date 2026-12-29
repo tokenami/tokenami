@@ -60,7 +60,7 @@ class TokenamiDiagnostics {
     this.#selectorMatcher = createSelectorMatcher(config, this.#ts);
     this.#matchToken = createTokenMatcher(config, this.#ts);
     this.#configPath = context.configPath;
-    const theme = context.referenceTheme ?? getReferenceTheme(config.theme);
+    const theme = context.referenceTheme ?? getReferenceTheme(config.system.theme);
     this.#validateReferences = createTokenReferenceValidator(config, theme, this.#ts);
     this.#configDiagnostics = getConfigDiagnostics(config, theme);
     this.#compose = new ComposeMatcher(
@@ -284,11 +284,11 @@ class TokenamiDiagnostics {
       .every((part) => /^(?:auto|[+-]?\.?\d[a-z\d.%+-]*)$/i.test(part));
     if (!simple) return;
 
-    const properties = TokenamiConfig.getCSSPropertiesForAlias(alias, this.#config.aliases);
+    const properties = TokenamiConfig.getCSSPropertiesForAlias(alias, this.#config.system.aliases);
     if (!Array.isArray(properties)) return;
     for (const name of properties) {
       if (!supportedProperties.has(name as TokenamiConfig.CSSProperty)) continue;
-      if (this.#config.customProperties?.[name]) continue;
+      if (this.#config.system.customProperties?.[name]) continue;
       // CSS Text 4 allows percentages, but css-tree still expects a length.
       if (name === 'word-spacing' && !lexer.matchType('percentage', value).error) continue;
       const { error } = lexer.matchProperty(name, value);
@@ -327,17 +327,17 @@ function getConfigDiagnostics(config: TokenamiConfig.Config, referenceTheme: Tok
   const diagnostics: ConfigDiagnostic[] = [];
   const validProperties = tokenami.getValidProperties(config);
 
-  for (const [name, query] of Object.entries(config.queries ?? {})) {
-    if (!config.selectors || !Object.hasOwn(config.selectors, name)) continue;
+  for (const [name, query] of Object.entries(config.system.queries ?? {})) {
+    if (!config.system.selectors || !Object.hasOwn(config.system.selectors, name)) continue;
     const parts = tokenami.getSelectorFromConfig(name, config);
     const matchesQuery = parts.length === 2 && parts[0] === query && parts[1] === '&';
     if (matchesQuery) continue;
 
     diagnostics.push({
-      path: ['selectors', name],
-      alternatePath: ['queries', name],
+      path: ['system', 'selectors', name],
+      alternatePath: ['system', 'queries', name],
       code: ERROR_CODES.INVALID_VALUE,
-      messageText: `'selectors.${name}' and 'queries.${name}' must use the same at-rule with no extra selector constraints. Rename one or remove it.`,
+      messageText: `'system.selectors.${name}' and 'system.queries.${name}' must use the same at-rule with no extra selector constraints. Rename one or remove it.`,
     });
   }
 
@@ -357,7 +357,7 @@ function getConfigDiagnostics(config: TokenamiConfig.Config, referenceTheme: Tok
     }
 
     // Grid accepts external CSS variables without a Tokenami property mapping.
-    if (path[0] === 'grid') continue;
+    if (path[1] === 'grid') continue;
     for (const reference of findConfigReferences(value)) {
       if (reference.kind === 'token-value') {
         const { themeKey, token } = TokenamiConfig.getTokenValueParts(reference.value);
@@ -388,10 +388,10 @@ function getConfigDiagnostics(config: TokenamiConfig.Config, referenceTheme: Tok
 
 function getConfigStringValues(config: TokenamiConfig.Config) {
   return [
-    ...walkConfigStringValues(config.theme, ['theme']),
-    ...walkConfigStringValues(config.globalStyles, ['globalStyles']),
-    ...walkConfigStringValues(config.keyframes, ['keyframes']),
-    ...walkConfigStringValues(config.grid, ['grid']),
+    ...walkConfigStringValues(config.system.theme, ['system', 'theme']),
+    ...walkConfigStringValues(config.system.globalStyles, ['system', 'globalStyles']),
+    ...walkConfigStringValues(config.system.keyframes, ['system', 'keyframes']),
+    ...walkConfigStringValues(config.system.grid, ['system', 'grid']),
   ];
 }
 

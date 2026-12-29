@@ -8,7 +8,7 @@ declare const __DEV__: boolean;
  * -----------------------------------------------------------------------------------------------*/
 
 function createCss<K extends ClassProp = 'className'>(
-  config: Pick<Tokenami.Config, 'aliases'> | null,
+  config: Pick<Tokenami.Config['system'], 'aliases'> | null,
   options?: Options<K>
 ) {
   const classProp = options?.classProp ?? 'className';
@@ -334,7 +334,7 @@ const runtime: Runtime = ((globalThis as { [RUNTIME_KEY]?: Runtime })[RUNTIME_KE
   components: new WeakMap(),
 });
 
-type Runtime = Pick<Tokenami.Config, 'aliases'> & {
+type Runtime = Pick<Tokenami.Config['system'], 'aliases'> & {
   properties: Map<string, ParsedProperty[]>;
   cache: WeakMap<object, Entry>;
   components: WeakMap<object, (selected?: object) => Entry>;

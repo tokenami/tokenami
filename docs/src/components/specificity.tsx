@@ -284,7 +284,7 @@ export function Tokenami() {
     <Preview tokenami>
       <ConfigCode>
         <Code.Token kind="property">selectors</Code.Token>
-        {': {\n    '}
+        {': {\n      '}
         <Code.Token kind="property">hover</Code.Token>
         {': '}
         <Code.Token kind="string">
@@ -292,11 +292,11 @@ export function Tokenami() {
           <Code.Highlight>:not(:disabled)</Code.Highlight>
           {":hover'"}
         </Code.Token>
-        {',\n    '}
+        {',\n      '}
         <Code.Token kind="property">focus</Code.Token>
         {': '}
         <Code.Token kind="string">{"'&:focus'"}</Code.Token>
-        {',\n  },'}
+        {',\n    },'}
       </ConfigCode>
       {'\n\n'}
       <Code.Inline>
@@ -311,7 +311,7 @@ export function Tokenami() {
         <Code.Token kind="key">{"'--focus_bg'"}</Code.Token>
         {': '}
         <Code.Token kind="string">{`'${color.mint}'`}</Code.Token>
-        {',\n})'}
+        {',\n});'}
       </Code.Inline>
     </Preview>
   );

@@ -11,12 +11,11 @@ its own generic UI primitives.
 
 It includes:
 
-- A shared Tokenami config exported from `@tokenami/example-design-system/config`.
+- [Shared design settings](./.tokenami/tokenami.config.ts) exported from `@tokenami/example-design-system/config`.
 - Shared font loading exported as `@tokenami/example-design-system/font.css`.
 - Generated design-system CSS exported as `@tokenami/example-design-system/tokenami.css`.
 - Reusable components exported from `@tokenami/example-design-system`, including client components.
 - [StoryLite](https://github.com/itsjavi/storylite) stories for the component library.
 
-The Next.js example extends `dsConfig()` and includes the generated design-system CSS
-in its Tokenami scan. It loads the shared fonts and its own generated stylesheet so
-all components and app styles share one set of cascade layers.
+The [Next.js config](../nextjs/.tokenami/tokenami.config.ts) shows how to use the
+design settings and include the published stylesheet.
