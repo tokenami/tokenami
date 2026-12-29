@@ -1,7 +1,5 @@
 ![Tokenami](./.github/banner.webp)
 
-<div align="center">
-
 # What if `hover:bg-${color}` just worked?
 
 Utility-first CSS for dynamic UIs, built for type-safe design systems.
@@ -15,8 +13,6 @@ Utility-first CSS for dynamic UIs, built for type-safe design systems.
 Add `--` to any CSS property, then prefix it with a selector or breakpoint. Use a token, a prop or any CSS value.
 
 Works with React, Preact, Vue, Solid and Qwik.
-
-</div>
 
 ## Why Tokenami?
 
