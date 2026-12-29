@@ -74,7 +74,11 @@ test('long notes retain the release link within the embed limit', async () => {
   await sync({ ...release, body: 'x'.repeat(5000) }, {}, options, async (_, { body }) => {
     const description = JSON.parse(body).embeds[0].description;
     assert.ok(description.length <= 4096);
-    assert.ok(description.endsWith(`[View release note on GitHub](${release.html_url})**`));
+    assert.ok(
+      description.endsWith(
+        `**There's more in this release. [Read the full notes on GitHub](${release.html_url})**`
+      )
+    );
     return Response.json({ id });
   });
 });
@@ -86,7 +90,9 @@ test('migration prompts are left out while other code blocks remain', async () =
   await sync({ ...release, body }, {}, options, async (_, { body }) => {
     const description = JSON.parse(body).embeds[0].description;
     assert.ok(
-      description.includes('**One**\n\n```ts\ncreateConfig({});\n```\n\n**Two**\n\nEnd\n\n')
+      description.includes(
+        '**One**\n\n```ts\ncreateConfig({});\n```\n\n**Two**\n\nEnd\n\n**[View release note'
+      )
     );
     return Response.json({ id });
   });
@@ -99,7 +105,7 @@ test('long notes never end inside a link or code block', async () => {
     await sync({ ...release, body }, {}, options, async (_, { body }) => {
       const description = JSON.parse(body).embeds[0].description;
       assert.ok(description.length <= 4096);
-      assert.ok(description.includes(`${link}\n…\n\n**[View release note`));
+      assert.ok(description.includes(`${link}\n…\n\n**There's more in this release.`));
       return Response.json({ id });
     });
   }

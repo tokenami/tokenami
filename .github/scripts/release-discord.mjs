@@ -51,17 +51,22 @@ function embed(release) {
   const url = release.html_url;
   const header = `**[${release.name || release.tag_name}](${url})**\n\n`;
   const footer = `\n\n**[View release note on GitHub](${url})**`;
+  const moreFooter = `\n\n**There's more in this release. [Read the full notes on GitHub](${url})**`;
   let notes = (release.body || '')
     .replace(/\r\n?/g, '\n')
     // Migration prompts stay on GitHub. They use up most of Discord's character limit.
     .replace(/^\*\*AI migration prompt\*\*\n+(`{3,}).*\n[\s\S]*?\n\1\n*/gm, '')
     .replace(/^### (.+)$/gm, '__**$1**__')
     .replace(/^#### (.+)$/gm, '**$1**');
-  const limit = 4096 - header.length - footer.length;
-  if (notes.length > limit) notes = truncate(notes, limit);
+  const limit = 4096 - header.length;
+  if (notes.length + footer.length > limit) {
+    notes = truncate(notes, limit - moreFooter.length) + moreFooter;
+  } else {
+    notes += footer;
+  }
   return {
     title: '🚀 New Release Published!',
-    description: header + notes + footer,
+    description: header + notes,
     color: 16760358,
   };
 }
