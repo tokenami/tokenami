@@ -81,4 +81,4 @@ Check the [existing issues](https://github.com/tokenami/tokenami/issues) before 
 
 ### Credits
 
-Inspired by [Tailwind v3](https://v3.tailwindcss.com/), [Stitches](https://stitches.dev/) and [CSS Hooks](https://css-hooks.com/). Built with [Lightning CSS](https://lightningcss.dev/).
+Inspired by [Tailwind v3](https://v3.tailwindcss.com/) and [Stitches](https://stitches.dev/). Built with [Lightning CSS](https://lightningcss.dev/).
