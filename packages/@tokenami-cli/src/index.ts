@@ -201,9 +201,12 @@ function run() {
         const previous = tokenWatcher;
         tokenWatcher = replacement;
         replacement.on('all', (_, source) => {
-          regenerateStylesheet(config, source).catch((error) =>
-            log.debug(`Failed to generate styles from ${source}: ${error}`)
-          );
+          // Chokidar drops further changes to a file for 50ms, so read it after that.
+          setTimeout(() => {
+            regenerateStylesheet(config, source).catch((error) =>
+              log.debug(`Failed to generate styles from ${source}: ${error}`)
+            );
+          }, 60);
         });
         await previous?.close();
         log.debug(`Watching for changes to ${config.include}.`);

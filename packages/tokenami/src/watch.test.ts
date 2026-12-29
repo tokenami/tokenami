@@ -2,6 +2,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { setTimeout } from 'node:timers/promises';
 import { expect, it, vi } from 'vitest';
 
 it.each(['ts', 'cjs'])(
@@ -155,6 +156,35 @@ it('regenerates route styles on creation, change and deletion', async () => {
     expect(readFileSync(output, 'utf8')).not.toContain('var(--display');
     rmSync(route);
     await vi.waitFor(() => expect(readFileSync(output, 'utf8')).toBe(empty), { timeout: 4000 });
+  } finally {
+    cli.kill();
+    rmSync(cwd, { recursive: true, force: true });
+  }
+}, 20000);
+
+it('includes a write that lands just after a file is truncated', async () => {
+  const cwd = mkdtempSync(join(tmpdir(), 'tokenami-truncate-'));
+  const source = join(cwd, 'style.ts');
+  const output = join(cwd, 'tokenami.css');
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    `export default () => ({ include: ['style.ts'], output: 'tokenami.css',
+    system: {
+      themeSelector: () => ':root',
+      theme: {},
+    },
+  })`
+  );
+  writeFileSync(source, "css({'--display':'grid'})");
+  const cli = startWatch(cwd);
+  try {
+    await cli.waitForLog('Watching for changes');
+    writeFileSync(source, '');
+    await setTimeout(20);
+    writeFileSync(source, "css({'--opacity':1})");
+    await vi.waitFor(() => expect(readFileSync(output, 'utf8')).toContain('var(--opacity'), {
+      timeout: 4000,
+    });
   } finally {
     cli.kill();
     rmSync(cwd, { recursive: true, force: true });
