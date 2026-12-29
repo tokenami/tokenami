@@ -192,7 +192,7 @@ export function Actions() {
       <a
         className={actionClass}
         style={actionStyle}
-        href="https://github.com/tokenami/tokenami/blob/main/GUIDE.md#setup"
+        href="https://github.com/tokenami/tokenami/blob/main/GUIDE.md#tokenami-guide"
         target="_blank"
         rel="noopener"
       >
