@@ -141,6 +141,8 @@ Base styles need to be variables too, to lower their specificity. Otherwise, a r
 
 With `css`, values can come from props, state or an API, and new ones don't add CSS. `'--gap': 2` and `'--gap': 4` share the same rule.
 
+With `css.compose`, base styles and their values are extracted to your stylesheet. Their specificity stays low, so inline styles can still override them.
+
 ### One-off styles
 
 ```tsx
