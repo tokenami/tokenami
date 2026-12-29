@@ -53,15 +53,26 @@ function embed(release) {
   const footer = `\n\n**[View release note on GitHub](${url})**`;
   let notes = (release.body || '')
     .replace(/\r\n?/g, '\n')
+    // Migration prompts stay on GitHub. They use up most of Discord's character limit.
+    .replace(/^\*\*AI migration prompt\*\*\n+(`{3,}).*\n[\s\S]*?\n\1\n*/gm, '')
     .replace(/^### (.+)$/gm, '__**$1**__')
     .replace(/^#### (.+)$/gm, '**$1**');
   const limit = 4096 - header.length - footer.length;
-  if (notes.length > limit) notes = notes.slice(0, limit - 1) + '…';
+  if (notes.length > limit) notes = truncate(notes, limit);
   return {
     title: '🚀 New Release Published!',
     description: header + notes + footer,
     color: 16760358,
   };
+}
+
+function truncate(notes, limit) {
+  // End on a whole line, outside any code block, so links and formatting stay intact.
+  const cut = notes.slice(0, limit - 2);
+  let end = cut.lastIndexOf('\n');
+  const fences = [...cut.slice(0, Math.max(end, 0)).matchAll(/^```/gm)];
+  if (fences.length % 2) end = fences.at(-1).index;
+  return end > 0 ? cut.slice(0, end).trimEnd() + '\n…' : cut + '…';
 }
 
 export async function sync(release, messages, { action, messageId, webhook }, request = fetch) {

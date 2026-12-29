@@ -73,8 +73,34 @@ test('a failed edit surfaces the Discord error without creating a replacement', 
 test('long notes retain the release link within the embed limit', async () => {
   await sync({ ...release, body: 'x'.repeat(5000) }, {}, options, async (_, { body }) => {
     const description = JSON.parse(body).embeds[0].description;
-    assert.equal(description.length, 4096);
+    assert.ok(description.length <= 4096);
     assert.ok(description.endsWith(`[View release note on GitHub](${release.html_url})**`));
     return Response.json({ id });
   });
+});
+
+test('migration prompts are left out while other code blocks remain', async () => {
+  const prompt = '**AI migration prompt**\r\n\r\n```text\r\nMigrate this.\r\n\r\n1. Step\r\n```';
+  const code = '```ts\r\ncreateConfig({});\r\n```';
+  const body = `#### One\r\n\r\n${code}\r\n\r\n${prompt}\r\n\r\n#### Two\r\n\r\n${prompt}\r\n\r\nEnd`;
+  await sync({ ...release, body }, {}, options, async (_, { body }) => {
+    const description = JSON.parse(body).embeds[0].description;
+    assert.ok(
+      description.includes('**One**\n\n```ts\ncreateConfig({});\n```\n\n**Two**\n\nEnd\n\n')
+    );
+    return Response.json({ id });
+  });
+});
+
+test('long notes never end inside a link or code block', async () => {
+  const link = '- Fix [#1](https://github.com/tokenami/tokenami/pull/1)';
+  const cases = [`${link}\n`.repeat(200), `${link}\n\n\`\`\`ts\n${'code();\n'.repeat(1000)}\`\`\``];
+  for (const body of cases) {
+    await sync({ ...release, body }, {}, options, async (_, { body }) => {
+      const description = JSON.parse(body).embeds[0].description;
+      assert.ok(description.length <= 4096);
+      assert.ok(description.includes(`${link}\n…\n\n**[View release note`));
+      return Response.json({ id });
+    });
+  }
 });
