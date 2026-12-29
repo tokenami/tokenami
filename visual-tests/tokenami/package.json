@@ -5,9 +5,9 @@
   "scripts": {
     "dev": "pnpm run \"/dev:/\"",
     "dev:app": "vite",
-    "dev:css": "tokenami --output ./src/tokenami.css --watch",
+    "dev:css": "tokenami --watch",
     "build": "pnpm build:css && vite build",
-    "build:css": "tokenami --output ./src/tokenami.css --minify",
+    "build:css": "tokenami --minify",
     "test": "percy exec -- playwright test",
     "preview": "pnpm build && vite preview",
     "typecheck": "pnpm run \"/^typecheck:/\"",

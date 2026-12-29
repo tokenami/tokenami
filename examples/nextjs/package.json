@@ -6,10 +6,10 @@
   "scripts": {
     "dev": "pnpm run \"/dev:/\"",
     "dev:app": "next dev --turbopack",
-    "dev:css": "tokenami --output ./src/app/tokenami.css --watch",
+    "dev:css": "tokenami --watch",
     "build": "pnpm run \"/build:/\"",
     "build:app": "next build",
-    "build:css": "tokenami --output ./src/app/tokenami.css",
+    "build:css": "tokenami",
     "start": "next start",
     "lint": "next lint",
     "typecheck": "pnpm run \"/^typecheck:/\"",

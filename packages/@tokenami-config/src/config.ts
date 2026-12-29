@@ -60,6 +60,8 @@ interface Config<
 > {
   include: string[];
   exclude?: string[];
+  /** Stylesheet path relative to the project root. */
+  output: string;
   /** Additional regex patterns matching the full name of a css.compose alias. */
   composeFunctions?: readonly string[];
   strict?: boolean;

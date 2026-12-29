@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import ts from 'typescript/lib/tsserverlibrary.js';
-import { createConfigLoader, findTokens, getConfigAtPath } from './utils';
+import { createConfigLoader, findTokens, generateConfig, getConfigAtPath } from './utils';
 
 it('loads a config function and rejects a plain object with migration guidance', () => {
   const dir = mkdtempSync(join(tmpdir(), 'tokenami-'));
@@ -79,6 +79,12 @@ it.each(['deleted', 'invalid'])('keeps watching a previously loaded %s JSON impo
     loader.dispose();
     rmSync(cwd, { recursive: true });
   }
+});
+
+it.each(['ts', 'js', 'cjs', 'mjs'])('sets output defaults in the %s stub', (ext) => {
+  const config = generateConfig("'src/**/*'", `tokenami.config.${ext}`);
+  expect(config).toContain('exclude: []');
+  expect(config).toContain("output: 'tokenami.css'");
 });
 
 it('names a missing include or system when loading a config', () => {

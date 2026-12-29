@@ -95,6 +95,7 @@ describe('strict type validation', () => {
           const config = createConfig({
             ${strictConfig}
             include: [],
+            output: 'tokenami.css',
             system: {
               themeSelector: () => '',
               theme: { space: { sm: '4px' } },
@@ -181,12 +182,12 @@ describe('strict type validation', () => {
 it('infers query names and rejects the removed responsive key', () => {
   const diagnostics = getTypeDiagnosticsWithConfig(
     `
-      const config = createConfig({ include: [], system: { ...system, queries: { md: '@media screen' } } });
+      const config = createConfig({ include: [], output: 'app.css', system: { ...system, queries: { md: '@media screen' } } });
       const md: string = config.system.queries.md;
       // @ts-expect-error Unknown queries must not be inferred.
       config.system.queries.unknown;
       // @ts-expect-error The responsive key was renamed to queries.
-      createConfig({ include: [], system: { ...system, responsive: { md: '@media print' } } });
+      createConfig({ include: [], output: 'app.css', system: { ...system, responsive: { md: '@media print' } } });
     `,
     `import { createConfig } from '@tokenami/config';
      const system = { theme: {}, themeSelector: () => ':root' };`
@@ -197,21 +198,23 @@ it('infers query names and rejects the removed responsive key', () => {
 it('reuses and extends the system from another config without its project settings', () => {
   const diagnostics = getTypeDiagnosticsWithConfig(
     `
-      const config = createConfig({ include: ['app'], system: library.system });
+      const config = createConfig({ include: ['app'], output: 'app.css', system: library.system });
       const accent: string = config.system.theme.color.accent;
       // @ts-expect-error Unknown theme tokens stay unknown.
       config.system.theme.color.missing;
-      createConfig({ include: ['app'], system: { ...library.system, properties: { color: ['color'] } } });
+      createConfig({ include: ['app'], output: 'app.css', system: { ...library.system, properties: { color: ['color'] } } });
       // @ts-expect-error Properties must use keys from the theme.
-      createConfig({ include: ['app'], system: { ...library.system, properties: { color: ['missing'] } } });
+      createConfig({ include: ['app'], output: 'app.css', system: { ...library.system, properties: { color: ['missing'] } } });
       // @ts-expect-error Each project sets its own include.
-      createConfig({ system: library.system });
+      createConfig({ output: 'app.css', system: library.system });
+      // @ts-expect-error Each project sets its own output.
+      createConfig({ include: ['app'], system: library.system });
       // @ts-expect-error Design settings belong in system.
-      createConfig({ include: ['app'], system: library.system, theme: {} });
+      createConfig({ include: ['app'], output: 'app.css', system: library.system, theme: {} });
     `,
     `import { createConfig } from '@tokenami/config';
      const library = createConfig({
-       include: ['src'],
+       include: ['src'], output: 'library.css',
        system: { theme: { color: { accent: 'red' } }, themeSelector: () => ':root' },
      });`
   );

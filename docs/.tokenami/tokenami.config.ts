@@ -13,6 +13,7 @@ export default function config() {
 
   return createConfig({
     include: ['./src/**/*.{tsx,ts}'],
+    output: 'src/app/tokenami.css',
     strict: true,
     system: {
       ...system,

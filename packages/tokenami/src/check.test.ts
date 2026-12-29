@@ -224,8 +224,7 @@ it('requires a named pseudo-class even when its definition adds conditions', () 
   const cwd = createProject();
   writeFileSync(
     join(cwd, 'config.ts'),
-    `export default () => ({
-      include: ['app.ts'],
+    `export default () => ({ include: ['app.ts'],
       system: {
         theme: {},
         selectors: { hover: ['@media (pointer: fine)', '&:not(:disabled):hover'] },

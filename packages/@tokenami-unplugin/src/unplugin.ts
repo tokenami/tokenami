@@ -30,19 +30,11 @@ interface TokenamiUnpluginOptions {
    * Path to the Tokenami config file, relative to `cwd` unless absolute.
    */
   config?: string;
-  /**
-   * Stylesheet output path (hashed in production).
-   *
-   * @default "tokenami.css"
-   */
-  output?: string;
 }
 
 const tokenami = /* #__PURE__ */ createUnplugin<TokenamiUnpluginOptions | undefined, false>(
   (opts = {}, meta) => {
     const cwd = pathe.resolve(opts.cwd ?? process.cwd());
-    const output = opts.output ?? 'tokenami.css';
-    const outputPath = pathe.resolve(cwd, output);
     const configPath = utils.getConfigPath(cwd, opts.config);
     const initialConfig = utils.getConfigAtPath(configPath, { cache: false });
     const store = new TokenStore(initialConfig);
@@ -58,15 +50,17 @@ const tokenami = /* #__PURE__ */ createUnplugin<TokenamiUnpluginOptions | undefi
 
     async function writeStylesheet() {
       const tokens = await getTokens();
-      const stylesheet = generateSheet({ tokens, config, output });
+      const outputPath = utils.getOutputPath(cwd, config.output);
+      const stylesheet = generateSheet({ tokens, config, output: outputPath });
 
       fs.mkdirSync(pathe.dirname(outputPath), { recursive: true });
 
       try {
-        if (fs.readFileSync(outputPath, 'utf8') === stylesheet) return;
+        if (fs.readFileSync(outputPath, 'utf8') === stylesheet) return outputPath;
       } catch {}
 
       fs.writeFileSync(outputPath, stylesheet);
+      return outputPath;
     }
 
     function updateFile(file: string, content: string) {
@@ -81,13 +75,11 @@ const tokenami = /* #__PURE__ */ createUnplugin<TokenamiUnpluginOptions | undefi
     }
 
     function shouldScanFile(file: string) {
-      if (pathe.resolve(file) === outputPath) return false;
       return !file.includes('\0') && sourceFilter(file);
     }
 
     async function getStylesheetModules(server: ViteDevServer) {
-      await writeStylesheet();
-
+      const outputPath = await writeStylesheet();
       const modules = server.moduleGraph.getModulesByFile(outputPath);
       if (modules) return Array.from(modules);
 
@@ -220,10 +212,10 @@ function getFileFromId(id: string) {
 }
 
 function createSourceFilter(cwd: string, config: Tokenami.Config) {
-  return createSourceMatcher(cwd, {
-    ...config,
-    include: config.include.filter((pattern) => !isExternalStylesheet(pattern)),
-  });
+  const output = utils.getOutputPath(cwd, config.output);
+  const include = config.include.filter((pattern) => !isExternalStylesheet(pattern));
+  const matches = createSourceMatcher(cwd, { ...config, include });
+  return (file: string) => pathe.resolve(cwd, file) !== output && matches(file);
 }
 
 function mergeTokens(a: UsedTokens, b: UsedTokens): UsedTokens {

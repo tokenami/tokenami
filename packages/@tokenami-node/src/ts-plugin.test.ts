@@ -27,6 +27,7 @@ import { createTSPlugin } from './ts-plugin/plugin';
 const testConfigPath = 'tokenami.config.ts';
 const testConfig: Config = {
   include: ['**/*'],
+  output: 'tokenami.css',
   system: {
     themeSelector: () => '',
     theme: { color: { accent: '#ff0000' } },
@@ -442,8 +443,7 @@ describe('ts plugin', () => {
 
     it('marks invalid compose patterns without disabling completions or valid aliases', () => {
       const source = `
-        createConfig({
-          composeFunctions: ['ui.[a-z', 'styled', '('],
+        createConfig({ composeFunctions: ['ui.[a-z', 'styled', '('],
           system: {
             theme: { color: { keyword: 'pur' } },
           },
@@ -834,7 +834,10 @@ describe('ts plugin', () => {
     });
 
     it('resolves source patterns relative to the TypeScript project directory', () => {
-      const config = { ...testConfig, include: ['./src/**/*.ts'] };
+      const config = {
+        ...testConfig,
+        include: ['./src/**/*.ts'],
+      };
       const root = createTokenamiProject(config);
       const app = join(root, 'apps/web');
       mkdirSync(app, { recursive: true });
@@ -2223,8 +2226,7 @@ describe('ts plugin', () => {
       it('ignores non-css config strings', () => {
         const diagnostics = getConfigDiagnostics(
           `
-            createConfig({
-              include: ['src/--missing.ts'],
+            createConfig({ include: ['src/--missing.ts'],
               system: {
                 selectors: {
                   hover: '&:hover --missing',
@@ -2340,7 +2342,10 @@ describe('ts plugin', () => {
             other.styled({ '--color': dynamic })
             ui.button({ '--color': 'red' })
           `,
-          { ...testConfig, composeFunctions: ['tokenami\\.compose', 'styled', 'ui\\.button'] }
+          {
+            ...testConfig,
+            composeFunctions: ['tokenami\\.compose', 'styled', 'ui\\.button'],
+          }
         );
         expect(diagnostics.map((d) => d.file?.text.slice(d.start!, d.start! + d.length!))).toEqual([
           'dynamic',

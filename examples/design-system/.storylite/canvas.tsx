@@ -1,6 +1,6 @@
 import '@storylite/storylite/styles.css';
 import './styles/storylite-iframe.css';
-import '../src/tokenami.css';
+import '../dist/tokenami.css';
 import '../src/font.css';
 
 // import iframe-scope styles here
