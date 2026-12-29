@@ -69,7 +69,7 @@ export function createTokenReferenceValidator(
         let messageText: string | undefined;
         if (!scale || !Object.hasOwn(scale, token)) {
           // A selector property can also have the form --group_name.
-          if (config.selectors?.[themeKey] || config.queries?.[themeKey]) return;
+          if (config.system.selectors?.[themeKey] || config.system.queries?.[themeKey]) return;
           // Only a direct token literal can explain an error on the entire assignment.
           if (
             node === initializer &&

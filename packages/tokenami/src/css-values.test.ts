@@ -8,7 +8,10 @@ function check(source: string) {
   const cwd = mkdtempSync(join(tmpdir(), 'tokenami-css-values-'));
   onTestFinished(() => rmSync(cwd, { recursive: true, force: true }));
   writeFileSync(join(cwd, 'tsconfig.json'), '{"compilerOptions":{"noLib":true}}');
-  writeFileSync(join(cwd, 'config.ts'), "export default () => ({ include: ['*.ts'], theme: {} })");
+  writeFileSync(
+    join(cwd, 'config.ts'),
+    "export default () => ({ include: ['*.ts'], system: { theme: {} } })"
+  );
   writeFileSync(join(cwd, 'a.ts'), source);
 
   return spawnSync(process.execPath, [resolve('bin.js'), 'check', '--config', 'config.ts'], {

@@ -8,10 +8,12 @@ export function ConfigCode({ children }: { children: ReactNode }) {
       {' () => '}
       <Code.Token kind="call">createConfig</Code.Token>
       {'({\n  '}
+      <Code.Token kind="property">system</Code.Token>
+      {': {\n    '}
       <Code.Token kind="comment">{'// ...'}</Code.Token>
-      {'\n  '}
+      {'\n    '}
       {children}
-      {'\n})'}
+      {'\n  },\n});'}
     </Code.Inline>
   );
 }

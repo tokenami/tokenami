@@ -160,8 +160,13 @@ function run() {
       }
 
       if (!flags.watch) {
-        const config = prepareConfig(utils.getConfigAtPath(configPath));
-        await regenerateStylesheet(config);
+        try {
+          const config = prepareConfig(utils.getConfigAtPath(configPath));
+          await regenerateStylesheet(config);
+        } catch (error) {
+          const message = error instanceof Error ? error.message : String(error);
+          log.error(message);
+        }
         return;
       }
 

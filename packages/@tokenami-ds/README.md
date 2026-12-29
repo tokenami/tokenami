@@ -18,8 +18,8 @@ import { createConfig } from '@tokenami/css';
 
 export default () =>
   createConfig({
-    ...dsConfig(),
     include: ['./app/**/*.{ts,tsx}'],
+    system: dsConfig().system,
   });
 ```
 

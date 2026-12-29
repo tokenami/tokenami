@@ -27,15 +27,17 @@ import { createTSPlugin } from './ts-plugin/plugin';
 const testConfigPath = 'tokenami.config.ts';
 const testConfig: Config = {
   include: ['**/*'],
-  themeSelector: () => '',
-  theme: { color: { accent: '#ff0000' } },
-  queries: {
-    md: '@media (min-width: 768px)',
-    lg: '@media (min-width: 1024px)',
-  },
-  selectors: {
-    hover: '&:hover',
-    before: '&::before',
+  system: {
+    themeSelector: () => '',
+    theme: { color: { accent: '#ff0000' } },
+    queries: {
+      md: '@media (min-width: 768px)',
+      lg: '@media (min-width: 1024px)',
+    },
+    selectors: {
+      hover: '&:hover',
+      before: '&::before',
+    },
   },
 };
 
@@ -310,9 +312,12 @@ describe('ts plugin', () => {
     const style: TokenamiStyle = { '--color': ac`;
     const ctx = createPluginTestContext(prefix + 'cent }', 'test.ts', {
       ...testConfig,
-      theme: {
-        root: { surface: { accent: '#f00' } },
-        modes: { dark: { surface: { accent: 'rgba(255, 0, 0, 0.5)' } } },
+      system: {
+        ...testConfig.system,
+        theme: {
+          root: { surface: { accent: '#f00' } },
+          modes: { dark: { surface: { accent: 'rgba(255, 0, 0, 0.5)' } } },
+        },
       },
     });
     const entry = ctx.completionsAfter(prefix).find((item) => item.name === '$accent');
@@ -345,7 +350,10 @@ describe('ts plugin', () => {
     const prefix = "const width: 'var(--size_sm)' | 'var(--container_sm)' | 'var(--size_lg)' = '";
     const ctx = createPluginTestContext(prefix + "'", 'test.ts', {
       ...testConfig,
-      theme: { size: { sm: '4px', lg: '8px' }, container: { sm: '640px' } },
+      system: {
+        ...testConfig.system,
+        theme: { size: { sm: '4px', lg: '8px' }, container: { sm: '640px' } },
+      },
     });
     const original = vi.spyOn(ctx.languageService, 'getCompletionEntryDetails');
     const entries = ctx.completionsAfter(prefix);
@@ -367,11 +375,14 @@ describe('ts plugin', () => {
   it('sorts token value completions by theme config order', () => {
     const completions = new TokenamiCompletions({
       ...testConfig,
-      theme: {
-        color: {
-          zebra: '#000',
-          apple: '#111',
-          mango: '#222',
+      system: {
+        ...testConfig.system,
+        theme: {
+          color: {
+            zebra: '#000',
+            apple: '#111',
+            mango: '#222',
+          },
         },
       },
     });
@@ -393,21 +404,26 @@ describe('ts plugin', () => {
     const configPath = '.tokenami/tokenami.config.cjs';
     const config = {
       ...testConfig,
-      theme: {
-        color: { purple9: '#909', purple11: '#707', keyword: 'red' },
-        gradient: { purple9: 'linear-gradient(red, blue)' },
+      system: {
+        ...testConfig.system,
+        theme: {
+          color: { purple9: '#909', purple11: '#707', keyword: 'red' },
+          gradient: { purple9: 'linear-gradient(red, blue)' },
+        },
       },
     };
     const code = `
       createConfig({
-        selectors: { hover: 'pur' },
-        theme: {
-          color: { ...palette, keyword: 'pur', accent: 'var(--color_pur)' },
-          'gradient': {
-            hero: 'linear-gradient(135deg, pur, transparent)',
-            card: \`linear-gradient(\${angle}, pur, transparent)\`,
-            fallback: 'var(--color_pu, red)',
-            partial: 'var(--color_purple',
+        system: {
+          selectors: { hover: 'pur' },
+          theme: {
+            color: { ...palette, keyword: 'pur', accent: 'var(--color_pur)' },
+            'gradient': {
+              hero: 'linear-gradient(135deg, pur, transparent)',
+              card: \`linear-gradient(\${angle}, pur, transparent)\`,
+              fallback: 'var(--color_pu, red)',
+              partial: 'var(--color_purple',
+            },
           },
         },
       });
@@ -428,7 +444,9 @@ describe('ts plugin', () => {
       const source = `
         createConfig({
           composeFunctions: ['ui.[a-z', 'styled', '('],
-          theme: { color: { keyword: 'pur' } },
+          system: {
+            theme: { color: { keyword: 'pur' } },
+          },
         });
         styled({ '--color': dynamic });
       `;
@@ -505,13 +523,16 @@ describe('ts plugin', () => {
 
     it('includes root and mode tokens in a mode value', () => {
       const modes = createPluginTestContext(
-        "createConfig({ theme: { modes: { dark: { color: { label: '' } } } } })",
+        "createConfig({ system: { theme: { modes: { dark: { color: { label: '' } } } } } })",
         configPath,
         {
           ...testConfig,
-          theme: {
-            root: { color: { paper: 'white' }, size: { sm: 1 } },
-            modes: { dark: testConfig.theme },
+          system: {
+            ...testConfig.system,
+            theme: {
+              root: { color: { paper: 'white' }, size: { sm: 1 } },
+              modes: { dark: testConfig.system.theme },
+            },
           },
         }
       );
@@ -610,7 +631,7 @@ describe('ts plugin', () => {
     const colors = join(cwd, `colors.${ext}`);
     writeFileSync(
       config,
-      `import theme from '../theme.${ext}'; export default () => ({ include: ['**/*'], theme });`
+      `import theme from '../theme.${ext}'; export default () => ({ include: ['**/*'], system: { theme } });`
     );
     const source =
       ext === 'cjs'
@@ -671,7 +692,9 @@ describe('ts plugin', () => {
         const createConfig = (config) => config;
         export default () => createConfig({
           include: [],
-          theme: { color: { sky1: 'blue', code: 'var(--color_${token})' } },
+          system: {
+            theme: { color: { sky1: 'blue', code: 'var(--color_${token})' } },
+          },
         });
       `;
       writeFileSync(configPath, code);
@@ -1122,8 +1145,10 @@ describe('ts plugin', () => {
         declare module 'tokenami' {
           interface TokenamiConfig {
             strict: true;
-            properties: { color: ['color']; padding: ['space'] };
-            theme: { color: { accent: 'red' }; space: { sm: '4px' } };
+            system: {
+              properties: { color: ['color']; padding: ['space'] };
+              theme: { color: { accent: 'red' }; space: { sm: '4px' } };
+            };
           }
         }
         css({ '--color': 'var(--color_accentt)' });
@@ -1326,7 +1351,10 @@ describe('ts plugin', () => {
         const code = "const style = { '--color': 'var(--_accent)' }";
         const editor = createPluginTestContext(code, 'test.tsx', {
           ...testConfig,
-          customProperties: { accent: ['color'] },
+          system: {
+            ...testConfig.system,
+            customProperties: { accent: ['color'] },
+          },
         });
         expect(editor.semanticDiagnostics()).toMatchObject([
           {
@@ -1355,22 +1383,25 @@ describe('ts plugin', () => {
       const config: Config = {
         ...testConfig,
         strict: false,
-        properties: {
-          padding: ['spacing'],
-          margin: ['grid', 'spacing'],
-          gap: ['grid'],
-          color: ['color'],
-          'padding-inline': ['spacing'],
-          'font-weight': ['weight'],
-        },
-        aliases: { px: ['padding-inline'] },
-        theme: {
-          root: {
-            spacing: { sm: '0.5rem', unit: '1', small: '8px', compact: '8px' },
-            color: { text: 'red', accent: 'var(--brand-accent)' },
-            weight: { bold: 700 },
+        system: {
+          ...testConfig.system,
+          properties: {
+            padding: ['spacing'],
+            margin: ['grid', 'spacing'],
+            gap: ['grid'],
+            color: ['color'],
+            'padding-inline': ['spacing'],
+            'font-weight': ['weight'],
           },
-          modes: { dark: { color: { text: 'white' } } },
+          aliases: { px: ['padding-inline'] },
+          theme: {
+            root: {
+              spacing: { sm: '0.5rem', unit: '1', small: '8px', compact: '8px' },
+              color: { text: 'red', accent: 'var(--brand-accent)' },
+              weight: { bold: 700 },
+            },
+            modes: { dark: { color: { text: 'white' } } },
+          },
         },
       };
 
@@ -1454,7 +1485,10 @@ describe('ts plugin', () => {
       it('withholds a fix if the token name would terminate the string', () => {
         const editor = createPluginTestContext("const style = { '--color': 'red' }", 'test.tsx', {
           ...config,
-          theme: { color: { "brand's": 'red' } },
+          system: {
+            ...config.system,
+            theme: { color: { "brand's": 'red' } },
+          },
         });
         expect(editor.semanticDiagnostics()).toMatchObject([{ code: MATCHING_TOKEN }]);
         expect(editor.fixesFor("'red'")).toEqual([]);
@@ -1491,14 +1525,17 @@ describe('ts plugin', () => {
           })`,
           {
             ...testConfig,
-            theme: { space: { sm: '8px', parent: 'inherit' }, size: { md: '8px' } },
-            properties: {
-              gap: ['space', 'size'],
-              padding: ['space'],
-              'padding-left': ['space'],
-              'padding-right': ['size'],
+            system: {
+              ...testConfig.system,
+              theme: { space: { sm: '8px', parent: 'inherit' }, size: { md: '8px' } },
+              properties: {
+                gap: ['space', 'size'],
+                padding: ['space'],
+                'padding-left': ['space'],
+                'padding-right': ['size'],
+              },
+              aliases: { px: ['padding-left', 'padding-right'] },
             },
-            aliases: { px: ['padding-left', 'padding-right'] },
           }
         );
         expect(diagnostics.map((d) => d.messageText)).toEqual([
@@ -1556,7 +1593,10 @@ describe('ts plugin', () => {
         const code = `const style = { ${key}: 'red' }`;
         const editor = createPluginTestContext(code, 'test.tsx', {
           ...testConfig,
-          selectors: { [name]: selector },
+          system: {
+            ...testConfig.system,
+            selectors: { [name]: selector },
+          },
         });
         const span = { start: code.indexOf(key), length: key.length };
         expect(editor.diagnostics(code)).toMatchObject([
@@ -1592,7 +1632,10 @@ describe('ts plugin', () => {
         expect(
           getDiagnosticsWithConfig(code, {
             ...testConfig,
-            selectors: { state: typeof selector === 'string' ? selector : [...selector] },
+            system: {
+              ...testConfig.system,
+              selectors: { state: typeof selector === 'string' ? selector : [...selector] },
+            },
           })
         ).toEqual([]);
       });
@@ -1602,7 +1645,10 @@ describe('ts plugin', () => {
         const code = `const style = { ${key}: 'red' }`;
         const editor = createPluginTestContext(code, 'test.tsx', {
           ...testConfig,
-          selectors: { hover: ['@media (pointer: fine)', '&:not(:disabled):hover'] },
+          system: {
+            ...testConfig.system,
+            selectors: { hover: ['@media (pointer: fine)', '&:not(:disabled):hover'] },
+          },
         });
         expect(editor.semanticDiagnostics()).toMatchObject([
           { code: MATCHING_SELECTOR, category: ts.DiagnosticCategory.Error },
@@ -1626,7 +1672,10 @@ describe('ts plugin', () => {
         expect(
           getDiagnosticsWithConfig(code, {
             ...testConfig,
-            selectors: { active: '&[data-active]', pressed: '&:active' },
+            system: {
+              ...testConfig.system,
+              selectors: { active: '&[data-active]', pressed: '&:active' },
+            },
           })
         ).toMatchObject([{ messageText: "Use the named selector 'pressed' instead." }]);
       });
@@ -1635,13 +1684,19 @@ describe('ts plugin', () => {
         const key = "'--{&:focus:hover}_color'";
         const code = `const style = { ${key}: 'red' }`;
         const selectors = { hover_focus: '&:hover:focus' };
-        const editor = createPluginTestContext(code, 'test.tsx', { ...testConfig, selectors });
+        const editor = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          system: { ...testConfig.system, selectors },
+        });
         expect(editor.semanticDiagnostics()).toEqual([]);
         expect(editor.fixesFor(key, MATCHING_SELECTOR)).toEqual([]);
 
         const valid = createPluginTestContext(code, 'test.tsx', {
           ...testConfig,
-          selectors: { ...selectors, 'hover-focus': '&:hover:focus' },
+          system: {
+            ...testConfig.system,
+            selectors: { ...selectors, 'hover-focus': '&:hover:focus' },
+          },
         });
         expect(valid.fixesFor(key, MATCHING_SELECTOR)).toMatchObject([
           { changes: [{ textChanges: [{ newText: "'--hover-focus_color'" }] }] },
@@ -1652,7 +1707,10 @@ describe('ts plugin', () => {
         const code = "css({ '--{&:hover}_color': 'red' })";
         const ambiguous = createPluginTestContext(code, 'test.tsx', {
           ...testConfig,
-          selectors: { hover: '&:hover', over: '&:hover' },
+          system: {
+            ...testConfig.system,
+            selectors: { hover: '&:hover', over: '&:hover' },
+          },
         });
         const duplicate = createPluginTestContext(
           "css({ '--{&:hover}_color': 'red', '--hover_color': 'blue' })"
@@ -1681,7 +1739,10 @@ describe('ts plugin', () => {
         ],
       ])('orders %s without a named selector', (key, ordered) => {
         const code = `const style = { '${key}': 'red' }`;
-        const editor = createPluginTestContext(code, 'test.tsx', { ...testConfig, selectors: {} });
+        const editor = createPluginTestContext(code, 'test.tsx', {
+          ...testConfig,
+          system: { ...testConfig.system, selectors: {} },
+        });
         expect(editor.semanticDiagnostics()).toMatchObject([
           {
             category: ts.DiagnosticCategory.Warning,
@@ -1729,7 +1790,10 @@ describe('ts plugin', () => {
         const diagnostics = getDiagnosticsWithConfig(source, {
           ...testConfig,
           strict: false,
-          aliases: { mx: ['margin-left', 'margin-right'] },
+          system: {
+            ...testConfig.system,
+            aliases: { mx: ['margin-left', 'margin-right'] },
+          },
         });
         expect(diagnostics).toHaveLength(1);
         expect(diagnostics[0]).toMatchObject({
@@ -1752,7 +1816,10 @@ describe('ts plugin', () => {
       it('skips CSS grammar checks for custom properties sharing a CSS name', () => {
         const source = "css({ '--width': '8p' })";
         expect(getDiagnosticsWithConfig(source)).toMatchObject([{ code: INVALID_VALUE }]);
-        const config: Config = { ...testConfig, customProperties: { width: ['size'] } };
+        const config: Config = {
+          ...testConfig,
+          system: { ...testConfig.system, customProperties: { width: ['size'] } },
+        };
         expect(getDiagnosticsWithConfig(source, config)).toEqual([]);
       });
 
@@ -1781,7 +1848,7 @@ describe('ts plugin', () => {
             '--constructor': '8p',
           })
         `,
-          { ...testConfig, aliases: {} }
+          { ...testConfig, system: { ...testConfig.system, aliases: {} } }
         );
         expect(diagnostics).toEqual([]);
       });
@@ -1809,7 +1876,10 @@ describe('ts plugin', () => {
       it('checks queries before arbitrary selectors in config references', () => {
         const config = {
           ...testConfig,
-          theme: { color: { accent: 'var(--mdd_{&:focus}_color)' } },
+          system: {
+            ...testConfig.system,
+            theme: { color: { accent: 'var(--mdd_{&:focus}_color)' } },
+          },
         };
         expect(getDiagnosticsWithConfig('createConfig({})', config)).toEqual([]);
         expect(getConfigDiagnostics('createConfig({})', config)).toMatchObject([
@@ -1827,7 +1897,10 @@ describe('ts plugin', () => {
         const source = `css({ '--motion_hover_transform': 'scale(1.05)', ${key}: 'red' })`;
         const diagnostics = getDiagnosticsWithConfig(source, {
           ...testConfig,
-          queries: { motion: '@media (prefers-reduced-motion: no-preference)' },
+          system: {
+            ...testConfig.system,
+            queries: { motion: '@media (prefers-reduced-motion: no-preference)' },
+          },
         });
         expect(diagnostics).toMatchObject([
           {
@@ -1861,18 +1934,22 @@ describe('ts plugin', () => {
           keyframes: { slide: { from: { left: 'calc(-1 * var(--_offset))' } } },
           grid: 'var(--external, var(--_unit))',
         };
-        const source = `createConfig(${JSON.stringify(values)})`;
+        const source = `createConfig(${JSON.stringify({ system: values })})`;
         const diagnostics = getConfigDiagnostics(source, {
           ...testConfig,
           ...values,
-          customProperties: { 'gradient-from': ['color'] },
+          system: {
+            ...testConfig.system,
+            ...values,
+            customProperties: { 'gradient-from': ['color'] },
+          },
         });
 
         expect(diagnostics.map((error) => error.messageText)).toEqual([
-          "Cannot reference private variable '--_gradient-from' in 'theme.gradient.invalid'.",
-          "Cannot reference private variable '--_accent' in 'globalStyles.body.color'.",
-          "Cannot reference private variable '--_offset' in 'keyframes.slide.from.left'.",
-          "Cannot reference private variable '--_unit' in 'grid'.",
+          "Cannot reference private variable '--_gradient-from' in 'system.theme.gradient.invalid'.",
+          "Cannot reference private variable '--_accent' in 'system.globalStyles.body.color'.",
+          "Cannot reference private variable '--_offset' in 'system.keyframes.slide.from.left'.",
+          "Cannot reference private variable '--_unit' in 'system.grid'.",
         ]);
         for (const error of diagnostics) {
           expect(error.category).toBe(ts.DiagnosticCategory.Error);
@@ -1883,28 +1960,33 @@ describe('ts plugin', () => {
         const diagnostics = getConfigDiagnostics(
           `
             createConfig({
-              theme: {
-                color: {
-                  primary: 'red',
-                },
-                surface: {
-                  gradient: 'linear-gradient(var(--color_missing), transparent)',
+              system: {
+                theme: {
+                  color: {
+                    primary: 'red',
+                  },
+                  surface: {
+                    gradient: 'linear-gradient(var(--color_missing), transparent)',
+                  },
                 },
               },
             });
           `,
           {
             ...testConfig,
-            theme: {
-              color: { primary: 'red' },
-              surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
+            system: {
+              ...testConfig.system,
+              theme: {
+                color: { primary: 'red' },
+                surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
+              },
             },
           }
         );
 
         expect(diagnostics).toHaveLength(1);
         expect(diagnostics[0]?.messageText).toContain(
-          "Config value 'theme.surface.gradient' references 'var(--color_missing)'"
+          "Config value 'system.theme.surface.gradient' references 'var(--color_missing)'"
         );
       });
 
@@ -1912,13 +1994,16 @@ describe('ts plugin', () => {
         const target = '`linear-gradient(${color}, transparent)`';
         const source = `
           const color = 'var(--color_missing)';
-          createConfig({ theme: { color: { primary: 'red' }, surface: { gradient: ${target} } } });
+          createConfig({ system: { theme: { color: { primary: 'red' }, surface: { gradient: ${target} } } } });
         `;
         const diagnostics = getConfigDiagnostics(source, {
           ...testConfig,
-          theme: {
-            color: { primary: 'red' },
-            surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
+          system: {
+            ...testConfig.system,
+            theme: {
+              color: { primary: 'red' },
+              surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
+            },
           },
         });
         expect(diagnostics).toMatchObject([
@@ -1926,7 +2011,7 @@ describe('ts plugin', () => {
             start: source.indexOf(target),
             length: target.length,
             messageText: expect.stringContaining(
-              "Config value 'theme.surface.gradient' references 'var(--color_missing)'"
+              "Config value 'system.theme.surface.gradient' references 'var(--color_missing)'"
             ),
           },
         ]);
@@ -1936,35 +2021,40 @@ describe('ts plugin', () => {
         const diagnostics = getConfigDiagnostics(
           `
             createConfig({
-              theme: {
-                surface: {
-                  gradient: 'linear-gradient(var(--gradient-from), transparent)',
+              system: {
+                theme: {
+                  surface: {
+                    gradient: 'linear-gradient(var(--gradient-from), transparent)',
+                  },
                 },
-              },
-              customProperties: {
-                'gradient-to': ['color'],
+                customProperties: {
+                  'gradient-to': ['color'],
+                },
               },
             });
           `,
           {
             ...testConfig,
-            theme: {
-              surface: { gradient: 'linear-gradient(var(--gradient-from), transparent)' },
-            },
-            customProperties: {
-              'gradient-to': ['color'],
+            system: {
+              ...testConfig.system,
+              theme: {
+                surface: { gradient: 'linear-gradient(var(--gradient-from), transparent)' },
+              },
+              customProperties: {
+                'gradient-to': ['color'],
+              },
             },
           }
         );
 
         expect(diagnostics).toHaveLength(1);
         expect(diagnostics[0]?.messageText).toContain(
-          "Config value 'theme.surface.gradient' references '--gradient-from'"
+          "Config value 'system.theme.surface.gradient' references '--gradient-from'"
         );
       });
 
       it('errors on missing config values loaded from spreads', () => {
-        const target = "{ theme: { ...externalTheme, color: { primary: 'red' } } }";
+        const target = "{ system: { theme: { ...externalTheme, color: { primary: 'red' } } } }";
         const source = `
           const externalTheme = {
             surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
@@ -1973,9 +2063,12 @@ describe('ts plugin', () => {
         `;
         const diagnostics = getConfigDiagnostics(source, {
           ...testConfig,
-          theme: {
-            color: { primary: 'red' },
-            surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
+          system: {
+            ...testConfig.system,
+            theme: {
+              color: { primary: 'red' },
+              surface: { gradient: 'linear-gradient(var(--color_missing), transparent)' },
+            },
           },
         });
         expect(diagnostics).toMatchObject([
@@ -1983,7 +2076,7 @@ describe('ts plugin', () => {
             start: source.indexOf(target),
             length: target.length,
             messageText: expect.stringContaining(
-              "Config value 'theme.surface.gradient' references 'var(--color_missing)'"
+              "Config value 'system.theme.surface.gradient' references 'var(--color_missing)'"
             ),
           },
         ]);
@@ -1993,18 +2086,23 @@ describe('ts plugin', () => {
         const diagnostics = getConfigDiagnostics(
           `
             createConfig({
-              theme: {
-                surface: {
-                  gradient: 'linear-gradient(var(--color_missing), var(--space_missing))',
+              system: {
+                theme: {
+                  surface: {
+                    gradient: 'linear-gradient(var(--color_missing), var(--space_missing))',
+                  },
                 },
               },
             });
           `,
           {
             ...testConfig,
-            theme: {
-              surface: {
-                gradient: 'linear-gradient(var(--color_missing), var(--space_missing))',
+            system: {
+              ...testConfig.system,
+              theme: {
+                surface: {
+                  gradient: 'linear-gradient(var(--color_missing), var(--space_missing))',
+                },
               },
             },
           }
@@ -2023,21 +2121,26 @@ describe('ts plugin', () => {
         const diagnostics = getConfigDiagnostics(
           `
             createConfig({
-              theme: {
-                color: {
-                  primary: 'red',
-                },
-                surface: {
-                  gradient: 'linear-gradient(var(--color_primary), transparent)',
+              system: {
+                theme: {
+                  color: {
+                    primary: 'red',
+                  },
+                  surface: {
+                    gradient: 'linear-gradient(var(--color_primary), transparent)',
+                  },
                 },
               },
             });
           `,
           {
             ...testConfig,
-            theme: {
-              color: { primary: 'red' },
-              surface: { gradient: 'linear-gradient(var(--color_primary), transparent)' },
+            system: {
+              ...testConfig.system,
+              theme: {
+                color: { primary: 'red' },
+                surface: { gradient: 'linear-gradient(var(--color_primary), transparent)' },
+              },
             },
           }
         );
@@ -2049,10 +2152,27 @@ describe('ts plugin', () => {
         const diagnostics = getConfigDiagnostics(
           `
             createConfig({
-              theme: {
-                color: {
-                  primary: 'red',
+              system: {
+                theme: {
+                  color: {
+                    primary: 'red',
+                  },
+                  surface: {
+                    gradient: 'linear-gradient(var(--color_primary, red), var(--gradient-from, red))',
+                  },
                 },
+                customProperties: {
+                  'gradient-from': ['color'],
+                },
+              },
+            });
+          `,
+          {
+            ...testConfig,
+            system: {
+              ...testConfig.system,
+              theme: {
+                color: { primary: 'red' },
                 surface: {
                   gradient: 'linear-gradient(var(--color_primary, red), var(--gradient-from, red))',
                 },
@@ -2060,18 +2180,6 @@ describe('ts plugin', () => {
               customProperties: {
                 'gradient-from': ['color'],
               },
-            });
-          `,
-          {
-            ...testConfig,
-            theme: {
-              color: { primary: 'red' },
-              surface: {
-                gradient: 'linear-gradient(var(--color_primary, red), var(--gradient-from, red))',
-              },
-            },
-            customProperties: {
-              'gradient-from': ['color'],
             },
           }
         );
@@ -2083,23 +2191,28 @@ describe('ts plugin', () => {
         const diagnostics = getConfigDiagnostics(
           `
             createConfig({
-              theme: {
-                surface: {
-                  gradient: 'linear-gradient(var(--gradient-from), transparent)',
+              system: {
+                theme: {
+                  surface: {
+                    gradient: 'linear-gradient(var(--gradient-from), transparent)',
+                  },
                 },
-              },
-              customProperties: {
-                'gradient-from': ['color'],
+                customProperties: {
+                  'gradient-from': ['color'],
+                },
               },
             });
           `,
           {
             ...testConfig,
-            theme: {
-              surface: { gradient: 'linear-gradient(var(--gradient-from), transparent)' },
-            },
-            customProperties: {
-              'gradient-from': ['color'],
+            system: {
+              ...testConfig.system,
+              theme: {
+                surface: { gradient: 'linear-gradient(var(--gradient-from), transparent)' },
+              },
+              customProperties: {
+                'gradient-from': ['color'],
+              },
             },
           }
         );
@@ -2112,12 +2225,14 @@ describe('ts plugin', () => {
           `
             createConfig({
               include: ['src/--missing.ts'],
-              selectors: {
-                hover: '&:hover --missing',
-              },
-              theme: {
-                color: {
-                  primary: 'red',
+              system: {
+                selectors: {
+                  hover: '&:hover --missing',
+                },
+                theme: {
+                  color: {
+                    primary: 'red',
+                  },
                 },
               },
             });
@@ -2125,11 +2240,14 @@ describe('ts plugin', () => {
           {
             ...testConfig,
             include: ['src/--missing.ts'],
-            selectors: {
-              hover: '&:hover --missing',
-            },
-            theme: {
-              color: { primary: 'red' },
+            system: {
+              ...testConfig.system,
+              selectors: {
+                hover: '&:hover --missing',
+              },
+              theme: {
+                color: { primary: 'red' },
+              },
             },
           }
         );
@@ -2141,18 +2259,23 @@ describe('ts plugin', () => {
         const diagnostics = getConfigDiagnostics(
           `
             createConfig({
-              theme: {
-                surface: {
-                  gradient: 'linear-gradient(red, var(---custom-color), transparent)',
+              system: {
+                theme: {
+                  surface: {
+                    gradient: 'linear-gradient(red, var(---custom-color), transparent)',
+                  },
                 },
               },
             });
           `,
           {
             ...testConfig,
-            theme: {
-              surface: {
-                gradient: 'linear-gradient(red, var(---custom-color), transparent)',
+            system: {
+              ...testConfig.system,
+              theme: {
+                surface: {
+                  gradient: 'linear-gradient(red, var(---custom-color), transparent)',
+                },
               },
             },
           }
@@ -2165,17 +2288,19 @@ describe('ts plugin', () => {
         const diagnostics = getConfigDiagnostics(
           `
             createConfig({
-              theme: {
-                root: {
-                  color: {
-                    primary: 'red',
+              system: {
+                theme: {
+                  root: {
+                    color: {
+                      primary: 'red',
+                    },
                   },
-                },
-                modes: {
-                  dark: {
-                    color: { secondary: 'blue' },
-                    surface: {
-                      gradient: 'linear-gradient(var(--color_primary), transparent)',
+                  modes: {
+                    dark: {
+                      color: { secondary: 'blue' },
+                      surface: {
+                        gradient: 'linear-gradient(var(--color_primary), transparent)',
+                      },
                     },
                   },
                 },
@@ -2184,14 +2309,17 @@ describe('ts plugin', () => {
           `,
           {
             ...testConfig,
-            theme: {
-              root: {
-                color: { primary: 'red' },
-              },
-              modes: {
-                dark: {
-                  color: { secondary: 'blue' },
-                  surface: { gradient: 'linear-gradient(var(--color_primary), transparent)' },
+            system: {
+              ...testConfig.system,
+              theme: {
+                root: {
+                  color: { primary: 'red' },
+                },
+                modes: {
+                  dark: {
+                    color: { secondary: 'blue' },
+                    surface: { gradient: 'linear-gradient(var(--color_primary), transparent)' },
+                  },
                 },
               },
             },
@@ -2291,8 +2419,11 @@ it('uses prefix positions for completions and diagnostics when names overlap', (
   const md = '@media (min-width: 48rem)';
   const config = {
     ...testConfig,
-    queries: { md, 'motion-safe': motion },
-    selectors: { ...testConfig.selectors, 'motion-safe': [motion, '&'] },
+    system: {
+      ...testConfig.system,
+      queries: { md, 'motion-safe': motion },
+      selectors: { ...testConfig.system.selectors, 'motion-safe': [motion, '&'] },
+    },
   };
   const completions = new TokenamiCompletions(config);
   const snippets = completions.variantSearch('--md_');
@@ -2319,8 +2450,11 @@ it('uses prefix positions for completions and diagnostics when names overlap', (
 it('only suggests a shared selector name after a query', () => {
   const config = {
     ...testConfig,
-    queries: { ...testConfig.queries, compact: '@media (width < 20rem)' },
-    selectors: { compact: '&[data-compact]' },
+    system: {
+      ...testConfig.system,
+      queries: { ...testConfig.system.queries, compact: '@media (width < 20rem)' },
+      selectors: { compact: '&[data-compact]' },
+    },
   };
   const standalone = "'--{&[data-compact]}_color'";
   const scoped = "'--md_{&[data-compact]}_color'";
@@ -2337,33 +2471,42 @@ it('only suggests a shared selector name after a query', () => {
 
 it('reports a conflicting selector even when the query comes from a preset', () => {
   const source =
-    "createConfig({ ...ds, selectors: { ...ds.selectors, compact: '&[data-compact]' } })";
+    "createConfig({ system: { ...ds.system, selectors: { ...ds.system.selectors, compact: '&[data-compact]' } } })";
   const editor = createPluginTestContext(source, '.tokenami/tokenami.config.cjs', {
     ...testConfig,
-    queries: { compact: '@media (width < 20rem)' },
-    selectors: { compact: '&[data-compact]' },
+    system: {
+      ...testConfig.system,
+      queries: { compact: '@media (width < 20rem)' },
+      selectors: { compact: '&[data-compact]' },
+    },
   });
   expect(editor.semanticDiagnostics()).toMatchObject([
     {
       start: source.indexOf("'&[data-compact]'"),
       category: ts.DiagnosticCategory.Error,
-      messageText: expect.stringContaining("'selectors.compact' and 'queries.compact'"),
+      messageText: expect.stringContaining(
+        "'system.selectors.compact' and 'system.queries.compact'"
+      ),
     },
   ]);
 });
 
 it('accepts equivalent shared names and flags extra selector constraints', () => {
   const rule = '@media print';
-  const source = "createConfig({ queries: { paper: '@media print' }, ...preset })";
+  const source =
+    "createConfig({ system: { queries: { paper: '@media print' }, ...preset.system } })";
   const diagnostics = getConfigDiagnostics(source, {
     ...testConfig,
-    queries: { print: rule, page: rule, paper: rule },
-    selectors: { print: [rule, '&'], page: rule, paper: [rule, '&:hover'] },
+    system: {
+      ...testConfig.system,
+      queries: { print: rule, page: rule, paper: rule },
+      selectors: { print: [rule, '&'], page: rule, paper: [rule, '&:hover'] },
+    },
   });
   expect(diagnostics).toMatchObject([
     {
       start: source.indexOf("'@media print'"),
-      messageText: expect.stringContaining("'selectors.paper' and 'queries.paper'"),
+      messageText: expect.stringContaining("'system.selectors.paper' and 'system.queries.paper'"),
     },
   ]);
 });
@@ -2391,8 +2534,11 @@ it('skips selector matching until a second scope uses the selector', () => {
 it('counts only selector uses without a more specific suggestion in both scans', () => {
   const diagnostics = new TokenamiDiagnostics({
     ...testConfig,
-    queries: { ...testConfig.queries, compact: '@media (width < 20rem)' },
-    selectors: { compact: '&[data-compact]' },
+    system: {
+      ...testConfig.system,
+      queries: { ...testConfig.system.queries, compact: '@media (width < 20rem)' },
+      selectors: { compact: '&[data-compact]' },
+    },
   });
   const plain = "css({ '--{&[data-compact]}_color': 'red' });";
   const scoped = "css({ '--md_{&[data-compact]}_color': 'blue' });";

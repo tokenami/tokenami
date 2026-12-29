@@ -24,7 +24,7 @@ function decodeArbitrarySelector(selector: string | undefined) {
 }
 
 function getSelectorFromConfig(name: string | undefined, config: Tokenami.Config): string[] {
-  const selector = decodeArbitrarySelector(name) || (name && config.selectors?.[name]);
+  const selector = decodeArbitrarySelector(name) || (name && config.system.selectors?.[name]);
   if (!selector) return ['&'];
   const parts = Array.isArray(selector) ? selector : [selector];
   const [rule] = parts;
@@ -80,7 +80,14 @@ function resolveConfig(path: string, config: unknown): Tokenami.Config {
       `Expected ${path} to export a function returning the Tokenami config. Use () => createConfig(...).`
     );
   }
-  return exported();
+  const result = exported() as Partial<Tokenami.Config> | undefined;
+  if (!Array.isArray(result?.include)) {
+    throw new TypeError(`\`include\` must be an array in ${path}.`);
+  }
+  if (!result.system) {
+    throw new TypeError(`\`system\` is missing in ${path}.`);
+  }
+  return result as Tokenami.Config;
 }
 
 // Jiti delegates CommonJS and JSON to Node. Those imports can be missing from
@@ -212,7 +219,7 @@ function replaceThemeReferences(value: string, replace: (variable: string) => st
  * getThemeFromConfig
  * -----------------------------------------------------------------------------------------------*/
 
-function getThemeFromConfig(themeConfig: Tokenami.Config['theme']): {
+function getThemeFromConfig(themeConfig: Tokenami.Config['system']['theme']): {
   modes: Tokenami.ThemeModes['modes'];
   root: Tokenami.Theme;
 } {
@@ -233,7 +240,7 @@ type ThemeValue = string & {};
 
 function getThemeValuesByThemeMode(
   tokenValue: Tokenami.TokenValue,
-  themeConfig: Tokenami.Config['theme']
+  themeConfig: Tokenami.Config['system']['theme']
 ): Record<Mode, ThemeValue> {
   const theme = getThemeFromConfig(themeConfig);
   const parts = Tokenami.getTokenValueParts(tokenValue);
@@ -282,9 +289,9 @@ function generateTypeDefs(configPath: string, stubPath = '../stubs/tokenami.env.
 function getValidProperties(config: Tokenami.Config): Set<string> {
   return new Set([
     ...supportedProperties,
-    ...Object.keys(config.properties || {}),
-    ...Object.keys(config.customProperties || {}),
-    ...Object.keys(config.aliases || {}),
+    ...Object.keys(config.system.properties || {}),
+    ...Object.keys(config.system.customProperties || {}),
+    ...Object.keys(config.system.aliases || {}),
   ]);
 }
 

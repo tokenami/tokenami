@@ -17,15 +17,17 @@ import { createSheet } from './sheet';
 
 const config: Config = {
   include: [],
-  theme: {},
-  themeSelector: () => ':root',
-  aliases: { pad: ['padding'] },
-  selectors: {
-    hover: '&:not(:disabled):hover',
-    focus: '&:focus',
-    child: '.group:hover > &::before',
+  system: {
+    theme: {},
+    themeSelector: () => ':root',
+    aliases: { pad: ['padding'] },
+    selectors: {
+      hover: '&:not(:disabled):hover',
+      focus: '&:focus',
+      child: '.group:hover > &::before',
+    },
+    queries: { md: '@media (min-width: 30rem)' },
   },
-  queries: { md: '@media (min-width: 30rem)' },
 };
 
 function compile(source: string) {
@@ -101,7 +103,7 @@ it('ranks each selector in a list independently, keeping nested lists intact', (
 
 it('keeps both branches of a named selector together before Lightning CSS merges declarations', () => {
   const heading = '& .text, &:where(article) :is(h2, h3)';
-  const project = { ...config, selectors: { heading } };
+  const project = { ...config, system: { ...config.system, selectors: { heading } } };
   const styles = {
     '--heading_font-weight': '700',
     '--heading_line-height': '1',
@@ -125,9 +127,12 @@ it('keeps both branches of a named selector together before Lightning CSS merges
 it('keeps grouped theme inputs inside their queries and resolves each child independently', () => {
   const project: Config = {
     ...config,
-    selectors: { items: ['@media (hover: hover)', '& > span, & > strong'] },
-    customProperties: { tone: ['color'] },
-    theme: { color: { mixed: 'var(--tone)' } },
+    system: {
+      ...config.system,
+      selectors: { items: ['@media (hover: hover)', '& > span, & > strong'] },
+      customProperties: { tone: ['color'] },
+      theme: { color: { mixed: 'var(--tone)' } },
+    },
   };
   const store = new TokenStore(project);
   store.updateFile(
@@ -146,7 +151,10 @@ it('keeps grouped theme inputs inside their queries and resolves each child inde
 it('groups standard pseudo-elements without coupling a fallback to a vendor selector', () => {
   const project = {
     ...config,
-    selectors: { mixed: '& .label, &::-webkit-scrollbar', edges: '&::before, &::after' },
+    system: {
+      ...config.system,
+      selectors: { mixed: '& .label, &::-webkit-scrollbar', edges: '&::before, &::after' },
+    },
   };
   const store = new TokenStore(project);
   store.updateFile('box.ts', "css({ '--mixed_color': 'red', '--edges_color': 'blue' })");
@@ -160,7 +168,7 @@ it('groups standard pseudo-elements without coupling a fallback to a vendor sele
 });
 
 it('keeps a parent reset before a nested component’s own logical declaration', () => {
-  const project = { ...config, selectors: { pair: '& > div, &' } };
+  const project = { ...config, system: { ...config.system, selectors: { pair: '& > div, &' } } };
   const store = new TokenStore(project);
   const defaults = { '--pair_padding-inline': '8px' };
   store.updateFile('box.ts', `css.compose(${JSON.stringify(defaults)})`);
@@ -178,7 +186,10 @@ it('keeps a parent reset before a nested component’s own logical declaration',
 it('groups adjacent branches only within the same wrapper', () => {
   const project: Config = {
     ...config,
-    selectors: { items: ['&:hover, &:focus', '& > span, & > strong'] },
+    system: {
+      ...config.system,
+      selectors: { items: ['&:hover, &:focus', '& > span, & > strong'] },
+    },
   };
   const store = new TokenStore(project);
   store.updateFile('items.ts', "css({ '--items_color': 'red' })");
@@ -317,7 +328,10 @@ it('distinguishes utility classes from selector text and nested fallbacks', () =
 });
 
 it.each([true, false])('recovers published custom property utilities (minify=%s)', (minify) => {
-  const custom = { ...config, customProperties: { tone: ['color'] } } satisfies Config;
+  const custom = {
+    ...config,
+    system: { ...config.system, customProperties: { tone: ['color'] } },
+  } satisfies Config;
   const source = new TokenStore(custom);
   source.updateFile('lib.ts', "css({ '--tone': 'blue' })");
   const sheet = generate({ tokens: source.getTokens(), config: custom, output: 'lib.css', minify });
@@ -404,7 +418,10 @@ it('recovers utilities from a stylesheet without a component layer', () => {
 });
 
 it('keeps a published property distinct from an app alias with the same name', () => {
-  const app = { ...config, aliases: { height: ['block-size'] } } satisfies Config;
+  const app = {
+    ...config,
+    system: { ...config.system, aliases: { height: ['block-size'] } },
+  } satisfies Config;
   const store = new TokenStore(app);
   store.updateFile('lib.css', compile("css({'--height':'5px'})"));
   store.updateFile('app.tsx', "css({'--height':'10px'})");
@@ -418,7 +435,10 @@ it('keeps a published property distinct from an app alias with the same name', (
 it('keeps first-seen property order when multiple files use the same conditions', () => {
   const app = {
     ...config,
-    queries: { md: '@media (min-width: 30rem)', lg: '@media (min-width: 45rem)' },
+    system: {
+      ...config.system,
+      queries: { md: '@media (min-width: 30rem)', lg: '@media (min-width: 45rem)' },
+    },
   };
   const store = new TokenStore(app);
   store.updateFile('a.ts', "css({ '--lg_color': 'red', '--md_color': 'green' })");
@@ -694,7 +714,10 @@ it('hashes the encoded CSS name for arbitrary conditions', () => {
 });
 
 it.each([true, false])('disambiguates only colliding inline keys (minify=%s)', (minify) => {
-  const custom = { ...config, selectors: { state2279: '&:hover', state2604: '&:focus' } };
+  const custom = {
+    ...config,
+    system: { ...config.system, selectors: { state2279: '&:hover', state2604: '&:focus' } },
+  };
   const store = new TokenStore(custom);
   const a = '--state2279_color';
   const b = '--state2604_background-color';
@@ -730,7 +753,10 @@ it.each([
   ['.group > &::before', false],
   ['&[data-size="a b"]', false],
 ] as const)('isolates the colliding key for %s', (selector, descendant) => {
-  const custom = { ...config, selectors: { state2279: selector, state2604: '&:focus' } };
+  const custom = {
+    ...config,
+    system: { ...config.system, selectors: { state2279: selector, state2604: '&:focus' } },
+  };
   const store = new TokenStore(custom);
   const a = '--state2279_color';
   const b = '--state2604_background-color';
@@ -901,7 +927,7 @@ it('applies viewport, container and motion queries with optional selectors', () 
     card: '@container (width > 20rem)',
     motion: '@media (prefers-reduced-motion: no-preference)',
   };
-  const input = { ...config, queries };
+  const input = { ...config, system: { ...config.system, queries } };
   const store = new TokenStore(input);
   store.updateFile(
     'component.tsx',
@@ -922,8 +948,11 @@ it('resolves shared names as queries first and selectors second', () => {
   const md = '@media (min-width: 48rem)';
   const input = {
     ...config,
-    queries: { md, 'motion-safe': motion },
-    selectors: { ...config.selectors, 'motion-safe': [motion, '&'] },
+    system: {
+      ...config.system,
+      queries: { md, 'motion-safe': motion },
+      selectors: { ...config.system.selectors, 'motion-safe': [motion, '&'] },
+    },
   };
   const store = new TokenStore(input);
   store.updateFile(
@@ -946,14 +975,14 @@ it('resolves shared names as queries first and selectors second', () => {
 it.each(['', 'hover_'])('orders competing queries by config for %sanimation', (selector) => {
   const md = '@media (min-width: 48rem)';
   const reduce = '@media (prefers-reduced-motion: reduce)';
-  const selectors = { ...config.selectors, 'motion-reduce': [reduce, '&'] };
+  const selectors = { ...config.system.selectors, 'motion-reduce': [reduce, '&'] };
   const orders = [
     { md, 'motion-reduce': reduce },
     { 'motion-reduce': reduce, md },
   ];
 
   for (const queries of orders) {
-    const input = { ...config, queries, selectors };
+    const input = { ...config, system: { ...config.system, queries, selectors } };
     const keys = Object.keys(queries).map((name) => `--${name}_${selector}animation`);
     for (const source of [keys, [...keys].reverse()]) {
       const store = new TokenStore(input);
@@ -972,8 +1001,11 @@ it('uses selector order for shared names in second position', () => {
   const print = '@media print';
   const input = {
     ...config,
-    queries: { ...config.queries, dark, print },
-    selectors: { print: [print, '&'], dark: [dark, '&'] },
+    system: {
+      ...config.system,
+      queries: { ...config.system.queries, dark, print },
+      selectors: { print: [print, '&'], dark: [dark, '&'] },
+    },
   };
   const store = new TokenStore(input);
   store.updateFile('app.ts', "css({ '--md_dark_color': 'red', '--md_print_color': 'blue' })");

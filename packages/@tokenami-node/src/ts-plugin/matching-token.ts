@@ -6,7 +6,7 @@ import { MATCHING_TOKEN } from './error-codes';
 
 // Index only substitutions that preserve the value in every theme mode.
 export function createTokenMatcher(config: Tokenami.Config, typescript: typeof ts) {
-  const { root, modes } = getThemeFromConfig(config.theme);
+  const { root, modes } = getThemeFromConfig(config.system.theme);
   const overrides = Object.values(modes);
   const tokens = new Map<string, Map<string, string | null>>();
   for (const [scale, entries] of Object.entries(root)) {
@@ -25,7 +25,7 @@ export function createTokenMatcher(config: Tokenami.Config, typescript: typeof t
   }
 
   return (alias: string, value: ts.Expression, file: ts.SourceFile) => {
-    if (!config.properties && !config.customProperties) return;
+    if (!config.system.properties && !config.system.customProperties) return;
     if (!typescript.isStringLiteralLike(value) && !typescript.isNumericLiteral(value)) return;
     const literal = value.text;
     if (!literal || /^(initial|unset|inherit|revert|revert-layer)$/i.test(literal)) return;

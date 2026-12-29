@@ -317,7 +317,7 @@ describe('@tokenami/unplugin', () => {
       for (const aliases of [{ ink: ['color'], pad: ['padding'] }, { pad: ['padding'] }, {}]) {
         await writeFile(
           fixture.configPath,
-          config.replace('include:', `aliases: ${JSON.stringify(aliases)}, include:`)
+          config.replace('system: {', `system: { aliases: ${JSON.stringify(aliases)},`)
         );
         expect(await update()).toEqual([configModule, cssModule]);
       }
@@ -670,16 +670,18 @@ async function createFixture(
           options.externalStylesheet ? '@acme/design-system/tokenami.css' : undefined,
         ].filter(Boolean)
       )},`,
-      "  themeSelector: (mode) => mode === 'root' ? ':root' : `[data-theme=${mode}]`,",
-      '  theme: {',
-      "    color: { red: '#f00', blue: '#00f' },",
-      "    space: { sm: '4px' },",
-      '  },',
-      '  properties: {',
-      "    color: ['color'],",
-      "    'background-color': ['color'],",
-      "    padding: ['space'],",
-      "    margin: ['space'],",
+      '  system: {',
+      "    themeSelector: (mode) => mode === 'root' ? ':root' : `[data-theme=${mode}]`,",
+      '    theme: {',
+      "      color: { red: '#f00', blue: '#00f' },",
+      "      space: { sm: '4px' },",
+      '    },',
+      '    properties: {',
+      "      color: ['color'],",
+      "      'background-color': ['color'],",
+      "      padding: ['space'],",
+      "      margin: ['space'],",
+      '    },',
       '  },',
       '});',
     ].join('\n')

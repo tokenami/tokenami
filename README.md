@@ -248,16 +248,18 @@ Tokenami relies on your theme to provide design system constraints. Create one i
 ```ts
 export default () =>
   createConfig({
-    theme: {
-      color: {
-        'slate-100': '#f1f5f9',
-        'slate-700': '#334155',
-        'sky-500': '#0ea5e9',
-      },
-      radii: {
-        rounded: '10px',
-        circle: '9999px',
-        none: 'none',
+    system: {
+      theme: {
+        color: {
+          'slate-100': '#f1f5f9',
+          'slate-700': '#334155',
+          'sky-500': '#0ea5e9',
+        },
+        radii: {
+          rounded: '10px',
+          circle: '9999px',
+          none: 'none',
+        },
       },
     },
   });
@@ -272,26 +274,28 @@ Use the `modes` key to define multiple themes. Choose any names for your modes. 
 ```ts
 export default () =>
   createConfig({
-    theme: {
-      modes: {
-        light: {
-          color: {
-            primary: '#f1f5f9',
-            secondary: '#334155',
+    system: {
+      theme: {
+        modes: {
+          light: {
+            color: {
+              primary: '#f1f5f9',
+              secondary: '#334155',
+            },
+          },
+          dark: {
+            color: {
+              primary: '#0ea5e9',
+              secondary: '#f1f5f9',
+            },
           },
         },
-        dark: {
-          color: {
-            primary: '#0ea5e9',
-            secondary: '#f1f5f9',
+        root: {
+          radii: {
+            rounded: '10px',
+            circle: '9999px',
+            none: 'none',
           },
-        },
-      },
-      root: {
-        radii: {
-          rounded: '10px',
-          circle: '9999px',
-          none: 'none',
         },
       },
     },
@@ -305,7 +309,9 @@ Customise the theme selector using the `themeSelector` config:
 ```ts
 export default () =>
   createConfig({
-    themeSelector: (mode) => (mode === 'root' ? ':root' : `[data-theme=${mode}]`),
+    system: {
+      themeSelector: (mode) => (mode === 'root' ? ':root' : `[data-theme=${mode}]`),
+    },
   });
 ```
 
@@ -318,8 +324,11 @@ By default, the grid is set to `0.25rem`. You can change it in your config:
 ```ts
 export default () =>
   createConfig({
-    grid: '10px',
-    // ... rest of your config
+    system: {
+      grid: '10px',
+      // ...
+    },
+    // ...
   });
 ```
 
@@ -330,10 +339,12 @@ Named selectors are reusable CSS selectors defined in your config. Tokenami incl
 ```ts
 export default () =>
   createConfig({
-    selectors: {
-      'parent-hover': ['@media (hover: hover) and (pointer: fine)', '.parent:hover > &'],
-      hover: ['@media (hover: hover) and (pointer: fine)', '&:not(:disabled):hover'],
-      focus: '&:focus',
+    system: {
+      selectors: {
+        'parent-hover': ['@media (hover: hover) and (pointer: fine)', '.parent:hover > &'],
+        hover: ['@media (hover: hover) and (pointer: fine)', '&:not(:disabled):hover'],
+        focus: '&:focus',
+      },
     },
   });
 ```
@@ -559,10 +570,36 @@ Follow [the `@tokenami/ds` docs](https://github.com/tokenami/tokenami/blob/main/
 
 ### Building your own system
 
-Export your config function as the default export and your aliases as a named export. Publish them alongside your generated stylesheet. If the consuming project also uses Tokenami, they should include your design system in their config:
+Share your Tokenami config to reuse it in other projects. Everything in `system` is there to share. The other settings apply only to the project that defines them.
 
 ```ts
-import dsConfig, { aliases as dsAliases } from '@acme/design-system';
+// .tokenami/tokenami.config.ts
+import { createConfig } from '@tokenami/css';
+import { aliases } from '../src/aliases';
+
+export default () =>
+  createConfig({
+    include: ['./src/**/*.{ts,tsx}'],
+    system: {
+      themeSelector: () => ':root',
+      theme: { color: { accent: 'rebeccapurple' } },
+      aliases,
+    },
+  });
+```
+
+Export the config and its aliases from your package.
+
+```ts
+// src/index.ts
+export { aliases } from './aliases';
+export { default as designSystem } from '../.tokenami/tokenami.config';
+```
+
+In your app, pass the design system’s `system` to your own config, or spread it to make changes. Add the published stylesheet to `include`.
+
+```ts
+import { designSystem, aliases as dsAliases } from '@acme/design-system';
 import { createConfig, type Aliases } from '@tokenami/css';
 
 export const aliases = {
@@ -572,13 +609,15 @@ export const aliases = {
 
 export default () =>
   createConfig({
-    ...dsConfig(),
-    aliases,
     include: ['./app/**/*.{ts,tsx}', 'node_modules/@acme/design-system/tokenami.css'],
+    system: {
+      ...designSystem().system,
+      aliases,
+    },
   });
 ```
 
-Import only the app’s generated stylesheet. Tokenami scans the design system CSS in `include` and builds one set of cascade layers for both. If the app doesn’t use Tokenami, load the design system stylesheet first, then the app’s CSS.
+Import only the app’s generated stylesheet. If the app doesn’t use Tokenami, load the design system stylesheet before the app’s CSS.
 
 ### Global styles
 
@@ -587,15 +626,17 @@ Provide global styles in your config to include them as part of your design syst
 ```ts
 export default () =>
   createConfig({
-    globalStyles: {
-      '*, *::before, *::after': {
-        boxSizing: 'border-box',
-      },
-      body: {
-        fontFamily: 'system-ui, sans-serif',
-        lineHeight: 1.5,
-        margin: 0,
-        padding: 0,
+    system: {
+      globalStyles: {
+        '*, *::before, *::after': {
+          boxSizing: 'border-box',
+        },
+        body: {
+          fontFamily: 'system-ui, sans-serif',
+          lineHeight: 1.5,
+          margin: 0,
+          padding: 0,
+        },
       },
     },
   });
@@ -608,14 +649,16 @@ Define breakpoints in your `queries` config. You can also use queries for contai
 ```ts
 export default () =>
   createConfig({
-    queries: {
-      md: '@media (min-width: 700px)',
-      lg: '@media (min-width: 1024px)',
-      'md-self': '@container (min-width: 400px)',
-      'motion-safe': '@media (prefers-reduced-motion: no-preference)',
-    },
-    selectors: {
-      hover: '&:hover',
+    system: {
+      queries: {
+        md: '@media (min-width: 700px)',
+        lg: '@media (min-width: 1024px)',
+        'md-self': '@container (min-width: 400px)',
+        'motion-safe': '@media (prefers-reduced-motion: no-preference)',
+      },
+      selectors: {
+        hover: '&:hover',
+      },
     },
   });
 ```
@@ -647,15 +690,17 @@ Add keyframes to your config and reference them in your theme:
 ```ts
 export default () =>
   createConfig({
-    keyframes: {
-      wiggle: {
-        '0%, 100%': { transform: 'rotate(-3deg)' },
-        '50%': { transform: 'rotate(3deg)' },
+    system: {
+      keyframes: {
+        wiggle: {
+          '0%, 100%': { transform: 'rotate(-3deg)' },
+          '50%': { transform: 'rotate(3deg)' },
+        },
       },
-    },
-    theme: {
-      anim: {
-        wiggle: 'wiggle 1s ease-in-out infinite',
+      theme: {
+        anim: {
+          wiggle: 'wiggle 1s ease-in-out infinite',
+        },
       },
     },
   });
@@ -691,9 +736,11 @@ export const aliases = {
 export default function config() {
   return createConfig({
     include: ['./src/**/*.{ts,tsx}'],
-    themeSelector: () => ':root',
-    theme: {},
-    aliases,
+    system: {
+      themeSelector: () => ':root',
+      theme: {},
+      aliases,
+    },
   });
 }
 ```
@@ -711,22 +758,24 @@ Tokenami maps your properties to some [default theme keys](https://github.com/to
 ```ts
 export default () =>
   createConfig({
-    grid: '0.25rem',
-    theme: {
-      container: {
-        half: '50%',
-        full: '100%',
+    system: {
+      grid: '0.25rem',
+      theme: {
+        container: {
+          half: '50%',
+          full: '100%',
+        },
+        pet: {
+          cat: '"🐱"',
+          dog: '"🐶"',
+        },
       },
-      pet: {
-        cat: '"🐱"',
-        dog: '"🐶"',
+      properties: {
+        padding: ['grid'],
+        width: ['grid', 'container'],
+        height: ['grid', 'container'],
+        content: ['pet'],
       },
-    },
-    properties: {
-      padding: ['grid'],
-      width: ['grid', 'container'],
-      height: ['grid', 'container'],
-      content: ['pet'],
     },
   });
 ```
@@ -751,18 +800,20 @@ Use `customProperties` to create your own properties for design system features.
 export default () =>
   createConfig({
     include: ['./src/**/*.{ts,tsx}'],
-    themeSelector: () => ':root',
-    queries: { md: '@media (min-width: 700px)' },
-    theme: {
-      color: { primary: '#f1f5f9', secondary: '#334155', accent: '#0ea5e9' },
-      gradient: {
-        radial: 'radial-gradient(circle at top, var(--gradient-from), var(--gradient-to) 80%)',
+    system: {
+      themeSelector: () => ':root',
+      queries: { md: '@media (min-width: 700px)' },
+      theme: {
+        color: { primary: '#f1f5f9', secondary: '#334155', accent: '#0ea5e9' },
+        gradient: {
+          radial: 'radial-gradient(circle at top, var(--gradient-from), var(--gradient-to) 80%)',
+        },
       },
-    },
-    properties: { 'background-image': ['gradient'] },
-    customProperties: {
-      'gradient-from': ['color'],
-      'gradient-to': ['color'],
+      properties: { 'background-image': ['gradient'] },
+      customProperties: {
+        'gradient-from': ['color'],
+        'gradient-to': ['color'],
+      },
     },
   });
 ```

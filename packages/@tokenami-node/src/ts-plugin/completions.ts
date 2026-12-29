@@ -47,10 +47,10 @@ function getThemeValueInput(typescript: typeof ts, node: ts.Node, position: numb
 
   const token = path.pop();
   const themeKey = path.pop();
-  if (!themeKey || !token || path[0] !== 'theme') return;
-  const isRoot = path.length === 2 && path[1] === 'root';
-  const isMode = path.length === 3 && path[1] === 'modes';
-  if (path.length !== 1 && !isRoot && !isMode) return;
+  if (!themeKey || !token || path[0] !== 'system' || path[1] !== 'theme') return;
+  const isRoot = path.length === 3 && path[2] === 'root';
+  const isMode = path.length === 4 && path[2] === 'modes';
+  if (path.length !== 2 && !isRoot && !isMode) return;
 
   const start = node.getStart() + 1;
   if (position < start) return;
@@ -86,16 +86,16 @@ class TokenamiCompletions {
 
   constructor(
     config: TokenamiConfig.Config,
-    theme = getReferenceTheme(config.theme),
+    theme = getReferenceTheme(config.system.theme),
     private typescript = ts
   ) {
     this.#config = config;
     this.#_validProperties = Array.from(tokenami.getValidProperties(this.#config));
     this.#_themeMeta = this.#computeThemeMeta(theme);
-    this.#selectorEntries = Object.entries(this.#config.selectors || {});
+    this.#selectorEntries = Object.entries(this.#config.system.selectors || {});
     this.#base = this.#getBaseCompletions();
     const selectors = this.#getSelectorConfigEntries();
-    const queries = Object.entries(config.queries ?? {});
+    const queries = Object.entries(config.system.queries ?? {});
     this.#selectorSnippets = this.#getVariantCompletions([...selectors, ...queries]);
   }
 
@@ -178,7 +178,7 @@ class TokenamiCompletions {
     if (variants.length > 2) return {};
     const [first, second] = variants;
     if (!first) return {};
-    const query = this.#config.queries?.[first];
+    const query = this.#config.system.queries?.[first];
     if (second !== undefined) {
       if (!query) return {};
       const selectors = this.#getSelectorConfigEntries(second);

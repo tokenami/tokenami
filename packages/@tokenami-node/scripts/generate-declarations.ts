@@ -58,9 +58,10 @@ interface TokenamiConfig {}
 interface TokenamiFinalConfig extends Merge<Tokenami.Config, TokenamiConfig> {}
 
 type StrictMode = TokenamiFinalConfig['strict'] extends true ? true : false;
-type ThemeConfig = TokenamiFinalConfig['theme'];
-type ConfigProperty<K extends keyof Tokenami.Config> = K extends keyof TokenamiConfig
-  ? NonNullable<TokenamiConfig[K]>
+type ThemeConfig = TokenamiFinalConfig['system']['theme'];
+type SystemConfig = TokenamiConfig extends { system: infer S } ? S : unknown;
+type ConfigProperty<K extends keyof Tokenami.Config['system']> = K extends keyof SystemConfig
+  ? NonNullable<SystemConfig[K]>
   : {};
 
 type AliasConfig = Omit<ConfigProperty<'aliases'>, Tokenami.CSSProperty>;

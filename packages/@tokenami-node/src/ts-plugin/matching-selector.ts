@@ -57,7 +57,7 @@ function selectorKey(selector: string) {
 
 export function createSelectorMatcher(config: Tokenami.Config, typescript: typeof ts) {
   const names = new Map<string, string[]>();
-  for (const [name, definition] of Object.entries(config.selectors ?? {})) {
+  for (const [name, definition] of Object.entries(config.system.selectors ?? {})) {
     // Underscores separate variants, so the name must occupy a single segment.
     if (!name || name.includes('_') || !definition) continue;
     const selectors = getSelectorFromConfig(name, config);
@@ -71,7 +71,7 @@ export function createSelectorMatcher(config: Tokenami.Config, typescript: typeo
 
   // Reserve simple pseudo-classes only after indexing equivalent selectors.
   // A design system may add conditions such as a fine-pointer media query.
-  for (const name of Object.keys(config.selectors ?? {})) {
+  for (const name of Object.keys(config.system.selectors ?? {})) {
     if (!/^[a-zA-Z][a-zA-Z0-9-]*$/.test(name)) continue;
     const key = selectorKey(`&:${name}`);
     if (!names.has(key)) names.set(key, [name]);
@@ -90,7 +90,9 @@ export function createSelectorMatcher(config: Tokenami.Config, typescript: typeo
     }
     const { ordered, key } = parsed;
     const candidates = names.get(key);
-    const matches = query ? candidates : candidates?.filter((name) => !config.queries?.[name]);
+    const matches = query
+      ? candidates
+      : candidates?.filter((name) => !config.system.queries?.[name]);
     if (!matches?.length && ordered === source) return;
     return { selector, ordered, matches };
   }
