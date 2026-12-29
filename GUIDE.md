@@ -5,7 +5,7 @@
 - [Theming](#theming): [Multiple themes](#multiple-themes), [Grid values](#grid-values), [Arbitrary values](#arbitrary-values), [Animation](#animation), [Global styles](#global-styles)
 - [Selectors and queries](#selectors-and-queries): [Named selectors](#named-selectors), [Arbitrary selectors](#arbitrary-selectors), [Breakpoints and queries](#breakpoints-and-queries)
 - [Design systems](#design-systems): [Official system](#official-system), [Build your own](#build-your-own)
-- [Advanced usage](#advanced-usage): [Property aliases](#property-aliases), [createCss](#createcss), [Theming properties](#theming-properties), [Custom properties](#custom-properties), [Custom compose functions](#custom-compose-functions), [Splitting stylesheets](#splitting-stylesheets)
+- [Advanced](#advanced): [Aliases](#aliases), [createCss](#createcss), [Property mappings](#property-mappings), [Custom properties](#custom-properties), [Renaming compose](#renaming-compose), [Splitting CSS](#splitting-css)
 - [TypeScript](#typescript): [Utility types](#utility-types), [CI setup](#ci-setup), [Custom config path](#custom-config-path)
 - [Support](#support): [Browsers](#browsers), [Frameworks](#frameworks), [Editors](#editors)
 
@@ -451,7 +451,7 @@ export default () =>
   });
 ```
 
-Export the config and its [aliases](#property-aliases) from your package.
+Export the config and its [aliases](#aliases) from your package.
 
 ```ts
 // src/index.ts
@@ -480,9 +480,9 @@ export default () =>
 
 Import only the app's generated stylesheet. If the app doesn't use Tokenami, load the design system's stylesheet before the app's CSS.
 
-## Advanced usage
+## Advanced
 
-### Property aliases
+### Aliases
 
 Aliases give one or more properties a shorter name.
 
@@ -532,7 +532,7 @@ If your framework uses `class` instead of `className`, set `classProp`. To set o
 export const css = createCss({ aliases }, { classProp: 'class' });
 ```
 
-### Theming properties
+### Property mappings
 
 The generated config maps properties to [theme keys](./packages/@tokenami-node/stubs/tokenami.config.ts). For example, `--border-color` accepts `color` tokens and `--padding` accepts grid values. Use `properties` to change these mappings.
 
@@ -593,7 +593,7 @@ createConfig({
 </h1>
 ```
 
-### Custom compose functions
+### Renaming compose
 
 If you alias `css.compose`, add the new name to `composeFunctions` so Tokenami can extract its styles. Each regex matches the full function name.
 
@@ -603,7 +603,7 @@ createConfig({
 });
 ```
 
-### Splitting stylesheets
+### Splitting CSS
 
 Use `split` when part of your app has many styles that other pages don't need. For small apps, one stylesheet is usually smaller.
 

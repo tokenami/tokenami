@@ -63,5 +63,5 @@ Run both `tsc --noEmit` and `tokenami check`. Tokenami uses widened types during
 - [Theming](https://github.com/tokenami/tokenami/blob/main/GUIDE.md#theming): Configure themes, grid values, animation and global styles.
 - [Selectors and queries](https://github.com/tokenami/tokenami/blob/main/GUIDE.md#selectors-and-queries): Style states, relationships and breakpoints.
 - [Design systems](https://github.com/tokenami/tokenami/blob/main/GUIDE.md#design-systems): Use the official system or build and share your own.
-- [Advanced usage](https://github.com/tokenami/tokenami/blob/main/GUIDE.md#advanced-usage): Define aliases, property scales and custom properties.
+- [Advanced](https://github.com/tokenami/tokenami/blob/main/GUIDE.md#advanced): Define aliases, property mappings and custom properties.
 - [TypeScript integration](https://github.com/tokenami/tokenami/blob/main/GUIDE.md#typescript): Use utility types and run checks in CI.
