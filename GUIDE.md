@@ -123,16 +123,21 @@ You don't have to type the whole name. Start with `bord` and your editor will su
 Inline styles can take any value, but they can't handle hover states or breakpoints. Utility classes can, but the build has to see every value up front. CSS variables give you both.
 
 ```tsx
-<a {...css({ '--hover_color': accent })}>Read the docs</a>
+<a {...css({ '--color': 'black', '--hover_color': accent })}>Read the docs</a>
 ```
 
-The value stays on the element, and the generated stylesheet decides when it applies:
+The values stay on the element, and the generated stylesheet decides when they apply:
 
 ```css
+.t449 {
+  color: var(--color);
+}
 .t34ni:hover {
   color: var(--hover_color);
 }
 ```
+
+Base styles need to be variables too. A regular inline `color` would always beat the `:hover` rule, so the hover colour would never show.
 
 Values can come from props, state or an API, and new ones don't add CSS. `'--gap': 2` and `'--gap': 4` share the same rule.
 
