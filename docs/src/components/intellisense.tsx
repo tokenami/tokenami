@@ -255,17 +255,19 @@ function EditorCode({ frame, config }: { frame: Frame; config: boolean }) {
   const source = config
     ? `export default () => createConfig({
   strict: true,
-  theme: {
-    color: {
-      ink: '#191418',
-      coral: '#ff7853',
-      iris: '#959bea',
-      ${input}
+  system: {
+    theme: {
+      color: {
+        ink: '#191418',
+        coral: '#ff7853',
+        iris: '#959bea',
+        ${input}
+      },
     },
   },
-})`
-    : `${button}\n})`;
-  const cursor = config ? 7 : button.split('\n').length - 1;
+});`
+    : `${button}\n});`;
+  const cursor = config ? 8 : button.split('\n').length - 1;
   return (
     <Code.Root
       style={{

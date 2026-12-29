@@ -4,42 +4,44 @@ import { createConfig } from '@tokenami/css';
 export { aliases } from '@tokenami/example-design-system/config';
 
 export default function config() {
-  const designSystem = dsConfig();
-  const dotSpacing = `calc(${designSystem.grid} * 5)`;
+  const { system } = dsConfig();
+  const dotSpacing = `calc(${system.grid} * 5)`;
   return createConfig({
-    ...designSystem,
     include: [
       './src/**/*.{ts,tsx}',
       './node_modules/@tokenami/example-design-system/dist/tokenami.css',
     ],
-    properties: {
-      ...designSystem.properties,
-      content: ['pet'],
-    },
-    selectors: {
-      ...designSystem.selectors,
-      'child-p': '& > p',
-      'prose-p': '& p',
-      'prose-card': '& .card',
-    },
-    theme: {
-      ...designSystem.theme,
-      root: {
-        ...designSystem.theme.root,
-        pattern: { dots: `${dotSpacing} ${dotSpacing}` },
+    system: {
+      ...system,
+      properties: {
+        ...system.properties,
+        content: ['pet'],
       },
-      modes: {
+      selectors: {
+        ...system.selectors,
+        'child-p': '& > p',
+        'prose-p': '& p',
+        'prose-card': '& .card',
+      },
+      theme: {
+        ...system.theme,
         root: {
-          ...designSystem.theme.modes.root,
-          pet: { favourite: '"🐶"' },
+          ...system.theme.root,
+          pattern: { dots: `${dotSpacing} ${dotSpacing}` },
         },
-        light: {
-          ...designSystem.theme.modes.light,
-          pet: { favourite: '"🐶"' },
-        },
-        dark: {
-          ...designSystem.theme.modes.dark,
-          pet: { favourite: '"🐱"' },
+        modes: {
+          root: {
+            ...system.theme.modes.root,
+            pet: { favourite: '"🐶"' },
+          },
+          light: {
+            ...system.theme.modes.light,
+            pet: { favourite: '"🐶"' },
+          },
+          dark: {
+            ...system.theme.modes.dark,
+            pet: { favourite: '"🐱"' },
+          },
         },
       },
     },

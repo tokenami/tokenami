@@ -92,7 +92,7 @@ function createSheet(params: CreateSheetParams): string {
   for (const key of published) activate(Tokenami.parseProperty(key));
   for (const property of params.tokens.utilities) {
     const { alias } = Tokenami.getTokenPropertySplit(property);
-    for (const name of Tokenami.getCSSPropertiesForAlias(alias, config.aliases)) {
+    for (const name of Tokenami.getCSSPropertiesForAlias(alias, config.system.aliases)) {
       const key = Tokenami.parseProperty(Tokenami.createLonghandProperty(property, name));
       if (!properties.has(key)) continue;
       // Only activate a declaration when this element supplies its value.
@@ -142,8 +142,8 @@ function createSheet(params: CreateSheetParams): string {
 
   // A missing variable rolls back just this condition and shorthand depth.
   const layers = new Map<string, Layer>();
-  const selectorOrder = getConfigOrder(config.selectors);
-  const queryOrder = getConfigOrder(config.queries);
+  const selectorOrder = getConfigOrder(config.system.selectors);
+  const queryOrder = getConfigOrder(config.system.queries);
   const specificities = new Map<string, Specificity>([['', [0, 0, 0]]]);
   for (const { name, prop } of properties.values()) {
     const key = prop.tokenProperty;
@@ -161,7 +161,7 @@ function createSheet(params: CreateSheetParams): string {
       reset = Tokenami.parsedResetClass(key);
     }
     const property = prop.isCustom ? CUSTOM_PROP_PREFIX + name : name;
-    const atRule = prop.query && config.queries?.[prop.query];
+    const atRule = prop.query && config.system.queries?.[prop.query];
     const selectors = utils.getSelectorFromConfig(prop.selector, config);
     const arbitrary = prop.selector && Tokenami.hasArbitrarySelector(prop.selector);
     for (const group of expandSelectorConfigs(selectors)) {
@@ -263,7 +263,7 @@ class Sheet {
 
   constructor(tokenValues: Tokenami.TokenValue[], config: Tokenami.Config) {
     this.config = config;
-    this.globalStyles = config.globalStyles ? stringify(config.globalStyles) : '';
+    this.globalStyles = config.system.globalStyles ? stringify(config.system.globalStyles) : '';
     this.tokenValues = tokenValues;
     this.#includeReferences(this.globalStyles);
   }
@@ -304,8 +304,8 @@ class Sheet {
   }
 
   #generateKeyframeRules() {
-    if (!this.config.keyframes) return '';
-    const { root, modes } = utils.getThemeFromConfig(this.config.theme);
+    if (!this.config.system.keyframes) return '';
+    const { root, modes } = utils.getThemeFromConfig(this.config.system.theme);
     const themes = [root, ...Object.values(modes)];
     const animationValues = utils
       .getUsedThemeValues(this.tokenValues, themes)
@@ -314,7 +314,7 @@ class Sheet {
     for (const [, value] of globalAnimations) {
       if (value) animationValues.push(value);
     }
-    const rules = Object.entries(this.config.keyframes).flatMap(([name, styles]) => {
+    const rules = Object.entries(this.config.system.keyframes).flatMap(([name, styles]) => {
       const nameRegex = new RegExp(`\\b${name}\\b`);
       const isUsingKeyframeName = animationValues.some((value) => nameRegex.test(value));
       if (!isUsingKeyframeName) return [];
@@ -325,18 +325,18 @@ class Sheet {
   }
 
   #generateThemeTokens() {
-    const { root, modes } = utils.getThemeFromConfig(this.config.theme);
+    const { root, modes } = utils.getThemeFromConfig(this.config.system.theme);
     // Group identical modes before emitting CSS (lightningcss issue 841).
     const groups = new Map<string, { theme: Tokenami.Theme; selectors: Tokenami.Selector[] }>();
     for (const [mode, theme] of Object.entries(modes)) {
       const key = JSON.stringify(theme);
       const group = groups.get(key) ?? { theme, selectors: [] };
-      group.selectors.push(this.config.themeSelector(mode));
+      group.selectors.push(this.config.system.themeSelector(mode));
       groups.set(key, group);
     }
 
     const themes = [
-      { theme: root, selectors: [this.config.themeSelector('root')] },
+      { theme: root, selectors: [this.config.system.themeSelector('root')] },
       ...groups.values(),
     ];
     const values = utils.getUsedThemeValues(
@@ -359,7 +359,7 @@ class Sheet {
   }
 
   #getThemeScopes(values: Record<string, string>[]) {
-    const { customProperties = {}, properties = {} } = this.config;
+    const { customProperties = {}, properties = {} } = this.config.system;
     const dependents = new Map<string, Set<string>>();
     for (const tokens of values) {
       for (const [key, value] of Object.entries(tokens)) {
@@ -419,13 +419,14 @@ class Sheet {
   }
 
   #getGridStyles() {
-    const rootSelector = this.config.themeSelector('root');
+    const rootSelector = this.config.system.themeSelector('root');
     const gridProperty = Tokenami.gridProperty();
     const declarations = Array.from(
       this.gridProperties,
       (property) => `${property}: var(${gridProperty});`
     );
-    if (this.config.grid) declarations.unshift(`${gridProperty}: ${this.config.grid};`);
+    if (this.config.system.grid)
+      declarations.unshift(`${gridProperty}: ${this.config.system.grid};`);
     return declarations.length ? `${rootSelector} { ${declarations.join(' ')} }` : '';
   }
 
@@ -497,7 +498,7 @@ function parseComposeBlocks(composeBlocks: ComposeBlocks, config: Tokenami.Confi
 
   for (const [selector, tokenamiProperties] of entries) {
     const entries = Object.entries(tokenamiProperties);
-    const aliasProperties = Tokenami.iterateAliasProperties(entries, config);
+    const aliasProperties = Tokenami.iterateAliasProperties(entries, config.system);
     let styles: Record<string, string> = {};
 
     for (let [key, value, propertyConfig] of aliasProperties) {
@@ -521,8 +522,8 @@ function parseComposeBlocks(composeBlocks: ComposeBlocks, config: Tokenami.Confi
 }
 
 function isGridProperty(cssProperty: string, config: Tokenami.Config) {
-  const customConfig = config.customProperties?.[cssProperty];
-  const propertyConfig = config.properties?.[cssProperty];
+  const customConfig = config.system.customProperties?.[cssProperty];
+  const propertyConfig = config.system.properties?.[cssProperty];
   return customConfig?.includes('grid') ?? propertyConfig?.includes('grid') ?? false;
 }
 
@@ -541,7 +542,7 @@ function getPropertyConfigs(
     const parts = Tokenami.getTokenPropertyParts(property, config);
     if (!parts) continue;
 
-    const names = Tokenami.getCSSPropertiesForAlias(parts.alias, config.aliases);
+    const names = Tokenami.getCSSPropertiesForAlias(parts.alias, config.system.aliases);
     // A local alias can have the same name as a published CSS property.
     const properties =
       published.has(property) && !names.includes(parts.alias) ? [...names, parts.alias] : names;
@@ -556,7 +557,7 @@ function getPropertyConfigs(
       const longhandProperty = Tokenami.createLonghandProperty(property, cssProperty);
       const tokenProperty = Tokenami.parseProperty(longhandProperty);
       const currentConfigs = propertyConfigs.get(cssProperty) || [];
-      const customConfig = config.customProperties?.[cssProperty];
+      const customConfig = config.system.customProperties?.[cssProperty];
       const isLogical = Supports.supportedLogicalProperties.has(cssProperty as any);
       const isCustom = Boolean(customConfig);
       const layer = parts.variant

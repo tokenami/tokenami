@@ -169,7 +169,7 @@ if (import.meta.hot) {
 
         async handleHotUpdate(ctx) {
           if (ctx.file === configPath) {
-            const previousAliases = config.aliases;
+            const previousAliases = config.system.aliases;
             config = utils.getConfigAtPath(configPath, { cache: false });
             store.updateConfig(config);
             sourceFilter = createSourceFilter(cwd, config);
@@ -180,7 +180,7 @@ if (import.meta.hot) {
             }
 
             const modules = await invalidateStylesheetModules(ctx.server);
-            if (!isDeepStrictEqual(previousAliases, config.aliases) && ctx.modules.length) {
+            if (!isDeepStrictEqual(previousAliases, config.system.aliases) && ctx.modules.length) {
               return [...ctx.modules, ...modules];
             }
             if (modules.length) return modules;

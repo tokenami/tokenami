@@ -100,13 +100,13 @@ export function Editor() {
             <Code.Token kind="property" {...css({ '--color': 'var(--color_demo-crane)' })}>
               {'selectors'}
             </Code.Token>
-            {': {\n    hover: '}
+            {': {\n      hover: '}
             <Code.Token kind="string">
               {"'&:hover"}
               <Code.Highlight hidden={!group}>{', &:focus-visible'}</Code.Highlight>
               {"'"}
             </Code.Token>
-            {',\n  }'}
+            {',\n    },'}
           </ConfigCode>
         </Code.Root>
         <div className={separatorCn} style={separatorSx}>
@@ -120,7 +120,7 @@ export function Editor() {
           <Code.Token kind="string">{"'--hover_background'"}</Code.Token>
           {': accent,\n  '}
           <Code.Token kind="string">{"'--hover_color'"}</Code.Token>
-          {`: '${color.night}',\n})`}
+          {`: '${color.night}',\n});`}
         </Code.Root>
       </div>
     </div>

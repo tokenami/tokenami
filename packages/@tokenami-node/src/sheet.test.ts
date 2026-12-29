@@ -4,20 +4,22 @@ import { createSheet } from './sheet';
 
 const testConfig: Config = {
   include: [],
-  themeSelector: () => ':root',
-  theme: { color: { accent: '#ff0000' } },
-  properties: {
-    color: ['color'],
-    'background-color': ['color'],
-    'block-size': ['grid'],
-  },
-  aliases: {
-    height: ['block-size'],
-  },
-  grid: '0.25rem',
-  selectors: {
-    hover: '&:hover',
-    focus: '&:focus',
+  system: {
+    themeSelector: () => ':root',
+    theme: { color: { accent: '#ff0000' } },
+    properties: {
+      color: ['color'],
+      'background-color': ['color'],
+      'block-size': ['grid'],
+    },
+    aliases: {
+      height: ['block-size'],
+    },
+    grid: '0.25rem',
+    selectors: {
+      hover: '&:hover',
+      focus: '&:focus',
+    },
   },
 };
 
@@ -26,10 +28,12 @@ describe('sheet', () => {
     const sheet = createSheet({
       config: {
         include: [],
-        themeSelector: () => ':root',
-        theme: { color: { canvas: '#112233', unused: 'red' }, font: { body: 'monospace' } },
-        globalStyles: {
-          body: { background: 'var(--color_canvas)', fontFamily: 'var(--font_body)' },
+        system: {
+          themeSelector: () => ':root',
+          theme: { color: { canvas: '#112233', unused: 'red' }, font: { body: 'monospace' } },
+          globalStyles: {
+            body: { background: 'var(--color_canvas)', fontFamily: 'var(--font_body)' },
+          },
         },
       },
       tokens: {
@@ -50,10 +54,13 @@ describe('sheet', () => {
     const sheet = createSheet({
       config: {
         ...testConfig,
-        theme: { color: { text: 'var(--color_ink)', ink: 'black', unused: 'red' } },
-        globalStyles: {
-          body: { color: 'var(--external, var(--color_text))' },
-          'body::before': { content: '"var(--color_unused)"' },
+        system: {
+          ...testConfig.system,
+          theme: { color: { text: 'var(--color_ink)', ink: 'black', unused: 'red' } },
+          globalStyles: {
+            body: { color: 'var(--external, var(--color_text))' },
+            'body::before': { content: '"var(--color_unused)"' },
+          },
         },
       },
       tokens: { properties: [], utilities: [], values: [], composeBlocks: {} },
@@ -77,12 +84,15 @@ describe('sheet', () => {
       const sheet = createSheet({
         config: {
           ...testConfig,
-          theme: {
-            anim: { loading: 'var(--anim_enter)', enter: 'fade 1s' },
-            alpha: { start: '0.1' },
+          system: {
+            ...testConfig.system,
+            theme: {
+              anim: { loading: 'var(--anim_enter)', enter: 'fade 1s' },
+              alpha: { start: '0.1' },
+            },
+            keyframes: { fade: { from: { opacity: 'var(--alpha_start)' } } },
+            globalStyles,
           },
-          keyframes: { fade: { from: { opacity: 'var(--alpha_start)' } } },
-          globalStyles,
         },
         tokens: {
           properties: ['--animation'],
@@ -101,8 +111,11 @@ describe('sheet', () => {
     const sheet = createSheet({
       config: {
         ...testConfig,
-        properties: { ...testConfig.properties, padding: ['grid'], 'z-index': ['number'] },
-        customProperties: { size: ['grid'], count: ['number'] },
+        system: {
+          ...testConfig.system,
+          properties: { ...testConfig.system.properties, padding: ['grid'], 'z-index': ['number'] },
+          customProperties: { size: ['grid'], count: ['number'] },
+        },
       },
       tokens: {
         properties: [
@@ -134,7 +147,10 @@ describe('sheet', () => {
     const sheet = createSheet({
       config: {
         ...testConfig,
-        properties: { ...testConfig.properties, 'z-index': ['number'] },
+        system: {
+          ...testConfig.system,
+          properties: { ...testConfig.system.properties, 'z-index': ['number'] },
+        },
       },
       tokens: {
         properties: ['--height', '--hover_height', '--z-index'],
@@ -174,23 +190,26 @@ describe('sheet', () => {
     const sheet = createSheet({
       config: {
         ...testConfig,
-        theme: {
-          gradient: {
-            'to-b':
-              'linear-gradient(to bottom in var(--color-space, srgb), var(--gradient-from) var(--gradient-from-stop, ), var(---via, var(--gradient-to) var(--gradient-to-stop, ))); ---via: var(--gradient-via) var(--gradient-via-stop, ), var(--gradient-to)',
+        system: {
+          ...testConfig.system,
+          theme: {
+            gradient: {
+              'to-b':
+                'linear-gradient(to bottom in var(--color-space, srgb), var(--gradient-from) var(--gradient-from-stop, ), var(---via, var(--gradient-to) var(--gradient-to-stop, ))); ---via: var(--gradient-via) var(--gradient-via-stop, ), var(--gradient-to)',
+            },
           },
-        },
-        properties: {
-          'background-image': ['gradient'],
-        },
-        customProperties: {
-          'color-space': ['color-space'],
-          'gradient-from': ['color'],
-          'gradient-from-stop': ['stop'],
-          'gradient-to': ['color'],
-          'gradient-to-stop': ['stop'],
-          'gradient-via': ['color'],
-          'gradient-via-stop': ['stop'],
+          properties: {
+            'background-image': ['gradient'],
+          },
+          customProperties: {
+            'color-space': ['color-space'],
+            'gradient-from': ['color'],
+            'gradient-from-stop': ['stop'],
+            'gradient-to': ['color'],
+            'gradient-to-stop': ['stop'],
+            'gradient-via': ['color'],
+            'gradient-via-stop': ['stop'],
+          },
         },
       },
       tokens: {
@@ -212,11 +231,14 @@ describe('sheet', () => {
     const sheet = createSheet({
       config: {
         ...testConfig,
-        customProperties: { tone: ['color'], distance: ['number'] },
-        theme: {
-          color: { mixed: 'var(--tone, var(--color_accent))', accent: 'red' },
-          border: { panel: '1px solid var(--color_mixed)' },
-          space: { amount: 'calc(var(--distance) * 1px)' },
+        system: {
+          ...testConfig.system,
+          customProperties: { tone: ['color'], distance: ['number'] },
+          theme: {
+            color: { mixed: 'var(--tone, var(--color_accent))', accent: 'red' },
+            border: { panel: '1px solid var(--color_mixed)' },
+            space: { amount: 'calc(var(--distance) * 1px)' },
+          },
         },
       },
       tokens: {
@@ -243,11 +265,14 @@ describe('sheet', () => {
     const sheet = createSheet({
       config: {
         ...testConfig,
-        customProperties: { tone: ['color'] },
-        theme: {
-          color: {
-            mixed: 'var(---via, var( --tone, var( --color_accent))); --tone: blue',
-            accent: 'red',
+        system: {
+          ...testConfig.system,
+          customProperties: { tone: ['color'] },
+          theme: {
+            color: {
+              mixed: 'var(---via, var( --tone, var( --color_accent))); --tone: blue',
+              accent: 'red',
+            },
           },
         },
       },
@@ -267,10 +292,13 @@ describe('sheet', () => {
     const sheet = createSheet({
       config: {
         ...testConfig,
-        selectors: { child: '& > span', before: '&::before' },
-        queries: { md: '@media (min-width: 40rem)' },
-        customProperties: { tone: ['color'] },
-        theme: { color: { mixed: 'var(--tone)' } },
+        system: {
+          ...testConfig.system,
+          selectors: { child: '& > span', before: '&::before' },
+          queries: { md: '@media (min-width: 40rem)' },
+          customProperties: { tone: ['color'] },
+          theme: { color: { mixed: 'var(--tone)' } },
+        },
       },
       tokens: {
         properties: ['--child_tone', '--md_before_tone'],
@@ -290,10 +318,13 @@ describe('sheet', () => {
     const sheet = createSheet({
       config: {
         ...testConfig,
-        themeSelector: (mode) => (mode === 'root' ? ':root' : '[data-theme=dark]'),
-        theme: {
-          root: { border: { panel: '1px solid var(--color_accent)' } },
-          modes: { dark: { color: { accent: 'white' } } },
+        system: {
+          ...testConfig.system,
+          themeSelector: (mode) => (mode === 'root' ? ':root' : '[data-theme=dark]'),
+          theme: {
+            root: { border: { panel: '1px solid var(--color_accent)' } },
+            modes: { dark: { color: { accent: 'white' } } },
+          },
         },
       },
       tokens: {
@@ -311,7 +342,13 @@ describe('sheet', () => {
 
   it('tracks native property variables read directly by a font token', () => {
     const sheet = createSheet({
-      config: { ...testConfig, theme: { text: { body: 'var(--font-weight) 1rem sans-serif' } } },
+      config: {
+        ...testConfig,
+        system: {
+          ...testConfig.system,
+          theme: { text: { body: 'var(--font-weight) 1rem sans-serif' } },
+        },
+      },
       tokens: {
         properties: ['--font-weight', '--color'],
         utilities: ['--font-weight'],
@@ -328,8 +365,11 @@ describe('sheet', () => {
     const sheet = createSheet({
       config: {
         ...testConfig,
-        properties: { 'field-sizing': ['sizing'] },
-        theme: { sizing: { field: 'var(--field-sizing)' } },
+        system: {
+          ...testConfig.system,
+          properties: { 'field-sizing': ['sizing'] },
+          theme: { sizing: { field: 'var(--field-sizing)' } },
+        },
       },
       tokens: {
         properties: ['--field-sizing', '--display'],
@@ -348,7 +388,10 @@ describe('sheet', () => {
 
   it('keeps theme tokens that read raw variables at the theme boundary', () => {
     const sheet = createSheet({
-      config: { ...testConfig, theme: { color: { mixed: 'var(---tint, red)' } } },
+      config: {
+        ...testConfig,
+        system: { ...testConfig.system, theme: { color: { mixed: 'var(---tint, red)' } } },
+      },
       tokens: {
         properties: ['--color'],
         utilities: [],

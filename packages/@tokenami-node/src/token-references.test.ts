@@ -7,21 +7,23 @@ function check(code: string, strict = false) {
   const diagnostics = new TokenamiDiagnostics({
     strict,
     include: [],
-    themeSelector: () => ':root',
-    selectors: { hover: '&:hover' },
-    queries: { md: '@media (width >= 40rem)' },
-    theme: {
-      root: { color: { text: 'red' }, radii: { sm: '2px' } },
-      modes: { dark: { color: { darkOnly: 'white' } } },
+    system: {
+      themeSelector: () => ':root',
+      selectors: { hover: '&:hover' },
+      queries: { md: '@media (width >= 40rem)' },
+      theme: {
+        root: { color: { text: 'red' }, radii: { sm: '2px' } },
+        modes: { dark: { color: { darkOnly: 'white' } } },
+      },
+      aliases: { fg: ['color'], 'margin-top': ['margin-block-start'] },
+      properties: {
+        color: ['color'],
+        background: ['surface'],
+        'margin-top': ['radii'],
+        'margin-block-start': ['grid'],
+      },
+      customProperties: { accent: ['color'], 'control-font-size': [] },
     },
-    aliases: { fg: ['color'], 'margin-top': ['margin-block-start'] },
-    properties: {
-      color: ['color'],
-      background: ['surface'],
-      'margin-top': ['radii'],
-      'margin-block-start': ['grid'],
-    },
-    customProperties: { accent: ['color'], 'control-font-size': [] },
   });
   return diagnostics.getSemanticDiagnostics(file).map((d) => ({
     text: code.slice(d.start!, d.start! + d.length!),

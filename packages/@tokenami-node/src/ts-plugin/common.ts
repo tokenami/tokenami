@@ -79,16 +79,17 @@ function getPropertyName(typescript: typeof ts, name: ts.PropertyName) {
 }
 
 function getPropertyScales(alias: string, config: Config) {
-  const scales = (key: string) => config.customProperties?.[key] ?? config.properties?.[key];
+  const scales = (key: string) =>
+    config.system.customProperties?.[key] ?? config.system.properties?.[key];
   // An explicit mapping (including an empty list) takes precedence over alias expansion.
   const explicit = scales(alias);
   if (explicit) return [explicit];
-  const keys = getCSSPropertiesForAlias(alias, config.aliases);
+  const keys = getCSSPropertiesForAlias(alias, config.system.aliases);
   return Array.isArray(keys) ? keys.map(scales) : [];
 }
 
 // A mode can add tokens to a category that already exists in the root theme.
-function getReferenceTheme(config: Config['theme']): Theme {
+function getReferenceTheme(config: Config['system']['theme']): Theme {
   const { root, modes } = getThemeFromConfig(config);
   const result: Theme = Object.create(null);
   for (const theme of [root, ...Object.values(modes)]) {

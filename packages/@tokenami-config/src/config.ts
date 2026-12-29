@@ -36,16 +36,11 @@ type ExactThemeModes<M> = M extends ThemeMode ? ThemeModes<UnionToIntersection<M
 
 type ExactProperties<P, T> = Partial<Record<keyof P, ExactThemeKey<T>[]>>;
 
-interface Config<
+interface System<
   T extends ThemeConfig = ThemeConfig,
   P extends Properties = Properties,
   C extends CustomProperties = CustomProperties,
 > {
-  include: string[];
-  exclude?: string[];
-  /** Additional regex patterns matching the full name of a css.compose alias. */
-  composeFunctions?: readonly string[];
-  strict?: boolean;
   grid?: string;
   globalStyles?: Record<string, CSS.Properties>;
   keyframes?: { [name: string]: { [step: string]: CSS.Properties } };
@@ -56,6 +51,20 @@ interface Config<
   aliases?: Aliases;
   properties?: P & ExactProperties<P, T>;
   customProperties?: C & ExactProperties<C, T>;
+}
+
+interface Config<
+  T extends ThemeConfig = ThemeConfig,
+  P extends Properties = Properties,
+  C extends CustomProperties = CustomProperties,
+> {
+  include: string[];
+  exclude?: string[];
+  /** Additional regex patterns matching the full name of a css.compose alias. */
+  composeFunctions?: readonly string[];
+  strict?: boolean;
+  /** The design system. Other projects can reuse it in their own config. */
+  system: System<T, P, C>;
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -79,7 +88,9 @@ function createConfig<
   T extends ThemeConfig,
   P extends Properties,
   CP extends CustomProperties,
->(config: ExactConfig<Config, C> & Config<T, P, CP>): C {
+>(
+  config: ExactConfig<Config, C> & { system: ExactConfig<System, C['system']> } & Config<T, P, CP>
+): C {
   return config as C;
 }
 

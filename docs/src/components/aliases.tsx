@@ -113,20 +113,20 @@ function AliasEditor() {
           {': {'}
           {logical ? (
             <Code.Line highlighted>
-              {'    '}
+              {'      '}
               <Code.Token kind="key">{"'padding-left'"}</Code.Token>
               {': ['}
-              <Code.Token kind="string" style={{ '--tiny-card_before_content': "'\\A  '" }}>
+              <Code.Token kind="string" style={{ '--tiny-card_before_content': "'\\A    '" }}>
                 {"'padding-inline-start'"}
               </Code.Token>
               {'],'}
             </Code.Line>
           ) : (
             <Code.Line>
-              <Code.Token kind="comment">{'    // No aliases'}</Code.Token>
+              <Code.Token kind="comment">{'      // No aliases'}</Code.Token>
             </Code.Line>
           )}
-          {'  },'}
+          {'    },'}
         </ConfigCode>
       </Code.Root>
       <div
@@ -164,7 +164,7 @@ function AliasEditor() {
         <Code.Token kind="tag">h3</Code.Token>
         {'>\n  <'}
         <Code.Token kind="tag">p</Code.Token>
-        {'>{difficulty} · {folds}</'}
+        {'>\n    {difficulty} · {folds}\n  </'}
         <Code.Token kind="tag">p</Code.Token>
         {'>\n</'}
         <Code.Token kind="tag">div</Code.Token>

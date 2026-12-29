@@ -28,7 +28,11 @@ it.each(['ts', 'cjs'])(
       `
     import color from 'shared';
     export default () => ({
-      include: ['style.ts'], themeSelector: () => ':root', theme: { color }
+      include: ['style.ts'],
+      system: {
+        themeSelector: () => ':root',
+        theme: { color },
+      },
     });
   `
     );
@@ -74,13 +78,16 @@ it('keeps watching source files after incomplete config edits', async () => {
   const cli = startWatch(cwd);
   try {
     await cli.waitForLog('Failed to load');
-    writeFileSync(config, 'export default () => ({ include: [] })');
+    writeFileSync(config, 'export default () => ({ include: [], system: {} })');
     await cli.waitForLog('Provide a glob pattern');
     writeFileSync(
       config,
       `export default () => ({
-      include: ['style.ts'], themeSelector: () => ':root',
-      theme: { color: { accent: 'red', primary: 'blue' } }
+      include: ['style.ts'],
+      system: {
+        themeSelector: () => ':root',
+        theme: { color: { accent: 'red', primary: 'blue' } },
+      },
     })`
     );
     const check = (value: string) =>
