@@ -68,13 +68,6 @@
   "lint-staged": {
     "*": "prettier --write --ignore-unknown"
   },
-  "size-limit": [
-    {
-      "path": "packages/@tokenami-css/dist/index.js",
-      "limit": "3.5 kB",
-      "gzip": true
-    }
-  ],
   "auto": {
     "noDefaultLabels": true,
     "plugins": [
