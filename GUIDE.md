@@ -137,7 +137,7 @@ The values stay on the element, and the generated stylesheet decides when they a
 }
 ```
 
-Base styles need to be variables too. A regular inline `color` would always beat the `:hover` rule, so the hover colour would never show.
+Base styles need to be variables too, to lower their specificity. Otherwise, a regular inline `color` would always beat `--hover_color`.
 
 Values can come from props, state or an API, and new ones don't add CSS. `'--gap': 2` and `'--gap': 4` share the same rule.
 
