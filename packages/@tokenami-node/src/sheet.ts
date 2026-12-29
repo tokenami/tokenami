@@ -8,6 +8,7 @@ import { compareSpecificity, getSpecificity, type Specificity } from './specific
 import * as Supports from './supports';
 
 const CUSTOM_PROP_PREFIX = '--_';
+const ANIMATION_DECLARATION = /[{};]\s*animation(?:-name)?:([^;{}]+)/g;
 
 const LAYERS = {
   BASE: 'tk',
@@ -264,10 +265,13 @@ class Sheet {
     this.config = config;
     this.globalStyles = config.globalStyles ? stringify(config.globalStyles) : '';
     this.tokenValues = tokenValues;
-    if (!this.globalStyles.includes('var(')) return;
+    this.#includeReferences(this.globalStyles);
+  }
 
-    const values = new Set(tokenValues);
-    const styles = parse(this.globalStyles, { parseCustomProperty: true });
+  #includeReferences(css: string) {
+    if (!css.includes('var(')) return;
+    const values = new Set(this.tokenValues);
+    const styles = parse(css, { parseCustomProperty: true });
     walk(styles, {
       visit: 'Function',
       enter(fn) {
@@ -288,23 +292,31 @@ class Sheet {
   }
 
   #generateTokenamiResets() {
+    const keyframes = this.#generateKeyframeRules();
+    this.#includeReferences(keyframes);
     return `
       @layer tkb {
         ${this.resets.join('')}
-        ${this.#generateKeyframeRules()}
+        ${keyframes}
         ${this.#generateThemeTokens()}
       }
     `;
   }
 
   #generateKeyframeRules() {
-    const themeValues = this.tokenValues.flatMap((tokenValue) => {
-      return Object.values(utils.getThemeValuesByThemeMode(tokenValue, this.config.theme));
-    });
-
-    const rules = Object.entries(this.config.keyframes || {}).flatMap(([name, styles]) => {
+    if (!this.config.keyframes) return '';
+    const { root, modes } = utils.getThemeFromConfig(this.config.theme);
+    const themes = [root, ...Object.values(modes)];
+    const animationValues = utils
+      .getUsedThemeValues(this.tokenValues, themes)
+      .flatMap((tokens) => Object.values(tokens));
+    const globalAnimations = this.globalStyles.matchAll(ANIMATION_DECLARATION);
+    for (const [, value] of globalAnimations) {
+      if (value) animationValues.push(value);
+    }
+    const rules = Object.entries(this.config.keyframes).flatMap(([name, styles]) => {
       const nameRegex = new RegExp(`\\b${name}\\b`);
-      const isUsingKeyframeName = themeValues.some((value) => nameRegex.test(value));
+      const isUsingKeyframeName = animationValues.some((value) => nameRegex.test(value));
       if (!isUsingKeyframeName) return [];
       return [[`@keyframes ${name} { ${stringify(styles)} }`]];
     });
