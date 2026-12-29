@@ -201,9 +201,11 @@ function run() {
         const previous = tokenWatcher;
         tokenWatcher = replacement;
         replacement.on('all', (_, source) => {
-          regenerateStylesheet(config, source).catch((error) =>
-            log.debug(`Failed to generate styles from ${source}: ${error}`)
-          );
+          setTimeout(() => {
+            regenerateStylesheet(config, source).catch((error) =>
+              log.debug(`Failed to generate styles from ${source}: ${error}`)
+            );
+          }, CHANGE_SETTLE_MS);
         });
         await previous?.close();
         log.debug(`Watching for changes to ${config.include}.`);
@@ -271,6 +273,10 @@ function formatCount(count: number, noun: string) {
 /* -------------------------------------------------------------------------------------------------
  * watch
  * -----------------------------------------------------------------------------------------------*/
+
+// Chokidar can miss changes for up to 55ms after reporting one: it drops repeat
+// changes for 50ms, and file events within 5ms of each other.
+const CHANGE_SETTLE_MS = 60;
 
 function watch(cwd: string, include: readonly string[], exclude?: readonly string[]) {
   return chokidar.watch(include, {
