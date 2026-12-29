@@ -8,8 +8,6 @@ Utility-first CSS for dynamic UIs, built for type-safe design systems.
 
 [Website](https://tokenami.com) · [Guide](./GUIDE.md) · [Vite starter](https://github.com/tokenami/tokenami-vite) · [Discord](https://discord.gg/CAU4HNR4XK)
 
-</div>
-
 ```tsx
 <a {...css({ '--color': 'var(--color_ink)', '--hover_color': accent })}>Read the docs</a>
 ```
@@ -17,6 +15,8 @@ Utility-first CSS for dynamic UIs, built for type-safe design systems.
 Add `--` to any CSS property, then prefix it with a selector or breakpoint. Use a token, a prop or any CSS value.
 
 Works with React, Preact, Vue, Solid and Qwik.
+
+</div>
 
 ## Why Tokenami?
 
