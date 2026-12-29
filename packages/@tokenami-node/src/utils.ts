@@ -7,6 +7,13 @@ import * as fs from 'fs';
 import { createRequire } from 'node:module';
 import { supportedProperties } from './supports';
 
+function getOutputPath(cwd: string, output: string) {
+  if (typeof output !== 'string' || !output.trim()) {
+    throw new Error('`output` must be a stylesheet path in your Tokenami config.');
+  }
+  return pathe.resolve(cwd, output);
+}
+
 const DEFAULT_PATHS = {
   js: './.tokenami/tokenami.config.js',
   ts: './.tokenami/tokenami.config.ts',
@@ -373,6 +380,7 @@ export {
   decodeArbitrarySelector,
   getSelectorFromConfig,
   mergedConfigs,
+  getOutputPath,
   getConfigPath,
   getConfigPaths,
   getConfigAtPath,

@@ -6,6 +6,8 @@ export default function config() {
   return createConfig({
     strict: false,
     include: [],
+    exclude: [],
+    output: 'tokenami.css',
     composeFunctions: ['css\\.compose'],
     system: {
       grid: '0.25rem',

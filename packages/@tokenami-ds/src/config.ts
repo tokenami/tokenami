@@ -62,6 +62,7 @@ const mediaQueries = {
 export default function dsConfig() {
   return createConfig({
     include: [],
+    output: '',
     system: {
       grid: rem(BASE_GRID_SIZE),
       queries: {

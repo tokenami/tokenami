@@ -7,6 +7,7 @@ function check(code: string, strict = false) {
   const diagnostics = new TokenamiDiagnostics({
     strict,
     include: [],
+    output: 'tokenami.css',
     system: {
       themeSelector: () => ':root',
       selectors: { hover: '&:hover' },

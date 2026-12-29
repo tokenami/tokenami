@@ -123,7 +123,6 @@ function run() {
   cli
     .command('[files]', 'Include file glob')
     .option('-c, --config [path]', 'Path to a custom config file')
-    .option('-o, --output [path]', 'Output file', { default: 'public/tokenami.css' })
     .option('-w, --watch', 'Watch for changes and rebuild as needed')
     .option('--minify', 'Minify CSS output')
     .action(async (_, flags) => {
@@ -150,7 +149,6 @@ function run() {
         generateStyles({
           tokens,
           cwd,
-          out: flags.output,
           config,
           minify,
           targets,
@@ -258,14 +256,11 @@ function formatCount(count: number, noun: string) {
  * generateStyles
  * -----------------------------------------------------------------------------------------------*/
 
-function generateStyles(
-  params: Omit<GenerateSheetParams, 'output'> & { cwd: string; out: string }
-) {
-  const { cwd, out, ...generateParams } = params;
-  const outDir = pathe.join(cwd, pathe.dirname(out));
-  const outPath = pathe.join(cwd, out);
+function generateStyles(params: Omit<GenerateSheetParams, 'output'> & { cwd: string }) {
+  const { cwd, ...generateParams } = params;
+  const outPath = utils.getOutputPath(cwd, params.config.output);
   const output = generateSheet({ ...generateParams, output: outPath });
-  fs.mkdirSync(outDir, { recursive: true });
+  fs.mkdirSync(pathe.dirname(outPath), { recursive: true });
   fs.writeFileSync(outPath, output, { flag: 'w' });
 }
 

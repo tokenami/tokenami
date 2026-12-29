@@ -16,9 +16,5 @@ export default defineConfig({
       },
     },
   },
-  plugins: [
-    tokenami.vite({ output: 'src/tokenami.css' }),
-    storylitePlugin({ stories: 'src/**/*.stories.tsx' }),
-    react(),
-  ],
+  plugins: [tokenami.vite(), storylitePlugin({ stories: 'src/**/*.stories.tsx' }), react()],
 });

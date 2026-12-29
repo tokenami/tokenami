@@ -3,6 +3,7 @@ import { createConfig } from '../src';
 export default function config() {
   return createConfig({
     include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       grid: '0.25rem',
       queries: {
