@@ -627,8 +627,6 @@ function Gradient() {
   });
   const [percentCn, percentSx] = percent();
   const [editorSourceCn, editorSourceSx] = editorSource();
-  const [highlightCn, highlightSx] = configHighlight();
-  const highlight = { className: highlightCn, style: highlightSx };
 
   return (
     <Panel
@@ -681,30 +679,27 @@ function Gradient() {
           <Code.Root className={editorSourceCn} style={editorSourceSx}>
             <ConfigCode>
               <Code.Token kind="property">customProperties</Code.Token>
-              {': {\n'}
+              {': {'}
               {stops.map((k) => (
-                <span key={k} {...(active === k && highlight)}>
+                <Code.Line key={k} highlighted={active === k}>
                   {"    'gradient-" + k + "': ["}
                   <Code.Token kind="string">'color'</Code.Token>
-                  {'],\n'}
-                </span>
+                  {'],'}
+                </Code.Line>
               ))}
               {'  },\n  '}
               <Code.Token kind="property">theme</Code.Token>
               {': {\n    '}
               <Code.Token kind="property">color</Code.Token>
-              {': {\n'}
+              {': {'}
               {Object.entries(gradientColors).map(([name, value]) => (
-                <Fragment key={name}>
+                <Code.Line key={name} highlighted={active && name === palette[active]}>
                   {'      '}
-                  <span {...(active && name === palette[active] && highlight)}>
-                    <Code.Token kind="property">{name}</Code.Token>
-                    {': '}
-                    <Code.Token kind="string">'{value}'</Code.Token>,
-                  </span>{' '}
+                  <Code.Token kind="property">{name}</Code.Token>
+                  {': '}
+                  <Code.Token kind="string">'{value}'</Code.Token>,{' '}
                   <ColorChip color={colors[name as Color]} />
-                  {'\n'}
-                </Fragment>
+                </Code.Line>
               ))}
               {'    },\n    '}
               <Code.Token kind="property">gradient</Code.Token>
@@ -776,16 +771,6 @@ function Gradient() {
     </Panel>
   );
 }
-
-const configHighlight = css.compose({
-  '--display': 'inline-block',
-  '--background': 'var(--color_soft)',
-  '--box-shadow': '-0.1875rem 0 var(--color_coral)',
-  '--padding-block': 0,
-  '--padding-inline': 2.25,
-  '--margin': '0 -0.5625rem',
-  '--border-radius': 'var(--radius_demo-change)',
-});
 
 const courseTitle = css.compose({
   '--margin': '0',

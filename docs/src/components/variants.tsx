@@ -217,10 +217,6 @@ export function VariantLine({ variant, children }: { variant?: string; children:
 const variantLine = css.compose({
   '--width': 'max-content',
   '--min-width': '100%',
-  '--padding-block': 0,
-  '--padding-inline': 3,
-  '--margin': '0 -0.75rem',
-  '--border-radius': 'var(--radius_2xs)',
 });
 
 export function ButtonCode({ children }: { children: ReactNode }) {

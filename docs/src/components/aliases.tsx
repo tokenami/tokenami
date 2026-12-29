@@ -110,21 +110,9 @@ function AliasEditor() {
       >
         <ConfigCode>
           <Code.Token kind="property">{'aliases'}</Code.Token>
-          {': {\n'}
+          {': {'}
           {logical ? (
-            <Code.Line
-              highlighted
-              style={{
-                '--display': 'inline-block',
-                '--box-shadow': '-0.1875rem 0 var(--color_prop)',
-                '--padding-block': 0,
-                '--padding-inline': 2.25,
-                '--margin': '0 -0.5625rem',
-                '--border-radius': 'var(--radius_demo-change)',
-                '--small-phone_padding-inline': 1.25,
-                '--small-phone_margin-inline': '-0.3125rem',
-              }}
-            >
+            <Code.Line highlighted>
               {'    '}
               <Code.Token kind="key">{"'padding-left'"}</Code.Token>
               {': ['}
@@ -134,11 +122,11 @@ function AliasEditor() {
               {'],'}
             </Code.Line>
           ) : (
-            <small {...css({ '--color': 'var(--color_muted)', '--font-size': 'inherit' })}>
-              {'    // No aliases'}
-            </small>
+            <Code.Line>
+              <Code.Token kind="comment">{'    // No aliases'}</Code.Token>
+            </Code.Line>
           )}
-          {'\n  },'}
+          {'  },'}
         </ConfigCode>
       </Code.Root>
       <div
