@@ -8,5 +8,4 @@ dist
 storylite-dist
 .turbo
 .next
-docs/.tokenami/tokenami.env.d.ts
 next-env.d.ts

@@ -1,22 +1,24 @@
-'use client'
-import * as Code from './code'
-import * as Demo from './demo'
-import * as Switch from './switch'
-import { ConfigCode } from './config-code'
-import { createContext, useRef, useState } from 'react'
-import { useRequiredContext } from './use-required-context'
-import { color, css, type TokenValue } from '@/css'
-import { Panel } from './panel'
+'use client';
+import * as Code from './code';
+import * as Demo from './demo';
+import * as Switch from './switch';
+import { ConfigCode } from './config-code';
+import { createContext, useRef, useState } from 'react';
+import { useRequiredContext } from './use-required-context';
+import { color, css, type TokenValue } from '@/css';
+import { Panel } from './panel';
 
 const folds = [
   { name: 'Fox', accent: color.peach },
   { name: 'Boat', accent: color.mint },
   { name: 'Crane', accent: 'var(--color_demo-crane)' },
-] as const satisfies readonly { name: string; accent: TokenValue<'color'> }[]
+] as const satisfies readonly { name: string; accent: TokenValue<'color'> }[];
 
-const Context = createContext<[boolean, React.Dispatch<React.SetStateAction<boolean>>] | null>(null)
+const Context = createContext<[boolean, React.Dispatch<React.SetStateAction<boolean>>] | null>(
+  null
+);
 export function Root({ children }: React.PropsWithChildren) {
-  const state = useState(true)
+  const state = useState(true);
   return (
     <Demo.Root id="keyboard" aria-labelledby="selector-groups">
       <header {...css({ '--position': 'relative' })}>
@@ -38,16 +40,16 @@ export function Root({ children }: React.PropsWithChildren) {
         <Context.Provider value={state}>{children}</Context.Provider>{' '}
       </Panel>
     </Demo.Root>
-  )
+  );
 }
 
 export function Editor() {
-  const [group, setGroup] = useRequiredContext(Context)
-  const [editorCn, editorSx] = editor()
-  const [fileIconCn, fileIconSx] = fileIcon()
-  const [selectorSourceCn, selectorSourceSx] = selectorSource()
-  const [separatorCn, separatorSx] = separator()
-  const [linkSourceCn, linkSourceSx] = selectorSource({ example: true })
+  const [group, setGroup] = useRequiredContext(Context);
+  const [editorCn, editorSx] = editor();
+  const [fileIconCn, fileIconSx] = fileIcon();
+  const [selectorSourceCn, selectorSourceSx] = selectorSource();
+  const [separatorCn, separatorSx] = separator();
+  const [linkSourceCn, linkSourceSx] = selectorSource({ example: true });
 
   return (
     <div className={editorCn} style={editorSx}>
@@ -122,7 +124,7 @@ export function Editor() {
         </Code.Root>
       </div>
     </div>
-  )
+  );
 }
 
 const editor = css.compose({
@@ -130,20 +132,20 @@ const editor = css.compose({
   '--background': 'var(--color_code)',
   '--tablet_border': 'var(--border_none)',
   '--tablet_border-bottom': 'var(--border_demo-divider)',
-})
+});
 
 const fileIcon = css.compose({
   '--width': '1.375rem',
   '--height': '1.25rem',
   '--small-phone_display': 'none',
-})
+});
 
 const selectorSource = css.compose({
   variants: { example: { true: { '--min-height': '6.8em' } } },
   '--tablet_padding-block': 3.5,
   '--tablet_padding-inline': 3.5,
   '--tablet_min-height': 'auto',
-})
+});
 
 const separator = css.compose({
   '--font-size': 'var(--font-size_sm)',
@@ -151,28 +153,28 @@ const separator = css.compose({
   '--border-top': 'var(--border_panel)',
   '--padding': 'var(--space_demo-usage-label-inset)',
   '--margin-top': 7,
-})
+});
 
 export function Preview() {
-  const [group] = useRequiredContext(Context)
-  const [focused, setFocused] = useState<string | null>(null)
-  const links = useRef<HTMLElement>(null)
-  const nextIndex = useRef(0)
+  const [group] = useRequiredContext(Context);
+  const [focused, setFocused] = useState<string | null>(null);
+  const links = useRef<HTMLElement>(null);
+  const nextIndex = useRef(0);
 
   function focusNextLink() {
-    const link = links.current?.querySelectorAll('a')[nextIndex.current]
-    if (!link) return
-    link.focus({ preventScroll: true })
+    const link = links.current?.querySelectorAll('a')[nextIndex.current];
+    if (!link) return;
+    link.focus({ preventScroll: true });
     // Touch-initiated focus doesn't always match :focus-visible.
-    setFocused(folds[nextIndex.current].name)
-    nextIndex.current = (nextIndex.current + 1) % folds.length
+    setFocused(folds[nextIndex.current].name);
+    nextIndex.current = (nextIndex.current + 1) % folds.length;
   }
 
-  const [focusButtonCn, focusButtonSx] = focusButton()
-  const [keyCapCn, keyCapSx] = keyCap()
-  const [origamiCn, origamiSx] = origami()
-  const [linkLabelCn, linkLabelSx] = linkLabel()
-  const [downloadIconCn, downloadIconSx] = downloadIcon()
+  const [focusButtonCn, focusButtonSx] = focusButton();
+  const [keyCapCn, keyCapSx] = keyCap();
+  const [origamiCn, origamiSx] = origami();
+  const [linkLabelCn, linkLabelSx] = linkLabel();
+  const [downloadIconCn, downloadIconSx] = downloadIcon();
 
   return (
     <div {...css({ '--display': 'flex', '--flex-direction': 'column' })}>
@@ -239,7 +241,7 @@ export function Preview() {
                     '--interactive_color': 'var(--color_night)',
                   }
                 : { '--hover_background': accent, '--hover_color': 'var(--color_night)' },
-            })
+            });
             return (
               <a
                 key={name}
@@ -272,12 +274,12 @@ export function Preview() {
                   </svg>
                 </span>
               </a>
-            )
+            );
           })}
         </nav>
       </div>
     </div>
-  )
+  );
 }
 
 const focusButton = css.compose({
@@ -294,7 +296,7 @@ const focusButton = css.compose({
   '--hover_background': 'var(--color_hover)',
   '--border': 'var(--border_panel)',
   '--color': 'var(--color_paper)',
-})
+});
 
 const keyCap = css.compose({
   '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
@@ -304,7 +306,7 @@ const keyCap = css.compose({
   '--border-radius': 'var(--radius_2xs)',
   '--padding-inline': 1.5,
   '--padding-block': 0.75,
-})
+});
 
 const link = css.compose({
   '--display': 'flex',
@@ -326,13 +328,13 @@ const link = css.compose({
   '--font-weight': 'var(--weight_semibold)',
   '--keyboard_outline': 'var(--border_focus)',
   '--keyboard_outline-offset': '0.25rem',
-})
+});
 
 const origami = css.compose({
   '--width': '68%',
   '--max-width': '7rem',
   '--filter': 'drop-shadow(0 0.375rem 0.25rem var(--color_blackA4))',
-})
+});
 
 const linkLabel = css.compose({
   '--color': 'var(--color_current)',
@@ -344,11 +346,11 @@ const linkLabel = css.compose({
   '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
   '--fluid-text-size-min': 'var(--fluid-text-size_xs)',
   '--fluid-text-size-max': 'var(--fluid-text-size_lg)',
-})
+});
 
 const downloadIcon = css.compose({
   '--color': 'var(--color_current)',
   '--width': '1rem',
   '--max-width': '1em',
   '--height': '1rem',
-})
+});

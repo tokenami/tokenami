@@ -1,17 +1,17 @@
-'use client'
-import * as Code from './code'
-import * as Demo from './demo'
-import { createContext, use, useState } from 'react'
-import { pressedProps } from './pressed-props'
-import { color, css } from '@/css'
+'use client';
+import * as Code from './code';
+import * as Demo from './demo';
+import { createContext, use, useState } from 'react';
+import { pressedProps } from './pressed-props';
+import { color, css } from '@/css';
 
-const Context = createContext(false)
+const Context = createContext(false);
 export function Root({ children }: React.PropsWithChildren) {
-  const [after, setAfter] = useState(false)
-  const [modesCn, modesSx] = modes()
-  const [modeButtonCn, modeButtonSx] = modeButton()
-  const [classIconCn, classIconSx] = classIcon()
-  const [tokenamiIconCn, tokenamiIconSx] = tokenamiIcon()
+  const [after, setAfter] = useState(false);
+  const [modesCn, modesSx] = modes();
+  const [modeButtonCn, modeButtonSx] = modeButton();
+  const [classIconCn, classIconSx] = classIcon();
+  const [tokenamiIconCn, tokenamiIconSx] = tokenamiIcon();
 
   return (
     <Demo.Root id="compare" aria-label="From classes to properties">
@@ -82,7 +82,7 @@ export function Root({ children }: React.PropsWithChildren) {
         <Context.Provider value={after}>{children}</Context.Provider>{' '}
       </div>
     </Demo.Root>
-  )
+  );
 }
 
 const modes = css.compose({
@@ -96,7 +96,7 @@ const modes = css.compose({
   '--padding-block': 1.5,
   '--padding-inline': 1.5,
   '--color': 'var(--color_muted)',
-})
+});
 
 const modeButton = css.compose({
   '--border-radius': 'var(--radius_mode-button)',
@@ -120,18 +120,18 @@ const modeButton = css.compose({
   '--pressed_background': 'var(--color_tile)',
   '--pressed_color': 'var(--color_dim)',
   '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_line)',
-})
+});
 
-const classIcon = css.compose({ '--font-size': 'var(--font-size_2xl)', '--margin': '0 0.375rem' })
+const classIcon = css.compose({ '--font-size': 'var(--font-size_2xl)', '--margin': '0 0.375rem' });
 
-const tokenamiIcon = css.compose({ '--width': '0.875rem', '--height': '1.625rem' })
+const tokenamiIcon = css.compose({ '--width': '0.875rem', '--height': '1.625rem' });
 
 export function Intro() {
-  const after = use(Context)
-  const [fileHeadingCn, fileHeadingSx] = fileHeading()
-  const [modeLabelCn, modeLabelSx] = modeLabel({ classes: !after })
-  const [sourceBlockCn, sourceBlockSx] = sourceBlock()
-  const [codeLineCn, codeLineSx] = codeLine()
+  const after = use(Context);
+  const [fileHeadingCn, fileHeadingSx] = fileHeading();
+  const [modeLabelCn, modeLabelSx] = modeLabel({ classes: !after });
+  const [sourceBlockCn, sourceBlockSx] = sourceBlock();
+  const [codeLineCn, codeLineSx] = codeLine();
 
   return (
     <article>
@@ -250,7 +250,7 @@ export function Intro() {
         </Code.Line>
       </Code.Root>
     </article>
-  )
+  );
 }
 
 const fileHeading = css.compose({
@@ -273,21 +273,21 @@ const fileHeading = css.compose({
   '--before_font-size': 'var(--font-size_lg)',
   '--before_font-weight': 'var(--weight_semibold)',
   '--before_color': 'var(--color_demo-angle)',
-})
+});
 
 const modeLabel = css.compose({
   '--margin-left': 'auto',
   '--color': 'var(--color_prop)',
   '--font-size': 'var(--font-size_sm)',
   variants: { classes: { true: { '--color': 'var(--color_peach)' } } },
-})
+});
 
 const sourceBlock = css.compose({
   '--min-height': '13lh',
   '--padding': 'var(--space_demo-comparison-code-inset)',
   '--counter-reset': 'ln',
   '--motion-safe_animation': 'revealCode .24s ease-out',
-})
+});
 
 const codeLine = css.compose({
   '--position': 'relative',
@@ -299,14 +299,14 @@ const codeLine = css.compose({
   '--before_color': 'var(--color_demo-line-number)',
   '--before_font-size': 'var(--font-size_demo-line-number)',
   '--before_top': '0.14em',
-})
+});
 
 export function DocsLink() {
-  const after = use(Context)
-  const [fileHeadingCn, fileHeadingSx] = fileHeading()
-  const [modeLabelCn, modeLabelSx] = modeLabel({ classes: !after })
-  const [sourceBlockCn, sourceBlockSx] = sourceBlock()
-  const [codeLineCn, codeLineSx] = codeLine()
+  const after = use(Context);
+  const [fileHeadingCn, fileHeadingSx] = fileHeading();
+  const [modeLabelCn, modeLabelSx] = modeLabel({ classes: !after });
+  const [sourceBlockCn, sourceBlockSx] = sourceBlock();
+  const [codeLineCn, codeLineSx] = codeLine();
 
   return (
     <article
@@ -457,5 +457,5 @@ export function DocsLink() {
         </Code.Line>
       </Code.Root>
     </article>
-  )
+  );
 }

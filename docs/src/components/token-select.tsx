@@ -1,14 +1,14 @@
-'use client'
-import { Select } from '@base-ui/react/select'
-import { css, type TokenamiStyle } from '@/css'
+'use client';
+import { Select } from '@base-ui/react/select';
+import { css, type TokenamiStyle } from '@/css';
 
-type PartProps<P> = TokenamiStyle<Omit<P, 'style' | 'className'> & { className?: string }>
+type PartProps<P> = TokenamiStyle<Omit<P, 'style' | 'className'> & { className?: string }>;
 
-export const Root = Select.Root
+export const Root = Select.Root;
 
 export function Trigger(props: PartProps<Select.Trigger.Props>) {
-  const [className, style] = trigger(props)
-  return <Select.Trigger {...props} className={className} style={style} />
+  const [className, style] = trigger(props);
+  return <Select.Trigger {...props} className={className} style={style} />;
 }
 
 const trigger = css.compose({
@@ -44,10 +44,10 @@ const trigger = css.compose({
   '--display': 'inline-flex',
   '--align-items': 'center',
   '--position': 'relative',
-})
+});
 
 export function Positioner(props: PartProps<Select.Positioner.Props>) {
-  const [className, style] = positioner(props)
+  const [className, style] = positioner(props);
   return (
     <Select.Portal>
       <Select.Positioner
@@ -58,20 +58,20 @@ export function Positioner(props: PartProps<Select.Positioner.Props>) {
         style={style}
       />
     </Select.Portal>
-  )
+  );
 }
 
-const positioner = css.compose({ '--isolation': 'isolate' })
+const positioner = css.compose({ '--isolation': 'isolate' });
 
 export function Popup({ children, ...props }: PartProps<Select.Popup.Props>) {
-  const [className, style] = popup(props)
+  const [className, style] = popup(props);
   return (
     <Positioner style={{ '--z-index': 20 }}>
       <Select.Popup {...props} className={className} style={style}>
         <Select.List>{children}</Select.List>
       </Select.Popup>
     </Positioner>
-  )
+  );
 }
 
 const popup = css.compose({
@@ -87,16 +87,16 @@ const popup = css.compose({
   '--min-width': 'max(6.25rem,var(--anchor-width))',
   '--max-height': 'var(--available-height)',
   '--overflow': 'auto',
-})
+});
 
 export function Item({ children, ...props }: PartProps<Select.Item.Props>) {
-  const [className, style] = item(props)
+  const [className, style] = item(props);
   return (
     <Select.Item {...props} className={className} style={style}>
       <Select.ItemText>{children}</Select.ItemText>
       <Select.ItemIndicator>✓</Select.ItemIndicator>
     </Select.Item>
-  )
+  );
 }
 
 const item = css.compose({
@@ -112,4 +112,4 @@ const item = css.compose({
   '--padding-inline': 2.5,
   '--border-radius': 'var(--radius_2xs)',
   '--cursor': 'pointer',
-})
+});

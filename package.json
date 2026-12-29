@@ -54,16 +54,7 @@
   "prettier": {
     "singleQuote": true,
     "printWidth": 100,
-    "trailingComma": "es5",
-    "overrides": [
-      {
-        "files": "docs/**",
-        "options": {
-          "semi": false,
-          "trailingComma": "all"
-        }
-      }
-    ]
+    "trailingComma": "es5"
   },
   "lint-staged": {
     "*": "prettier --write --ignore-unknown"

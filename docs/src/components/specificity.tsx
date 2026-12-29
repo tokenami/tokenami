@@ -1,13 +1,13 @@
-'use client'
-import * as Code from './code'
-import * as Demo from './demo'
-import * as Switch from './switch'
-import { ConfigCode } from './config-code'
-import { createContext } from 'react'
-import { useRequiredContext } from './use-required-context'
-import { useState } from 'react'
-import { color, css, type TokenamiStyle } from '@/css'
-import { Panel } from './panel'
+'use client';
+import * as Code from './code';
+import * as Demo from './demo';
+import * as Switch from './switch';
+import { ConfigCode } from './config-code';
+import { createContext } from 'react';
+import { useRequiredContext } from './use-required-context';
+import { useState } from 'react';
+import { color, css, type TokenamiStyle } from '@/css';
+import { Panel } from './panel';
 
 function Menu({
   hovered,
@@ -15,9 +15,9 @@ function Menu({
   tokenami,
   ...props
 }: TokenamiStyle<{ className?: string; hovered: boolean; focused: boolean; tokenami: boolean }>) {
-  const state = tokenami ? 'tokenami' : hovered ? 'hover' : focused ? 'focus' : undefined
-  const [className, style] = menu({ state }, props)
-  const [chevronCn, chevronSx] = chevron()
+  const state = tokenami ? 'tokenami' : hovered ? 'hover' : focused ? 'focus' : undefined;
+  const [className, style] = menu({ state }, props);
+  const [chevronCn, chevronSx] = chevron();
 
   return (
     <button
@@ -44,14 +44,14 @@ function Menu({
         />
       </svg>
     </button>
-  )
+  );
 }
 
 const chevron = css.compose({
   '--width': '0.625rem',
   '--height': '0.625rem',
   '--color': 'var(--color_current)',
-})
+});
 
 const menu = css.compose({
   '--font-size': 'var(--font-size_lg)',
@@ -83,18 +83,18 @@ const menu = css.compose({
       },
     },
   },
-})
+});
 
 const Context = createContext<{
-  hovered: boolean
-  setHovered: (hovered: boolean) => void
-  focused: boolean
-  setFocused: (focused: boolean) => void
-} | null>(null)
+  hovered: boolean;
+  setHovered: (hovered: boolean) => void;
+  focused: boolean;
+  setFocused: (focused: boolean) => void;
+} | null>(null);
 
 export function Root({ children }: React.PropsWithChildren) {
-  const [hovered, setHovered] = useState(true)
-  const [focused, setFocused] = useState(true)
+  const [hovered, setHovered] = useState(true);
+  const [focused, setFocused] = useState(true);
   return (
     <Demo.Root
       id="specificity"
@@ -121,11 +121,11 @@ export function Root({ children }: React.PropsWithChildren) {
         {children}
       </Context.Provider>
     </Demo.Root>
-  )
+  );
 }
 
 export function Controls() {
-  const { hovered, focused, setHovered, setFocused } = useRequiredContext(Context)
+  const { hovered, focused, setHovered, setFocused } = useRequiredContext(Context);
 
   return (
     <div
@@ -148,7 +148,7 @@ export function Controls() {
         Focus
       </Switch.Root>
     </div>
-  )
+  );
 }
 
 export function Panels({ children }: React.PropsWithChildren) {
@@ -163,7 +163,7 @@ export function Panels({ children }: React.PropsWithChildren) {
     >
       {children}
     </div>
-  )
+  );
 }
 
 export function Plain() {
@@ -176,17 +176,17 @@ export function Plain() {
       <Code.Token kind="string">{color.mint}</Code.Token>
       {';\n}'}
     </Preview>
-  )
+  );
 }
 
 function Preview({ tokenami = false, children }: React.PropsWithChildren<{ tokenami?: boolean }>) {
-  const { hovered, focused } = useRequiredContext(Context)
-  const winner = focused && (tokenami || !hovered) ? 'Focus' : hovered ? 'Hover' : 'Base'
-  const [panelCn, panelSx] = panel()
-  const [demoTitleCn, demoTitleSx] = demoTitle()
-  const [stageCn, stageSx] = stage()
-  const [captionCn, captionSx] = caption()
-  const [sourceBlockCn, sourceBlockSx] = sourceBlock()
+  const { hovered, focused } = useRequiredContext(Context);
+  const winner = focused && (tokenami || !hovered) ? 'Focus' : hovered ? 'Hover' : 'Base';
+  const [panelCn, panelSx] = panel();
+  const [demoTitleCn, demoTitleSx] = demoTitle();
+  const [stageCn, stageSx] = stage();
+  const [captionCn, captionSx] = caption();
+  const [sourceBlockCn, sourceBlockSx] = sourceBlock();
 
   return (
     <Panel className={panelCn} style={panelSx}>
@@ -214,7 +214,7 @@ function Preview({ tokenami = false, children }: React.PropsWithChildren<{ token
         {children}
       </Code.Root>
     </Panel>
-  )
+  );
 }
 
 const demoTitle = css.compose({
@@ -235,7 +235,7 @@ const demoTitle = css.compose({
   '--gap': 'var(--fluid-gap-clamp_sm-xl)',
   '--fluid-gap-min': 2,
   '--fluid-gap-max': 3,
-})
+});
 
 const stage = css.compose({
   '--display': 'grid',
@@ -245,13 +245,13 @@ const stage = css.compose({
   '--fluid-height-max': 52,
   '--border-top': 'var(--border_panel)',
   '--background': 'var(--gradient_demo-menu-sky)',
-})
+});
 
 const panel = css.compose({
   '--display': 'grid',
   '--grid-template-columns': 'minmax(0,1fr)',
   '--grid-template-rows': 'auto auto 1fr',
-})
+});
 
 const caption = css.compose({
   '--letter-spacing': 'var(--tracking_normal)',
@@ -265,7 +265,7 @@ const caption = css.compose({
   '--font-size': 'var(--fluid-text-size-clamp_sm-xl)',
   '--fluid-text-size-min': 'var(--fluid-text-size_xs)',
   '--fluid-text-size-max': 'var(--fluid-text-size_sm)',
-})
+});
 
 const sourceBlock = css.compose({
   '--padding-block': 'var(--fluid-py-clamp_md-2xl)',
@@ -277,7 +277,7 @@ const sourceBlock = css.compose({
   '--background': 'var(--color_code)',
   '--border-top': 'var(--border_panel)',
   '--overflow-x': 'auto',
-})
+});
 
 export function Tokenami() {
   return (
@@ -314,5 +314,5 @@ export function Tokenami() {
         {',\n})'}
       </Code.Inline>
     </Preview>
-  )
+  );
 }

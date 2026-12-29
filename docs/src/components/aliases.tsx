@@ -1,25 +1,25 @@
-'use client'
-import * as Code from './code'
-import * as Demo from './demo'
-import * as Switch from './switch'
-import { ConfigCode } from './config-code'
-import { createContext } from 'react'
-import { useRequiredContext } from './use-required-context'
-import { useState } from 'react'
-import { css } from '@/css'
-import { Panel } from './panel'
-import { pressedProps } from './pressed-props'
+'use client';
+import * as Code from './code';
+import * as Demo from './demo';
+import * as Switch from './switch';
+import { ConfigCode } from './config-code';
+import { createContext } from 'react';
+import { useRequiredContext } from './use-required-context';
+import { useState } from 'react';
+import { css } from '@/css';
+import { Panel } from './panel';
+import { pressedProps } from './pressed-props';
 
 const Context = createContext<{
-  rtl: boolean
-  setRtl: (rtl: boolean) => void
-  logical: boolean
-  setLogical: (logical: boolean) => void
-} | null>(null)
+  rtl: boolean;
+  setRtl: (rtl: boolean) => void;
+  logical: boolean;
+  setLogical: (logical: boolean) => void;
+} | null>(null);
 
 export function Aliases({ children }: { children: React.ReactNode }) {
-  const [rtl, setRtl] = useState(true)
-  const [logical, setLogical] = useState(true)
+  const [rtl, setRtl] = useState(true);
+  const [logical, setLogical] = useState(true);
   return (
     <Demo.Root
       id="aliases"
@@ -58,15 +58,15 @@ export function Aliases({ children }: { children: React.ReactNode }) {
         </Context.Provider>{' '}
       </Panel>
     </Demo.Root>
-  )
+  );
 }
 
 function AliasEditor() {
-  const { logical, setLogical } = useRequiredContext(Context)
-  const [fileIconCn, fileIconSx] = fileIcon()
-  const [configSourceCn, configSourceSx] = configSource()
-  const [lessonIconCn, lessonIconSx] = lessonIcon()
-  const [lessonSourceCn, lessonSourceSx] = lessonSource()
+  const { logical, setLogical } = useRequiredContext(Context);
+  const [fileIconCn, fileIconSx] = fileIcon();
+  const [configSourceCn, configSourceSx] = configSource();
+  const [lessonIconCn, lessonIconSx] = lessonIcon();
+  const [lessonSourceCn, lessonSourceSx] = lessonSource();
 
   return (
     <div
@@ -183,7 +183,7 @@ function AliasEditor() {
         {'>'}
       </Code.Root>
     </div>
-  )
+  );
 }
 
 const fileIcon = css.compose({
@@ -196,39 +196,39 @@ const fileIcon = css.compose({
   '--font-weight': 'var(--weight_semibold)',
   '--color': 'var(--color_demo-angle)',
   '--small-phone_display': 'none',
-})
+});
 
 const configSource = css.compose({
   '--padding': 'var(--space_demo-alias-code-inset)',
   '--tiny-card_min-height': 'calc(4lh + 2.3125rem)',
-})
+});
 
 const lessonIcon = css.compose({
   '--font-family': 'var(--font_mono)',
   '--font-size': 'var(--font-size_lg)',
   '--font-weight': 'var(--weight_semibold)',
   '--color': 'var(--color_demo-angle)',
-})
+});
 
 const lessonSource = css.compose({
   '--padding': 'var(--space_demo-alias-code-inset)',
-})
+});
 
 function AliasPreview() {
-  const { rtl, setRtl, logical } = useRequiredContext(Context)
-  const flip = rtl && logical
-  const [languagesCn, languagesSx] = languages()
-  const [languageButtonCn, languageButtonSx] = languageButton()
-  const [cardContainerCn, cardContainerSx] = cardContainer()
-  const [cardCn, cardSx] = card()
-  const [catCn, catSx] = cat()
+  const { rtl, setRtl, logical } = useRequiredContext(Context);
+  const flip = rtl && logical;
+  const [languagesCn, languagesSx] = languages();
+  const [languageButtonCn, languageButtonSx] = languageButton();
+  const [cardContainerCn, cardContainerSx] = cardContainer();
+  const [cardCn, cardSx] = card();
+  const [catCn, catSx] = cat();
   const [lessonCn, lessonStyle] = lesson({
     style: logical ? { '--padding-left': 6 } : { '--padding': 'var(--space_demo-physical)' },
-  })
-  const [lessonTitleCn, lessonTitleSx] = lessonTitle({ rtl })
-  const [lessonDetailsCn, lessonDetailsSx] = lessonDetails()
-  const [paddingMarkerCn, paddingMarkerSx] = paddingMarker({ flip })
-  const [directionCn, directionSx] = direction()
+  });
+  const [lessonTitleCn, lessonTitleSx] = lessonTitle({ rtl });
+  const [lessonDetailsCn, lessonDetailsSx] = lessonDetails();
+  const [paddingMarkerCn, paddingMarkerSx] = paddingMarker({ flip });
+  const [directionCn, directionSx] = direction();
 
   return (
     <div
@@ -327,7 +327,7 @@ function AliasPreview() {
         </div>
       </div>
     </div>
-  )
+  );
 }
 
 const languages = css.compose({
@@ -341,7 +341,7 @@ const languages = css.compose({
   '--background': 'var(--mix-bg_shade)',
   '--mix-bg-color': 'var(--color_night)',
   '--mix-bg-percent': 14,
-})
+});
 
 const languageButton = css.compose({
   '--letter-spacing': 'var(--tracking_nav)',
@@ -366,13 +366,13 @@ const languageButton = css.compose({
   '--pressed_color': 'var(--color_peach)',
   '--pressed_box-shadow': 'inset 0 0 0 0.0625rem var(--color_edge-coral)',
   '--tiny-card_padding-inline': 1.75,
-})
+});
 
 const cardContainer = css.compose({
   '--width': '100%',
   '--max-width': '24.5rem',
   '--container-type': 'inline-size',
-})
+});
 
 const card = css.compose({
   '--display': 'flex',
@@ -385,20 +385,20 @@ const card = css.compose({
   '--box-shadow':
     'inset 0 0 0 0.0625rem var(--color_whiteA2),0 0.3125rem 0.625rem var(--color_blackA2)',
   '--position': 'relative',
-})
+});
 
 const cat = css.compose({
   '--width': '26%',
   '--border-radius': 'var(--radius_round)',
   '--box-shadow': '0 0.1875rem 0.4375rem var(--color_blackA2)',
-})
+});
 const lesson = css.compose({
   '--position': 'relative',
   '--display': 'grid',
   '--gap': 0.75,
   '--white-space': 'nowrap',
   '--line-height': 'var(--leading_snug)',
-})
+});
 
 const lessonTitle = css.compose({
   '--letter-spacing': 'var(--tracking_demo-lesson)',
@@ -408,7 +408,7 @@ const lessonTitle = css.compose({
   '--margin': '0',
   '--font-size': 'var(--font-size_demo-lesson)',
   '--font-weight': 'var(--weight_semibold)',
-})
+});
 
 const lessonDetails = css.compose({
   '--max-width': '52.8125rem',
@@ -417,7 +417,7 @@ const lessonDetails = css.compose({
   '--font-size': 'var(--font-size_demo-lesson-meta)',
   '--letter-spacing': 'var(--tracking_normal)',
   '--color': 'var(--color_dim)',
-})
+});
 
 const paddingMarker = css.compose({
   '--inset': '-0.375rem auto -0.375rem 0',
@@ -427,12 +427,12 @@ const paddingMarker = css.compose({
   '--border-inline': 'var(--border_demo-spacing)',
   '--width': '1.5rem',
   '--pointer-events': 'none',
-})
+});
 
 const direction = css.compose({
   '--font-size': 'var(--font-size_sm)',
   '--color': 'var(--color_peach)',
   '--white-space': 'nowrap',
-})
+});
 
-export { Aliases as Root, AliasEditor as Editor, AliasPreview as Preview }
+export { Aliases as Root, AliasEditor as Editor, AliasPreview as Preview };

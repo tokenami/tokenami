@@ -1,10 +1,10 @@
-'use client'
-import { Tooltip } from '@base-ui/react/tooltip'
-import { useState, type ReactNode } from 'react'
-import { css, type TokenamiStyle } from '@/css'
+'use client';
+import { Tooltip } from '@base-ui/react/tooltip';
+import { useState, type ReactNode } from 'react';
+import { css, type TokenamiStyle } from '@/css';
 
 export function Frameworks({ children }: { children: ReactNode }) {
-  const [frameworkListCn, frameworkListSx] = frameworkList()
+  const [frameworkListCn, frameworkListSx] = frameworkList();
 
   return (
     <Tooltip.Provider delay={200}>
@@ -12,7 +12,7 @@ export function Frameworks({ children }: { children: ReactNode }) {
         {children}
       </div>
     </Tooltip.Provider>
-  )
+  );
 }
 
 const frameworkList = css.compose({
@@ -22,26 +22,26 @@ const frameworkList = css.compose({
   '--fluid-width-min': 56,
   '--fluid-width-max': 64,
   '--max-width': '65%',
-})
+});
 
 type FrameworkProps = TokenamiStyle<{
-  name: string
-  viewBox: string
-  children: ReactNode
-}>
+  name: string;
+  viewBox: string;
+  children: ReactNode;
+}>;
 
 export function Framework({ name, viewBox, children, ...props }: FrameworkProps) {
-  const [openedBy, setOpenedBy] = useState<'press' | 'hoverOrFocus' | null>(null)
-  const [className, style] = framework(props)
-  const [tooltipCn, tooltipSx] = tooltip()
+  const [openedBy, setOpenedBy] = useState<'press' | 'hoverOrFocus' | null>(null);
+  const [className, style] = framework(props);
+  const [tooltipCn, tooltipSx] = tooltip();
 
   return (
     <Tooltip.Root
       open={openedBy !== null}
       onOpenChange={(open, details) => {
         // A tap can also fire a synthetic mouseleave on hybrid devices.
-        if (openedBy === 'press' && details.reason === 'trigger-hover') return
-        setOpenedBy(open ? 'hoverOrFocus' : null)
+        if (openedBy === 'press' && details.reason === 'trigger-hover') return;
+        setOpenedBy(open ? 'hoverOrFocus' : null);
       }}
     >
       <Tooltip.Trigger
@@ -64,7 +64,7 @@ export function Framework({ name, viewBox, children, ...props }: FrameworkProps)
         </Tooltip.Positioner>
       </Tooltip.Portal>
     </Tooltip.Root>
-  )
+  );
 }
 
 const tooltip = css.compose({
@@ -77,7 +77,7 @@ const tooltip = css.compose({
   '--font-size': 'var(--font-size_sm)',
   '--line-height': 'var(--leading_snug)',
   '--white-space': 'nowrap',
-})
+});
 
 const framework = css.compose({
   '--cursor': 'default',
@@ -86,4 +86,4 @@ const framework = css.compose({
   '--aspect-ratio': '1',
   '--display': 'grid',
   '--place-items': 'center',
-})
+});

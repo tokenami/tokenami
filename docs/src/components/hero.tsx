@@ -1,22 +1,22 @@
-'use client'
-import * as Code from './code'
-import { createContext, useEffect, useState, type ReactNode } from 'react'
-import { css, type Variants } from '@/css'
-import { pressedProps } from './pressed-props'
-import { useRequiredContext } from './use-required-context'
+'use client';
+import * as Code from './code';
+import { createContext, useEffect, useState, type ReactNode } from 'react';
+import { css, type Variants } from '@/css';
+import { pressedProps } from './pressed-props';
+import { useRequiredContext } from './use-required-context';
 
-const command = 'npm i -D tokenami && npm i @tokenami/css'
-type Ink = Required<Variants<typeof swatch>>['ink']
-const palette = ['amber', 'mint', 'iris'] as const satisfies readonly Ink[]
+const command = 'npm i -D tokenami && npm i @tokenami/css';
+type Ink = Required<Variants<typeof swatch>>['ink'];
+const palette = ['amber', 'mint', 'iris'] as const satisfies readonly Ink[];
 
 export const InkContext = createContext<{
-  ink: Ink
-  setInk: (ink: Ink) => void
-} | null>(null)
+  ink: Ink;
+  setInk: (ink: Ink) => void;
+} | null>(null);
 
 export function Hero({ children }: { children: ReactNode }) {
-  const [ink, setInk] = useState<Ink>('amber')
-  const [heroCn, heroSx] = hero()
+  const [ink, setInk] = useState<Ink>('amber');
+  const [heroCn, heroSx] = hero();
 
   return (
     <InkContext.Provider value={{ ink, setInk }}>
@@ -24,7 +24,7 @@ export function Hero({ children }: { children: ReactNode }) {
         {children}
       </div>
     </InkContext.Provider>
-  )
+  );
 }
 
 const hero = css.compose({
@@ -33,13 +33,13 @@ const hero = css.compose({
   '--align-items': 'center',
   '--text-align': 'center',
   '--padding': 'var(--space_hero)',
-})
+});
 
 function HeroIntro() {
-  const { ink } = useRequiredContext(InkContext)
-  const [variableCn, variableSx] = variable({ ink })
-  const [headlineCn, headlineSx] = headline()
-  const [headlineCodeCn, headlineCodeSx] = headlineCode()
+  const { ink } = useRequiredContext(InkContext);
+  const [variableCn, variableSx] = variable({ ink });
+  const [headlineCn, headlineSx] = headline();
+  const [headlineCodeCn, headlineCodeSx] = headlineCode();
   return (
     <>
       <h1 className={headlineCn} style={headlineSx}>
@@ -66,7 +66,7 @@ function HeroIntro() {
         Utility‑first CSS for dynamic UIs, built for type‑safe design systems.
       </p>
     </>
-  )
+  );
 }
 
 const headline = css.compose({
@@ -76,7 +76,7 @@ const headline = css.compose({
   '--line-height': 'var(--leading_tight)',
   '--margin': '0',
   '--phone_font-size': 'var(--font-size_hero-phone)',
-})
+});
 
 const headlineCode = css.compose({
   '--display': 'inline-block',
@@ -98,7 +98,7 @@ const headlineCode = css.compose({
   '--phone_top': '-1px',
   '--phone_width': 'max-content',
   '--phone_margin-inline': 'auto',
-})
+});
 
 const variable = css.compose({
   '--motion-safe_transition': 'color .2s',
@@ -110,31 +110,31 @@ const variable = css.compose({
       iris: { '--color': 'var(--color_iris)' },
     },
   },
-})
+});
 
 export function Actions() {
-  const [actionClass, actionStyle] = action()
-  const [copied, setCopied] = useState(false)
+  const [actionClass, actionStyle] = action();
+  const [copied, setCopied] = useState(false);
   useEffect(() => {
     if (copied) {
-      const id = setTimeout(() => setCopied(false), 1400)
-      return () => clearTimeout(id)
+      const id = setTimeout(() => setCopied(false), 1400);
+      return () => clearTimeout(id);
     }
-  }, [copied])
+  }, [copied]);
   async function copy() {
     try {
-      await navigator.clipboard.writeText(command)
-      setCopied(true)
+      await navigator.clipboard.writeText(command);
+      setCopied(true);
     } catch {
-      window.prompt('Copy both install commands', command)
+      window.prompt('Copy both install commands', command);
     }
   }
-  const [arrowCn, arrowSx] = arrow()
-  const [installCn, installSx] = install()
-  const [copyButtonCn, copyButtonSx] = copyButton()
-  const [commandTextCn, commandTextSx] = commandText()
-  const [copyIconCn, copyIconSx] = copyIcon()
-  const [feedbackCn, feedbackSx] = feedback()
+  const [arrowCn, arrowSx] = arrow();
+  const [installCn, installSx] = install();
+  const [copyButtonCn, copyButtonSx] = copyButton();
+  const [commandTextCn, commandTextSx] = commandText();
+  const [copyIconCn, copyIconSx] = copyIcon();
+  const [feedbackCn, feedbackSx] = feedback();
 
   return (
     <div
@@ -202,12 +202,12 @@ export function Actions() {
         </svg>
       </a>
     </div>
-  )
+  );
 }
 
-const arrow = css.compose({ '--width': '1.2em', '--height': 'auto' })
+const arrow = css.compose({ '--width': '1.2em', '--height': 'auto' });
 
-const install = css.compose({ '--position': 'relative', '--flex': '1 1 auto', '--min-width': '0' })
+const install = css.compose({ '--position': 'relative', '--flex': '1 1 auto', '--min-width': '0' });
 
 const copyButton = css.compose({
   '--padding-inline': 'var(--fluid-px-clamp_sm-xl)',
@@ -229,13 +229,13 @@ const copyButton = css.compose({
   '--justify-content': 'center',
   '--border-radius': 'var(--radius_action)',
   '--hover_bg': 'var(--color_tile)',
-})
+});
 
 const commandText = css.compose({
   '--font-size': 'var(--font-size_command)',
   '--text-wrap': 'balance',
   '--white-space': 'normal',
-})
+});
 
 const copyIcon = css.compose({
   '--width': 'var(--fluid-width-clamp_lg-2xl)',
@@ -244,7 +244,7 @@ const copyIcon = css.compose({
   '--flex-shrink': 0,
   '--height': 'auto',
   '--color': 'var(--color_syntax)',
-})
+});
 
 const feedback = css.compose({
   '--position': 'absolute',
@@ -257,7 +257,7 @@ const feedback = css.compose({
   '--padding-block': 1.5,
   '--padding-inline': 2.5,
   '--font-size': 'var(--font-size_sm)',
-})
+});
 
 const action = css.compose({
   '--text-decoration': 'none',
@@ -284,12 +284,12 @@ const action = css.compose({
   '--fluid-gap-min': 3,
   '--fluid-gap-max': 5,
   '--hover_filter': 'brightness(1.07)',
-})
+});
 
 function HeroPalette() {
-  const { ink, setInk } = useRequiredContext(InkContext)
-  const [variableCn, variableSx] = variable({ ink })
-  const [paletteButtonCn, paletteButtonSx] = paletteButton()
+  const { ink, setInk } = useRequiredContext(InkContext);
+  const [variableCn, variableSx] = variable({ ink });
+  const [paletteButtonCn, paletteButtonSx] = paletteButton();
 
   return (
     <div
@@ -310,7 +310,7 @@ function HeroPalette() {
         aria-label="Butterfly hover colour"
       >
         {palette.map((key) => {
-          const [cn, sx] = swatch({ ink: key })
+          const [cn, sx] = swatch({ ink: key });
           return (
             <button
               className={paletteButtonCn}
@@ -322,7 +322,7 @@ function HeroPalette() {
             >
               <span className={cn} style={sx} />
             </button>
-          )
+          );
         })}
       </div>
       <Code.Root
@@ -340,7 +340,7 @@ function HeroPalette() {
         )
       </Code.Root>
     </div>
-  )
+  );
 }
 
 const paletteButton = css.compose({
@@ -351,7 +351,7 @@ const paletteButton = css.compose({
   '--focus_outline-offset': '-0.1875rem',
   '--display': 'grid',
   '--place-items': 'center',
-})
+});
 
 const swatch = css.compose({
   '--position': 'relative',
@@ -374,6 +374,6 @@ const swatch = css.compose({
       iris: { '--mix-bg-color': 'var(--color_iris)', '--mix-bg-percent': 20 },
     },
   },
-})
+});
 
-export { Hero as Root, HeroIntro as Intro, HeroPalette as Palette }
+export { Hero as Root, HeroIntro as Intro, HeroPalette as Palette };

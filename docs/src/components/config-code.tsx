@@ -1,5 +1,5 @@
-import * as Code from './code'
-import type { ReactNode } from 'react'
+import * as Code from './code';
+import type { ReactNode } from 'react';
 
 export function ConfigCode({ children }: { children: ReactNode }) {
   return (
@@ -13,5 +13,5 @@ export function ConfigCode({ children }: { children: ReactNode }) {
       {children}
       {'\n})'}
     </Code.Inline>
-  )
+  );
 }

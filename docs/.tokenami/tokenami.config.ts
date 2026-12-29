@@ -1,15 +1,15 @@
-import dsConfig from '@tokenami/ds'
-import { createConfig } from '@tokenami/css'
-import { gradientColors, radialGradient } from '../src/gradient-colors'
+import dsConfig from '@tokenami/ds';
+import { createConfig } from '@tokenami/css';
+import { gradientColors, radialGradient } from '../src/gradient-colors';
 
-const rem = (value: number) => `${value / 16}rem` as const
+const rem = (value: number) => `${value / 16}rem` as const;
 
 export default function config() {
-  const ds = dsConfig()
-  const theme = ds.theme.root
-  const available = '100% - 2.375rem'
-  const minPanel = `max(19.375rem, (${available}) * 0.3)`
-  const leftPanel = `calc(${minPanel} + var(--preview-split) * (${available} - 2 * ${minPanel}))`
+  const ds = dsConfig();
+  const theme = ds.theme.root;
+  const available = '100% - 2.375rem';
+  const minPanel = `max(19.375rem, (${available}) * 0.3)`;
+  const leftPanel = `calc(${minPanel} + var(--preview-split) * (${available} - 2 * ${minPanel}))`;
 
   return createConfig({
     ...ds,
@@ -344,5 +344,5 @@ export default function config() {
       },
       '*': { boxSizing: 'border-box' },
     },
-  })
+  });
 }

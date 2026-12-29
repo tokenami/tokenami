@@ -4,7 +4,7 @@ export const gradientColors = {
   amber: 'color-mix(in oklch, var(--color_amber9) 45%, var(--color_orange12))',
   mint: 'var(--color_mint11)',
   iris: 'var(--color_indigo11)',
-} as const
+} as const;
 
 export const radialGradient = `radial-gradient(circle closest-side at 50% 5.5%,
   var(--gradient-from) 90%, transparent),
@@ -15,4 +15,4 @@ conic-gradient(
   var(--gradient-via) 37.5%,
   var(--gradient-to) 75%,
   transparent 75%
-)`
+)`;
