@@ -1,11 +1,11 @@
 import type ts from 'typescript/lib/tsserverlibrary.js';
 
-export interface Logger {
+interface Logger {
   log(message: string): void;
   error(message: string): void;
 }
 
-export class LanguageServiceLogger implements Logger {
+class LanguageServiceLogger implements Logger {
   constructor(private info: ts.server.PluginCreateInfo) {}
 
   log(message: string) {
@@ -16,3 +16,8 @@ export class LanguageServiceLogger implements Logger {
     this.log(message);
   }
 }
+
+/* ---------------------------------------------------------------------------------------------- */
+
+export { LanguageServiceLogger };
+export type { Logger };

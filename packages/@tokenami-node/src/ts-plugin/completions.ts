@@ -3,7 +3,7 @@ import * as TokenamiConfig from '@tokenami/config';
 import * as tokenami from '../utils';
 import { getPropertyName, getReferenceTheme, isColorValue } from './common';
 
-export type PropertyKeyKind = 'quoted' | 'unquoted' | 'shorthand';
+type PropertyKeyKind = 'quoted' | 'unquoted' | 'shorthand';
 
 interface CompletionEntry extends ts.CompletionEntry {
   insertText: string;
@@ -17,59 +17,17 @@ interface ValueCompletionEntry extends CompletionEntry {
   details: { themeKey: string; token: string };
 }
 
-export type CompletionEntries = Record<
+type CompletionEntries = Record<
   string,
   CompletionEntry | SelectorCompletionEntry | ValueCompletionEntry
 >;
-type SelectorCompletionEntries = { [entryName: string]: SelectorCompletionEntry };
+type SelectorCompletionEntries = Record<string, SelectorCompletionEntry>;
 type ValueCompletionEntries = Record<string, ValueCompletionEntry>;
 
 type ThemeMeta = {
   colorThemeKeys: Set<string>;
   tokenValueOrders: Map<TokenamiConfig.TokenValue, number>;
 };
-
-function getThemeValueInput(typescript: typeof ts, node: ts.Node, position: number) {
-  if (!typescript.isStringLiteral(node) && !typescript.isTemplateLiteralToken(node)) return;
-  const path: string[] = [];
-  let current: ts.Node = node;
-  if (typescript.isTemplateHead(node)) current = node.parent;
-  if (typescript.isTemplateMiddleOrTemplateTail(node)) current = node.parent.parent;
-  while (
-    typescript.isPropertyAssignment(current.parent) &&
-    current.parent.initializer === current
-  ) {
-    const name = getPropertyName(typescript, current.parent.name);
-    if (!name) return;
-    path.unshift(name);
-    current = current.parent.parent;
-  }
-
-  const token = path.pop();
-  const themeKey = path.pop();
-  if (!themeKey || !token || path[0] !== 'system' || path[1] !== 'theme') return;
-  const isRoot = path.length === 3 && path[2] === 'root';
-  const isMode = path.length === 4 && path[2] === 'modes';
-  if (path.length !== 2 && !isRoot && !isMode) return;
-
-  const start = node.getStart() + 1;
-  if (position < start) return;
-  const text = node.getSourceFile().text;
-  const before = text.slice(start, position);
-  const after = text.slice(position, node.end);
-  const fragment = before.match(/(?:\bvar\(\s*)?[\w-]*$/)![0];
-  const suffix = after.match(/^[\w-]*/)![0];
-
-  // Keep an existing var() wrapper, including any fallback after the comma.
-  const insideVar = fragment.startsWith('var(') && /^\s*[,)]/.test(after.slice(suffix.length));
-  const prefix = insideVar ? fragment.slice(4).trimStart() : fragment;
-  return {
-    themeKey,
-    token,
-    insideVar,
-    replacementSpan: { start: position - prefix.length, length: prefix.length + suffix.length },
-  };
-}
 
 /* -------------------------------------------------------------------------------------------------
  * TokenamiCompletions
@@ -81,8 +39,8 @@ class TokenamiCompletions {
   #base: CompletionEntries;
   #selectorSnippets: SelectorCompletionEntries;
 
-  #_validProperties: string[];
-  #_themeMeta: ThemeMeta;
+  #validProperties: string[];
+  #themeMeta: ThemeMeta;
 
   constructor(
     config: TokenamiConfig.Config,
@@ -90,8 +48,8 @@ class TokenamiCompletions {
     private typescript = ts
   ) {
     this.#config = config;
-    this.#_validProperties = Array.from(tokenami.getValidProperties(this.#config));
-    this.#_themeMeta = this.#computeThemeMeta(theme);
+    this.#validProperties = [...tokenami.getValidProperties(this.#config)];
+    this.#themeMeta = this.#computeThemeMeta(theme);
     this.#selectorEntries = Object.entries(this.#config.system.selectors || {});
     this.#base = this.#getBaseCompletions();
     const selectors = this.#getSelectorConfigEntries();
@@ -116,7 +74,7 @@ class TokenamiCompletions {
     return quoted;
   }
 
-  valueSearch(original: ts.CompletionEntry[], quote = false): ValueCompletionEntries {
+  valueSearch(original: readonly ts.CompletionEntry[], quote = false): ValueCompletionEntries {
     const result: ValueCompletionEntries = {};
     for (const [index, entry] of original.entries()) {
       const value = entry.name.replace(/^(['"])(.*)\1$/, '$2');
@@ -124,8 +82,8 @@ class TokenamiCompletions {
       if (!parsed.success || result[parsed.output]) continue;
       const entryName = parsed.output;
       const { themeKey, token } = TokenamiConfig.getTokenValueParts(entryName);
-      const isColor = this.#_themeMeta.colorThemeKeys.has(themeKey);
-      const order = this.#_themeMeta.tokenValueOrders.get(entryName);
+      const isColor = this.#themeMeta.colorThemeKeys.has(themeKey);
+      const order = this.#themeMeta.tokenValueOrders.get(entryName);
 
       // TypeScript returns source with the label when requesting completion details.
       result[entryName] = {
@@ -133,7 +91,7 @@ class TokenamiCompletions {
         source: entryName,
         kind: this.typescript.ScriptElementKind.string,
         kindModifiers: isColor ? 'color' : themeKey,
-        sortText: this.#createSortText(`${themeKey + (order ?? index)}`),
+        sortText: this.#createSortText(`${themeKey}${order ?? index}`),
         insertText: quote ? `"${entryName}"` : entryName,
         labelDetails: { detail: '', description: entryName },
         details: { themeKey, token },
@@ -148,7 +106,7 @@ class TokenamiCompletions {
     if (!input) return;
 
     const { themeKey, token, replacementSpan } = input;
-    const { tokenValueOrders, colorThemeKeys } = this.#_themeMeta;
+    const { tokenValueOrders, colorThemeKeys } = this.#themeMeta;
     const results: ValueCompletionEntries = {};
     for (const [value, order] of tokenValueOrders) {
       const parts = TokenamiConfig.getTokenValueParts(value);
@@ -197,17 +155,17 @@ class TokenamiCompletions {
     return Object.assign(result, snippets);
   }
 
-  #createSortText(name: string | number) {
-    const text = String(name);
-    const sortText = text.replace(/[0-9]+/g, (m) => m.padStart(6, '0')).replaceAll('-', '');
+  #createSortText(name: string) {
+    const sortText = name.replace(/[0-9]+/g, (m) => m.padStart(6, '0')).replaceAll('-', '');
     return `$${sortText}`;
   }
 
   #getBaseCompletions(): CompletionEntries {
     const result: CompletionEntries = {};
-    for (const property of this.#_validProperties) {
+    for (const property of this.#validProperties) {
       const name = TokenamiConfig.tokenProperty(property);
-      const entry = this.#createPropertyEntry(name, this.#createSortText(`$${name}`));
+      const sortText = this.#createSortText(`$${name}`);
+      const entry = this.#createPropertyEntry(name, sortText);
       result[entry.name] = entry;
     }
     return result;
@@ -220,7 +178,7 @@ class TokenamiCompletions {
     const result: SelectorCompletionEntries = {};
     const search = alias?.replaceAll('-', '');
     // Selector snippets end in an underscore, ready for a property name.
-    const properties = alias === undefined ? [''] : this.#_validProperties;
+    const properties = alias === undefined ? [''] : this.#validProperties;
 
     for (const property of properties) {
       if (search && !matchesProperty(property, search)) continue;
@@ -235,24 +193,24 @@ class TokenamiCompletions {
   }
 
   #computeThemeMeta(flatTheme: TokenamiConfig.Theme): ThemeMeta {
-    const colorKeys = new Set<string>();
+    const colorThemeKeys = new Set<string>();
     const tokenValueOrders = new Map<TokenamiConfig.TokenValue, number>();
 
     for (const [themeKey, tokens] of Object.entries(flatTheme)) {
       const tokenKeys = Object.keys(tokens);
-      const tokenValues = Object.values(tokens);
-      const firstValue = tokenValues[0];
+      const [firstValue] = Object.values(tokens);
 
       if (typeof firstValue === 'string' && isColorValue(firstValue)) {
-        colorKeys.add(themeKey);
+        colorThemeKeys.add(themeKey);
       }
 
       for (const [index, token] of tokenKeys.entries()) {
-        tokenValueOrders.set(TokenamiConfig.tokenValue(themeKey, token), index);
+        const tokenValue = TokenamiConfig.tokenValue(themeKey, token);
+        tokenValueOrders.set(tokenValue, index);
       }
     }
 
-    return { colorThemeKeys: colorKeys, tokenValueOrders };
+    return { colorThemeKeys, tokenValueOrders };
   }
 
   #getSelectorConfigEntries(variant?: string): [string, TokenamiConfig.Selector][] {
@@ -264,7 +222,7 @@ class TokenamiCompletions {
   #getQuerySelectorConfigEntries(
     query: string,
     atRule: string,
-    selectors: [string, TokenamiConfig.Selector][]
+    selectors: readonly [string, TokenamiConfig.Selector][]
   ): [string, TokenamiConfig.Selector][] {
     return selectors.map(([name, value]) => [`${query}_${name}`, [atRule].concat(value)]);
   }
@@ -272,7 +230,7 @@ class TokenamiCompletions {
   #createPropertyEntry(name: string, sortText = this.#createSortText(name)): CompletionEntry {
     const kind = this.typescript.ScriptElementKind.memberVariableElement;
     const kindModifiers = this.typescript.ScriptElementKindModifier.optionalModifier;
-    const isSelector = name.slice(-1) === '_';
+    const isSelector = name.endsWith('_');
     const filterText = isSelector ? name.slice(0, -1) : name;
     const insertText = name.replace('{}', '{${1}}');
     const isSnippet = insertText.includes('${');
@@ -289,6 +247,59 @@ class TokenamiCompletions {
   }
 }
 
+/* -------------------------------------------------------------------------------------------------
+ * getThemeValueInput
+ * -----------------------------------------------------------------------------------------------*/
+
+function getThemeValueInput(typescript: typeof ts, node: ts.Node, position: number) {
+  if (!typescript.isStringLiteral(node) && !typescript.isTemplateLiteralToken(node)) return;
+  const path: string[] = [];
+  let current: ts.Node = node;
+  if (typescript.isTemplateHead(node)) current = node.parent;
+  if (typescript.isTemplateMiddleOrTemplateTail(node)) current = node.parent.parent;
+  while (
+    typescript.isPropertyAssignment(current.parent) &&
+    current.parent.initializer === current
+  ) {
+    const name = getPropertyName(typescript, current.parent.name);
+    if (!name) return;
+    path.unshift(name);
+    current = current.parent.parent;
+  }
+
+  const [configKey, systemKey, ...themePath] = path;
+  if (configKey !== 'system' || systemKey !== 'theme') return;
+  const isBase = themePath.length === 2;
+  const isRoot = themePath.length === 3 && themePath[0] === 'root';
+  const isMode = themePath.length === 4 && themePath[0] === 'modes';
+  if (!isBase && !isRoot && !isMode) return;
+  const [themeKey, token] = themePath.slice(-2);
+  if (!themeKey || !token) return;
+
+  const start = node.getStart() + 1;
+  if (position < start) return;
+  const text = node.getSourceFile().text;
+  const before = text.slice(start, position);
+  const after = text.slice(position, node.end);
+  const fragment = before.match(/(?:\bvar\(\s*)?[\w-]*$/)?.[0] ?? '';
+  const suffix = after.match(/^[\w-]*/)?.[0] ?? '';
+  const afterSuffix = after.slice(suffix.length);
+
+  // Keep an existing var() wrapper, including any fallback after the comma.
+  const insideVar = fragment.startsWith('var(') && /^\s*[,)]/.test(afterSuffix);
+  const prefix = insideVar ? fragment.slice(4).trimStart() : fragment;
+  return {
+    themeKey,
+    token,
+    insideVar,
+    replacementSpan: { start: position - prefix.length, length: prefix.length + suffix.length },
+  };
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * matchesProperty
+ * -----------------------------------------------------------------------------------------------*/
+
 function matchesProperty(property: string, search: string) {
   const words = property.split('-');
   const compact = words.join('');
@@ -299,6 +310,10 @@ function matchesProperty(property: string, search: string) {
   }
   return false;
 }
+
+/* -------------------------------------------------------------------------------------------------
+ * quoteProperty
+ * -----------------------------------------------------------------------------------------------*/
 
 function quoteProperty(entry: CompletionEntry, addValue: boolean) {
   if (!entry.name.endsWith('_')) {
@@ -315,3 +330,4 @@ function quoteProperty(entry: CompletionEntry, addValue: boolean) {
 /* ---------------------------------------------------------------------------------------------- */
 
 export { TokenamiCompletions };
+export type { PropertyKeyKind, CompletionEntries };

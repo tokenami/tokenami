@@ -5,68 +5,23 @@ import { LEGACY_PSEUDO_ELEMENTS } from '../specificity';
 import { decodeArbitrarySelector, getSelectorFromConfig } from '../utils';
 import { MATCHING_SELECTOR, SELECTOR_ORDER } from './error-codes';
 
-// Only reorder adjacent conditions on the same element. Keep functional
-// arguments intact and never cross a combinator, nesting point or pseudo-element.
-function orderSelector(selector: string) {
-  try {
-    const ast = parse(selector, { context: 'selector', positions: true });
-    if (ast.type !== 'Selector') return selector;
-    let result = '';
-    let cursor = 0;
-    // Ignore formatting when comparing conditions, but preserve it in the edit.
-    const conditions: { key: string; text: string }[] = [];
-    function flush() {
-      conditions.sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0));
-      for (const condition of conditions) result += condition.text;
-      conditions.length = 0;
-    }
+/* -------------------------------------------------------------------------------------------------
+ * createSelectorMatcher
+ * -----------------------------------------------------------------------------------------------*/
 
-    for (const child of ast.children) {
-      if (!child.loc) return selector;
-      const { start, end } = child.loc;
-      const condition =
-        child.type === 'ClassSelector' ||
-        child.type === 'IdSelector' ||
-        child.type === 'AttributeSelector' ||
-        (child.type === 'PseudoClassSelector' &&
-          !LEGACY_PSEUDO_ELEMENTS.has(child.name.toLowerCase()));
-      if (!condition || start.offset !== cursor) {
-        flush();
-        result += selector.slice(cursor, start.offset);
-      }
-      const text = selector.slice(start.offset, end.offset);
-      if (condition) conditions.push({ key: generate(child), text });
-      else result += text;
-      cursor = end.offset;
-    }
-    flush();
-    return result + selector.slice(cursor);
-  } catch {
-    // Fall back to exact matches for syntax the parser doesn't support.
-    return selector;
-  }
-}
-
-function selectorKey(selector: string) {
-  try {
-    return generate(parse(selector, { context: 'selector' }));
-  } catch {
-    return selector;
-  }
-}
-
-export function createSelectorMatcher(config: Tokenami.Config, typescript: typeof ts) {
-  const names = new Map<string, string[]>();
+function createSelectorMatcher(config: Tokenami.Config, typescript: typeof ts) {
+  const namesByKey = new Map<string, string[]>();
   for (const [name, definition] of Object.entries(config.system.selectors ?? {})) {
     // Underscores separate variants, so the name must occupy a single segment.
     if (!name || name.includes('_') || !definition) continue;
     const selectors = getSelectorFromConfig(name, config);
     const [selector] = selectors;
     if (!selector || selectors.length !== 1) continue;
-    const key = selectorKey(orderSelector(selector));
-    const matches = names.get(key);
+    const ordered = orderSelector(selector);
+    const key = selectorKey(ordered);
+    const matches = namesByKey.get(key);
     if (matches) matches.push(name);
-    else names.set(key, [name]);
+    else namesByKey.set(key, [name]);
   }
 
   // Reserve simple pseudo-classes only after indexing equivalent selectors.
@@ -74,7 +29,7 @@ export function createSelectorMatcher(config: Tokenami.Config, typescript: typeo
   for (const name of Object.keys(config.system.selectors ?? {})) {
     if (!/^[a-zA-Z][a-zA-Z0-9-]*$/.test(name)) continue;
     const key = selectorKey(`&:${name}`);
-    if (!names.has(key)) names.set(key, [name]);
+    if (!namesByKey.has(key)) namesByKey.set(key, [name]);
   }
 
   const cache = Tokenami.createLRUCache<{ ordered: string; key: string }>();
@@ -89,7 +44,7 @@ export function createSelectorMatcher(config: Tokenami.Config, typescript: typeo
       cache.set(source, parsed);
     }
     const { ordered, key } = parsed;
-    const candidates = names.get(key);
+    const candidates = namesByKey.get(key);
     const matches = query
       ? candidates
       : candidates?.filter((name) => !config.system.queries?.[name]);
@@ -146,3 +101,67 @@ export function createSelectorMatcher(config: Tokenami.Config, typescript: typeo
 
   return { suggestion, diagnose };
 }
+
+/* -------------------------------------------------------------------------------------------------
+ * Selector normalisation
+ * -----------------------------------------------------------------------------------------------*/
+
+// Only reorder adjacent conditions on the same element. Keep functional
+// arguments intact and never cross a combinator, nesting point or pseudo-element.
+function orderSelector(selector: string) {
+  try {
+    const ast = parse(selector, { context: 'selector', positions: true });
+    if (ast.type !== 'Selector') return selector;
+    let result = '';
+    let cursor = 0;
+    // Ignore formatting when comparing conditions, but preserve it in the edit.
+    let conditions: SelectorCondition[] = [];
+
+    for (const child of ast.children) {
+      if (!child.loc) return selector;
+      const { start, end } = child.loc;
+      const isCondition =
+        child.type === 'ClassSelector' ||
+        child.type === 'IdSelector' ||
+        child.type === 'AttributeSelector' ||
+        (child.type === 'PseudoClassSelector' &&
+          !LEGACY_PSEUDO_ELEMENTS.has(child.name.toLowerCase()));
+      if (!isCondition || start.offset !== cursor) {
+        result += joinConditions(conditions) + selector.slice(cursor, start.offset);
+        conditions = [];
+      }
+      const text = selector.slice(start.offset, end.offset);
+      if (isCondition) {
+        const key = generate(child);
+        conditions.push({ key, text });
+      } else result += text;
+      cursor = end.offset;
+    }
+    return result + joinConditions(conditions) + selector.slice(cursor);
+  } catch {
+    // Fall back to exact matches for syntax the parser doesn't support.
+    return selector;
+  }
+}
+
+type SelectorCondition = { key: string; text: string };
+
+function joinConditions(conditions: readonly SelectorCondition[]) {
+  return [...conditions]
+    .sort((a, b) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0))
+    .map((condition) => condition.text)
+    .join('');
+}
+
+function selectorKey(selector: string) {
+  try {
+    const ast = parse(selector, { context: 'selector' });
+    return generate(ast);
+  } catch {
+    return selector;
+  }
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+
+export { createSelectorMatcher };

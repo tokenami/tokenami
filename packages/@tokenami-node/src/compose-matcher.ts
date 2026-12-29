@@ -1,7 +1,7 @@
 import ts from 'typescript/lib/tsserverlibrary.js';
 import { unwrapExpression } from './expressions';
 
-export class ComposeMatcher {
+class ComposeMatcher {
   #patterns: RegExp[] = [];
 
   constructor(
@@ -15,7 +15,7 @@ export class ComposeMatcher {
       try {
         this.#patterns.push(new RegExp(`^(?:${pattern})$`));
       } catch (error) {
-        const message = `Invalid composeFunctions[${index}]: ${error}`;
+        const message = `Invalid composeFunctions[${index}]: ${String(error)}`;
         if (!onInvalid) throw new Error(message);
         onInvalid(index, message);
       }
@@ -35,9 +35,10 @@ export class ComposeMatcher {
     if (!this.typescript.isObjectLiteralExpression(styles)) return;
 
     const name = getFunctionName(this.typescript, node.expression);
-    if (name === 'css.compose' || (name && this.#patterns.some((pattern) => pattern.test(name)))) {
-      return styles;
-    }
+    if (!name) return;
+    const isCompose =
+      name === 'css.compose' || this.#patterns.some((pattern) => pattern.test(name));
+    if (isCompose) return styles;
   }
 }
 
@@ -48,15 +49,16 @@ function getFunctionName(typescript: typeof ts, expression: ts.Expression): stri
   if (parent) return `${parent}.${expression.name.text}`;
 }
 
-export function getLiteralValue(typescript: typeof ts, node: ts.Expression) {
+function getLiteralValue(typescript: typeof ts, node: ts.Expression) {
   if (typescript.isStringLiteralLike(node)) return node.text;
   if (typescript.isNumericLiteral(node)) return Number(node.text);
 
-  if (
-    typescript.isPrefixUnaryExpression(node) &&
-    node.operator === typescript.SyntaxKind.MinusToken &&
-    typescript.isNumericLiteral(node.operand)
-  ) {
-    return -Number(node.operand.text);
-  }
+  if (!typescript.isPrefixUnaryExpression(node)) return;
+  const { operator, operand } = node;
+  const isNegative = operator === typescript.SyntaxKind.MinusToken;
+  if (isNegative && typescript.isNumericLiteral(operand)) return -Number(operand.text);
 }
+
+/* ---------------------------------------------------------------------------------------------- */
+
+export { ComposeMatcher, getLiteralValue };

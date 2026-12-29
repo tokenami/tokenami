@@ -27,6 +27,10 @@ interface FileTokens {
 
 const HMR_COMPOSE_BLOCK_HISTORY_LIMIT = 3;
 
+/* -------------------------------------------------------------------------------------------------
+ * TokenStore
+ * -----------------------------------------------------------------------------------------------*/
+
 class TokenStore {
   #config: Tokenami.Config;
   #compose: ComposeMatcher;
@@ -103,6 +107,27 @@ class TokenStore {
   }
 }
 
+/* -------------------------------------------------------------------------------------------------
+ * findUsedTokens
+ * -----------------------------------------------------------------------------------------------*/
+
+async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<UsedTokens> {
+  const entries = await findSourceFiles(cwd, config);
+  const store = new TokenStore(config);
+
+  entries.forEach((entry) => {
+    const path = pathe.join(cwd, entry);
+    const fileContent = fs.readFileSync(path, 'utf8');
+    store.updateFile(entry, fileContent);
+  });
+
+  return store.getTokens();
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * scanFileContent
+ * -----------------------------------------------------------------------------------------------*/
+
 function scanFileContent(
   file: string,
   content: string,
@@ -110,37 +135,54 @@ function scanFileContent(
   compose: ComposeMatcher
 ): UsedTokens {
   const counts = new Map<string, number>();
-  for (const key of utils.findTokens(content)) counts.set(key, (counts.get(key) ?? 0) + 1);
-  const tokens = matchTokens([...counts.keys()], theme);
+  const keys = utils.findTokens(content);
+  for (const key of keys) {
+    const count = counts.get(key) ?? 0;
+    counts.set(key, count + 1);
+  }
+  const uniqueKeys = [...counts.keys()];
+  const tokens = matchTokens(uniqueKeys, theme);
   const composeBlocks: ComposeBlocks = {};
   // Utility names come directly from the token scan, even in quoted attributes.
   // Only extracted component defaults require a JavaScript syntax tree.
   if (/\.css$/i.test(file)) {
     if (!content.includes('@layer')) return { ...tokens, utilities: [], composeBlocks };
-    const publishedUtilities: Tokenami.TokenProperty[] = [];
-    const blocks = findSheetComposeBlocks(content, publishedUtilities);
+    const published = scanPublishedSheet(content);
     // Include keys recovered from published utilities and component declarations.
-    const properties = new Set([...tokens.properties, ...publishedUtilities]);
-    for (const styles of Object.values(blocks)) {
+    const properties = new Set([...tokens.properties, ...published.utilities]);
+    for (const styles of Object.values(published.composeBlocks)) {
       for (const key of Object.keys(styles)) properties.add(key as Tokenami.TokenProperty);
     }
     return {
       ...tokens,
       properties: [...properties],
       utilities: [],
-      publishedUtilities,
-      composeBlocks: blocks,
+      publishedUtilities: published.utilities,
+      composeBlocks: published.composeBlocks,
     };
-  } else if (compose.mayContainCall(content)) {
-    const scan = (source: string, kind?: ts.ScriptKind) =>
-      Object.assign(composeBlocks, findComposeBlocks(source, counts, compose, kind));
-    if (!/\.[cm]?[jt]sx?$/i.test(file) && /^\s*(?:<|---)/.test(content))
-      scanMarkup(content, compose, scan);
+  }
+
+  if (compose.mayContainCall(content)) {
+    const scan = (source: string, kind?: ts.ScriptKind) => {
+      const blocks = findComposeBlocks(source, compose, kind);
+      for (const styles of blocks) {
+        // A key used only in extracted defaults needs no utility selector.
+        for (const key in styles) {
+          const count = counts.get(key) ?? 0;
+          counts.set(key, count - 1);
+        }
+        composeBlocks[`.${Tokenami.generateClassName(styles)}`] = styles;
+      }
+    };
+    const isMarkup = !/\.[cm]?[jt]sx?$/i.test(file) && /^\s*(?:<|---)/.test(content);
+    if (isMarkup) scanMarkup(content, compose, scan);
     else scan(content);
   }
-  const utilities = tokens.properties.filter((key) => counts.get(key)! > 0);
+  const utilities = tokens.properties.filter((key) => (counts.get(key) ?? 0) > 0);
   return { ...tokens, composeBlocks, utilities };
 }
+
+const MARKUP_BOUNDARY = /<!--|<(script|style)(?=[\s/>])|(?<![=<>!])=\s*(["'])/gi;
 
 // A TSX parse of an entire template treats <script> bodies and quoted
 // bindings as text. The token scan still finds the keys, but without the
@@ -151,33 +193,38 @@ function scanMarkup(
   compose: ComposeMatcher,
   scan: (code: string, kind?: ts.ScriptKind) => void
 ) {
-  const boundary = /<!--|<(script|style)(?=[\s/>])|(?<![=<>!])=\s*(["'])/gi;
-  const opening = /^\s*---[ \t]*\r?\n/.exec(source);
+  // Advance past each region once. Never join text from opposite sides of a comment.
+  let start = 0;
+  // Boundaries before this offset belong to a region that was already handled.
+  let position = 0;
+  const opening = source.match(/^\s*---[ \t]*\r?\n/);
   if (opening) {
-    const fence = /^---[ \t]*\r?$/gm;
-    fence.lastIndex = opening[0].length;
-    const end = fence.exec(source);
-    if (end) {
-      scan(source.slice(opening[0].length, end.index), ts.ScriptKind.TS);
-      boundary.lastIndex = fence.lastIndex;
+    const frontmatterStart = opening[0].length;
+    const body = source.slice(frontmatterStart);
+    const [fence] = body.matchAll(/^---[ \t]*\r?$/gm);
+    if (fence) {
+      const frontmatter = body.slice(0, fence.index);
+      scan(frontmatter, ts.ScriptKind.TS);
+      position = frontmatterStart + fence.index + fence[0].length;
+      start = position;
     }
   }
 
-  // Advance past each region once. Never join text from opposite sides of a comment.
-  let start = boundary.lastIndex;
   function scanUntil(end: number) {
     const markup = source.slice(start, end);
     if (compose.mayContainCall(markup)) scan(markup);
   }
 
-  let match: RegExpExecArray | null;
-  while ((match = boundary.exec(source))) {
-    const [, tag, quote] = match;
+  const boundaries = source.matchAll(MARKUP_BOUNDARY);
+  for (const match of boundaries) {
+    if (match.index < position) continue;
+    const [boundary, tag, quote] = match;
+    const boundaryEnd = match.index + boundary.length;
     if (quote) {
-      const end = source.indexOf(quote, boundary.lastIndex);
+      const end = source.indexOf(quote, boundaryEnd);
       if (end < 0) break;
-      const value = source.slice(boundary.lastIndex, end);
-      boundary.lastIndex = end + 1;
+      const value = source.slice(boundaryEnd, end);
+      position = end + 1;
       if (!compose.mayContainCall(value)) continue;
       scanUntil(match.index);
       const code = value
@@ -185,28 +232,30 @@ function scanMarkup(
         .replace(/&(?:apos|#39|#x27);/g, "'")
         .replace(/&amp;/g, '&');
       scan('(' + code + ')', ts.ScriptKind.TS);
-      start = boundary.lastIndex;
+      start = position;
       continue;
     }
     scanUntil(match.index);
     if (tag) {
-      const open = tagEnd(source, boundary.lastIndex);
+      const open = tagEnd(source, boundaryEnd);
       if (open < 0) return;
-      const script = tag.toLowerCase() === 'script';
-      const close = script ? /<\/script(?=[\s/>])/gi : /<\/style(?=[\s/>])/gi;
-      close.lastIndex = open + 1;
-      const end = close.exec(source)?.index ?? source.length;
-      if (script) {
-        const jsx = /\blang\s*=\s*["'][jt]sx["']/i.test(source.slice(match.index, open));
-        scan(source.slice(open + 1, end), jsx ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+      const isScript = tag.toLowerCase() === 'script';
+      const body = source.slice(open + 1);
+      const bodyLength = body.search(isScript ? /<\/script(?=[\s/>])/i : /<\/style(?=[\s/>])/i);
+      const end = bodyLength < 0 ? source.length : open + 1 + bodyLength;
+      if (isScript) {
+        const attributes = source.slice(boundaryEnd, open);
+        const isJsx = /\blang\s*=\s*["'][jt]sx["']/i.test(attributes);
+        const code = source.slice(open + 1, end);
+        scan(code, isJsx ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
       }
       const last = tagEnd(source, end);
       start = last < 0 ? source.length : last + 1;
     } else {
-      const end = source.indexOf('-->', boundary.lastIndex);
+      const end = source.indexOf('-->', boundaryEnd);
       start = end < 0 ? source.length : end + 3;
     }
-    boundary.lastIndex = start;
+    position = start;
   }
   scanUntil(source.length);
 }
@@ -224,24 +273,11 @@ function tagEnd(source: string, offset: number) {
   return -1;
 }
 
-async function findUsedTokens(cwd: string, config: Tokenami.Config): Promise<UsedTokens> {
-  const entries = await findSourceFiles(cwd, config);
-  const store = new TokenStore(config);
-
-  entries.forEach((entry) => {
-    const fileContent = fs.readFileSync(pathe.join(cwd, entry), 'utf8');
-    store.updateFile(entry, fileContent);
-  });
-
-  return store.getTokens();
-}
-
 function findComposeBlocks(
   content: string,
-  counts: Map<string, number>,
   compose: ComposeMatcher,
   scriptKind = ts.ScriptKind.TSX
-): ComposeBlocks {
+): ComposeBlock[] {
   const sourceFile = ts.createSourceFile(
     'tokenami.tsx',
     content,
@@ -249,24 +285,20 @@ function findComposeBlocks(
     true,
     scriptKind
   );
-  let result: ComposeBlocks = {};
+  const blocks: ComposeBlock[] = [];
 
   function visit(node: ts.Node) {
     const definition = compose.getStyles(node);
     if (definition) {
       const styles = getComposeBlockStyles(definition);
-      if (styles) {
-        // A key used only in extracted defaults needs no utility selector.
-        for (const key in styles) counts.set(key, (counts.get(key) ?? 0) - 1);
-        result[`.${Tokenami.generateClassName(styles)}`] = styles;
-      }
+      if (styles) blocks.push(styles);
     }
 
     ts.forEachChild(node, visit);
   }
 
   visit(sourceFile);
-  return result;
+  return blocks;
 }
 
 function getComposeBlockStyles(node: ts.ObjectLiteralExpression): ComposeBlock | undefined {
@@ -286,8 +318,9 @@ function getComposeBlockStyles(node: ts.ObjectLiteralExpression): ComposeBlock |
   return styles;
 }
 
-function matchTokens(keys: string[], theme: Tokenami.Config['system']['theme']) {
-  const variableMatches = keys.filter((match) => match !== Tokenami.gridProperty());
+function matchTokens(keys: readonly string[], theme: Tokenami.Config['system']['theme']) {
+  const gridProperty = Tokenami.gridProperty();
+  const variableMatches = keys.filter((match) => match !== gridProperty);
 
   const values = variableMatches.flatMap((match) => {
     const valueProperty = Tokenami.TokenValue.safeParse(`var(${match})`);
@@ -296,9 +329,10 @@ function matchTokens(keys: string[], theme: Tokenami.Config['system']['theme']) 
     return Object.entries(themeValues).length ? [valueProperty.output] : [];
   });
 
+  const valueNames = new Set<string>(values);
   const properties = variableMatches.flatMap((match) => {
     const tokenProperty = Tokenami.TokenProperty.safeParse(match);
-    const isValue = (values as string[]).includes(`var(${match})`);
+    const isValue = valueNames.has(`var(${match})`);
     if (isValue || !tokenProperty.success) return [];
     return tokenProperty.output;
   });
@@ -306,8 +340,84 @@ function matchTokens(keys: string[], theme: Tokenami.Config['system']['theme']) 
   return { properties, values };
 }
 
-// The same var() declaration can serve both utility and component classes.
+/* -------------------------------------------------------------------------------------------------
+ * scanPublishedSheet
+ * -----------------------------------------------------------------------------------------------*/
+
+function scanPublishedSheet(content: string) {
+  // Parse var() even in custom property utilities. Keep the original source
+  // for component values so re-importing a sheet preserves their token spacing.
+  const ast = csstree.parse(content, { parseCustomProperty: true, positions: true });
+  const utilities: Tokenami.TokenProperty[] = [];
+  const composeBlocks: ComposeBlocks = {};
+  csstree.walk(ast, {
+    visit: 'Atrule',
+    enter(node: csstree.Atrule) {
+      if (node.name !== 'layer' || !node.prelude || !node.block) return;
+      const layer = csstree.generate(node.prelude);
+      if (layer !== sheet.LAYERS.BASE && layer !== sheet.LAYERS.COMPONENTS) return;
+      csstree.walk(node.block, {
+        visit: 'Rule',
+        enter(rule: csstree.Rule) {
+          if (rule.prelude.type !== 'SelectorList') return;
+          if (layer === sheet.LAYERS.BASE) {
+            const ruleUtilities = getPublishedUtilities(rule);
+            utilities.push(...ruleUtilities);
+            return;
+          }
+
+          // tkc groups identical declarations across components. A single class
+          // can receive its defaults from several different selector lists.
+          const styles = getPublishedStyles(rule, content);
+          if (!styles) return;
+          for (const selector of rule.prelude.children) {
+            if (selector.type !== 'Selector' || selector.children.size !== 1) continue;
+            const target = selector.children.first;
+            if (target?.type !== 'ClassSelector') continue;
+            const block = (composeBlocks[`.${target.name}`] ??= {});
+            Object.assign(block, styles);
+          }
+        },
+      });
+    },
+  });
+  return { utilities, composeBlocks };
+}
+
+function getPublishedStyles(rule: csstree.Rule, content: string) {
+  let styles: ComposeBlock | undefined;
+  for (const declaration of rule.block.children) {
+    if (declaration.type !== 'Declaration') continue;
+    const { property, value } = declaration;
+    if (!Tokenami.isTokenProperty(property) || !value.loc) continue;
+    const { start, end } = value.loc;
+    const source = content.slice(start.offset, end.offset);
+    const key = Tokenami.stringifyProperty(property);
+    styles ??= {};
+    styles[key] = source.trim();
+  }
+  return styles;
+}
+
 // Only restore a utility if its exact class occurs in the selector, including :is().
+function getPublishedUtilities(rule: csstree.Rule) {
+  const utilities: Tokenami.TokenProperty[] = [];
+  for (const declaration of rule.block.children) {
+    if (declaration.type !== 'Declaration') continue;
+    const utility = getPublishedUtility(declaration.value);
+    if (!utility) continue;
+    const className = Tokenami.propertyClass(utility);
+    const selector = csstree.find(
+      rule.prelude,
+      (node) => node.type === 'ClassSelector' && node.name === className
+    );
+    if (selector) utilities.push(utility);
+  }
+  return utilities;
+}
+
+// The same var() declaration can serve both utility and component classes,
+// so the caller still has to check the selector.
 function getPublishedUtility(value: csstree.Declaration['value']) {
   if (value.type !== 'Value' || value.children.size !== 1) return;
   const fn = value.children.first;
@@ -321,59 +431,7 @@ function getPublishedUtility(value: csstree.Declaration['value']) {
   return Tokenami.stringifyProperty(property.name as Tokenami.TokenProperty);
 }
 
-function findSheetComposeBlocks(fileContents: string, utilities: Tokenami.TokenProperty[]) {
-  // Parse var() even in custom property utilities. Keep the original source
-  // for component values so re-importing a sheet preserves their token spacing.
-  const ast = csstree.parse(fileContents, { parseCustomProperty: true, positions: true });
-  const blocks: ComposeBlocks = {};
-  csstree.walk(ast, {
-    visit: 'Atrule',
-    enter(node) {
-      if (node.name !== 'layer' || !node.prelude || !node.block) return;
-      const layer = csstree.generate(node.prelude);
-      if (layer !== sheet.LAYERS.BASE && layer !== sheet.LAYERS.COMPONENTS) return;
-      csstree.walk(node.block, {
-        visit: 'Rule',
-        enter(rule) {
-          if (rule.prelude.type !== 'SelectorList') return;
-          if (layer === sheet.LAYERS.BASE) {
-            for (const decl of rule.block.children) {
-              if (decl.type !== 'Declaration') continue;
-              const key = getPublishedUtility(decl.value);
-              if (!key) continue;
-              const id = Tokenami.propertyClass(key);
-              const matches = csstree.find(
-                rule.prelude,
-                (n) => n.type === 'ClassSelector' && n.name === id
-              );
-              if (matches) utilities.push(key);
-            }
-            return;
-          }
-
-          // tkc groups identical declarations across components. A single class
-          // can receive its defaults from several different selector lists.
-          const styles: ComposeBlock = {};
-          for (const decl of rule.block.children) {
-            if (decl.type !== 'Declaration' || !Tokenami.isTokenProperty(decl.property)) continue;
-            const { start, end } = decl.value.loc!;
-            styles[Tokenami.stringifyProperty(decl.property)] = fileContents
-              .slice(start.offset, end.offset)
-              .trim();
-          }
-          if (!Object.keys(styles).length) return;
-          for (const selector of rule.prelude.children) {
-            if (selector.type !== 'Selector' || selector.children.size !== 1) continue;
-            const target = selector.children.first;
-            if (target?.type !== 'ClassSelector') continue;
-            Object.assign((blocks[`.${target.name}`] ??= {}), styles);
-          }
-        },
-      });
-    },
-  });
-  return blocks;
-}
+/* ---------------------------------------------------------------------------------------------- */
 
 export { TokenStore, findUsedTokens };
 export type { UsedTokens, ComposeBlocks };
