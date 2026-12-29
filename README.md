@@ -1,4 +1,4 @@
-![Tokenami](https://github.com/user-attachments/assets/73712e13-2af9-46c4-a3df-48590cbb4c8a)
+![Tokenami](./.github/banner.webp)
 
 # What if `hover:bg-${color}` just worked?
 
