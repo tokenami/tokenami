@@ -2,26 +2,6 @@
 
 ### Release Notes
 
-#### Warn when a Tokenami config runs in the browser ([#640](https://github.com/tokenami/tokenami/pull/640))
-
-Added a development warning when a Tokenami config runs in the browser.
-
-#### Fix stale CSS after a save in watch mode ([#639](https://github.com/tokenami/tokenami/pull/639))
-
-Fixed `tokenami --watch` sometimes leaving CSS out of date after a save.
-
-#### Fix grid styles when the root theme selector is an array ([#634](https://github.com/tokenami/tokenami/pull/634))
-
-Fixed invalid CSS when `grid` is set and `themeSelector` returns an array for `root`.
-
-#### Split stylesheets with `split` ([#625](https://github.com/tokenami/tokenami/pull/625))
-
-Use `split` to generate extra stylesheets for parts of your app.
-
-```ts
-split: [{ include: ['src/dashboard/**'], output: 'styles/dashboard.css' }],
-```
-
 #### Set the stylesheet path with `output` in Tokenami configs ([#632](https://github.com/tokenami/tokenami/pull/632))
 
 **Breaking change** — `output` in your Tokenami config replaces the CLI's `--output` flag and the Vite plugin's `output` option.
@@ -57,10 +37,6 @@ it inside system when overriding. Keep include, exclude, composeFunctions and
 strict at the top level, adding any that were inherited from the design system.
 Run tokenami check and type checks.
 ```
-
-#### Include every used keyframe in the generated CSS ([#631](https://github.com/tokenami/tokenami/pull/631))
-
-Fixed missing keyframes when a theme value references another theme value, or when global styles use them directly.
 
 #### [css] Resolve variants in definition order and bound the selection cache ([#621](https://github.com/tokenami/tokenami/pull/621))
 
