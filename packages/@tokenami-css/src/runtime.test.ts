@@ -145,7 +145,7 @@ it('rejects unregistered function includes at definition time in development', (
   const base = styled({ '--display': 'block' });
   const wrapped = () => base();
   expect(() => styled({ includes: [wrapped] })).toThrow(
-    'Pass composed styles directly to includes without wrapping them in a function.'
+    'Composed styles in includes must not be wrapped in a function.'
   );
 });
 
