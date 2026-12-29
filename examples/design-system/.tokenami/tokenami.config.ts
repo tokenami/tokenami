@@ -8,6 +8,7 @@ export default function config() {
   const { system } = dsConfig();
   return createConfig({
     include: ['./src/**/*.{ts,tsx}'],
+    output: 'dist/tokenami.css',
     system: {
       ...system,
       globalStyles: {

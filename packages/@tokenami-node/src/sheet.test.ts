@@ -4,6 +4,7 @@ import { createSheet } from './sheet';
 
 const testConfig: Config = {
   include: [],
+  output: 'tokenami.css',
   system: {
     themeSelector: () => ':root',
     theme: { color: { accent: '#ff0000' } },
@@ -28,6 +29,7 @@ describe('sheet', () => {
     const sheet = createSheet({
       config: {
         include: [],
+        output: 'tokenami.css',
         system: {
           themeSelector: () => ':root',
           theme: { color: { canvas: '#112233', unused: 'red' }, font: { body: 'monospace' } },

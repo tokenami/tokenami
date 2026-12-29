@@ -8,14 +8,15 @@ Vite plugin for Tokenami built with unplugin.
 import * as tokenami from '@tokenami/unplugin';
 
 export default {
-  plugins: [tokenami.vite({ output: './src/style.css' })],
+  plugins: [tokenami.vite()],
 };
 ```
 
-Import the generated stylesheet in your app root:
+With `output` set to `'tokenami.css'` in your Tokenami config, import the stylesheet in your app entry.
 
 ```ts
-import './style.css';
+// src/main.ts
+import '../tokenami.css';
 ```
 
 Only Vite is supported for now. For other bundlers and frameworks, use the Tokenami CLI instead,
@@ -27,6 +28,5 @@ and feel free to open a GitHub issue if plugin support for another tool is somet
 vite({
   cwd: process.cwd(),
   config: './.tokenami/tokenami.config.ts',
-  output: './src/style.css',
 });
 ```

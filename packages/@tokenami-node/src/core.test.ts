@@ -17,6 +17,7 @@ it('orders queries by config and composed defaults by file across directory list
   const cwd = await mkdtemp(join(tmpdir(), 'tokenami-'));
   const config: Config = {
     include: ['src/**/*.ts'],
+    output: 'tokenami.css',
     system: {
       theme: {},
       themeSelector: () => ':root',
@@ -64,6 +65,7 @@ it('preserves explicit file order, glob root order, exclusions and order within 
     const tokens = await findUsedTokens(cwd, {
       include: ['z.ts', 'a.ts', 'lib/*.ts', 'app/*.ts'],
       exclude: ['app/ignored.ts'],
+      output: 'tokenami.css',
       system: {
         theme: {},
         themeSelector: () => ':root',

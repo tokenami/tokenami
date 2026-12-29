@@ -10,6 +10,22 @@ import * as tokenami from './index';
 const timeout = 60_000;
 
 describe('@tokenami/unplugin', () => {
+  it('rejects a missing output before writing CSS', async () => {
+    const fixture = await createFixture();
+    try {
+      await writeFile(
+        fixture.configPath,
+        'export default () => ({ include: [], system: { theme: {} } })'
+      );
+      expect(() => createTestPlugin({ cwd: fixture.root })).toThrow(
+        '`output` must be a stylesheet path'
+      );
+      expect(existsSync(fixture.stylesheet)).toBe(false);
+    } finally {
+      await fixture.remove();
+    }
+  });
+
   it('exposes the Vite adapter as a named export', () => {
     expect(tokenami.vite).toBeTypeOf('function');
   });
@@ -28,7 +44,7 @@ describe('@tokenami/unplugin', () => {
           root: fixture.root,
           configFile: false,
           logLevel: 'silent',
-          plugins: [tokenami.vite({ cwd: fixture.root, output: fixture.output })],
+          plugins: [tokenami.vite({ cwd: fixture.root })],
           build: {
             emptyOutDir: true,
             outDir: fixture.dist,
@@ -48,7 +64,7 @@ describe('@tokenami/unplugin', () => {
     const fixture = await createFixture({ importStyles: true });
 
     try {
-      const plugin = createTestPlugin({ cwd: fixture.root, output: fixture.output });
+      const plugin = createTestPlugin({ cwd: fixture.root });
 
       await plugin.buildStart.call({
         addWatchFile() {},
@@ -78,7 +94,7 @@ describe('@tokenami/unplugin', () => {
           root: fixture.root,
           configFile: false,
           logLevel: 'silent',
-          plugins: [tokenami.vite({ cwd: fixture.root, output: fixture.output })],
+          plugins: [tokenami.vite({ cwd: fixture.root })],
           build: {
             emptyOutDir: true,
             outDir: fixture.dist,
@@ -107,7 +123,7 @@ describe('@tokenami/unplugin', () => {
           root: fixture.root,
           configFile: false,
           logLevel: 'silent',
-          plugins: [tokenami.vite({ cwd: fixture.root, output: fixture.output })],
+          plugins: [tokenami.vite({ cwd: fixture.root })],
           build: {
             emptyOutDir: true,
             outDir: fixture.dist,
@@ -132,7 +148,7 @@ describe('@tokenami/unplugin', () => {
       try {
         await writeFile(
           fixture.entry,
-          ['import "./style.css";', 'import "./button.js";', 'export {};'].join('\n')
+          ['import "../tokenami.css";', 'import "./button.js";', 'export {};'].join('\n')
         );
         await writeFile(
           join(fixture.root, 'src/button.js'),
@@ -145,7 +161,7 @@ describe('@tokenami/unplugin', () => {
           root: fixture.root,
           configFile: false,
           logLevel: 'silent',
-          plugins: [tokenami.vite({ cwd: fixture.root, output: fixture.output })],
+          plugins: [tokenami.vite({ cwd: fixture.root })],
           build: {
             emptyOutDir: true,
             outDir: fixture.dist,
@@ -168,7 +184,7 @@ describe('@tokenami/unplugin', () => {
     const fixture = await createFixture({ importStyles: true });
 
     try {
-      const plugin = createTestPlugin({ cwd: fixture.root, output: fixture.output });
+      const plugin = createTestPlugin({ cwd: fixture.root });
 
       await plugin.buildStart.call({
         addWatchFile() {},
@@ -178,7 +194,7 @@ describe('@tokenami/unplugin', () => {
       expect(await readFile(fixture.stylesheet, 'utf8')).not.toContain('margin');
 
       const updatedEntry = [
-        'import "./style.css";',
+        'import "../tokenami.css";',
         'export const styles = { "--color": "var(--color_red)", "--background-color": "var(--color_blue)", "--padding": "var(--space_sm)", "--margin": "var(--space_sm)" };',
         'export {};',
       ].join('\n');
@@ -219,7 +235,7 @@ describe('@tokenami/unplugin', () => {
   it('resets aliases only when Vite re-evaluates the app config in development', async () => {
     const fixture = await createFixture();
     try {
-      const plugin = createTestPlugin({ cwd: fixture.root, output: fixture.output });
+      const plugin = createTestPlugin({ cwd: fixture.root });
       const code = await readFile(fixture.configPath, 'utf8');
       const configure = (command: 'serve' | 'build') =>
         plugin.configResolved({
@@ -263,7 +279,7 @@ describe('@tokenami/unplugin', () => {
     const fixture = await createFixture({ importStyles: true });
 
     try {
-      const plugin = createTestPlugin({ cwd: fixture.root, output: fixture.output });
+      const plugin = createTestPlugin({ cwd: fixture.root });
 
       await plugin.configResolved({
         build: { minify: false },
@@ -322,6 +338,11 @@ describe('@tokenami/unplugin', () => {
         expect(await update()).toEqual([configModule, cssModule]);
       }
       expect(reloads).toEqual([]);
+
+      await writeFile(fixture.configPath, config.replace('tokenami.css', 'styles/new.css'));
+      await update();
+      const moved = join(fixture.root, 'styles/new.css');
+      expect(await readFile(moved, 'utf8')).toContain('--color_red: red');
     } finally {
       await fixture.remove();
     }
@@ -331,12 +352,12 @@ describe('@tokenami/unplugin', () => {
     const fixture = await createFixture();
 
     try {
-      const plugin = createTestPlugin({ cwd: fixture.root, output: fixture.output });
+      const plugin = createTestPlugin({ cwd: fixture.root });
 
       await writeFile(
         fixture.entry,
         [
-          'import "./style.css";',
+          'import "../tokenami.css";',
           'const css = { compose() {} };',
           'css.compose({ "--color": "var(--color_red)" });',
         ].join('\n')
@@ -362,7 +383,7 @@ describe('@tokenami/unplugin', () => {
     const fixture = await createFixture({ importStyles: true });
 
     try {
-      const plugin = createTestPlugin({ cwd: fixture.root, output: fixture.output });
+      const plugin = createTestPlugin({ cwd: fixture.root });
 
       await plugin.configResolved({
         build: { minify: false },
@@ -389,19 +410,19 @@ describe('@tokenami/unplugin', () => {
 
     try {
       const initialEntry = [
-        'import "./style.css";',
+        'import "../tokenami.css";',
         'const css = { compose() {} };',
         'css.compose({ "--color": "var(--color_red)" });',
         'export {};',
       ].join('\n');
       const updatedEntry = [
-        'import "./style.css";',
+        'import "../tokenami.css";',
         'const css = { compose() {} };',
         'css.compose({ "--color": "var(--color_blue)" });',
         'export {};',
       ].join('\n');
       const nextEntry = [
-        'import "./style.css";',
+        'import "../tokenami.css";',
         'const css = { compose() {} };',
         'css.compose({ "--color": "var(--space_sm)" });',
         'export {};',
@@ -409,7 +430,7 @@ describe('@tokenami/unplugin', () => {
 
       await writeFile(fixture.entry, initialEntry);
 
-      const plugin = createTestPlugin({ cwd: fixture.root, output: fixture.output });
+      const plugin = createTestPlugin({ cwd: fixture.root });
 
       await plugin.buildStart.call({
         addWatchFile() {},
@@ -482,7 +503,7 @@ describe('@tokenami/unplugin', () => {
 
     try {
       const entry = [
-        'import "./style.css";',
+        'import "../tokenami.css";',
         'const css = { compose() {} };',
         'css.compose({ "--color": "var(--color_red)" });',
         'export {};',
@@ -490,7 +511,7 @@ describe('@tokenami/unplugin', () => {
 
       await writeFile(fixture.entry, entry);
 
-      const plugin = createTestPlugin({ cwd: fixture.root, output: fixture.output });
+      const plugin = createTestPlugin({ cwd: fixture.root });
 
       await plugin.configResolved({
         build: { minify: false },
@@ -518,7 +539,7 @@ describe('@tokenami/unplugin', () => {
     const fixture = await createFixture({ importStyles: true });
 
     try {
-      const plugin = createTestPlugin({ cwd: fixture.root, output: fixture.output });
+      const plugin = createTestPlugin({ cwd: fixture.root });
 
       await plugin.buildStart.call({
         addWatchFile() {},
@@ -562,7 +583,7 @@ describe('@tokenami/unplugin', () => {
     });
 
     try {
-      const plugin = createTestPlugin({ cwd: fixture.root, output: fixture.output });
+      const plugin = createTestPlugin({ cwd: fixture.root });
       const externalStylesheet = join(
         fixture.root,
         'node_modules/@acme/design-system/tokenami.css'
@@ -628,8 +649,7 @@ async function createFixture(
   const dist = join(root, 'dist');
   const entry = join(src, 'main.js');
   const configPath = join(tokenamiDir, 'tokenami.config.mjs');
-  const output = options.output ?? 'src/style.css';
-  const stylesheet = join(root, output);
+  const stylesheet = join(root, options.output ?? 'tokenami.css');
 
   await mkdir(src, { recursive: true });
   await mkdir(tokenamiDir, { recursive: true });
@@ -653,7 +673,9 @@ async function createFixture(
   await writeFile(
     entry,
     [
-      options.importStyles ? `import ${JSON.stringify(options.styleImport ?? './style.css')};` : '',
+      options.importStyles
+        ? `import ${JSON.stringify(options.styleImport ?? '../tokenami.css')};`
+        : '',
       'export const styles = { "--color": "var(--color_red)", "--background-color": "var(--color_blue)", "--padding": "var(--space_sm)" };',
       'export {};',
     ]
@@ -670,6 +692,7 @@ async function createFixture(
           options.externalStylesheet ? '@acme/design-system/tokenami.css' : undefined,
         ].filter(Boolean)
       )},`,
+      `  output: ${JSON.stringify(options.output ?? 'tokenami.css')},`,
       '  system: {',
       "    themeSelector: (mode) => mode === 'root' ? ':root' : `[data-theme=${mode}]`,",
       '    theme: {',
@@ -692,7 +715,6 @@ async function createFixture(
     dist,
     entry,
     configPath,
-    output,
     stylesheet,
     async remove() {
       if (existsSync(root)) await rm(root, { recursive: true, force: true });

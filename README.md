@@ -102,16 +102,17 @@ import * as tokenami from '@tokenami/unplugin';
 import { defineConfig } from 'vite';
 
 export default defineConfig({
-  plugins: [tokenami.vite({ output: './src/styles.css' })],
+  plugins: [tokenami.vite()],
 });
 ```
 
 #### 5. Import the generated stylesheet
 
-Import the configured `output` stylesheet in your app root:
+Import the stylesheet specified by `output` in your app’s entry file.
 
 ```ts
-import './styles.css';
+// src/main.ts
+import '../tokenami.css';
 ```
 
 Only Vite is supported for now. For other bundlers and frameworks, use the CLI setup instead, or feel free to open a GitHub issue if plugin support for another tool is something you need.
@@ -149,8 +150,11 @@ npx tokenami init
 
 #### 4. Start the Tokenami CLI build process
 
+If your app serves static files from `public`, set `output` to
+`'public/styles.css'` in your Tokenami config before starting the watcher.
+
 ```sh
-npx tokenami --output ./public/styles.css --watch
+npx tokenami --watch
 ```
 
 #### 5. Reference the generated CSS file
@@ -580,6 +584,7 @@ import { aliases } from '../src/aliases';
 export default () =>
   createConfig({
     include: ['./src/**/*.{ts,tsx}'],
+    output: 'dist/tokenami.css',
     system: {
       themeSelector: () => ':root',
       theme: { color: { accent: 'rebeccapurple' } },
@@ -610,6 +615,7 @@ export const aliases = {
 export default () =>
   createConfig({
     include: ['./app/**/*.{ts,tsx}', 'node_modules/@acme/design-system/tokenami.css'],
+    output: 'tokenami.css',
     system: {
       ...designSystem().system,
       aliases,
@@ -736,6 +742,7 @@ export const aliases = {
 export default function config() {
   return createConfig({
     include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       themeSelector: () => ':root',
       theme: {},
@@ -800,6 +807,7 @@ Use `customProperties` to create your own properties for design system features.
 export default () =>
   createConfig({
     include: ['./src/**/*.{ts,tsx}'],
+    output: 'tokenami.css',
     system: {
       themeSelector: () => ':root',
       queries: { md: '@media (min-width: 700px)' },

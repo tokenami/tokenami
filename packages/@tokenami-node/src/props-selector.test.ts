@@ -17,6 +17,7 @@ import { createSheet } from './sheet';
 
 const config: Config = {
   include: [],
+  output: 'tokenami.css',
   system: {
     theme: {},
     themeSelector: () => ':root',
@@ -494,9 +495,13 @@ it('picks up standalone aliases after config changes in scripts and template bin
 });
 
 it('identifies invalid compose function patterns in the config', () => {
-  expect(() => new TokenStore({ ...config, composeFunctions: ['styled', '['] })).toThrow(
-    'Invalid composeFunctions[1]'
-  );
+  expect(
+    () =>
+      new TokenStore({
+        ...config,
+        composeFunctions: ['styled', '['],
+      })
+  ).toThrow('Invalid composeFunctions[1]');
 });
 
 it('scans raw Vue script blocks and multiline template bindings', () => {

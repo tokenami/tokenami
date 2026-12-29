@@ -15,7 +15,7 @@ it.each(['ts', 'cjs'])(
       const prefix = ext === 'ts' ? 'export default' : 'module.exports =';
       writeFileSync(palette, `${prefix} { accent: '${color}' }`);
     };
-    const output = join(cwd, 'public/tokenami.css');
+    const output = join(cwd, 'tokenami.css');
     const config = join(cwd, 'config.ts');
     mkdirSync(join(cwd, 'node_modules'), { recursive: true });
     mkdirSync(shared);
@@ -27,8 +27,7 @@ it.each(['ts', 'cjs'])(
       config,
       `
     import color from 'shared';
-    export default () => ({
-      include: ['style.ts'],
+    export default () => ({ include: ['style.ts'], output: 'tokenami.css',
       system: {
         themeSelector: () => ':root',
         theme: { color },
@@ -72,7 +71,7 @@ it('keeps watching source files after incomplete config edits', async () => {
   const cwd = mkdtempSync(join(tmpdir(), 'tokenami-watch-'));
   const config = join(cwd, 'config.ts');
   const source = join(cwd, 'style.ts');
-  const output = join(cwd, 'public/tokenami.css');
+  const output = join(cwd, 'tokenami.css');
   writeFileSync(source, "const style = { '--color': 'var(--color_accent)' }");
   writeFileSync(config, 'const broken =');
   const cli = startWatch(cwd);
@@ -82,8 +81,7 @@ it('keeps watching source files after incomplete config edits', async () => {
     await cli.waitForLog('Provide a glob pattern');
     writeFileSync(
       config,
-      `export default () => ({
-      include: ['style.ts'],
+      `export default () => ({ include: ['style.ts'], output: 'tokenami.css',
       system: {
         themeSelector: () => ':root',
         theme: { color: { accent: 'red', primary: 'blue' } },
