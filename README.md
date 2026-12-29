@@ -31,7 +31,7 @@ Add `--` to any CSS property, then prefix it with a selector or breakpoint. Use 
 - **Dynamic by default.** Pass props and state straight to hover states and breakpoints. No safelists or style injection.
 - **Consistent by design.** Define your design system rules once, and Tokenami uses them to guide your team and guardrail AI agents.
 - **Predictable overrides.** Set your selector order once in your config, then forget about specificity.
-- **Intent-driven output.** Compose reused styles into one class for lean markup, or inline one-offs for a lean stylesheet.
+- **Intent-driven output.** Tokenami turns components into classes for lean markup, and one-offs into shared rules for lean CSS.
 
 ## Build components
 
