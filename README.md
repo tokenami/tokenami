@@ -23,7 +23,7 @@ Utility-first CSS for dynamic UIs, built for type-safe design systems.
 <a {...css({ '--color': 'var(--color_ink)', '--hover_color': accent })}>Read the docs</a>
 ```
 
-Add `--` to any CSS property, then prefix it with a selector or breakpoint. Use a token, a prop or any CSS value.
+Add `--` to any CSS property, then prefix it with a selector or breakpoint. Use a token, a prop or any CSS value. [Why CSS variables?](./GUIDE.md#why-css-variables)
 
 ## Why Tokenami?
 
