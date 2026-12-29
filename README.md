@@ -17,7 +17,7 @@ Works with React, Preact, Vue, Solid and Qwik.
 ## Why Tokenami?
 
 - **Just-in-time, at build time.** Tokenami scans your source and generates a static stylesheet with only the CSS you use.
-- **Dynamic without the workarounds.** Pass props and state straight to hover states and breakpoints. No safelists or style injection.
+- **Dynamic by default.** Pass props and state straight to hover states and breakpoints. No safelists or style injection.
 - **Your tokens, enforced.** Get autocomplete in your editor, and catch missing or misspelt tokens in CI, whether you or an agent wrote them.
 - **Predictable overrides.** Named selectors follow your config order, not their specificity.
 - **Lean output.** Use `css()` for shared utility rules and `css.compose()` for a single component class.
