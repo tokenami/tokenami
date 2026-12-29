@@ -1,18 +1,29 @@
 ![Tokenami](./.github/banner.webp)
 
-# What if `hover:bg-${color}` just worked?
+<div align="center">
+
+### What if `hover:bg-${color}` just worked?
 
 Utility-first CSS for dynamic UIs, built for type-safe design systems.
 
 [Website](https://tokenami.com) · [Guide](./GUIDE.md) · [Vite starter](https://github.com/tokenami/tokenami-vite) · [Discord](https://discord.gg/CAU4HNR4XK)
+
+<img src="https://github.com/tokenami/tokenami/assets/175330/8cdfcdf8-05da-4096-8e0b-5645e1b329e5" alt="React support" width="40" />
+<img src="https://github.com/preactjs.png" alt="Preact support" width="40" />
+<img src="https://github.com/vuejs.png" alt="Vue support" width="40" />
+<img src="https://github.com/solidjs.png" alt="SolidJS support" width="40" />
+<img src="https://github.com/qwikdev.png" alt="Qwik support" width="40" />
+
+</div>
+
+> [!Warning]
+> Tokenami is in beta, so breaking changes are still possible. Check the [changelog](./CHANGELOG.md) before you upgrade.
 
 ```tsx
 <a {...css({ '--color': 'var(--color_ink)', '--hover_color': accent })}>Read the docs</a>
 ```
 
 Add `--` to any CSS property, then prefix it with a selector or breakpoint. Use a token, a prop or any CSS value.
-
-Works with React, Preact, Vue, Solid and Qwik.
 
 ## Why Tokenami?
 
@@ -62,7 +73,7 @@ Want a head start? [`@tokenami/ds`](./packages/@tokenami-ds/README.md) includes 
 
 ## Community
 
-Tokenami is in beta. Check the [existing issues](https://github.com/tokenami/tokenami/issues) before reporting a bug, or ask for help on [Discord](https://discord.gg/CAU4HNR4XK).
+Check the [existing issues](https://github.com/tokenami/tokenami/issues) before reporting a bug, or ask for help on [Discord](https://discord.gg/CAU4HNR4XK).
 
 ### Contributors
 
