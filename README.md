@@ -27,11 +27,11 @@ Add `--` to any CSS property, then prefix it with a selector or breakpoint. Use 
 
 ## Why Tokenami?
 
-- **Just-in-time, at build time.** Tokenami scans your source and generates a static stylesheet with only the CSS you use.
-- **Dynamic by default.** Pass props and state straight to hover states and breakpoints. No safelists or style injection.
-- **Consistent by design.** Define your design system rules once, and Tokenami uses them to guide your team and guardrail AI agents.
-- **Predictable overrides.** Set your selector order once in your config, then forget about specificity.
-- **Intent-driven output.** Tokenami turns components into classes for lean markup, and one-offs into shared rules for lean CSS.
+- **Just-in-time, at build time:** Tokenami scans your source and generates only the CSS you use.
+- **Dynamic by default:** Pass props and state to hover states and breakpoints. No safelists or style injection.
+- **Consistent by design:** Define your design system once. Tokenami guides teams and guardrails AI agents.
+- **Predictable overrides:** Set your selector order once in your config, then forget about specificity.
+- **Intent-driven output:** Components become classes for lean markup. One-offs share rules for lean CSS.
 
 ## Build components
 
