@@ -27,73 +27,18 @@ import {
 import { TokenamiDiagnostics } from './diagnostics';
 import { type CompletionEntries, type PropertyKeyKind, TokenamiCompletions } from './completions';
 
-const FIX_NAMES = new Map([
-  [INVALID_VALUE, 'tokenami.correctToken'],
-  [MATCHING_TOKEN, 'tokenami.useMatchingToken'],
-  [MATCHING_SELECTOR, 'tokenami.useMatchingSelector'],
-  [SELECTOR_ORDER, 'tokenami.orderSelector'],
-]);
-
-type ModeValues = Record<string, string>;
-
-function isAssignmentError({ code, messageText }: ts.Diagnostic) {
-  const isMismatch = (code: number) =>
-    code === TYPE_NOT_ASSIGNABLE || code === TYPE_NOT_ASSIGNABLE_WITH_SUGGESTION;
-  if (code !== NO_MATCHING_OVERLOAD) return isMismatch(code);
-
-  // Overloaded css() wraps each signature's assignment error in TS2769.
-  if (typeof messageText === 'string' || !messageText.next?.length) return false;
-  return messageText.next.every(({ next }) => {
-    if (next?.length !== 1) return false;
-    const [reason] = next;
-    return !!reason && !reason.next?.length && isMismatch(reason.code);
-  });
-}
-
-function missingEnvDiagnostic(file: ts.SourceFile, typescript: typeof ts): ts.Diagnostic {
-  const statement = file.statements.find(
-    (node) =>
-      typescript.isExportAssignment(node) ||
-      (typescript.isFunctionDeclaration(node) &&
-        typescript.getCombinedModifierFlags(node) & typescript.ModifierFlags.Default)
-  );
-  const target = statement?.getFirstToken(file) ?? file.getFirstToken();
-  return {
-    file,
-    start: target?.getStart(file) ?? 0,
-    length: target?.getWidth(file) ?? 0,
-    category: typescript.DiagnosticCategory.Error,
-    code: FILE_NOT_FOUND,
-    source: 'Tokenami',
-    messageText:
-      "Missing 'tokenami.env.d.ts'. Restore it alongside this config to enable Tokenami.",
-  };
-}
-
 /* -------------------------------------------------------------------------------------------------
  * createTSPlugin
  * -----------------------------------------------------------------------------------------------*/
-
-// VS Code asks tsserver for fixable codes before requesting project-specific fixes.
-// The registry is internal, so leave diagnostics available if it isn't exposed.
-function registerMatchingFixes(typescript: typeof ts) {
-  const { codefix } = typescript as typeof ts & {
-    codefix?: {
-      registerCodeFix?(fix: { errorCodes: number[]; getCodeActions(): ts.CodeFixAction[] }): void;
-    };
-  };
-  const supported = typescript.getSupportedCodeFixes();
-  const errorCodes = [...FIX_NAMES.keys()].filter((code) => !supported.includes(String(code)));
-  if (errorCodes.length) codefix?.registerCodeFix?.({ errorCodes, getCodeActions: () => [] });
-}
 
 const createTSPlugin = (mod: { typescript: typeof ts }) => ({
   create(info: ts.server.PluginCreateInfo) {
     const logger = new LanguageServiceLogger(info);
     const cwd = info.project.getCurrentDirectory();
     const { sys, FileWatcherEventKind } = mod.typescript;
-    const paths = tokenami.getConfigPaths(cwd, info.config.configPath);
-    let configPath = paths[0]!;
+    const pluginOptions = info.config as { configPath?: string };
+    const paths = tokenami.getConfigPaths(cwd, pluginOptions.configPath);
+    let configPath = tokenami.getConfigPath(cwd, pluginOptions.configPath);
     const envPath = tokenami.getTypeDefsPath(configPath);
     const missingEnv = {
       getSemanticDiagnostics(fileName: string) {
@@ -117,7 +62,8 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
       try {
         updateEnvFile(configPath, sys);
       } catch (e) {
-        logger.error(`Error updating typedefs: ${e}`);
+        const reason = String(e);
+        logger.error(`Error updating typedefs: ${reason}`);
       }
       return new TokenamiPlugin(config, { info, logger, configPath, typescript: mod.typescript });
     }
@@ -131,7 +77,8 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
         plugin = next;
         if (!initial) info.project.refreshDiagnostics();
       } catch (e) {
-        logger.error(`Error processing config at ${configPath}: ${e}`);
+        const reason = String(e);
+        logger.error(`Error processing config at ${configPath}: ${reason}`);
       }
     }
 
@@ -145,16 +92,91 @@ const createTSPlugin = (mod: { typescript: typeof ts }) => ({
     );
     reload(true);
     const proxy = createServiceProxy(info.languageService, () => plugin);
-    proxy.dispose = () => {
-      if (plugin instanceof TokenamiPlugin) plugin.dispose();
-      for (const watcher of configWatchers) watcher?.close();
-      envWatcher?.close();
-      loader.dispose();
-      info.languageService.dispose();
+    return {
+      ...proxy,
+      dispose() {
+        if (plugin instanceof TokenamiPlugin) plugin.dispose();
+        for (const watcher of configWatchers) watcher?.close();
+        envWatcher?.close();
+        loader.dispose();
+        info.languageService.dispose();
+      },
     };
-    return proxy;
   },
 });
+
+/* -------------------------------------------------------------------------------------------------
+ * registerMatchingFixes
+ * -----------------------------------------------------------------------------------------------*/
+
+const FIX_NAMES: ReadonlyMap<number, string> = new Map([
+  [INVALID_VALUE, 'tokenami.correctToken'],
+  [MATCHING_TOKEN, 'tokenami.useMatchingToken'],
+  [MATCHING_SELECTOR, 'tokenami.useMatchingSelector'],
+  [SELECTOR_ORDER, 'tokenami.orderSelector'],
+]);
+
+// VS Code asks tsserver for fixable codes before requesting project-specific fixes.
+// The registry is internal, so leave diagnostics available if it isn't exposed.
+function registerMatchingFixes(typescript: typeof ts) {
+  const { codefix } = typescript as typeof ts & {
+    codefix?: {
+      registerCodeFix?(fix: { errorCodes: number[]; getCodeActions(): ts.CodeFixAction[] }): void;
+    };
+  };
+  const supported = typescript.getSupportedCodeFixes();
+  const errorCodes = [...FIX_NAMES.keys()].filter((code) => !supported.includes(`${code}`));
+  if (errorCodes.length) codefix?.registerCodeFix?.({ errorCodes, getCodeActions: () => [] });
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * missingEnvDiagnostic
+ * -----------------------------------------------------------------------------------------------*/
+
+function missingEnvDiagnostic(file: ts.SourceFile, typescript: typeof ts): ts.Diagnostic {
+  const statement = file.statements.find((node) => {
+    if (typescript.isExportAssignment(node)) return true;
+    if (!typescript.isFunctionDeclaration(node)) return false;
+    return typescript.getCombinedModifierFlags(node) & typescript.ModifierFlags.Default;
+  });
+  const target = statement?.getFirstToken(file) ?? file.getFirstToken();
+  return {
+    file,
+    start: target?.getStart(file) ?? 0,
+    length: target?.getWidth(file) ?? 0,
+    category: typescript.DiagnosticCategory.Error,
+    code: FILE_NOT_FOUND,
+    source: 'Tokenami',
+    messageText:
+      "Missing 'tokenami.env.d.ts'. Restore it alongside this config to enable Tokenami.",
+  };
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * createServiceProxy
+ * -----------------------------------------------------------------------------------------------*/
+
+type ServiceMethod = (...args: unknown[]) => unknown;
+
+function createServiceProxy(
+  service: ts.LanguageService,
+  getPlugin: () => Partial<TokenamiPlugin>
+): ts.LanguageService {
+  const methods = Object.entries(service) as [string, ServiceMethod][];
+  const proxiedMethods = methods.map(([name, originalMethod]) => {
+    const proxiedMethod: ServiceMethod = (...args) => {
+      const plugin = getPlugin();
+      if (name in plugin && plugin.handlesFile?.(args[0] as string) !== false) {
+        const pluginMethod = plugin[name as keyof TokenamiPlugin] as ServiceMethod;
+        return pluginMethod.apply(plugin, args);
+      }
+      return originalMethod.apply(service, args);
+    };
+    return [name, proxiedMethod] as const;
+  });
+
+  return Object.fromEntries(proxiedMethods) as unknown as ts.LanguageService;
+}
 
 /* -------------------------------------------------------------------------------------------------
  * TokenamiPlugin
@@ -175,6 +197,7 @@ class TokenamiPlugin {
   #ctx: TokenamiPluginContext;
   #completions: TokenamiCompletions;
   #completionsForPosition: CompletionEntries | null = null;
+  #isTokenamiObjectCache = TokenamiConfig.createLRUCache();
 
   constructor(config: TokenamiConfig.Config, context: TokenamiPluginContext) {
     const projectDir = context.info.project.getCurrentDirectory();
@@ -227,13 +250,16 @@ class TokenamiPlugin {
     const program = this.#ctx.info.languageService.getProgram();
     const file = program?.getSourceFile(fileName);
     if (!program || !file) return original;
-    const diagnostics = this.#diagnostics.getSemanticDiagnostics(file, program.getSourceFiles());
+    const projectFiles = program.getSourceFiles();
+    const diagnostics = this.#diagnostics.getSemanticDiagnostics(file, projectFiles);
 
     if (!original.length) return diagnostics;
 
     const missingTokens = new Map<number, ts.PropertyAssignment>();
     for (const { missingTokenAssignment: assignment } of diagnostics) {
-      if (assignment) missingTokens.set(assignment.name.getStart(file), assignment);
+      if (!assignment) continue;
+      const nameStart = assignment.name.getStart(file);
+      missingTokens.set(nameStart, assignment);
     }
 
     // TypeScript can also report TS2590 on the entire call when comparing framework
@@ -241,15 +267,17 @@ class TokenamiPlugin {
     const invalidCalls = new Map<number, number>();
     const errors = original.map((error) => {
       if (error.start == null || missingTokens.has(error.start)) return error;
-      if (error.code !== NO_MATCHING_OVERLOAD && error.code !== ARGUMENT_NOT_ASSIGNABLE)
-        return error;
+      const isArgumentError =
+        error.code === NO_MATCHING_OVERLOAD || error.code === ARGUMENT_NOT_ASSIGNABLE;
+      if (!isArgumentError) return error;
       const node = findNodeAtPosition(ts, file, error.start);
       const call = node && ts.findAncestor(node, ts.isCallExpression);
       if (!call) return error;
-      const arg = call.arguments[0];
-      if (!arg || arg.getStart(file) !== error.start || arg.getWidth(file) !== error.length) {
-        return error;
-      }
+      const [arg] = call.arguments;
+      if (!arg) return error;
+      const isErrorOnArg =
+        arg.getStart(file) === error.start && arg.getWidth(file) === error.length;
+      if (!isErrorOnArg) return error;
 
       const checker = program.getTypeChecker();
       const context = checker.getContextualType(arg);
@@ -259,10 +287,12 @@ class TokenamiPlugin {
       if (!resultStyle) return error;
       const type = checker.getTypeOfSymbolAtLocation(resultStyle, call);
       if ((type.aliasSymbol ?? type.getSymbol())?.getName() !== 'TokenamiCSS') return error;
-      const style = ts.isPropertyAccessExpression(arg) && arg.name.text === 'style';
-      if (!style && !checker.getTypeAtLocation(arg).getProperty('style')) return error;
+      const isStyleAccess = ts.isPropertyAccessExpression(arg) && arg.name.text === 'style';
+      if (!isStyleAccess && !checker.getTypeAtLocation(arg).getProperty('style')) return error;
 
-      invalidCalls.set(call.getStart(file), call.getWidth(file));
+      const callStart = call.getStart(file);
+      const callWidth = call.getWidth(file);
+      invalidCalls.set(callStart, callWidth);
       return {
         file,
         start: error.start,
@@ -306,18 +336,10 @@ class TokenamiPlugin {
     const { text, quote: needsQuotes } = diagnostic.fix;
     let newText = text;
     if (needsQuotes) {
-      const quote = ts.isNumericLiteral(value)
-        ? preferences?.quotePreference === 'double'
-          ? '"'
-          : "'"
-        : file.text[start];
-      if (
-        !quote ||
-        text.includes(quote) ||
-        text.includes('\\') ||
-        (quote === '`' && text.includes('${'))
-      )
-        return original;
+      const preferredQuote = preferences?.quotePreference === 'double' ? '"' : "'";
+      const quote = ts.isNumericLiteral(value) ? preferredQuote : file.text[start];
+      const needsEscaping = text.includes('\\') || (quote === '`' && text.includes('${'));
+      if (!quote || text.includes(quote) || needsEscaping) return original;
       newText = quote + text + quote;
     }
     const edit = { span: { start, length: end - start }, newText };
@@ -358,17 +380,17 @@ class TokenamiPlugin {
     const { node, kind } = context;
 
     const literal = ts.isStringLiteralLike(node) ? node : undefined;
-    const span = literal
-      ? {
-          start: literal.getStart() + 1,
-          length: literal.getWidth() - (literal.isUnterminated ? 1 : 2),
-        }
-      : ts.isIdentifier(node)
-        ? { start: node.getStart(), length: node.getWidth() }
-        : undefined;
+    let span: ts.TextSpan | undefined;
+    if (literal) {
+      const quotesWidth = literal.isUnterminated ? 1 : 2;
+      span = { start: literal.getStart() + 1, length: literal.getWidth() - quotesWidth };
+    } else if (ts.isIdentifier(node)) {
+      span = { start: node.getStart(), length: node.getWidth() };
+    }
 
     if (kind !== 'value') {
-      const results = this.#completions.propertySearch(literal?.text ?? node.getText(), kind);
+      const input = literal?.text ?? node.getText();
+      const results = this.#completions.propertySearch(input, kind);
       return this.#completionInfo(results, span);
     }
 
@@ -393,28 +415,13 @@ class TokenamiPlugin {
     };
   }
 
-  getCompletionEntryDetails(
-    fileName: string,
-    position: number,
-    entryName: string,
-    formatOptions: ts.FormatCodeSettings,
-    source: string,
-    preferences: ts.UserPreferences,
-    data: ts.CompletionEntryData
-  ) {
+  getCompletionEntryDetails(...args: Parameters<ts.LanguageService['getCompletionEntryDetails']>) {
+    const [, , entryName, , source] = args;
     const key = entryName.startsWith('$') && source ? source : entryName;
     const entry = this.#completionsForPosition?.[key];
     const original = entry?.name.startsWith('$')
       ? undefined
-      : this.#ctx.info.languageService.getCompletionEntryDetails(
-          fileName,
-          position,
-          entryName,
-          formatOptions,
-          source,
-          preferences,
-          data
-        );
+      : this.#ctx.info.languageService.getCompletionEntryDetails(...args);
     if (!entry || !('details' in entry)) return original;
 
     if ('selector' in entry.details) {
@@ -426,18 +433,19 @@ class TokenamiPlugin {
     const { themeKey, token } = entry.details;
     const tokenValue = TokenamiConfig.tokenValue(themeKey, token);
     const modeValues = tokenami.getThemeValuesByThemeMode(tokenValue, this.#config.system.theme);
-    const themeEntries = Object.entries(modeValues);
-    const [mode, firstValue] = themeEntries[0] || [];
-    if (!firstValue) return original;
+    const [firstEntry] = Object.entries(modeValues);
+    if (!firstEntry?.[1]) return original;
 
-    if (isColorValue(firstValue)) {
-      const colorDescription = createColorTokenDescription(modeValues);
-      const rgb = convertToRgb(replaceCssVarsWithFallback(firstValue), mode);
-      return createEntryDetails(original, entry, `${rgb}\n\n${colorDescription}`);
-    } else {
+    const [mode, firstValue] = firstEntry;
+    if (!isColorValue(firstValue)) {
       const description = createTokenDescription(modeValues);
       return createEntryDetails(original, entry, description);
     }
+
+    const colorDescription = createColorTokenDescription(modeValues);
+    const color = replaceCssVarsWithFallback(firstValue);
+    const rgb = convertToRgb(color, mode);
+    return createEntryDetails(original, entry, `${rgb}\n\n${colorDescription}`);
   }
 
   getQuickInfoAtPosition(fileName: string, position: number) {
@@ -447,7 +455,7 @@ class TokenamiPlugin {
 
     if (!original || !sourceFile) return;
     const node = findNodeAtPosition(ts, sourceFile, position);
-    if (!node || !node.parent || !ts.isPropertyAssignment(node.parent)) return original;
+    if (!node?.parent || !ts.isPropertyAssignment(node.parent)) return original;
 
     const property = node.parent;
     const objLit = ts.findAncestor(property, ts.isObjectLiteralExpression);
@@ -487,7 +495,9 @@ class TokenamiPlugin {
         : null;
     }
 
-    const prop = objLit.properties.find((p) => p.getStart() <= position && position <= p.getEnd());
+    const prop = objLit.properties.find(
+      (property) => property.getStart() <= position && position <= property.getEnd()
+    );
     if (!prop?.name) return null;
     const isTokenami = this.#isTokenamiObject(objLit, fileName);
     if (position > prop.name.end) {
@@ -531,20 +541,21 @@ class TokenamiPlugin {
     return false;
   }
 
-  #isTokenamiObjectCache = TokenamiConfig.createLRUCache();
   #isTokenamiObject(objLit: ts.ObjectLiteralExpression, fileName: string): boolean {
-    const sourceFile = this.#ctx.info.languageService.getProgram()?.getSourceFile(fileName);
-    if (!sourceFile) return false;
+    const program = this.#ctx.info.languageService.getProgram();
+    const sourceFile = program?.getSourceFile(fileName);
+    if (!program || !sourceFile) return false;
 
     // get the text before the opening brace (up to 10 characters)
     const startPos = objLit.getStart(sourceFile);
-    const textBeforeBrace = sourceFile.text.substring(Math.max(0, startPos - 10), startPos);
+    const textStart = Math.max(0, startPos - 10);
+    const textBeforeBrace = sourceFile.text.substring(textStart, startPos);
 
     const cacheKey = `${fileName}:${objLit.pos}:${textBeforeBrace}`;
     if (this.#isTokenamiObjectCache.get(cacheKey)) return true;
 
-    const checker = this.#ctx.info.languageService.getProgram()?.getTypeChecker();
-    const contextual = checker?.getContextualType(objLit);
+    const checker = program.getTypeChecker();
+    const contextual = checker.getContextualType(objLit);
     if (!contextual) return false;
 
     const isTokenami = this.#hasTokenamiType(contextual);
@@ -564,6 +575,24 @@ class TokenamiPlugin {
 
     return false;
   }
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * isAssignmentError
+ * -----------------------------------------------------------------------------------------------*/
+
+function isAssignmentError({ code, messageText }: ts.Diagnostic) {
+  const isMismatch = (code: number) =>
+    code === TYPE_NOT_ASSIGNABLE || code === TYPE_NOT_ASSIGNABLE_WITH_SUGGESTION;
+  if (code !== NO_MATCHING_OVERLOAD) return isMismatch(code);
+
+  // Overloaded css() wraps each signature's assignment error in TS2769.
+  if (typeof messageText === 'string' || !messageText.next?.length) return false;
+  return messageText.next.every(({ next }) => {
+    if (next?.length !== 1) return false;
+    const [reason] = next;
+    return !!reason && !reason.next?.length && isMismatch(reason.code);
+  });
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -620,6 +649,8 @@ const createEntryDetails = (
  * createColorTokenDescription
  * -------------------------------------------------------------------------------------------*/
 
+type ModeValues = Record<string, string>;
+
 function createColorTokenDescription(modeValues: ModeValues) {
   const entries = Object.entries(modeValues);
   const rows = entries.map(([mode, value]) => {
@@ -643,7 +674,8 @@ function createTokenDescription(modeValues: ModeValues) {
  * -------------------------------------------------------------------------------------------*/
 
 function createSquare(color: string, mode?: string) {
-  const fill = convertToRgb(replaceCssVarsWithFallback(color), mode);
+  const resolvedColor = replaceCssVarsWithFallback(color);
+  const fill = convertToRgb(resolvedColor, mode);
   const svg = `<svg width="10" height="10" xmlns="http://www.w3.org/2000/svg"><rect width="10" height="10" x="0" y="0" fill="${fill}" /></svg>`;
   return `![](data:image/svg+xml;base64,${btoa(svg)})`;
 }
@@ -652,7 +684,7 @@ function createSquare(color: string, mode?: string) {
  * convertToRgb
  * -------------------------------------------------------------------------------------------*/
 
-// we have to use RBG for alpha channel support because the vscode suggestion
+// we have to use RGB for alpha channel support because the vscode suggestion
 // widget renderer doesn't support 8-digit hex codes
 // https://github.com/microsoft/vscode/blob/9aa46099e12c6b45f41b0451e19389d91990d0ed/src/vs/editor/contrib/suggest/browser/suggestWidgetRenderer.ts#L36
 
@@ -660,7 +692,7 @@ function convertToRgb(fill: string, mode?: string) {
   try {
     const parsed = culori.parse(fill);
     const color = culori.rgb(parsed);
-    const modeColor = culori.rgb(mode == 'dark' ? '#000' : '#fff');
+    const modeColor = culori.rgb(mode === 'dark' ? '#000' : '#fff');
     const bgColor = fill === 'transparent' ? undefined : modeColor;
 
     if (!color) return fill;
@@ -669,41 +701,16 @@ function convertToRgb(fill: string, mode?: string) {
     }
 
     const alpha = parsed.alpha;
-    color.r = color.r * alpha + bgColor.r * (1 - alpha);
-    color.g = color.g * alpha + bgColor.g * (1 - alpha);
-    color.b = color.b * alpha + bgColor.b * (1 - alpha);
-    color.alpha = 1;
-
-    return culori.formatRgb(color);
+    return culori.formatRgb({
+      mode: 'rgb',
+      r: color.r * alpha + bgColor.r * (1 - alpha),
+      g: color.g * alpha + bgColor.g * (1 - alpha),
+      b: color.b * alpha + bgColor.b * (1 - alpha),
+    });
   } catch {
     return fill;
   }
 }
-
-/* ---------------------------------------------------------------------------------------------- */
-
-const createServiceProxy = (
-  service: ts.LanguageService,
-  getPlugin: () => Partial<TokenamiPlugin>
-): ts.LanguageService => {
-  const proxy = Object.create(null) as ts.LanguageService;
-
-  for (const key of Object.keys(service) as Array<keyof ts.LanguageService>) {
-    const originalMethod = service[key]!;
-
-    proxy[key] = (...args: unknown[]) => {
-      const plugin = getPlugin();
-      if (key in plugin && plugin.handlesFile?.(args[0] as string) !== false) {
-        return (plugin[key as keyof TokenamiPlugin] as Function).apply(plugin, args);
-      }
-      // from the ts plugin docs:
-      // @ts-expect-error - JS runtime trickery which is tricky to type tersely
-      return originalMethod.apply(service, args);
-    };
-  }
-
-  return proxy;
-};
 
 /* ---------------------------------------------------------------------------------------------- */
 

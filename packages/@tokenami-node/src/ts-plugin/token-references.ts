@@ -1,63 +1,51 @@
 import * as Tokenami from '@tokenami/config';
-import { parse, walk, type CssNode, type Identifier } from 'css-tree';
+import { parse, walk, type CssNode, type FunctionNode, type Identifier } from 'css-tree';
 import type ts from 'typescript/lib/tsserverlibrary.js';
 import { unwrapExpression } from '../expressions';
 import { getPropertyScales, type TokenamiDiagnostic } from './common';
 import { INVALID_VALUE } from './error-codes';
 
-// A CSS identifier character keeps interpolated names intact and counts as a value
-// in compound styles, so a neighbouring token isn't treated as standalone.
-const INTERPOLATION = '\uFFFC';
+/* -------------------------------------------------------------------------------------------------
+ * createTokenReferenceValidator
+ * -----------------------------------------------------------------------------------------------*/
 
-export function visitVariableReferences(
-  input: string,
-  context: 'value' | 'declarationList',
-  visit: (name: Identifier, standalone: boolean) => void
-) {
-  if (!input.match(/var\(/i)) return;
-
-  let value: CssNode;
-  try {
-    value = parse(input, { context, parseCustomProperty: true, positions: true });
-  } catch {
-    // The author may still be typing an incomplete value.
-    return;
-  }
-
-  const standalone = value.type === 'Value' && value.children.size === 1 && value.children.first;
-  walk(value, {
-    visit: 'Function',
-    enter(fn) {
-      const name = fn.children.first;
-      if (fn.name.toLowerCase() !== 'var' || name?.type !== 'Identifier') return;
-      if (Tokenami.isCustomVariable(name.name)) return;
-      visit(name, fn === standalone);
-    },
-  });
-}
-
-export function getPrivateVariableError(name: string, path?: string) {
-  if (!name.startsWith('--_')) return;
-  const location = path ? ` in '${path}'` : '';
-  const message = `Cannot reference private variable '${name}'${location}.`;
-  if (name === Tokenami.gridProperty())
-    return `${message} Use 'config.grid' to define a theme token.`;
-  return message;
-}
-
-export function createTokenReferenceValidator(
+function createTokenReferenceValidator(
   config: Tokenami.Config,
   theme: Tokenami.Theme,
   typescript: typeof ts
 ) {
   return (alias: string, initializer: ts.Expression, file: ts.SourceFile) => {
     const diagnostics: TokenamiDiagnostic[] = [];
-    for (const { node, value } of getStyleValues(typescript, initializer, file)) {
+    const styleValues = getStyleValues(typescript, initializer, file);
+    for (const { node, value } of styleValues) {
+      const nodeStart = node.getStart(file);
+      const nodeWidth = node.getWidth(file);
       // Escapes in a JS string can shift CSS offsets relative to the source.
-      const offsetsMatch = value.length === node.getWidth(file) - 2;
+      const offsetsMatch = value.length === nodeWidth - 2;
       visitVariableReferences(value, 'value', (name, standalone) => {
         if (name.name.includes(INTERPOLATION)) return;
-        let missingTokenAssignment: ts.PropertyAssignment | undefined;
+
+        const report = (
+          messageText: string,
+          missingTokenAssignment?: ts.PropertyAssignment,
+          suggestedIdentifier?: string
+        ) => {
+          const location = offsetsMatch && name.loc;
+          // Only the identifier is underlined, even inside a var() fallback.
+          const canReplaceIdentifier =
+            location && suggestedIdentifier && /^--[\w-]+$/.test(suggestedIdentifier);
+          diagnostics.push({
+            file,
+            category: typescript.DiagnosticCategory.Error,
+            code: INVALID_VALUE,
+            start: nodeStart + (location ? 1 + location.start.offset : 0),
+            length: location ? name.name.length : nodeWidth,
+            messageText,
+            missingTokenAssignment,
+            fix: canReplaceIdentifier ? { text: suggestedIdentifier, quote: false } : undefined,
+          });
+        };
+
         const privateError = getPrivateVariableError(name.name);
         if (privateError) return report(privateError);
 
@@ -66,60 +54,45 @@ export function createTokenReferenceValidator(
 
         const { themeKey, token } = Tokenami.getTokenValueParts(ref.output);
         const scale = theme[themeKey];
-        let messageText: string | undefined;
-        if (!scale || !Object.hasOwn(scale, token)) {
-          // A selector property can also have the form --group_name.
-          if (config.system.selectors?.[themeKey] || config.system.queries?.[themeKey]) return;
-          // Only a direct token literal can explain an error on the entire assignment.
-          if (
-            node === initializer &&
-            value === ref.output &&
-            typescript.isPropertyAssignment(node.parent)
-          ) {
-            missingTokenAssignment = node.parent;
-          }
-          const suggestion = scale && Object.keys(scale).find((key) => isTypo(token, key));
-          messageText = `Unknown theme token '${themeKey}.${token}'.`;
-          if (suggestion) {
-            const identifier = Tokenami.variantProperty(themeKey, suggestion);
-            return report(`${messageText} Did you mean 'var(${identifier})'?`, identifier);
-          }
-        } else if (standalone) {
+        if (scale && Object.hasOwn(scale, token)) {
           // A nested colour in a gradient need not be a surface token.
-          for (const allowed of getPropertyScales(alias, config)) {
-            if (Array.isArray(allowed) && allowed.length && !allowed.includes(themeKey)) {
-              messageText = `'${alias}' expects tokens from ${allowed.join(' or ')}, but '${
-                ref.output
-              }' is from ${themeKey}.`;
-              break;
-            }
+          if (!standalone) return;
+          const propertyScales = getPropertyScales(alias, config);
+          for (const allowed of propertyScales) {
+            const excludesTheme =
+              Array.isArray(allowed) && allowed.length > 0 && !allowed.includes(themeKey);
+            if (!excludesTheme) continue;
+            const allowedKeys = allowed.join(' or ');
+            return report(
+              `'${alias}' expects tokens from ${allowedKeys}, but '${ref.output}' is from ${themeKey}.`
+            );
           }
+          return;
         }
-        if (messageText) report(messageText);
 
-        function report(messageText: string, identifier?: string) {
-          const location = offsetsMatch && name.loc;
-          // Only the identifier is underlined, even inside a var() fallback.
-          const fix =
-            location && identifier && /^--[\w-]+$/.test(identifier)
-              ? { text: identifier, quote: false }
-              : undefined;
-          diagnostics.push({
-            file,
-            category: typescript.DiagnosticCategory.Error,
-            code: INVALID_VALUE,
-            start: node.getStart(file) + (location ? 1 + location.start.offset : 0),
-            length: location ? name.name.length : node.getWidth(file),
-            messageText,
-            missingTokenAssignment,
-            fix,
-          });
-        }
+        // A selector property can also have the form --group_name.
+        if (config.system.selectors?.[themeKey] || config.system.queries?.[themeKey]) return;
+
+        // Only a direct token literal can explain an error on the entire assignment.
+        const isDirectToken = node === initializer && value === ref.output;
+        const missingTokenAssignment =
+          isDirectToken && typescript.isPropertyAssignment(node.parent) ? node.parent : undefined;
+        const messageText = `Unknown theme token '${themeKey}.${token}'.`;
+        const suggestion = scale && Object.keys(scale).find((key) => isTypo(token, key));
+        if (!suggestion) return report(messageText, missingTokenAssignment);
+
+        const identifier = Tokenami.variantProperty(themeKey, suggestion);
+        const suggestionText = `${messageText} Did you mean 'var(${identifier})'?`;
+        report(suggestionText, missingTokenAssignment, identifier);
       });
     }
     return diagnostics.length ? diagnostics : undefined;
   };
 }
+
+// A CSS identifier character keeps interpolated names intact and counts as a value
+// in compound styles, so a neighbouring token isn't treated as standalone.
+const INTERPOLATION = '\uFFFC';
 
 function* getStyleValues(
   typescript: typeof ts,
@@ -160,3 +133,52 @@ function isTypo(a: string, b: string) {
     (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2))
   );
 }
+
+/* -------------------------------------------------------------------------------------------------
+ * visitVariableReferences
+ * -----------------------------------------------------------------------------------------------*/
+
+function visitVariableReferences(
+  input: string,
+  context: 'value' | 'declarationList',
+  visit: (name: Identifier, standalone: boolean) => void
+) {
+  if (!input.match(/var\(/i)) return;
+
+  let value: CssNode;
+  try {
+    value = parse(input, { context, parseCustomProperty: true, positions: true });
+  } catch {
+    // The author may still be typing an incomplete value.
+    return;
+  }
+
+  const standaloneNode =
+    value.type === 'Value' && value.children.size === 1 && value.children.first;
+  walk(value, {
+    visit: 'Function',
+    enter: (fn: FunctionNode) => {
+      const name = fn.children.first;
+      if (fn.name.toLowerCase() !== 'var' || name?.type !== 'Identifier') return;
+      if (Tokenami.isCustomVariable(name.name)) return;
+      visit(name, fn === standaloneNode);
+    },
+  });
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * getPrivateVariableError
+ * -----------------------------------------------------------------------------------------------*/
+
+function getPrivateVariableError(name: string, path?: string) {
+  if (!name.startsWith('--_')) return;
+  const location = path ? ` in '${path}'` : '';
+  const message = `Cannot reference private variable '${name}'${location}.`;
+  if (name === Tokenami.gridProperty())
+    return `${message} Use 'config.grid' to define a theme token.`;
+  return message;
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+
+export { createTokenReferenceValidator, visitVariableReferences, getPrivateVariableError };

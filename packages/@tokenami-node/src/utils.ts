@@ -63,7 +63,7 @@ function getConfigAtPath(
   opts: { cache: boolean } = { cache: true }
 ): Tokenami.Config {
   const ext = pathe.extname(path);
-  const config = (() => {
+  const config = ((): unknown => {
     if (['.mjs', '.ts', '.cts', '.mts'].includes(ext)) {
       return lazyJiti({ cache: opts.cache })(path);
     }
@@ -87,7 +87,8 @@ function resolveConfig(path: string, config: unknown): Tokenami.Config {
       `Expected ${path} to export a function returning the Tokenami config. Use () => createConfig(...).`
     );
   }
-  const result = exported() as Partial<Tokenami.Config> | undefined;
+  const getConfig = exported as () => Partial<Tokenami.Config> | undefined;
+  const result = getConfig();
   if (!Array.isArray(result?.include)) {
     throw new TypeError(`\`include\` must be an array in ${path}.`);
   }
@@ -109,10 +110,12 @@ function createConfigLoader(
   function load(path: string) {
     const root = require.resolve(path);
     delete require.cache[root];
-    const existing = new Set(Object.keys(require.cache));
+    const cachedFiles = Object.keys(require.cache);
+    const existing = new Set(cachedFiles);
     const imports = new Set<string>();
     function track(file: string) {
-      if (file !== root && !pathe.normalize(file).includes('/node_modules/')) imports.add(file);
+      const isDependency = pathe.normalize(file).includes('/node_modules/');
+      if (file !== root && !isDependency) imports.add(file);
     }
 
     // Failed modules disappear from require.cache. Bypass Jiti's disk cache
@@ -127,10 +130,12 @@ function createConfigLoader(
     });
     let config: Tokenami.Config | undefined;
     try {
-      config = resolveConfig(path, loadModule(root));
+      const exported: unknown = loadModule(root);
+      config = resolveConfig(path, exported);
       return config;
     } finally {
-      for (const file of Object.keys(require.cache)) {
+      const loadedFiles = Object.keys(require.cache);
+      for (const file of loadedFiles) {
         if (!existing.has(file)) track(file);
       }
       for (const file of [root, ...imports]) delete require.cache[file];
@@ -142,7 +147,7 @@ function createConfigLoader(
     }
   }
 
-  function updateWatchers(imports: Set<string>) {
+  function updateWatchers(imports: ReadonlySet<string>) {
     for (const [file, watcher] of watchers) {
       if (imports.has(file)) continue;
       watcher.close();
@@ -186,29 +191,34 @@ function getThemeValuesByTokenValues(tokenValues: Tokenami.TokenValue[], theme: 
 // Follow references across mode boundaries. A root gradient can reference a
 // colour defined only in a mode, or a mode can reference a root token.
 function getUsedThemeValues(tokenValues: Tokenami.TokenValue[], themes: Tokenami.Theme[]) {
-  const values = themes.map(() => ({}) as Record<string, string>);
+  const usedThemes = themes.map((theme) => {
+    const values: Record<string, string> = {};
+    return { theme, values };
+  });
   const seen = new Set<string>();
 
   function visit(token: Tokenami.TokenValue) {
     const { property, themeKey, token: name } = Tokenami.getTokenValueParts(token);
     if (seen.has(property)) return;
     seen.add(property);
-    themes.forEach((theme, index) => {
+    for (const { theme, values } of usedThemes) {
       const value = theme[themeKey]?.[name];
-      if (value == null) return;
+      if (value == null) continue;
       const text = String(value);
-      values[index]![property] = text;
-      for (const match of text.matchAll(CSS_VARIABLE_REGEX)) {
+      values[property] = text;
+      const variables = text.matchAll(CSS_VARIABLE_REGEX);
+      for (const match of variables) {
         if (!isThemeReference(text, match.index)) continue;
         const [variable] = match;
         const reference = Tokenami.TokenValue.safeParse(`var(${variable})`);
         if (reference.success) visit(reference.output);
       }
-    });
+    }
   }
 
-  for (const token of [...tokenValues].sort()) visit(token);
-  return values;
+  const sortedValues = [...tokenValues].sort();
+  for (const token of sortedValues) visit(token);
+  return usedThemes.map(({ values }) => values);
 }
 
 // Theme values can contain declarations as well as references, e.g. ---via: var(--colour).
@@ -217,7 +227,7 @@ function isThemeReference(value: string, offset: number) {
 }
 
 function replaceThemeReferences(value: string, replace: (variable: string) => string) {
-  return value.replace(CSS_VARIABLE_REGEX, (variable, offset) =>
+  return value.replace(CSS_VARIABLE_REGEX, (variable, offset: number) =>
     isThemeReference(value, offset) ? replace(variable) : variable
   );
 }
@@ -230,11 +240,11 @@ function getThemeFromConfig(themeConfig: Tokenami.Config['system']['theme']): {
   modes: Tokenami.ThemeModes['modes'];
   root: Tokenami.Theme;
 } {
-  const { modes = {}, root, ...base } = themeConfig;
   if ('modes' in themeConfig) {
     const config = themeConfig as Tokenami.ThemeModes;
     return { modes: config.modes, root: config.root };
   }
+  const { root, ...base } = themeConfig;
   return { modes: {}, root: base };
 }
 
@@ -306,47 +316,50 @@ function getValidProperties(config: Tokenami.Config): Set<string> {
  * findTokens
  * -----------------------------------------------------------------------------------------------*/
 
-// Only quoted selectors containing a JS escape need the TypeScript scanner.
-const ESCAPED_SELECTOR = /["'`]--(?:[\w-]+_)?\{[^{}\\]*(?:\}[\w-]*)?\\/;
-const TOKEN_WITH_ESCAPE = ESCAPED_SELECTOR.source + '|' + CSS_VARIABLE_REGEX.source;
+// Only quoted selectors containing a JS escape need the TypeScript scanner. Match the
+// opening quote alone so tokens inside a string that isn't a selector are still found.
+const ESCAPED_SELECTOR = /["'`](?=--(?:[\w-]+_)?\{[^{}\\]*(?:\}[\w-]*)?\\)/;
+const TOKEN_WITH_ESCAPE = new RegExp(
+  `${ESCAPED_SELECTOR.source}|${CSS_VARIABLE_REGEX.source}`,
+  'g'
+);
 
 function* findTokens(content: string) {
-  const pattern = new RegExp(
-    content.includes('\\') ? TOKEN_WITH_ESCAPE : CSS_VARIABLE_REGEX.source,
-    'g'
-  );
+  const pattern = content.includes('\\') ? TOKEN_WITH_ESCAPE : CSS_VARIABLE_REGEX;
   let scanner: ts.Scanner | undefined;
-  let match: RegExpExecArray | null;
-  while ((match = pattern.exec(content))) {
-    if (Tokenami.isTokenProperty(match[0])) {
-      yield Tokenami.stringifyProperty(match[0]);
-      continue;
-    }
+  let remaining = content;
+  while (remaining) {
+    const source = remaining;
+    remaining = '';
+    const matches = source.matchAll(pattern);
+    for (const match of matches) {
+      const [token] = match;
+      if (Tokenami.isTokenProperty(token)) {
+        yield Tokenami.stringifyProperty(token);
+        continue;
+      }
 
-    scanner ??= ts.createScanner(
-      ts.ScriptTarget.Latest,
-      false,
-      ts.LanguageVariant.Standard,
-      content
-    );
-    scanner.setTextPos(match.index);
-    const kind = scanner.scan();
-    const key = scanner.getTokenValue();
-    if (
-      (kind === ts.SyntaxKind.StringLiteral ||
-        kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral) &&
-      /^--(?:[\w-]+_)?\{[^{}]+\}_[\w-]+$/.test(key)
-    ) {
-      yield key;
-      pattern.lastIndex = scanner.getTextPos();
-    } else {
-      pattern.lastIndex = match.index + 1;
+      scanner ??= ts.createScanner(ts.ScriptTarget.Latest, false);
+      scanner.setText(source, match.index);
+      const kind = scanner.scan();
+      const key = scanner.getTokenValue();
+      const isString =
+        kind === ts.SyntaxKind.StringLiteral ||
+        kind === ts.SyntaxKind.NoSubstitutionTemplateLiteral;
+      if (isString && /^--(?:[\w-]+_)?\{[^{}]+\}_[\w-]+$/.test(key)) {
+        yield key;
+        // An escaped brace can hide where the selector ends, so restart after the string.
+        const end = scanner.getTextPos();
+        remaining = source.slice(end);
+        break;
+      }
     }
   }
 }
 
 function findUniqueTokens(content: string) {
-  return unique(Array.from(findTokens(content)));
+  const tokens = [...findTokens(content)];
+  return unique(tokens);
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -375,6 +388,8 @@ function lazyJiti(options: Options = {}) {
     requireCache: options.cache,
   }));
 }
+
+/* ---------------------------------------------------------------------------------------------- */
 
 export {
   decodeArbitrarySelector,

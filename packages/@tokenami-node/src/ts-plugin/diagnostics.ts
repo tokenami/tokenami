@@ -27,22 +27,6 @@ import { supportedProperties } from '../supports';
  * TokenamiDiagnostics
  * -----------------------------------------------------------------------------------------------*/
 
-interface TokenamiDiagnosticContext {
-  typescript?: typeof ts;
-  logger?: Logger;
-  referenceTheme?: TokenamiConfig.Theme;
-  matchesSource?: (fileName: string) => boolean;
-  refreshDiagnostics?: () => void;
-  configPath?: string;
-}
-
-type ConfigDiagnostic = {
-  path: readonly string[];
-  messageText: string;
-  code: number;
-  alternatePath?: readonly string[];
-};
-
 class TokenamiDiagnostics {
   #ts: typeof ts;
   #config: TokenamiConfig.Config;
@@ -66,8 +50,9 @@ class TokenamiDiagnostics {
     this.#compose = new ComposeMatcher(
       config.composeFunctions,
       (index, messageText) => {
+        const functionIndex = String(index);
         this.#configDiagnostics.push({
-          path: ['composeFunctions', String(index)],
+          path: ['composeFunctions', functionIndex],
           code: ERROR_CODES.INVALID_VALUE,
           messageText,
         });
@@ -79,10 +64,12 @@ class TokenamiDiagnostics {
       config,
       this.#compose,
       this.#selectorMatcher.suggestion,
-      (node, file) =>
-        this.isConfigFile(file) ||
-        this.#shouldSuppressDiagnosticForNode(node, file) ||
-        isIgnoredLine(file, node.getStart(file)),
+      (node, file) => {
+        if (this.isConfigFile(file)) return true;
+        if (this.#shouldSuppressDiagnosticForNode(node, file)) return true;
+        const start = node.getStart(file);
+        return isIgnoredLine(file, start);
+      },
       context.refreshDiagnostics,
       context.matchesSource
     );
@@ -109,7 +96,9 @@ class TokenamiDiagnostics {
 
   getSemanticDiagnostics(sourceFile: ts.SourceFile, files?: readonly ts.SourceFile[]) {
     const diagnostics = this.#fileDiagnostics(sourceFile);
-    if (files) diagnostics.push(...this.#repeated.getWarnings(sourceFile, files));
+    if (!files) return diagnostics;
+    const repeatedWarnings = this.#repeated.getWarnings(sourceFile, files);
+    diagnostics.push(...repeatedWarnings);
     return diagnostics;
   }
 
@@ -163,10 +152,10 @@ class TokenamiDiagnostics {
   getFixableDiagnostic(value: ts.Node, file: ts.SourceFile, start: number, end: number) {
     const node = this.#ts.findAncestor(value, this.#ts.isPropertyAssignment);
     if (!node) return;
-    return this.#processNode(node, file)?.find(
-      (diagnostic) =>
-        diagnostic.start === start && diagnostic.length === end - start && diagnostic.fix
-    );
+    return this.#processNode(node, file)?.find((diagnostic) => {
+      const matchesRange = diagnostic.start === start && diagnostic.length === end - start;
+      return matchesRange && diagnostic.fix;
+    });
   }
 
   #processNode(
@@ -180,31 +169,31 @@ class TokenamiDiagnostics {
       return this.#validateComposeConfig(styles, sourceFile);
     }
 
-    if (isTokenPropertyAssignment(this.#ts, node)) {
-      const property = TokenamiConfig.TokenProperty.safeParse(node.name.text);
-      if (!property.success || this.#shouldSuppressDiagnosticForNode(node, sourceFile)) return;
-      const parts = TokenamiConfig.getTokenPropertyParts(property.output, this.#config);
-      if (!parts) return this.#validateSelector(property.output, node, sourceFile);
+    if (!isTokenPropertyAssignment(this.#ts, node)) return;
 
-      // Check for a more specific selector suggestion even if a value error wins below.
-      const selector = this.#selectorMatcher.diagnose(parts, node, sourceFile);
-      if (!selector && record) {
-        const arbitrary = TokenamiConfig.getArbitrarySelector(parts.selector);
-        if (arbitrary) record(node, arbitrary);
-      }
-      const { alias } = parts;
-      const referenceErrors = this.#validateReferences(alias, node.initializer, sourceFile);
-      if (referenceErrors) return referenceErrors;
+    const property = TokenamiConfig.TokenProperty.safeParse(node.name.text);
+    if (!property.success || this.#shouldSuppressDiagnosticForNode(node, sourceFile)) return;
+    const parts = TokenamiConfig.getTokenPropertyParts(property.output, this.#config);
+    if (!parts) return this.#validateSelector(property.output, node, sourceFile);
 
-      if (!TokenamiConfig.isCustomVariable(property.output)) {
-        const valueErrors = this.#validateCssValue(alias, node, sourceFile);
-        if (valueErrors) return valueErrors;
-      }
-
-      const warning = this.#matchToken(alias, node.initializer, sourceFile);
-      if (selector) return warning ? [selector, warning] : [selector];
-      if (warning) return [warning];
+    // Check for a more specific selector suggestion even if a value error wins below.
+    const selector = this.#selectorMatcher.diagnose(parts, node, sourceFile);
+    if (!selector && record) {
+      const arbitrary = TokenamiConfig.getArbitrarySelector(parts.selector);
+      if (arbitrary) record(node, arbitrary);
     }
+    const { alias } = parts;
+    const referenceErrors = this.#validateReferences(alias, node.initializer, sourceFile);
+    if (referenceErrors) return referenceErrors;
+
+    if (!TokenamiConfig.isCustomVariable(property.output)) {
+      const valueErrors = this.#validateCssValue(alias, node, sourceFile);
+      if (valueErrors) return valueErrors;
+    }
+
+    const warning = this.#matchToken(alias, node.initializer, sourceFile);
+    if (selector) return warning ? [selector, warning] : [selector];
+    if (warning) return [warning];
   }
 
   #validateSelector(
@@ -279,10 +268,10 @@ class TokenamiDiagnostics {
 
     const value = node.initializer.text.trim();
     // New CSS keywords and functions can reach browsers before the grammar catches up.
-    const simple = value
+    const isSimpleValue = value
       .split(/\s+/)
       .every((part) => /^(?:auto|[+-]?\.?\d[a-z\d.%+-]*)$/i.test(part));
-    if (!simple) return;
+    if (!isSimpleValue) return;
 
     const properties = TokenamiConfig.getCSSPropertiesForAlias(alias, this.#config.system.aliases);
     if (!Array.isArray(properties)) return;
@@ -308,9 +297,24 @@ class TokenamiDiagnostics {
   }
 
   #shouldSuppressDiagnosticForNode(node: ts.Node, sourceFile: ts.SourceFile) {
-    return /\/\/ @ts-ignore/.test(getPreviousLineText(sourceFile, node.getStart(sourceFile)));
+    const start = node.getStart(sourceFile);
+    const previousLine = getPreviousLineText(sourceFile, start);
+    return /\/\/ @ts-ignore/.test(previousLine);
   }
 }
+
+interface TokenamiDiagnosticContext {
+  typescript?: typeof ts;
+  logger?: Logger;
+  referenceTheme?: TokenamiConfig.Theme;
+  matchesSource?: (fileName: string) => boolean;
+  refreshDiagnostics?: () => void;
+  configPath?: string;
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * Ignore comments
+ * -----------------------------------------------------------------------------------------------*/
 
 function getPreviousLineText(file: ts.SourceFile, start: number) {
   const line = file.getLineAndCharacterOfPosition(start).line;
@@ -320,8 +324,20 @@ function getPreviousLineText(file: ts.SourceFile, start: number) {
 }
 
 function isIgnoredLine(file: ts.SourceFile, start: number) {
-  return /^\s*\/\/\s*tokenami-ignore-next-line(?:\s|$)/.test(getPreviousLineText(file, start));
+  const previousLine = getPreviousLineText(file, start);
+  return /^\s*\/\/\s*tokenami-ignore-next-line(?:\s|$)/.test(previousLine);
 }
+
+/* -------------------------------------------------------------------------------------------------
+ * Config diagnostics
+ * -----------------------------------------------------------------------------------------------*/
+
+type ConfigDiagnostic = {
+  path: readonly string[];
+  messageText: string;
+  code: number;
+  alternatePath?: readonly string[];
+};
 
 function getConfigDiagnostics(config: TokenamiConfig.Config, referenceTheme: TokenamiConfig.Theme) {
   const diagnostics: ConfigDiagnostic[] = [];
@@ -341,7 +357,8 @@ function getConfigDiagnostics(config: TokenamiConfig.Config, referenceTheme: Tok
     });
   }
 
-  for (const { path, value } of getConfigStringValues(config)) {
+  const configStringValues = getConfigStringValues(config);
+  for (const { path, value } of configStringValues) {
     const pathLabel = getConfigPathLabel(path);
     if (value.includes('--_')) {
       // Theme values can include additional declarations, e.g. ---via: var(--gradient-via).
@@ -358,7 +375,8 @@ function getConfigDiagnostics(config: TokenamiConfig.Config, referenceTheme: Tok
 
     // Grid accepts external CSS variables without a Tokenami property mapping.
     if (path[1] === 'grid') continue;
-    for (const reference of findConfigReferences(value)) {
+    const references = findConfigReferences(value);
+    for (const reference of references) {
       if (reference.kind === 'token-value') {
         const { themeKey, token } = TokenamiConfig.getTokenValueParts(reference.value);
         const hasToken = referenceTheme[themeKey]?.[token] != null;
@@ -397,7 +415,7 @@ function getConfigStringValues(config: TokenamiConfig.Config) {
 
 function* walkConfigStringValues(
   input: unknown,
-  path: readonly string[] = []
+  path: readonly string[]
 ): Generator<{
   path: readonly string[];
   value: string;
@@ -409,7 +427,8 @@ function* walkConfigStringValues(
 
   if (Array.isArray(input)) {
     for (const [index, item] of input.entries()) {
-      yield* walkConfigStringValues(item, [...path, String(index)]);
+      const itemKey = String(index);
+      yield* walkConfigStringValues(item, [...path, itemKey]);
     }
     return;
   }
@@ -425,25 +444,23 @@ type ConfigReference =
   | { kind: 'token-value'; value: TokenamiConfig.TokenValue }
   | { kind: 'token-property'; value: TokenamiConfig.TokenProperty };
 
-function findConfigReferences(input: string) {
-  const references: ConfigReference[] = [];
+function* findConfigReferences(input: string): Generator<ConfigReference> {
+  const tokens = tokenami.findTokens(input);
 
-  for (const value of tokenami.findTokens(input)) {
+  for (const value of tokens) {
     if (TokenamiConfig.isCustomVariable(value) || value.startsWith('--_')) continue;
 
     const tokenValue = TokenamiConfig.TokenValue.safeParse(`var(${value})`);
     if (tokenValue.success) {
-      references.push({ kind: 'token-value', value: tokenValue.output });
+      yield { kind: 'token-value', value: tokenValue.output };
       continue;
     }
 
     const tokenProperty = TokenamiConfig.TokenProperty.safeParse(value);
     if (tokenProperty.success) {
-      references.push({ kind: 'token-property', value: tokenProperty.output });
+      yield { kind: 'token-property', value: tokenProperty.output };
     }
   }
-
-  return references;
 }
 
 function getInvalidTokenProperty(
@@ -452,45 +469,41 @@ function getInvalidTokenProperty(
   validProperties: ReadonlySet<string>
 ) {
   const { alias, variants } = TokenamiConfig.getTokenPropertySplit(property);
-  const parts = TokenamiConfig.getTokenPropertyParts(property, config);
 
   if (!validProperties.has(alias)) {
     return `property '${alias}' does not exist in the Tokenami config`;
   }
 
+  const parts = TokenamiConfig.getTokenPropertyParts(property, config);
   if (!variants.length || parts) return;
 
   return `selector '${variants.join('_')}' does not exist in the Tokenami config`;
 }
 
+/* -------------------------------------------------------------------------------------------------
+ * Config source locations
+ * -----------------------------------------------------------------------------------------------*/
+
 function getCreateConfigObject(typescript: typeof ts, sourceFile: ts.SourceFile) {
-  let config: ts.ObjectLiteralExpression | undefined;
-
-  function visit(node: ts.Node) {
-    if (config) return;
-
-    if (
+  function visit(node: ts.Node): ts.ObjectLiteralExpression | undefined {
+    const isCreateConfigCall =
       typescript.isCallExpression(node) &&
       typescript.isIdentifier(node.expression) &&
-      node.expression.text === 'createConfig' &&
-      node.arguments[0] &&
-      typescript.isObjectLiteralExpression(node.arguments[0])
-    ) {
-      config = node.arguments[0];
-      return;
-    }
+      node.expression.text === 'createConfig';
+    const config = isCreateConfigCall ? node.arguments[0] : undefined;
+    if (config && typescript.isObjectLiteralExpression(config)) return config;
 
-    typescript.forEachChild(node, visit);
+    return typescript.forEachChild(node, visit);
   }
 
-  visit(sourceFile);
-  return config;
+  return visit(sourceFile);
 }
 
 function getConfigInitializerMap(typescript: typeof ts, config: ts.ObjectLiteralExpression) {
   const initializers = new Map<string, ts.Expression>();
+  const entries = getConfigValueInitializerEntries(typescript, config);
 
-  for (const { path, initializer } of getConfigValueInitializerEntries(typescript, config)) {
+  for (const { path, initializer } of entries) {
     initializers.set(path, initializer);
   }
 
@@ -518,7 +531,8 @@ function* getConfigValueInitializerEntries(
   if (typescript.isArrayLiteralExpression(node)) {
     yield { path: getConfigPathLabel(pathPrefix), initializer: node };
     for (const [index, element] of node.elements.entries()) {
-      yield* getConfigValueInitializerEntries(typescript, element, [...pathPrefix, String(index)]);
+      const elementKey = String(index);
+      yield* getConfigValueInitializerEntries(typescript, element, [...pathPrefix, elementKey]);
     }
     return;
   }

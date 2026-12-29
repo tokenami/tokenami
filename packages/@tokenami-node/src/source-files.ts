@@ -5,20 +5,11 @@ import micromatch from 'micromatch';
 import { posix } from 'node:path';
 import * as pathe from 'pathe';
 
-export function isCheckableSource(fileName: string) {
-  return !/\.d\.[cm]?ts$/i.test(fileName) && !/(^|[\\/])node_modules[\\/]/.test(fileName);
-}
+/* -------------------------------------------------------------------------------------------------
+ * findSourceFiles
+ * -----------------------------------------------------------------------------------------------*/
 
-function readDirectory(path: string): string[];
-function readDirectory(path: string, options: { withFileTypes: true }): fs.Dirent[];
-function readDirectory(path: string, options?: { withFileTypes: true }) {
-  if (!options) return fs.readdirSync(path).sort();
-  return fs
-    .readdirSync(path, options)
-    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
-}
-
-export async function findSourceFiles(cwd: string, config: Config) {
+async function findSourceFiles(cwd: string, config: Config) {
   const matches = createSourceMatcher(cwd, config);
   // First use breaks cascade ties. Walk one directory at a time in name order
   // so async completion cannot reorder siblings. A global sort would also
@@ -33,16 +24,30 @@ export async function findSourceFiles(cwd: string, config: Config) {
   return candidates.filter(matches);
 }
 
+function readDirectory(path: string): string[];
+function readDirectory(path: string, options: { withFileTypes: true }): fs.Dirent[];
+function readDirectory(path: string, options?: { withFileTypes: true }) {
+  if (!options) return fs.readdirSync(path).sort();
+  return fs
+    .readdirSync(path, options)
+    .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * createSourceMatcher
+ * -----------------------------------------------------------------------------------------------*/
+
 // Use fast-glob's expanded patterns and matching engine without walking the
 // filesystem. Editor buffers may not have been saved yet.
-export function createSourceMatcher(cwd: string, config: Config) {
+function createSourceMatcher(cwd: string, config: Config) {
   const tasks = glob.generateTasks([...config.include], {
     cwd,
     ignore: [...(config.exclude ?? [])],
   });
   // Normalize .. against the same root as file paths. Preserve glob escapes
   // such as \[id\] by using POSIX operations on patterns.
-  const root = glob.escapePath(pathe.resolve(cwd));
+  const directory = pathe.resolve(cwd);
+  const root = glob.escapePath(directory);
   function compile(pattern: string, dot = false) {
     const absolute = pathe.isAbsolute(pattern)
       ? posix.normalize(pattern)
@@ -52,16 +57,14 @@ export function createSourceMatcher(cwd: string, config: Config) {
 
   // Direct file exclusions apply to every task. Directory exclusions only
   // prune directories that fast-glob visits below a task's starting point.
-  const excluded: RegExp[] = [];
-  const pruned: RegExp[] = [];
-  for (const raw of tasks[0]?.negative ?? []) {
-    const pattern = raw.replace(/\/+$/, '');
-    if (!pattern) continue;
-    excluded.push(compile(pattern, true));
-    if (!glob.isDynamicPattern(posix.basename(pattern))) {
-      pruned.push(compile(`${pattern}/**`, true));
-    }
-  }
+  const negative = tasks[0]?.negative ?? [];
+  const exclusions = negative.map((pattern) => pattern.replace(/\/+$/, '')).filter(Boolean);
+  const excluded = exclusions.map((pattern) => compile(pattern, true));
+  const directories = exclusions.filter((pattern) => {
+    const name = posix.basename(pattern);
+    return !glob.isDynamicPattern(name);
+  });
+  const pruned = directories.map((pattern) => compile(`${pattern}/**`, true));
 
   const groups = tasks.map((task) => {
     const base = pathe.resolve(cwd, task.base);
@@ -78,3 +81,15 @@ export function createSourceMatcher(cwd: string, config: Config) {
     return groups.some((group) => group.included.some(matches) && !group.pruned.some(matches));
   };
 }
+
+/* -------------------------------------------------------------------------------------------------
+ * isCheckableSource
+ * -----------------------------------------------------------------------------------------------*/
+
+function isCheckableSource(fileName: string) {
+  return !/\.d\.[cm]?ts$/i.test(fileName) && !/(^|[\\/])node_modules[\\/]/.test(fileName);
+}
+
+/* ---------------------------------------------------------------------------------------------- */
+
+export { findSourceFiles, createSourceMatcher, isCheckableSource };

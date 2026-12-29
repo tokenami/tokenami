@@ -9,7 +9,7 @@ import {
 } from '@tokenami/config';
 import { getThemeFromConfig } from '../utils';
 
-export type TokenamiDiagnostic = ts.Diagnostic & {
+type TokenamiDiagnostic = ts.Diagnostic & {
   missingTokenAssignment?: ts.PropertyAssignment;
   fix?: { text: string; quote: boolean };
 };
@@ -23,8 +23,10 @@ function isColorValue(value: string | undefined): boolean {
   try {
     // culori parses number strings as colours e.g. "300" becomes `{ mode: 'rgb', r: 0,2, g: 0, b: 0 }`
     // so we make sure value cannot coerce to a number before parsing
-    const isString = isNaN(Number(value));
-    return isString ? Boolean(culori.parse(replaceCssVarsWithFallback(value))) : false;
+    const numericValue = Number(value);
+    if (!Number.isNaN(numericValue)) return false;
+    const color = replaceCssVarsWithFallback(value);
+    return culori.parse(color) !== undefined;
   } catch {
     return false;
   }
@@ -35,7 +37,7 @@ function isColorValue(value: string | undefined): boolean {
  * ---------------------------------------------------------------------------------------------*/
 
 function isColorThemeEntry(modeValues: Record<string, string>) {
-  const firstValue = Object.values(modeValues)?.[0];
+  const [firstValue] = Object.values(modeValues);
   return isColorValue(firstValue);
 }
 
@@ -45,9 +47,9 @@ function isColorThemeEntry(modeValues: Record<string, string>) {
 
 function replaceCssVarsWithFallback(value: string) {
   // regular expression to find CSS variables with fallback values
-  const regex = /var\([\w-_]+,\s*([\w-_]+)\)/g;
+  const regex = /var\([\w-]+,\s*([\w-]+)\)/g;
   // replace the CSS variables with their fallback values
-  return value.replace(regex, (_, fallback) => fallback);
+  return value.replace(regex, '$1');
 }
 
 /* ---------------------------------------------------------------------------------------------- */
@@ -91,14 +93,17 @@ function getPropertyScales(alias: string, config: Config) {
 // A mode can add tokens to a category that already exists in the root theme.
 function getReferenceTheme(config: Config['system']['theme']): Theme {
   const { root, modes } = getThemeFromConfig(config);
-  const result: Theme = Object.create(null);
-  for (const theme of [root, ...Object.values(modes)]) {
+  const themes = [root, ...Object.values(modes)];
+  const result = Object.create(null) as Theme;
+  for (const theme of themes) {
     for (const [key, tokens] of Object.entries(theme)) {
       result[key] = { ...result[key], ...tokens };
     }
   }
   return result;
 }
+
+/* ---------------------------------------------------------------------------------------------- */
 
 export {
   getPropertyScales,
@@ -110,3 +115,4 @@ export {
   isColorThemeEntry,
   replaceCssVarsWithFallback,
 };
+export type { TokenamiDiagnostic };

@@ -491,5 +491,7 @@ type LogicalProperties = keyof typeof supportedLogical;
 const supportedProperties = new Set(Object.keys(supported)) as Set<CSSProperty>;
 const supportedLogicalProperties = new Set(Object.keys(supportedLogical)) as Set<LogicalProperties>;
 
+/* ---------------------------------------------------------------------------------------------- */
+
 export type { CSSProperty };
 export { supportedProperties, supportedLogicalProperties };
