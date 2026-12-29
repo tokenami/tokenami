@@ -1,3 +1,205 @@
+# v0.0.110 (Tue Dec 29 2026)
+
+### Release Notes
+
+#### Warn when a Tokenami config runs in the browser ([#640](https://github.com/tokenami/tokenami/pull/640))
+
+Added a development warning when a Tokenami config runs in the browser.
+
+#### Fix stale CSS after a save in watch mode ([#639](https://github.com/tokenami/tokenami/pull/639))
+
+Fixed `tokenami --watch` sometimes leaving CSS out of date after a save.
+
+#### Fix grid styles when the root theme selector is an array ([#634](https://github.com/tokenami/tokenami/pull/634))
+
+Fixed invalid CSS when `grid` is set and `themeSelector` returns an array for `root`.
+
+#### Split stylesheets with `split` ([#625](https://github.com/tokenami/tokenami/pull/625))
+
+Use `split` to generate extra stylesheets for parts of your app.
+
+```ts
+split: [{ include: ['src/dashboard/**'], output: 'styles/dashboard.css' }],
+```
+
+#### Set the stylesheet path with `output` in Tokenami configs ([#632](https://github.com/tokenami/tokenami/pull/632))
+
+**Breaking change** — `output` in your Tokenami config replaces the CLI's `--output` flag and the Vite plugin's `output` option.
+
+```ts
+createConfig({ include: ['./src/**/*.{ts,tsx}'], output: 'public/tokenami.css', system });
+```
+
+**AI migration prompt**
+
+```text
+Move the path from tokenami -o/--output or tokenami.vite({ output }) to a
+top-level output in tokenami.config, then remove the flag or option. If no
+path was set, use public/tokenami.css for the CLI or tokenami.css for Vite.
+Regenerate the CSS and check its imports still resolve.
+```
+
+#### Move design settings into `system` in Tokenami configs ([#628](https://github.com/tokenami/tokenami/pull/628))
+
+**Breaking change** — design settings now live in `system`, so apps can reuse a design system without its project settings.
+
+```ts
+createConfig({ include: ['./src/**/*.{ts,tsx}'], system: designSystem().system });
+```
+
+**AI migration prompt**
+
+```text
+In every tokenami.config, move theme, themeSelector, grid, globalStyles,
+keyframes, queries, selectors, aliases, properties and customProperties into
+system. Replace ...designSystem() with system: designSystem().system, or spread
+it inside system when overriding. Keep include, exclude, composeFunctions and
+strict at the top level, adding any that were inherited from the design system.
+Run tokenami check and type checks.
+```
+
+#### Include every used keyframe in the generated CSS ([#631](https://github.com/tokenami/tokenami/pull/631))
+
+Fixed missing keyframes when a theme value references another theme value, or when global styles use them directly.
+
+#### [css] Resolve variants in definition order and bound the selection cache ([#621](https://github.com/tokenami/tokenami/pull/621))
+
+**Breaking change** — When selected variants set the same property, the variant defined last in `css.compose()` now wins regardless of the order callers pass props. Explicit style overrides still apply last.
+
+**AI migration prompt**
+
+```text
+Migrate this project's Tokenami components to definition-order variant
+precedence while preserving the intended appearance.
+
+1. Find css.compose() variants that can be active together and set
+   overlapping styles, including aliases and shorthand properties.
+2. Check calls and prop spreads for combinations that previously relied
+   on selection order. Leave unaffected components alone.
+3. If one variant should always win, define it last. If precedence varies
+   by caller, use an explicit style override for the exceptional case.
+   Reordering props at the call site no longer changes the result.
+4. Test affected combinations with props in both orders. Verify that
+   explicit caller overrides still win.
+
+Run typechecks and tests, then compare the affected UI states.
+```
+
+#### [css] Make component classes locale independent and distinguish numeric values ([#616](https://github.com/tokenami/tokenami/pull/616))
+
+**Breaking change** — Generated class names for `css.compose()` defaults have changed. Upgrade the CLI and runtime together and rebuild any distributed stylesheets. Existing component calls can stay as they are.
+
+**AI migration prompt**
+
+```text
+Migrate this project to Tokenami's new generated component class names.
+
+1. Identify apps and shared design systems that generate or ship Tokenami
+   CSS. Upgrade their Tokenami packages together, including tokenami and
+   @tokenami/css.
+2. Rebuild shared design systems and regenerate their CSS before rebuilding
+   consuming apps. Use the project's existing build scripts.
+3. Check for hard-coded generated class names in selectors and tests.
+   Prefer stable project-owned selectors. Leave css.compose() calls intact.
+4. Verify that the server and browser render matching class names and
+   that the rebuilt CSS supplies the expected component defaults.
+
+Run typechecks and tests. Flag any externally published design system
+that still needs a compatible release before deployment.
+```
+
+#### Rename `responsive` to `queries` in Tokenami configs ([#590](https://github.com/tokenami/tokenami/pull/590))
+
+**Breaking change** — Rename `responsive` to `queries` in your Tokenami config. The old key is no longer supported.
+
+```diff
+- responsive: {
++ queries: {
+    md: '@media (min-width: 700px)',
+  },
+```
+
+---
+
+#### 💥 Breaking Change
+
+- Set the stylesheet path with `output` in Tokenami configs [#632](https://github.com/tokenami/tokenami/pull/632) ([@jjenzz](https://github.com/jjenzz))
+- Move design settings into `system` in Tokenami configs [#628](https://github.com/tokenami/tokenami/pull/628) ([@jjenzz](https://github.com/jjenzz))
+- [css] Resolve variants in definition order and bound the selection cache [#621](https://github.com/tokenami/tokenami/pull/621) ([@jjenzz](https://github.com/jjenzz))
+- [css] Make component classes locale independent and distinguish numeric values [#616](https://github.com/tokenami/tokenami/pull/616) ([@jjenzz](https://github.com/jjenzz))
+- Rename `responsive` to `queries` in Tokenami configs [#590](https://github.com/tokenami/tokenami/pull/590) ([@jjenzz](https://github.com/jjenzz))
+- Give arbitrary selectors priority over named selectors at the same breakpoint [#582](https://github.com/tokenami/tokenami/pull/582) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🚀 Enhancement
+
+- Warn when a Tokenami config runs in the browser [#640](https://github.com/tokenami/tokenami/pull/640) ([@jjenzz](https://github.com/jjenzz))
+- Split stylesheets with `split` [#625](https://github.com/tokenami/tokenami/pull/625) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Respect Tokenami’s include and exclude patterns [#624](https://github.com/tokenami/tokenami/pull/624) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Remove duplicate missing-token errors in strict css() calls [#615](https://github.com/tokenami/tokenami/pull/615) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Keep one actionable error for missing tokens [#611](https://github.com/tokenami/tokenami/pull/611) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Use the editor’s TypeScript instance [#594](https://github.com/tokenami/tokenami/pull/594) ([@jjenzz](https://github.com/jjenzz))
+- Allow percentage word spacing in CSS diagnostics [#592](https://github.com/tokenami/tokenami/pull/592) ([@jjenzz](https://github.com/jjenzz))
+- Name the css.compose input in variant-free diagnostics [#591](https://github.com/tokenami/tokenami/pull/591) ([@jjenzz](https://github.com/jjenzz))
+- Warn about repeated arbitrary selectors in the editor and tokenami check [#588](https://github.com/tokenami/tokenami/pull/588) ([@jjenzz](https://github.com/jjenzz))
+- Support tokenami-ignore-next-line and document reusable relationship selectors [#587](https://github.com/tokenami/tokenami/pull/587) ([@jjenzz](https://github.com/jjenzz))
+- Suggest alphabetical selector conditions to reduce duplicate CSS [#580](https://github.com/tokenami/tokenami/pull/580) ([@jjenzz](https://github.com/jjenzz))
+- Require named selectors when arbitrary selectors match [#578](https://github.com/tokenami/tokenami/pull/578) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🐛 Bug Fix
+
+- Fix stale CSS after a save in watch mode [#639](https://github.com/tokenami/tokenami/pull/639) ([@jjenzz](https://github.com/jjenzz))
+- Fix grid styles when the root theme selector is an array [#634](https://github.com/tokenami/tokenami/pull/634) ([@jjenzz](https://github.com/jjenzz))
+- Include every used keyframe in the generated CSS [#631](https://github.com/tokenami/tokenami/pull/631) ([@jjenzz](https://github.com/jjenzz))
+- [css] Preserve longhands across optional shorthands and forwarding [#617](https://github.com/tokenami/tokenami/pull/617) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Recover when a broken config import is fixed [#608](https://github.com/tokenami/tokenami/pull/608) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Restore completions at the end of unquoted keys [#607](https://github.com/tokenami/tokenami/pull/607) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Count repeated arbitrary selectors per use in the editor [#602](https://github.com/tokenami/tokenami/pull/602) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Validate query prefixes on arbitrary selectors and ignore unrelated keys [#596](https://github.com/tokenami/tokenami/pull/596) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Check every compose variant and accept static template literals [#595](https://github.com/tokenami/tokenami/pull/595) ([@jjenzz](https://github.com/jjenzz))
+- Reload config dependencies in the editor and CLI watch mode [#604](https://github.com/tokenami/tokenami/pull/604) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Recover when a Tokenami config is missing, broken or recreated [#603](https://github.com/tokenami/tokenami/pull/603) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Keep same-named token suggestions from different scales [#600](https://github.com/tokenami/tokenami/pull/600) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Fix arbitrary selector snippets and search across property words [#599](https://github.com/tokenami/tokenami/pull/599) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Replace only the literal under the cursor in Tokenami completions [#598](https://github.com/tokenami/tokenami/pull/598) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🏠 Housekeeping
+
+- Upgrade lerna to v10 [#638](https://github.com/tokenami/tokenami/pull/638) ([@jjenzz](https://github.com/jjenzz))
+- Upgrade vitest to v5 [#637](https://github.com/tokenami/tokenami/pull/637) ([@jjenzz](https://github.com/jjenzz))
+- Upgrade packages with critical and high security alerts [#636](https://github.com/tokenami/tokenami/pull/636) ([@jjenzz](https://github.com/jjenzz))
+- Upgrade GitHub Actions to Node 24 [#635](https://github.com/tokenami/tokenami/pull/635) ([@jjenzz](https://github.com/jjenzz))
+- [node] Apply code guidelines [#633](https://github.com/tokenami/tokenami/pull/633) ([@jjenzz](https://github.com/jjenzz))
+- Format code on commit and check it in CI [#627](https://github.com/tokenami/tokenami/pull/627) ([@jjenzz](https://github.com/jjenzz))
+- [css] Settle component arguments once and tighten internal types [#626](https://github.com/tokenami/tokenami/pull/626) ([@jjenzz](https://github.com/jjenzz))
+- [css] Simplify style resolution and assert complete inline output [#618](https://github.com/tokenami/tokenami/pull/618) ([@jjenzz](https://github.com/jjenzz))
+- [cli] Split the working directory test to avoid CI timeouts [#622](https://github.com/tokenami/tokenami/pull/622) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Check diagnostic ranges and separate declaration tests [#614](https://github.com/tokenami/tokenami/pull/614) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Check editor diagnostics and service shutdown [#613](https://github.com/tokenami/tokenami/pull/613) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Cover token matching, reference spans and quick fixes [#612](https://github.com/tokenami/tokenami/pull/612) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Return text for combined variant completions [#610](https://github.com/tokenami/tokenami/pull/610) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Dispose test projects and use the configured file path [#609](https://github.com/tokenami/tokenami/pull/609) ([@jjenzz](https://github.com/jjenzz))
+- [ts-plugin] Let each check describe its quick fix [#606](https://github.com/tokenami/tokenami/pull/606) ([@jjenzz](https://github.com/jjenzz))
+- Share property scale rules across theme diagnostics [#593](https://github.com/tokenami/tokenami/pull/593) ([@jjenzz](https://github.com/jjenzz))
+- Skip Size Limit for PRs unrelated to the CSS bundle [#583](https://github.com/tokenami/tokenami/pull/583) ([@jjenzz](https://github.com/jjenzz))
+
+#### 🏎 Performance
+
+- [css] Cut the runtime from 3.36 kB to 2.84 kB gzipped [#623](https://github.com/tokenami/tokenami/pull/623) ([@jjenzz](https://github.com/jjenzz))
+
+#### 📝 Documentation
+
+- [docs] Share one code highlight and remove its left border [#630](https://github.com/tokenami/tokenami/pull/630) ([@jjenzz](https://github.com/jjenzz))
+- [docs] Spread design system aliases last in the docs and examples [#619](https://github.com/tokenami/tokenami/pull/619) ([@jjenzz](https://github.com/jjenzz))
+- Use the current config export in the homepage guardrails demo [#585](https://github.com/tokenami/tokenami/pull/585) ([@jjenzz](https://github.com/jjenzz))
+- Guide agents through building and checking Tokenami design systems [#589](https://github.com/tokenami/tokenami/pull/589) ([@jjenzz](https://github.com/jjenzz))
+- Explain when to use named and arbitrary selectors [#586](https://github.com/tokenami/tokenami/pull/586) ([@jjenzz](https://github.com/jjenzz))
+
+#### Authors: 1
+
+- Jenna Smith ([@jjenzz](https://github.com/jjenzz))
+
+---
+
 # v0.0.109 (Mon Dec 21 2026)
 
 ### Release Notes
