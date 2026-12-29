@@ -2,12 +2,10 @@ import type * as CSS from 'csstype';
 
 // CSS.PropertiesHyphen without vendor and obsolete properties
 interface CSSProperties<TLength = (string & {}) | 0, TTime = string & {}>
-  extends CSS.StandardPropertiesHyphen<TLength, TTime>,
-    CSS.SvgPropertiesHyphen<TLength, TTime> {}
+  extends CSS.StandardPropertiesHyphen<TLength, TTime>, CSS.SvgPropertiesHyphen<TLength, TTime> {}
 
 interface CSSPropertiesWithVendor<TLength = (string & {}) | 0, TTime = string & {}>
-  extends CSSProperties<TLength, TTime>,
-    CSS.VendorPropertiesHyphen<TLength, TTime> {}
+  extends CSSProperties<TLength, TTime>, CSS.VendorPropertiesHyphen<TLength, TTime> {}
 
 type CSSProperty = keyof CSSProperties;
 
@@ -31,8 +29,8 @@ type ExactThemeKey<T> =
   | (T extends ThemeModes
       ? keyof T['modes'][keyof T['modes']] | keyof T['root']
       : T extends Theme
-      ? keyof T
-      : string);
+        ? keyof T
+        : string);
 
 type ExactThemeModes<M> = M extends ThemeMode ? ThemeModes<UnionToIntersection<M[keyof M]>> : {};
 
@@ -41,7 +39,7 @@ type ExactProperties<P, T> = Partial<Record<keyof P, ExactThemeKey<T>[]>>;
 interface Config<
   T extends ThemeConfig = ThemeConfig,
   P extends Properties = Properties,
-  C extends CustomProperties = CustomProperties
+  C extends CustomProperties = CustomProperties,
 > {
   include: string[];
   exclude?: string[];
@@ -80,7 +78,7 @@ function createConfig<
   C extends Config,
   T extends ThemeConfig,
   P extends Properties,
-  CP extends CustomProperties
+  CP extends CustomProperties,
 >(config: ExactConfig<Config, C> & Config<T, P, CP>): C {
   return config as C;
 }

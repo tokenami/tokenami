@@ -172,7 +172,7 @@ function getThemeValuesByTokenValues(tokenValues: Tokenami.TokenValue[], theme: 
 // Follow references across mode boundaries. A root gradient can reference a
 // colour defined only in a mode, or a mode can reference a root token.
 function getUsedThemeValues(tokenValues: Tokenami.TokenValue[], themes: Tokenami.Theme[]) {
-  const values = themes.map(() => ({} as Record<string, string>));
+  const values = themes.map(() => ({}) as Record<string, string>);
   const seen = new Set<string>();
 
   function visit(token: Tokenami.TokenValue) {

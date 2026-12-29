@@ -6,8 +6,9 @@ import { css, type TokenamiStyle } from '../css';
  * Slider
  * -----------------------------------------------------------------------------------------------*/
 
-interface SliderProps
-  extends TokenamiStyle<Omit<React.ComponentProps<typeof SliderPrimitive.Root>, 'className'>> {
+interface SliderProps extends TokenamiStyle<
+  Omit<React.ComponentProps<typeof SliderPrimitive.Root>, 'className'>
+> {
   className?: string;
 }
 
@@ -20,8 +21,9 @@ const Slider = (props: SliderProps) => {
  * SliderControl
  * -----------------------------------------------------------------------------------------------*/
 
-interface SliderControlProps
-  extends TokenamiStyle<Omit<React.ComponentProps<typeof SliderPrimitive.Control>, 'className'>> {
+interface SliderControlProps extends TokenamiStyle<
+  Omit<React.ComponentProps<typeof SliderPrimitive.Control>, 'className'>
+> {
   className?: string;
 }
 
@@ -34,8 +36,9 @@ const SliderControl = (props: SliderControlProps) => {
  * SliderTrack
  * -----------------------------------------------------------------------------------------------*/
 
-interface SliderTrackProps
-  extends TokenamiStyle<Omit<React.ComponentProps<typeof SliderPrimitive.Track>, 'className'>> {
+interface SliderTrackProps extends TokenamiStyle<
+  Omit<React.ComponentProps<typeof SliderPrimitive.Track>, 'className'>
+> {
   className?: string;
 }
 
@@ -48,8 +51,9 @@ const SliderTrack = (props: SliderTrackProps) => {
  * SliderIndicator
  * -----------------------------------------------------------------------------------------------*/
 
-interface SliderIndicatorProps
-  extends TokenamiStyle<Omit<React.ComponentProps<typeof SliderPrimitive.Indicator>, 'className'>> {
+interface SliderIndicatorProps extends TokenamiStyle<
+  Omit<React.ComponentProps<typeof SliderPrimitive.Indicator>, 'className'>
+> {
   className?: string;
 }
 
@@ -62,8 +66,9 @@ const SliderIndicator = (props: SliderIndicatorProps) => {
  * SliderThumb
  * -----------------------------------------------------------------------------------------------*/
 
-interface SliderThumbProps
-  extends TokenamiStyle<Omit<React.ComponentProps<typeof SliderPrimitive.Thumb>, 'className'>> {
+interface SliderThumbProps extends TokenamiStyle<
+  Omit<React.ComponentProps<typeof SliderPrimitive.Thumb>, 'className'>
+> {
   className?: string;
 }
 

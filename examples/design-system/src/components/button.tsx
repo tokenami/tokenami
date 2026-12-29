@@ -7,8 +7,7 @@ import { Icon } from './icon';
  * -----------------------------------------------------------------------------------------------*/
 
 interface ButtonProps
-  extends TokenamiStyle<React.ComponentProps<'button'>>,
-    Variants<typeof button> {}
+  extends TokenamiStyle<React.ComponentProps<'button'>>, Variants<typeof button> {}
 
 const Button = (props: ButtonProps) => {
   const [className, style] = button(props);
@@ -22,8 +21,7 @@ Button.displayName = 'Button';
  * -----------------------------------------------------------------------------------------------*/
 
 interface ButtonIconProps
-  extends TokenamiStyle<React.ComponentProps<typeof Icon>>,
-    Variants<typeof buttonIcon> {}
+  extends TokenamiStyle<React.ComponentProps<typeof Icon>>, Variants<typeof buttonIcon> {}
 
 const ButtonIcon = (props: ButtonIconProps) => {
   const [className, style] = buttonIcon(props);

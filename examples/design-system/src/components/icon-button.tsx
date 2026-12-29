@@ -8,8 +8,7 @@ import { VisuallyHidden } from './visually-hidden';
  * -----------------------------------------------------------------------------------------------*/
 
 interface IconButtonProps
-  extends TokenamiStyle<React.ComponentProps<'button'>>,
-    Variants<typeof iconButton> {
+  extends TokenamiStyle<React.ComponentProps<'button'>>, Variants<typeof iconButton> {
   icon: React.ComponentProps<typeof Icon>['name'];
   children: React.ReactNode;
 }

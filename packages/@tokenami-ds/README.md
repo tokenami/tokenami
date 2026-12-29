@@ -16,10 +16,11 @@ Call `dsConfig()` inside your `tokenami.config.js` function to inherit the desig
 import dsConfig from '@tokenami/ds';
 import { createConfig } from '@tokenami/css';
 
-export default () => createConfig({
-  ...dsConfig(),
-  include: ['./app/**/*.{ts,tsx}'],
-});
+export default () =>
+  createConfig({
+    ...dsConfig(),
+    include: ['./app/**/*.{ts,tsx}'],
+  });
 ```
 
 Import the aliases separately to use shortcuts like `--p` and `--px`.

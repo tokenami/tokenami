@@ -9,9 +9,7 @@ export default withDefaultConfig({
     hidden: false,
   },
   component: () => (
-    <div
-      {...css({ '--dark_color': 'var(--color_white)', '--light_color': 'var(--color_black)' })}
-    >
+    <div {...css({ '--dark_color': 'var(--color_white)', '--light_color': 'var(--color_black)' })}>
       Welcome to the example Tokenami design system.
     </div>
   ),

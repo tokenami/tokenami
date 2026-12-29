@@ -6,10 +6,7 @@ import { posix } from 'node:path';
 import * as pathe from 'pathe';
 
 export function isCheckableSource(fileName: string) {
-  return (
-    !/\.d\.[cm]?ts$/i.test(fileName) &&
-    !/(^|[\\/])node_modules[\\/]/.test(fileName)
-  );
+  return !/\.d\.[cm]?ts$/i.test(fileName) && !/(^|[\\/])node_modules[\\/]/.test(fileName);
 }
 
 function readDirectory(path: string): string[];

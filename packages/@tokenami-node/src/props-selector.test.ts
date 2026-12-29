@@ -903,11 +903,14 @@ it('applies viewport, container and motion queries with optional selectors', () 
   };
   const input = { ...config, queries };
   const store = new TokenStore(input);
-  store.updateFile('component.tsx', `css({
+  store.updateFile(
+    'component.tsx',
+    `css({
     '--md_padding': 2,
     '--card_hover_color': 'red',
     '--motion_hover_transform': 'scale(1.05)',
-  })`);
+  })`
+  );
   const sheet = createSheet({ tokens: store.getTokens(), config: input });
   for (const rule of Object.values(queries)) expect(sheet).toContain(rule);
   expect(sheet).toContain(':hover');
@@ -923,12 +926,15 @@ it('resolves shared names as queries first and selectors second', () => {
     selectors: { ...config.selectors, 'motion-safe': [motion, '&'] },
   };
   const store = new TokenStore(input);
-  store.updateFile('component.tsx', `css({
+  store.updateFile(
+    'component.tsx',
+    `css({
     '--motion-safe_animation': 'none',
     '--motion-safe_hover_animation': 'none',
     '--md_motion-safe_animation': 'none',
     '--md_motion-safe_hover_animation': 'none',
-  })`);
+  })`
+  );
   const sheet = createSheet({ tokens: store.getTokens(), config: input });
   expect(sheet).toContain('var(--motion-safe_animation,');
   expect(sheet).toContain(':hover) { animation: var(--motion-safe_hover_animation,');
@@ -941,7 +947,10 @@ it.each(['', 'hover_'])('orders competing queries by config for %sanimation', (s
   const md = '@media (min-width: 48rem)';
   const reduce = '@media (prefers-reduced-motion: reduce)';
   const selectors = { ...config.selectors, 'motion-reduce': [reduce, '&'] };
-  const orders = [{ md, 'motion-reduce': reduce }, { 'motion-reduce': reduce, md }];
+  const orders = [
+    { md, 'motion-reduce': reduce },
+    { 'motion-reduce': reduce, md },
+  ];
 
   for (const queries of orders) {
     const input = { ...config, queries, selectors };

@@ -438,7 +438,9 @@ describe('sheet', () => {
     for (const sheet of [sheet1, sheet2]) {
       const first = sheet.indexOf('color: var(--focus_color,');
       expect(first).toBeGreaterThan(-1);
-      expect(sheet.indexOf(`color: var(${parseProperty('--{&.card}_color')},`)).toBeGreaterThan(first);
+      expect(sheet.indexOf(`color: var(${parseProperty('--{&.card}_color')},`)).toBeGreaterThan(
+        first
+      );
     }
   });
 

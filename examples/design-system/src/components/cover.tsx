@@ -6,8 +6,7 @@ import { type TokenamiStyle, type Variants, css } from '../css';
  * -----------------------------------------------------------------------------------------------*/
 
 export interface CoverProps
-  extends Omit<TokenamiStyle<React.ComponentProps<'div'>>, 'color'>,
-    Variants<typeof cover> {}
+  extends Omit<TokenamiStyle<React.ComponentProps<'div'>>, 'color'>, Variants<typeof cover> {}
 
 function Cover({ color, size = 'md', ...props }: CoverProps) {
   const [className, style] = cover({ size, color }, props);

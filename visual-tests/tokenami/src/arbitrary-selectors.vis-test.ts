@@ -18,9 +18,7 @@ async function render(page: Page, props: ReturnType<typeof css>, classes = 'card
   return page.locator('body > .card').last();
 }
 
-test('composed arbitrary selectors take priority over named selectors', async ({
-  page,
-}) => {
+test('composed arbitrary selectors take priority over named selectors', async ({ page }) => {
   const card = css.compose({
     '--{&.card.active}_padding': '8px',
     '--{&.card}_padding': '2px',

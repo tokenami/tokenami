@@ -7,8 +7,7 @@ import { css, type Variants, type TokenamiStyle } from '../css';
  * -----------------------------------------------------------------------------------------------*/
 
 interface FrameProps
-  extends Omit<TokenamiStyle<React.ComponentProps<'div'>>, 'color'>,
-    Variants<typeof frame> {
+  extends Omit<TokenamiStyle<React.ComponentProps<'div'>>, 'color'>, Variants<typeof frame> {
   asChild?: boolean;
 }
 

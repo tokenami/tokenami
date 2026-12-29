@@ -6,8 +6,7 @@ import { type TokenamiStyle, css } from '../css';
  * -----------------------------------------------------------------------------------------------*/
 
 interface HeadingProps
-  extends TokenamiStyle<React.ComponentProps<'h1'>>,
-    NonNullable<Parameters<typeof heading>[0]> {
+  extends TokenamiStyle<React.ComponentProps<'h1'>>, NonNullable<Parameters<typeof heading>[0]> {
   level: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
