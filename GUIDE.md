@@ -120,19 +120,13 @@ You don't have to type the whole name. Start with `bord` and your editor will su
 
 ### Why CSS variables?
 
-Inline styles can take any value, but they can't handle hover states or breakpoints. Utility classes can, but the build has to see every value up front.
-
-CSS variables give you both. The value stays on the element, and the stylesheet decides when it applies.
+Inline styles can take any value, but they can't handle hover states or breakpoints. Utility classes can, but the build has to see every value up front. CSS variables give you both.
 
 ```tsx
 <a {...css({ '--hover_color': accent })}>Read the docs</a>
 ```
 
-Tokenami generates something like this:
-
-```html
-<a class="t34ni" style="--hover_color: tomato">Read the docs</a>
-```
+The value stays on the element, and the generated stylesheet decides when it applies:
 
 ```css
 .t34ni:hover {
@@ -140,12 +134,7 @@ Tokenami generates something like this:
 }
 ```
 
-- **Values can come from anywhere.** Use props, state or data from an API. The build only needs to know the property, not the value.
-- **New values don't add CSS.** `'--gap': 2` and `'--gap': 4` share one `gap: var(--gap)` rule, so your stylesheet doesn't grow with every new value.
-- **Overrides just work.** Styles are objects, so later values replace earlier ones. A later `--padding` replaces an earlier `--padding-left` too, with no class names to untangle.
-- **DevTools stays readable.** You see the same property names you wrote, and can edit their values on the element.
-
-Setting every value inline would bloat your markup, so `css.compose` moves a component's default values into a shared class. Only variants and overrides stay inline.
+Values can come from props, state or an API, and new ones don't add CSS. `'--gap': 2` and `'--gap': 4` share the same rule.
 
 ### One-off styles
 
