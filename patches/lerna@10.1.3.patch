@@ -1,0 +1,50 @@
+diff --git a/dist/chunk-RC3YZLF3.js b/dist/chunk-RC3YZLF3.js
+index b92ae9deb61ccb490eeddff9e09377d928ee6ea0..4cd66936ced259904d2b1e954e62d67a76d2466a 100644
+--- a/dist/chunk-RC3YZLF3.js
++++ b/dist/chunk-RC3YZLF3.js
+@@ -14,7 +14,6 @@ import os from "os";
+ import pacote from "pacote";
+ import path3 from "path";
+ import { URL } from "url";
+-import initPackageJson from "init-package-json";
+ 
+ // libs/commands/create/src/lib/builtin-npmrc.ts
+ import fs from "fs-extra";
+@@ -150,6 +149,7 @@ var CreateCommand = class extends Command {
+     );
+   }
+   async execute() {
++    throw new Error("`lerna create` is disabled in this repo because it needs promzard, which has no patched release.");
+     await fs3.mkdirp(this.libDir);
+     await fs3.mkdirp(this.testDir);
+     await Promise.all([this.writeReadme(), this.writeLibFile(), this.writeTestFile()]);
+diff --git a/dist/chunk-UFWJYOZK.js b/dist/chunk-UFWJYOZK.js
+index 8b32ff83581977134770f823b9b71e16ed9e444a..6a2334f75661e5fc1aaa22a331bd004a272ffe17 100644
+--- a/dist/chunk-UFWJYOZK.js
++++ b/dist/chunk-UFWJYOZK.js
+@@ -6144,6 +6144,7 @@ function output(...args) {
+ import Arborist from "@npmcli/arborist";
+ import packlist from "npm-packlist";
+ import path20 from "path";
++import { Readable as TarReadable } from "node:stream";
+ import * as tar2 from "tar";
+ 
+ // libs/core/src/lib/get-packed.ts
+@@ -6258,7 +6259,7 @@ async function packDirectory(_pkg, dir, options) {
+   });
+   const tree = await arborist.loadActual();
+   const files = await packlist(tree);
+-  const stream3 = tar2.create(
++  const stream3 = TarReadable.fromWeb(tar2.create(
+     {
+       cwd: pkg.contents,
+       prefix: "package/",
+@@ -6272,7 +6273,7 @@ async function packDirectory(_pkg, dir, options) {
+     //       specifically with @ signs, so we just neutralize that one
+     //       and any such future "features" by prepending `./`
+     files.map((f) => `./${f}`)
+-  );
++  ));
+   const tarFilePath = await temp_write_default(stream3, getTarballName(pkg));
+   const packed = await getPacked(pkg, tarFilePath);
+   await runLifecycle(pkg, "postpack", opts);

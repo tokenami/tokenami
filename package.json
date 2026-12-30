@@ -49,9 +49,15 @@
       "@types/react-dom": "19.1.9",
       "basic-ftp@<6.2.1": "6.2.4",
       "domutils@<4.1.0": "4.1.2",
+      "lerna@10.1.3>init-package-json": "-",
+      "pacote@22.0.1": "22.0.2",
       "postcss@<8.5.18": "8.5.23",
-      "tar@^7": "7.5.21",
+      "tar": "8.2.3",
       "vite@<6.4.6": "6.4.6"
+    },
+    "patchedDependencies": {
+      "lerna@10.1.3": "patches/lerna@10.1.3.patch",
+      "pacote@22.0.2": "patches/pacote@22.0.2.patch"
     }
   },
   "prettier": {

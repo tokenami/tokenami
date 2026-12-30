@@ -9,9 +9,19 @@ overrides:
   '@types/react-dom': 19.1.9
   basic-ftp@<6.2.1: 6.2.4
   domutils@<4.1.0: 4.1.2
+  lerna@10.1.3>init-package-json: '-'
+  pacote@22.0.1: 22.0.2
   postcss@<8.5.18: 8.5.23
-  tar@^7: 7.5.21
+  tar: 8.2.3
   vite@<6.4.6: 6.4.6
+
+patchedDependencies:
+  lerna@10.1.3:
+    hash: 4ihomtcqzvwsrnklxx7ufpql7e
+    path: patches/lerna@10.1.3.patch
+  pacote@22.0.2:
+    hash: iqp4c2vfs5c23ktxczvsr2ddpy
+    path: patches/pacote@22.0.2.patch
 
 importers:
 
@@ -40,7 +50,7 @@ importers:
         version: 9.1.7
       lerna:
         specifier: ^10.1.3
-        version: 10.1.3(@swc/core@1.15.41(@swc/helpers@0.5.24))(@types/node@20.14.2)(typescript@5.4.5)
+        version: 10.1.3(patch_hash=4ihomtcqzvwsrnklxx7ufpql7e)(@swc/core@1.15.41(@swc/helpers@0.5.24))(@types/node@20.14.2)(typescript@5.4.5)
       lint-staged:
         specifier: ^16.4.0
         version: 16.4.0
@@ -1369,10 +1379,6 @@ packages:
   '@isaacs/cliui@8.0.2':
     resolution: {integrity: sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA==}
     engines: {node: '>=12'}
-
-  '@isaacs/fs-minipass@4.0.1':
-    resolution: {integrity: sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w==}
-    engines: {node: '>=18.0.0'}
 
   '@isaacs/nonrecursive-glob-match@1.1.10':
     resolution: {integrity: sha512-pQMvZGBgtTvvolXXMI9LP5wlvBWgSXYV9tsjn46E7oh6+LSm+xKCLwBEGblk6XUlyjcbKd1m4khoIwaiMCXs+w==}
@@ -2858,10 +2864,6 @@ packages:
     resolution: {integrity: sha512-Qgzu8kfBvo+cA4962jnP1KkS6Dop5NS6g7R5LFYJr4b8Ub94PPQXUksCw9PvXoeXPRRddRNC5C1JQUR2SMGtnA==}
     engines: {node: '>= 14.16.0'}
 
-  chownr@3.0.0:
-    resolution: {integrity: sha512-+IxzY9BZOQd/XuYPRmrvEVjF/nqj5kgT4kEq7VofrDoM1MxoRjEWkrCC3EtLi59TVawxTAn+orJwFQcrqEN1+g==}
-    engines: {node: '>=18'}
-
   ci-info@4.4.0:
     resolution: {integrity: sha512-77PSwercCZU2Fc4sX94eF8k8Pxte6JAwL4/ICZLFjJLqegs7kCuAsqqj/70NQF6TvDpgFjkubQB2FW2ZZddvQg==}
     engines: {node: '>=8'}
@@ -3664,10 +3666,6 @@ packages:
     resolution: {integrity: sha512-ifK0CgjALofS5bkrcTy4RaQ9Vx2Knf/eLeIO+NaswQEpH1UblrtTSCIvN71qQDMq0PeQ/SSPojvEJp9vvvfr+w==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
-  init-package-json@9.0.0:
-    resolution: {integrity: sha512-aYDqz4jgX1plB2GDCFYStlOh67QXVpAIeNgDq8rRGVDYMvLE39yYlf8+CjYY2chVOVfqLsSIycFYznHWozZ9CA==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-
   inquirer@14.2.5:
     resolution: {integrity: sha512-s5r4MqAyAXGau1AYf9weaQbj6wbkY/wuuqROGRwyEiR3KvE4QSJ8y5OYfOfWLYyRVhoK6zU2hNmf9vbt/k+Wag==}
     engines: {node: '>=23.5.0 || ^22.13.0 || ^20.17.0'}
@@ -4239,10 +4237,6 @@ packages:
     resolution: {integrity: sha512-dkEJPVvun4FryqBmZ5KhDo0K9iDXAwn08tMLDinNdRBNPcYEDiWYysLcc6k3mjTMlbP9KyylvRpd4wFtwrT9rw==}
     engines: {node: ^20.17.0 || >=22.9.0}
 
-  mute-stream@4.0.0:
-    resolution: {integrity: sha512-gSrprq0fJ3EiOErzjdIZrjysVVmJ4uu1QWfCDss5LypA5OXvrMje5Ym5z6V6RLyJ2eF87lasX7t6a0AnFvZblg==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-
   mz@2.7.0:
     resolution: {integrity: sha512-z81GNO7nnYMEhrGh9LeymoE4+Yr0Wn5McHIZMK5cfQCl+NDX08sCZgUc9/6MHni9IWuFLm1Z3HTCXu2z9fN62Q==}
 
@@ -4521,11 +4515,6 @@ packages:
   packageurl-js@2.0.1:
     resolution: {integrity: sha512-N5ixXjzTy4QDQH0Q9YFjqIWd6zH6936Djpl2m9QNFmDv5Fum8q8BjkpAcHNMzOFE0IwQrFhJWex3AN6kS0OSwg==}
 
-  pacote@22.0.1:
-    resolution: {integrity: sha512-pu51B21E5u3MXD+ujjYO09ppqXmFLph1iPR17ySgKoakAj/iDApcMoQprUff8Wj96emV2tFhMRFkCvEMFnIDPQ==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-    hasBin: true
-
   pacote@22.0.2:
     resolution: {integrity: sha512-1iux+HMQZg2nG8NREm9b4jAd6jvdBw9L2cOxvWZf/zhiLsm+YtI2KrTY/TDnLMLhLTHuKQ9ZRND8cJSpauL3pA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
@@ -4732,10 +4721,6 @@ packages:
     resolution: {integrity: sha512-NxNv/kLguCA7p3jE8oL2aEBsrJWgAakBpgmgK6lpPWV+WuOmY6r2/zbAVnP+T8bQlA0nzHXSJSJW0Hq7ylaD2Q==}
     engines: {node: '>= 6'}
 
-  promzard@4.0.0:
-    resolution: {integrity: sha512-zqf38XGznB+ECFHQPGt0RNQCh0YF+r5iac0EZloSQlEWDxt0vCS39PEtUShBJOZU0tcJ+USPvmnyGo+3CEFwcQ==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-
   prop-types@15.8.1:
     resolution: {integrity: sha512-oj87CgZICdulUohogVAR7AjlC0327U4el4L6eAvOqCeudMDVU0NThNaV+b9Df4dXgSP1gXMTnPdhfe/2qDH5cg==}
 
@@ -4802,10 +4787,6 @@ packages:
 
   read-cmd-shim@7.0.1:
     resolution: {integrity: sha512-GhAsW4iJS0xNqv8P6HocT3gb5HCKHtEBKLIN7fE2oWr27jGIEihu48lXyGGeexkbiLv1XAbwyXvgjYMfT81kZA==}
-    engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
-
-  read@6.0.0:
-    resolution: {integrity: sha512-Tg/LaEke7h9SDbp0xJJj53oa4s1VPPySVnxQF9nUS9DgA25M/ZCLk7RVF1kHjytC87XbkgQKmQ/79+DQgEIqLA==}
     engines: {node: ^22.22.2 || ^24.15.0 || >=26.0.0}
 
   readable-stream@3.6.2:
@@ -5210,12 +5191,8 @@ packages:
     resolution: {integrity: sha512-ujeqbceABgwMZxEJnk2HDY2DlnUZ+9oEcb1KzTVfYHio0UE6dG71n60d8D2I4qNvleWrrXpmjpt7vZeF1LnMZQ==}
     engines: {node: '>=6'}
 
-  tar@7.5.21:
-    resolution: {integrity: sha512-XdhtCvlMywwxpCW8YEq3lOXBJpUPTR2OHHcwLPO3HwsJqOHa2Ok/oJ7ruGzp+JrKoRPVCzJwAdEjqLW/vNRPHA==}
-    engines: {node: '>=18'}
-
-  tar@8.1.12:
-    resolution: {integrity: sha512-4XjYPYgLAbjmPxcXv/3CNUO3aNJ17yVhYGbGLlI7ZUnT9BU8Jy24Vs1+6IhLzx3DGPdTom1SNkuvvXblX4CH2w==}
+  tar@8.2.3:
+    resolution: {integrity: sha512-we+Kl9CewW7UKfWyucbG0RaTM19pAroyV7nb1+/nW39rv04rj3Re08IAdsSACxGDbQLWbwTDuToWT0nWVJHBeQ==}
     engines: {node: '>=22'}
 
   terminal-link@2.1.1:
@@ -5640,10 +5617,6 @@ packages:
 
   yallist@4.0.0:
     resolution: {integrity: sha512-3wdGidZyq5PB084XLES5TpOSRA3wjXAlIWMhum2kRcv/41Sn2emQ0dycQW4uZXLejwKvg6EsvbdlVL+FYEct7A==}
-
-  yallist@5.0.0:
-    resolution: {integrity: sha512-YgvUTfwqyc7UXVMrB+SImsVYSmTS8X/tSrtdNZMImM+n7+QTriRXyXim0mBrTXNeqzVF0KWGgHPeiyViFFrNDw==}
-    engines: {node: '>=18'}
 
   yaml@1.10.3:
     resolution: {integrity: sha512-vIYeF1u3CjlhAFekPPAk2h/Kv4T3mAkMox5OymRiJQB0spDP10LHvt+K7G9Ny6NuuMAb25/6n1qyUjAcGNf/AA==}
@@ -6606,10 +6579,6 @@ snapshots:
       wrap-ansi: 8.1.0
       wrap-ansi-cjs: wrap-ansi@7.0.0
 
-  '@isaacs/fs-minipass@4.0.1':
-    dependencies:
-      minipass: 7.1.3
-
   '@isaacs/nonrecursive-glob-match@1.1.10': {}
 
   '@isaacs/string-locale-compare@1.1.0': {}
@@ -6853,7 +6822,7 @@ snapshots:
       npm-package-arg: 14.0.0
       npm-pick-manifest: 12.0.0
       npm-registry-fetch: 20.0.1
-      pacote: 22.0.1
+      pacote: 22.0.2(patch_hash=iqp4c2vfs5c23ktxczvsr2ddpy)
       parse-conflict-json: 6.0.0
       proc-log: 7.0.0
       proggy: 4.0.0
@@ -6899,7 +6868,7 @@ snapshots:
     dependencies:
       cacache: 21.0.2
       json-parse-even-better-errors: 6.0.0
-      pacote: 22.0.2
+      pacote: 22.0.2(patch_hash=iqp4c2vfs5c23ktxczvsr2ddpy)
       proc-log: 7.0.0
       semver: 7.8.6
     transitivePeerDependencies:
@@ -8264,8 +8233,6 @@ snapshots:
     dependencies:
       readdirp: 4.1.2
 
-  chownr@3.0.0: {}
-
   ci-info@4.4.0: {}
 
   clean-stack@2.2.0:
@@ -9105,15 +9072,6 @@ snapshots:
 
   ini@7.0.0: {}
 
-  init-package-json@9.0.0:
-    dependencies:
-      '@npmcli/package-json': 8.0.1
-      npm-package-arg: 14.0.0
-      promzard: 4.0.0
-      read: 6.0.0
-      semver: 7.8.6
-      validate-npm-package-name: 8.0.0
-
   inquirer@14.2.5(@types/node@20.14.2):
     dependencies:
       '@inquirer/ansi': 2.1.2
@@ -9277,7 +9235,7 @@ snapshots:
 
   kleur@3.0.3: {}
 
-  lerna@10.1.3(@swc/core@1.15.41(@swc/helpers@0.5.24))(@types/node@20.14.2)(typescript@5.4.5):
+  lerna@10.1.3(patch_hash=4ihomtcqzvwsrnklxx7ufpql7e)(@swc/core@1.15.41(@swc/helpers@0.5.24))(@types/node@20.14.2)(typescript@5.4.5):
     dependencies:
       '@npmcli/arborist': 10.0.4
       '@npmcli/package-json': 8.0.1
@@ -9301,7 +9259,6 @@ snapshots:
       handlebars: 4.7.10
       import-local: 3.2.0
       ini: 7.0.0
-      init-package-json: 9.0.0
       inquirer: 14.2.5(@types/node@20.14.2)
       js-yaml: 5.5.0
       libnpmaccess: 11.0.0
@@ -9315,12 +9272,12 @@ snapshots:
       nx: 24.0.6(@swc/core@1.15.41(@swc/helpers@0.5.24))
       p-map: 7.0.8
       p-queue: 9.3.5
-      pacote: 22.0.1
+      pacote: 22.0.2(patch_hash=iqp4c2vfs5c23ktxczvsr2ddpy)
       semver: 7.8.5
       signal-exit: 4.1.0
       ssri: 14.0.0
       string-width: 8.3.0
-      tar: 7.5.21
+      tar: 8.2.3
       tinyglobby: 0.2.17
       validate-npm-package-name: 8.0.0
       write-file-atomic: 8.0.0
@@ -9699,8 +9656,6 @@ snapshots:
 
   mute-stream@3.0.0: {}
 
-  mute-stream@4.0.0: {}
-
   mz@2.7.0:
     dependencies:
       any-promise: 1.3.0
@@ -9798,7 +9753,7 @@ snapshots:
       nopt: 10.0.1
       proc-log: 7.0.0
       semver: 7.8.6
-      tar: 8.1.12
+      tar: 8.2.3
       tinyglobby: 0.2.17
       undici: 8.14.1
       which: 7.0.0
@@ -10124,30 +10079,7 @@ snapshots:
   packageurl-js@2.0.1:
     optional: true
 
-  pacote@22.0.1:
-    dependencies:
-      '@gar/promise-retry': 1.0.3
-      '@npmcli/git': 8.0.0
-      '@npmcli/installed-package-contents': 5.0.0
-      '@npmcli/package-json': 8.0.1
-      '@npmcli/promise-spawn': 10.0.2
-      '@npmcli/run-script': 11.0.0
-      cacache: 21.0.2
-      fs-minipass: 3.0.3
-      minipass: 7.1.3
-      npm-package-arg: 14.0.0
-      npm-packlist: 11.3.0
-      npm-pick-manifest: 12.0.0
-      npm-registry-fetch: 20.0.1
-      proc-log: 7.0.0
-      sigstore: 5.0.3
-      ssri: 14.0.0
-      tar: 7.5.21
-    transitivePeerDependencies:
-      - kerberos
-      - supports-color
-
-  pacote@22.0.2:
+  pacote@22.0.2(patch_hash=iqp4c2vfs5c23ktxczvsr2ddpy):
     dependencies:
       '@gar/promise-retry': 1.0.3
       '@npmcli/git': 8.0.0
@@ -10165,7 +10097,7 @@ snapshots:
       proc-log: 7.0.0
       sigstore: 5.0.3
       ssri: 14.0.0
-      tar: 7.5.21
+      tar: 8.2.3
     transitivePeerDependencies:
       - kerberos
       - supports-color
@@ -10345,10 +10277,6 @@ snapshots:
       kleur: 3.0.3
       sisteransi: 1.0.5
 
-  promzard@4.0.0:
-    dependencies:
-      read: 6.0.0
-
   prop-types@15.8.1:
     dependencies:
       loose-envify: 1.4.0
@@ -10413,10 +10341,6 @@ snapshots:
   react@19.3.1: {}
 
   read-cmd-shim@7.0.1: {}
-
-  read@6.0.0:
-    dependencies:
-      mute-stream: 4.0.0
 
   readable-stream@3.6.2:
     dependencies:
@@ -10882,15 +10806,7 @@ snapshots:
       inherits: 2.0.4
       readable-stream: 3.6.2
 
-  tar@7.5.21:
-    dependencies:
-      '@isaacs/fs-minipass': 4.0.1
-      chownr: 3.0.0
-      minipass: 7.1.3
-      minizlib: 3.1.0
-      yallist: 5.0.0
-
-  tar@8.1.12: {}
+  tar@8.2.3: {}
 
   terminal-link@2.1.1:
     dependencies:
@@ -11382,8 +11298,6 @@ snapshots:
   yallist@3.1.1: {}
 
   yallist@4.0.0: {}
-
-  yallist@5.0.0: {}
 
   yaml@1.10.3: {}
 
