@@ -120,11 +120,10 @@ function createCss<K extends ClassProp = 'className'>(
         // The seed's defaults are shared until another source adds to them.
         entry.extracted = entry.extracted.slice();
         for (const { token, value } of forwarded.extracted)
-          applyDefault(entry, inline, token.name, value);
+          apply(entry, inline, token.name, value, true);
       }
-      if (style === defaults)
-        for (const key in defaults) applyDefault(entry, inline, key, defaults[key]);
-      else applyInline(entry, inline, style as TokenamiCSSResult);
+      const values = style as TokenamiCSSResult;
+      for (const key in values) apply(entry, inline, key, values[key], style === defaults);
     }
 
     // Only extracted component classes need forwarding. Utility classes follow
@@ -135,7 +134,7 @@ function createCss<K extends ClassProp = 'className'>(
       if (token.position !== i) continue;
       const { name, value } = token;
       output[name] = value;
-      if (!value || !token.isProperty) continue;
+      if (!value || !token.calc) continue;
       let id: string | undefined;
       if (token.initial === undefined) id = token.id ??= Tokenami.parsedPropertyClass(name);
       // Pair with the explicit WebKit rollback in createSheet. Only the CLI
@@ -175,6 +174,10 @@ function setInline(inline: Token[], token: Token, value: unknown) {
 }
 
 function resetLonghands(entry: Entry, inline: Token[], shorthand: Token) {
+  // Shorthands like border reach the same longhand by several routes.
+  shorthand.longhands ??= [...new Set(Tokenami.getLonghands(shorthand.base))].map((base) =>
+    getToken(shorthand.scope, base)
+  );
   for (const token of shorthand.longhands) {
     if (token.entry !== entry) continue;
     token.position = -1;
@@ -184,32 +187,19 @@ function resetLonghands(entry: Entry, inline: Token[], shorthand: Token) {
   }
 }
 
-function applyDefault(entry: Entry, inline: Token[], key: string, value: unknown) {
+function apply(entry: Entry, inline: Token[], key: string, value: unknown, isDefault?: boolean) {
   for (const token of getTokens(key)) {
     claim(entry, token);
     if (value !== undefined) resetLonghands(entry, inline, token);
-    // An earlier inline include must not beat this extracted default.
-    token.position = -1;
+    // An earlier inline include must not beat an extracted default, and a masked
+    // longhand must follow its shorthand when the style is forwarded.
+    if (isDefault || token.value === 'initial') token.position = -1;
     // The stylesheet supplies the first default. Keep conflicts inline
     // because include order can differ from stylesheet order.
-    const isFirstDefault = token.name[0] === '-' && token.initial === undefined;
-    if (isFirstDefault) {
+    if (isDefault && token.name[0] === '-' && token.initial === undefined) {
       entry.extracted.push({ token, value });
       token.initial = value;
     } else setInline(inline, token, parseValue(value, token));
-  }
-}
-
-function applyInline(entry: Entry, inline: Token[], style: TokenamiCSSResult) {
-  for (const key in style) {
-    const value = style[key];
-    for (const token of getTokens(key)) {
-      claim(entry, token);
-      if (value !== undefined) resetLonghands(entry, inline, token);
-      // A masked longhand must follow its shorthand when the style is forwarded.
-      if (token.value === 'initial') token.position = -1;
-      setInline(inline, token, parseValue(value, token));
-    }
   }
 }
 
@@ -243,12 +233,12 @@ function resolveAliases(incoming: Tokenami.Aliases | undefined) {
 
 type Token = {
   name: string;
+  scope: string;
   base: string;
-  /** False for custom variables and native styles, which pass through as they are. */
-  isProperty: boolean;
-  calc: string;
-  /** Every token in the same scope that this one overrides as a shorthand. */
-  longhands: Token[];
+  /** Undefined for custom variables and native styles, which pass through as they are. */
+  calc: string | undefined;
+  /** Every token that this one overrides as a shorthand, found on first use. */
+  longhands: Token[] | undefined;
   id: string | undefined;
 
   // Working state, only meaningful to the entry that last claimed the token.
@@ -279,10 +269,10 @@ function getToken(scope: string, base: string): Token {
   if (!token) {
     token = {
       name,
+      scope,
       base,
-      isProperty: isProperty(name),
-      calc: ` * var(${Tokenami.calcProperty(`--${base}`)}, 1))`,
-      longhands: [],
+      calc: isProperty(name) ? ` * var(${Tokenami.calcProperty(`--${base}`)}, 1))` : undefined,
+      longhands: undefined,
       id: undefined,
       entry: undefined,
       position: -1,
@@ -290,44 +280,13 @@ function getToken(scope: string, base: string): Token {
       initial: undefined,
     };
     runtime.tokens.set(name, token);
-    if (token.isProperty) linkToken(scope, token);
   }
   return token;
 }
 
-// Link each shorthand to the longhands an app uses, so that overriding them doesn't
-// have to search through every longhand that CSS defines.
-function linkToken(scope: string, token: Token) {
-  let siblings = runtime.scopes.get(scope);
-  if (!siblings) runtime.scopes.set(scope, (siblings = []));
-  siblings.push(token);
-  for (const sibling of siblings) {
-    linkLonghand(token, sibling);
-    linkLonghand(sibling, token);
-  }
-}
-
-function linkLonghand(shorthand: Token, longhand: Token) {
-  const names = getLonghands(shorthand.base);
-  const { longhands } = shorthand;
-  if (!names.includes(longhand.base)) return;
-  // Servers and browsers can meet tokens in a different order, but must render the same.
-  longhands.push(longhand);
-  longhands.sort((a, b) => names.indexOf(a.base) - names.indexOf(b.base));
-}
-
-// Every scope shares the longhand names of a CSS property.
-const longhandNames = new Map<string, string[]>();
-
-function getLonghands(base: string): string[] {
-  let names = longhandNames.get(base);
-  if (!names) longhandNames.set(base, (names = Tokenami.getLonghands(base)));
-  return names;
-}
-
 const isProperty = (key: string) => /^--[^-]/.test(key);
 const parseValue = (value: unknown, token: Token) =>
-  token.isProperty && typeof value === 'number' ? 'calc(' + value + token.calc : value;
+  token.calc && typeof value === 'number' ? 'calc(' + value + token.calc : value;
 
 const joinClasses = (classes: string[]) => [...new Set(classes)].join(' ');
 
@@ -416,16 +375,14 @@ class CacheNode<T> {
 
 // Returning an object from the base constructor makes a derived class define its
 // private fields on that object.
-class Target {
-  constructor(target: object) {
-    return target;
-  }
+function returnTarget(target: object) {
+  return target;
 }
 
 // Link a style to its entry through a private field. Like a WeakMap, this is invisible
 // to callers and isn't copied with the style. Writing to a WeakMap can take longer than
 // resolving the style, and its entries are slow to garbage collect.
-class EntryLink extends Target {
+class EntryLink extends (returnTarget as unknown as new (target: object) => object) {
   #entry: Entry;
 
   constructor(style: object, entry: Entry) {
@@ -447,7 +404,6 @@ const RUNTIME_KEY = Symbol.for('@tokenami/css.v8');
 const runtime: Runtime = ((globalThis as { [RUNTIME_KEY]?: Runtime })[RUNTIME_KEY] ??= {
   properties: new Map(),
   tokens: new Map(),
-  scopes: new Map(),
   entries: EntryLink,
   components: new WeakMap(),
 });
@@ -455,7 +411,6 @@ const runtime: Runtime = ((globalThis as { [RUNTIME_KEY]?: Runtime })[RUNTIME_KE
 type Runtime = Pick<Tokenami.Config['system'], 'aliases'> & {
   properties: Map<string, Token[]>;
   tokens: Map<string, Token>;
-  scopes: Map<string, Token[]>;
   entries: typeof EntryLink;
   components: WeakMap<object, Component>;
 };
