@@ -105,18 +105,61 @@ it('applies conflicting variants in definition order regardless of prop order', 
   expect(button({ disabled: true, active: true })[1]).toEqual({ '--color': 'blue' });
 });
 
-it('retires old selections when callers forward fresh props on every render', () => {
+it('reuses a selection when callers forward fresh props on every render', () => {
+  const css = createCss({});
+  const icon = css.compose({ variants: { size: { sm: { '--width': 1 }, lg: { '--width': 2 } } } });
+  const card = css.compose({
+    includes: [icon],
+    variants: { active: { true: { '--display': 'block' } } },
+  });
+  const render = (size: string, style?: {}) => {
+    const props = { active: true, size, onClick: () => {}, children: [], style };
+    return card(props, props);
+  };
+  const first = render('sm');
+  const override = render('sm', { '--color': 'red' });
+  for (let i = 0; i < 2000; i++) render('sm', i % 2 ? { '--color': 'red' } : undefined);
+  expect(render('sm')).toBe(first);
+  expect(render('sm', { '--color': 'red' })).toBe(override);
+  // The outer component doesn't declare size, but its include reads it.
+  expect(render('lg')[1]).toEqual({
+    '--width': 'calc(2 * var(--width__calc, 1))',
+    '--display': 'block',
+  });
+});
+
+it('reuses the result of each class when instances alternate', () => {
+  const css = createCss({});
+  const card = css.compose({ variants: { active: { true: { '--width': '1px' } } } });
+  const first = { active: true, className: 'first' } as const;
+  const second = { active: true, className: 'second' } as const;
+  const result = card(first, first);
+  expect(card(second, second)[0]).toContain('second');
+  expect(card(first, first)).toBe(result);
+});
+
+it('includes components from versions that do not record their variant names', () => {
+  const css = createCss({});
+  const icon = css.compose({ variants: { size: { sm: { '--width': '1px' } } } });
+  const runtime = (globalThis as any)[Symbol.for('@tokenami/css.v7')];
+  runtime.variantNames.delete(icon);
+  const card = css.compose({ includes: [icon], variants: { active: { true: {} } } });
+  const props = { active: true, size: 'sm' } as const;
+  expect(card({ active: true })[1]).toEqual({});
+  expect(card(props)[1]).toEqual({ '--width': '1px' });
+});
+
+it('retires old component results once its overrides go over the limit', () => {
   const css = createCss({});
   const card = css.compose({ variants: { active: { true: { '--display': 'block' } } } });
-  const props = { active: true, onClick: () => {} };
-  const first = card(props, props);
-  expect(card(props, props)).toBe(first);
-  for (let i = 0; i < 750; i++) {
-    const next = { active: true, onClick: () => {} };
-    card(next, next);
-  }
-  expect(card(props, props)).not.toBe(first);
-  expect(card(props, props)).toEqual(first);
+  const render = (width: number) => card({ active: true }, { style: { '--width': width } });
+  // The selection takes one of the 1500 places that it shares with its overrides.
+  const results = Array.from({ length: 1499 }, (_, i) => render(i));
+  const [first] = results;
+  expect(results.every((result, i) => render(i) === result)).toBe(true);
+  render(1499);
+  expect(render(0)).not.toBe(first);
+  expect(render(0)).toEqual(first);
 });
 
 it('does not cache prototype accessors as the empty variant selection', () => {
@@ -129,23 +172,25 @@ it('does not cache prototype accessors as the empty variant selection', () => {
   }
 
   expect(card(new Element())[1]).toEqual({});
+  expect(card(Object.defineProperty({}, 'active', { value: true }))[1]).toEqual({});
   expect(card()[1]).toEqual({});
   expect(card({ active: true })[1]).toEqual({ '--color': 'red' });
 });
 
 it('reuses selections with NaN values', () => {
   const card = createCss({}).compose({ variants: { active: { true: { '--width': 1 } } } });
-  const props = { active: true, value: NaN };
+  const props: {} = { active: NaN };
   expect(card({ ...props })).toBe(card(props));
 });
 
 it('keeps inherited object names distinct on cache branches', () => {
-  const card = createCss({}).compose({ variants: { active: { true: { '--width': 1 } } } });
-  const select = (props: object) => card({ active: true, ...props });
-  select({ other: 'a' });
-  const first = select({ constructor: 'a' });
-  const second = select({ toString: 'a' });
+  const card = createCss({}).compose({
+    variants: { other: { a: {} }, constructor: { a: {} }, toString: { a: {}, b: {} } },
+  } as {}) as (props: object) => unknown;
+  card({ other: 'a' });
+  const first = card({ constructor: 'a' });
+  const second = card({ toString: 'a' });
   expect(second).not.toBe(first);
-  expect(select({ toString: 'b' })).not.toBe(second);
-  expect(select({ constructor: 'a' })).toBe(first);
+  expect(card({ toString: 'b' })).not.toBe(second);
+  expect(card({ constructor: 'a' })).toBe(first);
 });

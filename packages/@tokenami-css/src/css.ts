@@ -13,11 +13,7 @@ function createCss<K extends ClassProp = 'className'>(
 ) {
   const classProp = options?.classProp ?? 'className';
   const aliases = config && 'aliases' in config ? resolveAliases(config.aliases) : runtime.aliases;
-  const css: Css<K> = memoize(
-    CACHE_LIMIT,
-    stepStyle,
-    (...styles: TokenamiOverride[]) => resolve(styles).props
-  );
+  const css: Css<K> = memoize(stepStyle, (...styles: TokenamiOverride[]) => resolve(styles).props);
 
   // memoize drops its results when this map is a new object, so don't use clear().
   // Existing styles and components don't depend on aliases, so they stay registered.
@@ -41,38 +37,49 @@ function createCss<K extends ClassProp = 'className'>(
       throw new TypeError('Composed styles in includes must not be wrapped in a function.');
     }
 
-    const hasVariants = !!(variants && Object.keys(variants).length);
+    const variantStyles: VariantStyles = variants ?? {};
+    const names = Object.keys(variantStyles);
+    const keys = getSelectionKeys([...names, classProp], includes);
+
+    // Only variants and the class identify a selection. Callers forward all their props, and
+    // fresh callbacks or children must not look like a new selection on every render.
+    function stepSelection(node: CacheNode<Entry>, selected: TokenamiCSSResult) {
+      let next = node;
+      for (const key in selected) if (!keys || keys.has(key)) next = next.step(key, selected[key]);
+      return next;
+    }
+
     // Match the CLI once per definition. The resolver uses the defaults to
     // mask overridden longhands without putting the values back inline.
     const classes = Object.keys(defaults).length ? [Tokenami.generateClassName(defaults)] : [];
 
-    // Includes can read selection keys that the outer component doesn't declare.
-    const select = memoize(SELECTION_LIMIT, stepValues, (selected?: object) => {
-      // Prototype getters are not part of the cache key.
-      const choices: Record<string, any> = { ...selected };
-      const inputs: TokenamiOverride[] = includes.map((item) =>
-        typeof item === 'function' ? runtime.components.get(item)!(choices).props.style : item.style
-      );
-      inputs.push(defaults);
-      for (const key in variants) {
-        inputs.push((variants[key] as Record<string, TokenamiProperties>)[choices[key]]);
-      }
-      return resolve(inputs, { classes }, defaults);
-    });
-
-    const override = memoize(
-      CACHE_LIMIT,
-      stepStyle,
-      (selected: object | undefined, style: TokenamiOverride) => {
-        const selection = select(selected);
-        return resolve([style], selection);
+    // An override continues from the cached path of its selection.
+    const select = memoize(
+      stepSelection,
+      (selected?: TokenamiCSSResult, style?: TokenamiOverride): Entry => {
+        if (style) {
+          const selection = select(selected);
+          return resolve([style], selection);
+        }
+        // Prototype getters are not part of the cache key.
+        const choices: TokenamiCSSResult = { ...selected };
+        const inputs: TokenamiOverride[] = includes.map((item) =>
+          typeof item === 'function'
+            ? runtime.components.get(item)!(choices).props.style
+            : item.style
+        );
+        inputs.push(defaults);
+        for (const name of names) {
+          inputs.push(variantStyles[name]?.[choices[name] as string]);
+        }
+        return resolve(inputs, { classes }, defaults);
       }
     );
 
     function render(selected?: object, props?: ComponentProps<ClassProp>): ComponentResult {
       const style = props?.style;
       const external: string | null | false | undefined = props?.[classProp];
-      const entry = style ? override(selected, style) : select(selected);
+      const entry = select(selected as TokenamiCSSResult, style);
       const result = (entry.result ??= [entry.props[classProp], entry.props.style]);
       if (!external) return result;
       // Rerenders usually pass the same class, so keep the last joined result.
@@ -83,8 +90,9 @@ function createCss<K extends ClassProp = 'className'>(
       return (entry.joined = [style ? joinClasses(className.split(' ')) : className, result[1]]);
     }
     // Without variants, the props are the first argument.
-    const component: typeof render = hasVariants ? render : (props) => render(undefined, props);
+    const component: typeof render = names.length ? render : (props) => render(undefined, props);
     runtime.components.set(component, select);
+    if (keys) runtime.variantNames.set(component, keys);
     return component;
   }
 
@@ -177,6 +185,26 @@ function createCss<K extends ClassProp = 'className'>(
 }
 
 /* -------------------------------------------------------------------------------------------------
+ * getSelectionKeys
+ * -----------------------------------------------------------------------------------------------*/
+
+// Includes can read selection keys that the outer component doesn't declare. Older
+// versions don't record theirs, so this returns nothing and every prop has to count.
+function getSelectionKeys(
+  names: string[],
+  includes: NonNullable<ComposeInput['includes']>
+): ReadonlySet<string> | undefined {
+  const keys = new Set(names);
+  for (const item of includes) {
+    if (typeof item !== 'function') continue;
+    const included = runtime.variantNames.get(item);
+    if (!included) return undefined;
+    included.forEach((key) => keys.add(key));
+  }
+  return keys;
+}
+
+/* -------------------------------------------------------------------------------------------------
  * resolveAliases
  * -----------------------------------------------------------------------------------------------*/
 
@@ -247,11 +275,9 @@ const joinClasses = (classes: string[]) => [...new Set(classes)].join(' ');
  * -----------------------------------------------------------------------------------------------*/
 
 const CACHE_LIMIT = 1500;
-const SELECTION_LIMIT = 750;
 
 function memoize<A extends unknown[], T extends object>(
-  limit: number,
-  stepArgument: (node: CacheNode<T>, argument: TokenamiCSSResult) => CacheNode<T>,
+  stepFirst: (node: CacheNode<T>, argument: TokenamiCSSResult) => CacheNode<T>,
   create: (...styles: A) => T
 ) {
   let properties: Runtime['properties'] | undefined;
@@ -268,11 +294,11 @@ function memoize<A extends unknown[], T extends object>(
     // Read arguments directly so V8 can defer the rest array until a miss.
     for (let i = 0; i < arguments.length; i++) {
       const argument = arguments[i] as TokenamiCSSResult;
-      if (argument) node = stepArgument(node, argument);
+      if (argument) node = i ? stepStyle(node, argument) : stepFirst(node, argument);
     }
     if (!node.result) {
       // Only going over the limit clears the tree, so styles that fit are always reused.
-      if (++size > limit) properties = undefined;
+      if (++size > CACHE_LIMIT) properties = undefined;
       node.result = create(...styles);
     }
     return node.result;
@@ -332,12 +358,17 @@ const runtime: Runtime = ((globalThis as { [RUNTIME_KEY]?: Runtime })[RUNTIME_KE
   properties: new Map(),
   cache: new WeakMap(),
   components: new WeakMap(),
+  variantNames: new WeakMap(),
 });
+
+// An older copy may have created the runtime without this map.
+runtime.variantNames ??= new WeakMap();
 
 type Runtime = Pick<Tokenami.Config['system'], 'aliases'> & {
   properties: Map<string, ParsedProperty[]>;
   cache: WeakMap<object, Entry>;
-  components: WeakMap<object, (selected?: object) => Entry>;
+  components: WeakMap<object, (selected?: TokenamiCSSResult) => Entry>;
+  variantNames: WeakMap<object, ReadonlySet<string>>;
 };
 
 type Entry = {
@@ -408,6 +439,7 @@ type ComposeInputWithVariants<T> = TokenamiProperties & {
 };
 
 type Variants<T> = T extends Composition<infer V, ClassProp> ? Selection<V> : {};
+type VariantStyles = Record<string, Record<string, TokenamiProperties>>;
 type VariantsConfig<T> = { [K in keyof T]: { [V in keyof T[K]]: TokenamiProperties } };
 type Selection<C> = undefined extends C ? {} : { [V in keyof C]?: VariantValue<keyof C[V]> };
 type VariantValue<T> = VariantNumber<VariantBoolean<T>>;
