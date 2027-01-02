@@ -5,20 +5,20 @@ import { type Config } from './config';
 const multiply = (word: number) => Math.imul(word, 0x5bd1e995);
 
 function hashNumber(input: string) {
+  const byte = (index: number) => input.charCodeAt(index) & 255;
   let h = 0;
-  let word = 0;
   let i = 0;
-  while (i < input.length) {
-    // Shifts wrap at 32, so this fills one byte of the current word.
-    word |= (input.charCodeAt(i) & 255) << (i * 8);
-    if (++i % 4 === 0) {
-      word = multiply(word);
-      h = multiply(h) ^ multiply(word ^ (word >>> 24));
-      word = 0;
-    }
+  for (; i + 4 <= input.length; i += 4) {
+    const word = multiply(byte(i) | (byte(i + 1) << 8) | (byte(i + 2) << 16) | (byte(i + 3) << 24));
+    h = multiply(h) ^ multiply(word ^ (word >>> 24));
   }
   // A partial final word is mixed directly into the hash.
-  if (i % 4) h = multiply(h ^ word);
+  if (i < input.length) {
+    let word = 0;
+    // Shifts wrap at 32, so this fills one byte of the word.
+    for (; i < input.length; i++) word |= byte(i) << (i * 8);
+    h = multiply(h ^ word);
+  }
   h = multiply(h ^ (h >>> 13));
   return (h ^ (h >>> 15)) >>> 0;
 }
@@ -307,8 +307,9 @@ function parsedResetClass(name: string) {
  * -----------------------------------------------------------------------------------------------*/
 
 function generateClassName(properties: Record<string, any>) {
-  const entries = Object.entries(properties).sort(([keyA], [keyB]) => (keyA < keyB ? -1 : 1));
-  return 't-' + hash(JSON.stringify(entries));
+  // The default sort compares code units, which doesn't depend on the locale.
+  const keys = Object.keys(properties).sort();
+  return 't-' + hash(JSON.stringify(keys.map((key) => [key, properties[key]])));
 }
 
 /* -------------------------------------------------------------------------------------------------

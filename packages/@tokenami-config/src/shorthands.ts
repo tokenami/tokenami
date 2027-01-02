@@ -3,7 +3,7 @@ import type { CSSProperty } from './config';
 // Each line lists shorthands and the direct longhands they share. A leading dash
 // extends the shorthand name and a trailing dash borrows its last word, so
 // "border-color:border-top-" gives "border-top-color".
-const table =
+const partsByName = /* @__PURE__ */ new Map(
   /* @__PURE__ */ `animation:-name -duration -timing-function -delay -iteration-count -direction -fill-mode -play-state -timeline
 background:-attachment -clip -color -image -position -repeat -size
 background-position:-x -y
@@ -40,10 +40,14 @@ text-decoration:-line -style -color -thickness
 text-emphasis:-style -color
 transition:-delay -duration -property -timing-function`
     .split('\n')
-    .map((line) => line.split(':').map((names) => names.split(' ')));
+    .flatMap((line) => {
+      const [names, parts] = line.split(':').map((list) => list.split(' '));
+      return names!.map((name) => [name, parts!] as const);
+    })
+);
 
 function getDirectLonghands(name: string): string[] {
-  const parts = table.find(([names]) => names!.includes(name))?.[1] ?? [];
+  const parts = partsByName.get(name) ?? [];
   return parts.map((part) =>
     part.replace(/^-/, name + '-').replace(/-$/, '-' + name.split('-').pop())
   );
@@ -55,7 +59,7 @@ export function getLonghands(name: string): string[] {
 
 // Keep the full map out of the client bundle.
 export const mapShorthandToLonghands = /* @__PURE__ */ new Map(
-  /* @__PURE__ */ ['all', ...table.flatMap(([names]) => names!)].map(
+  /* @__PURE__ */ ['all', ...Array.from(partsByName.keys())].map(
     (name) => [name as CSSProperty, getDirectLonghands(name)] as const
   )
 );
