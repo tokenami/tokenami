@@ -5,6 +5,7 @@ import { browserslistToTargets } from 'lightningcss';
 import cac from 'cac';
 import * as fs from 'fs';
 import { once } from 'node:events';
+import { createRequire } from 'node:module';
 import { isDeepStrictEqual } from 'node:util';
 import * as chokidar from 'chokidar';
 import * as pathe from 'pathe';
@@ -17,7 +18,6 @@ import {
   utils,
   log,
 } from '@tokenami/node';
-import pkgJson from './../package.json';
 
 const questions = [
   {
@@ -221,8 +221,12 @@ function run() {
       await reloadConfig();
     });
 
+  // Auto bumps the version after tsup builds, so a static JSON import would be stale.
+  const require = createRequire(import.meta.url);
+  const { version } = require('../package.json');
+
   cli.help();
-  cli.version(pkgJson.version);
+  cli.version(version);
   cli.parse();
 }
 

@@ -33,6 +33,7 @@
   "scripts": {
     "build": "tsup",
     "dev": "tsup --watch",
+    "test": "node --test version.test.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
