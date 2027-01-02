@@ -128,6 +128,17 @@ it('reuses a selection when callers forward fresh props on every render', () => 
   });
 });
 
+it('includes components from versions that do not record their variant names', () => {
+  const css = createCss({});
+  const icon = css.compose({ variants: { size: { sm: { '--width': '1px' } } } });
+  const runtime = (globalThis as any)[Symbol.for('@tokenami/css.v7')];
+  runtime.variantNames.delete(icon);
+  const card = css.compose({ includes: [icon], variants: { active: { true: {} } } });
+  const props = { active: true, size: 'sm' } as const;
+  expect(card({ active: true })[1]).toEqual({});
+  expect(card(props)[1]).toEqual({ '--width': '1px' });
+});
+
 it('retires old component results once its overrides go over the limit', () => {
   const css = createCss({});
   const card = css.compose({ variants: { active: { true: { '--display': 'block' } } } });
@@ -151,6 +162,7 @@ it('does not cache prototype accessors as the empty variant selection', () => {
   }
 
   expect(card(new Element())[1]).toEqual({});
+  expect(card(Object.defineProperty({}, 'active', { value: true }))[1]).toEqual({});
   expect(card()[1]).toEqual({});
   expect(card({ active: true })[1]).toEqual({ '--color': 'red' });
 });

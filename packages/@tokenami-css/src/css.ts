@@ -39,18 +39,13 @@ function createCss<K extends ClassProp = 'className'>(
 
     const variantStyles: VariantStyles = variants ?? {};
     const names = Object.keys(variantStyles);
-    // Includes can read selection keys that the outer component doesn't declare.
-    const keys = new Set(names);
-    for (const item of includes) {
-      const included = typeof item === 'function' ? runtime.components.get(item) : undefined;
-      included?.keys.forEach((key) => keys.add(key));
-    }
+    const keys = getSelectionKeys(names, includes);
 
     // Only variant names identify a selection. Callers forward all their props, and
     // fresh callbacks or children must not look like a new selection on every render.
     function stepSelection(node: CacheNode<Entry>, selected: TokenamiCSSResult) {
       let next = node;
-      for (const key in selected) if (keys.has(key)) next = next.step(key, selected[key]);
+      for (const key in selected) if (!keys || keys.has(key)) next = next.step(key, selected[key]);
       return next;
     }
 
@@ -66,16 +61,16 @@ function createCss<K extends ClassProp = 'className'>(
           const selection = select(selected);
           return resolve([style], selection);
         }
+        // Prototype getters are not part of the cache key.
+        const choices: TokenamiCSSResult = { ...selected };
         const inputs: TokenamiOverride[] = includes.map((item) =>
           typeof item === 'function'
-            ? runtime.components.get(item)!.select(selected).props.style
+            ? runtime.components.get(item)!(choices).props.style
             : item.style
         );
         inputs.push(defaults);
         for (const name of names) {
-          // Prototype getters are not part of the cache key.
-          const value = selected && Object.hasOwn(selected, name) ? selected[name] : undefined;
-          inputs.push(variantStyles[name]?.[value as string]);
+          inputs.push(variantStyles[name]?.[choices[name] as string]);
         }
         return resolve(inputs, { classes }, defaults);
       }
@@ -96,7 +91,8 @@ function createCss<K extends ClassProp = 'className'>(
     }
     // Without variants, the props are the first argument.
     const component: typeof render = names.length ? render : (props) => render(undefined, props);
-    runtime.components.set(component, { select, keys });
+    runtime.components.set(component, select);
+    if (keys) runtime.variantNames?.set(component, keys);
     return component;
   }
 
@@ -186,6 +182,26 @@ function createCss<K extends ClassProp = 'className'>(
   }
 
   return Object.assign(css, { compose });
+}
+
+/* -------------------------------------------------------------------------------------------------
+ * getSelectionKeys
+ * -----------------------------------------------------------------------------------------------*/
+
+// Includes can read selection keys that the outer component doesn't declare. Older
+// versions don't record theirs, so this returns nothing and every prop has to count.
+function getSelectionKeys(
+  names: string[],
+  includes: NonNullable<ComposeInput['includes']>
+): ReadonlySet<string> | undefined {
+  const keys = new Set(names);
+  for (const item of includes) {
+    if (typeof item !== 'function') continue;
+    const included = runtime.variantNames?.get(item);
+    if (!included) return undefined;
+    included.forEach((key) => keys.add(key));
+  }
+  return keys;
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -335,7 +351,7 @@ class CacheNode<T> {
 
 // Apps and design systems can load separate builds. Keep the shared Runtime
 // and Entry field names unmangled and bump this key if their shapes diverge.
-const RUNTIME_KEY = Symbol.for('@tokenami/css.v8');
+const RUNTIME_KEY = Symbol.for('@tokenami/css.v7');
 
 // One config and forwarding protocol across copies in the app and design system.
 const runtime: Runtime = ((globalThis as { [RUNTIME_KEY]?: Runtime })[RUNTIME_KEY] ??= {
@@ -344,16 +360,14 @@ const runtime: Runtime = ((globalThis as { [RUNTIME_KEY]?: Runtime })[RUNTIME_KE
   components: new WeakMap(),
 });
 
+// An older copy may have created the runtime without this map.
+runtime.variantNames ??= new WeakMap();
+
 type Runtime = Pick<Tokenami.Config['system'], 'aliases'> & {
   properties: Map<string, ParsedProperty[]>;
   cache: WeakMap<object, Entry>;
-  components: WeakMap<object, Component>;
-};
-
-type Component = {
-  select: (selected?: TokenamiCSSResult) => Entry;
-  /** Every variant name that the component or its includes read. */
-  keys: ReadonlySet<string>;
+  components: WeakMap<object, (selected?: TokenamiCSSResult) => Entry>;
+  variantNames?: WeakMap<object, ReadonlySet<string>>;
 };
 
 type Entry = {
