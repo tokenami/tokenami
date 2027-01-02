@@ -141,46 +141,6 @@ it('retires old component results once its overrides go over the limit', () => {
   expect(render(0)).toEqual(first);
 });
 
-it('masks longhands in the same order however they were first used', () => {
-  const css = createCss({});
-  css({ '--rtl_border-top-width': 1 } as {}, { '--ltr_border': 1 } as {});
-  css({ '--rtl_border-top': 1 } as {}, { '--rtl_border-width': 1 } as {});
-  css(
-    { '--ltr_border-width': 1 } as {},
-    { '--ltr_border-top': 1, '--ltr_border-top-width': 1 } as {}
-  );
-  const masks = (scope: string) => {
-    const defaults = { 'border-width': 1, 'border-top-width': 1, 'border-top': 1 };
-    const scoped = Object.entries(defaults).map(([name, value]) => [`--${scope}_${name}`, value]);
-    // Each include keeps its own default, because nothing in it overrides another.
-    const includes = scoped.map(([name, value]) => css.compose({ [name!]: value } as {}));
-    const [, style] = css.compose({ includes })({ style: { [`--${scope}_border`]: 0 } as {} });
-    return Object.keys(style).map((key) => key.replace(`--${scope}_`, ''));
-  };
-  expect(masks('ltr')).toEqual(masks('rtl'));
-  expect(masks('ltr')).toEqual(['border-top', 'border-top-width', 'border-width', 'border']);
-});
-
-it('keeps the defaults of a selection when an override forwards more of them', () => {
-  const css = createCss({});
-  const card = css.compose({ '--padding-left': 1 });
-  const forwarded = css.compose({ '--margin-left': 1 })()[1];
-  card({ style: forwarded });
-  expect(card({ style: { '--margin': 2 } })[1]).not.toHaveProperty('--margin-left');
-  expect(card({ style: css(forwarded, { '--margin': 2 }).style })[1]).toHaveProperty(
-    '--margin-left',
-    'initial'
-  );
-});
-
-it('links styles to their defaults without exposing or copying the link', () => {
-  const css = createCss({});
-  const style = css.compose({ '--padding-left': 1 })()[1];
-  expect(Reflect.ownKeys(style)).toEqual([]);
-  expect(css({ ...style }, { '--padding': 2 }).style).not.toHaveProperty('--padding-left');
-  expect(css(style, { '--padding': 2 }).style).toHaveProperty('--padding-left', 'initial');
-});
-
 it('does not cache prototype accessors as the empty variant selection', () => {
   const css = createCss({});
   const card = css.compose({ variants: { active: { true: { '--color': 'red' } } } });

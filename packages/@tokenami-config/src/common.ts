@@ -307,11 +307,8 @@ function parsedResetClass(name: string) {
  * -----------------------------------------------------------------------------------------------*/
 
 function generateClassName(properties: Record<string, any>) {
-  // The default sort compares code units, which doesn't depend on the locale.
-  const keys = Object.keys(properties).sort();
-  const entries = keys.map((key): [string, unknown] => [key, properties[key]]);
-  const serializedEntries = JSON.stringify(entries);
-  return 't-' + hash(serializedEntries);
+  const entries = Object.entries(properties).sort(([keyA], [keyB]) => (keyA < keyB ? -1 : 1));
+  return 't-' + hash(JSON.stringify(entries));
 }
 
 /* -------------------------------------------------------------------------------------------------

@@ -13,7 +13,7 @@ function createCss<K extends ClassProp = 'className'>(
 ) {
   const classProp = options?.classProp ?? 'className';
   const aliases = config && 'aliases' in config ? resolveAliases(config.aliases) : runtime.aliases;
-  const css: Css<K> = memoize(undefined, (...styles: TokenamiOverride[]) => resolve(styles).props);
+  const css: Css<K> = memoize(stepStyle, (...styles: TokenamiOverride[]) => resolve(styles).props);
 
   // memoize drops its results when this map is a new object, so don't use clear().
   // Existing styles and components don't depend on aliases, so they stay registered.
@@ -37,20 +37,30 @@ function createCss<K extends ClassProp = 'className'>(
       throw new TypeError('Composed styles in includes must not be wrapped in a function.');
     }
 
-    const variantStyles = variants as
-      Record<string, Record<string, TokenamiProperties>> | undefined;
-    const names = Object.keys(variantStyles ?? {});
+    const variantStyles: VariantStyles = variants ?? {};
+    const names = Object.keys(variantStyles);
     // Includes can read selection keys that the outer component doesn't declare.
     const keys = new Set(names);
     for (const item of includes) {
-      const included = typeof item === 'function' && runtime.components.get(item);
-      if (included) included.keys.forEach((key) => keys.add(key));
+      const included = typeof item === 'function' ? runtime.components.get(item) : undefined;
+      included?.keys.forEach((key) => keys.add(key));
     }
-    let classes: string[] | undefined;
+
+    // Only variant names identify a selection. Callers forward all their props, and
+    // fresh callbacks or children must not look like a new selection on every render.
+    function stepSelection(node: CacheNode<Entry>, selected: TokenamiCSSResult) {
+      let next = node;
+      for (const key in selected) if (keys.has(key)) next = next.step(key, selected[key]);
+      return next;
+    }
+
+    // Match the CLI once per definition. The resolver uses the defaults to
+    // mask overridden longhands without putting the values back inline.
+    const classes = Object.keys(defaults).length ? [Tokenami.generateClassName(defaults)] : [];
 
     // An override continues from the cached path of its selection.
     const select = memoize(
-      keys,
+      stepSelection,
       (selected?: TokenamiCSSResult, style?: TokenamiOverride): Entry => {
         if (style) {
           const selection = select(selected);
@@ -62,14 +72,11 @@ function createCss<K extends ClassProp = 'className'>(
             : item.style
         );
         inputs.push(defaults);
-        for (const name in variantStyles) {
+        for (const name of names) {
           // Prototype getters are not part of the cache key.
           const value = selected && Object.hasOwn(selected, name) ? selected[name] : undefined;
           inputs.push(variantStyles[name]?.[value as string]);
         }
-        // Match the CLI once per definition. The resolver uses the defaults to
-        // mask overridden longhands without putting the values back inline.
-        classes ??= Object.keys(defaults).length ? [Tokenami.generateClassName(defaults)] : [];
         return resolve(inputs, { classes }, defaults);
       }
     );
@@ -98,83 +105,87 @@ function createCss<K extends ClassProp = 'className'>(
     seed?: Partial<Entry>,
     defaults?: TokenamiCSSResult
   ): Entry {
-    const output: TokenamiCSSResult = {};
-    const props: Props = { style: output };
-    const layers: Layers = { extracted: seed?.extracted ?? [], inline: [] };
-    let classes = seed?.classes ?? [];
+    const classes = [...(seed?.classes ?? [])];
+    const composed: TokenamiCSSResult = { ...seed?.composed };
+    const result: TokenamiCSSResult = { ...seed?.props?.style };
 
-    for (const { token, value } of layers.extracted) token.restoreDefault(layers, value);
-    const selected = seed?.props?.style as TokenamiCSSResult;
-    for (const key in selected) {
-      const token = getToken('', key);
-      token.place(layers, selected[key]);
+    function applyDefaults(style: TokenamiCSSResult) {
+      for (const key in style) {
+        const value = style[key];
+        const properties = getProperties(key);
+        for (const [property, baseProperty, longhands] of properties) {
+          if (value !== undefined) resetLonghands(longhands);
+          // An earlier inline include must not beat this extracted default.
+          if (property in result) delete result[property];
+          // The stylesheet supplies the first default. Keep conflicts inline
+          // because include order can differ from stylesheet order.
+          const isFirstDefault = property[0] === '-' && composed[property] === undefined;
+          if (isFirstDefault) composed[property] = value;
+          else result[property] = parseValue(value, baseProperty);
+        }
+      }
+    }
+
+    function applyInline(style: TokenamiCSSResult) {
+      for (const key in style) {
+        const value = style[key];
+        const properties = getProperties(key);
+        for (const [property, baseProperty, longhands] of properties) {
+          if (value !== undefined) resetLonghands(longhands);
+          // A masked longhand must follow its shorthand when the style is forwarded.
+          if (result[property] === 'initial') delete result[property];
+          result[property] = parseValue(value, baseProperty);
+        }
+      }
+    }
+
+    function resetLonghands(longhands: Tokenami.TokenProperty[]) {
+      for (const longhand of longhands) {
+        // Deleting a missing key is slow, and most longhands are never set.
+        if (longhand in result) delete result[longhand];
+        // Deleting an inline longhand would expose a component default again.
+        // Mask it with initial so var() falls back to the new shorthand's layer.
+        if (composed[longhand] !== undefined) result[longhand] = 'initial';
+      }
     }
 
     for (const style of styles) {
       if (!style) continue;
-      const forwarded = runtime.entries.get(style);
+      const forwarded = runtime.cache.get(style);
       if (forwarded) {
-        // Forwarding can share the array until two sources need joining.
-        classes = classes.length
-          ? [...new Set([...classes, ...forwarded.classes])]
-          : forwarded.classes;
-        // The seed's defaults are shared until another source adds to them.
-        layers.extracted = layers.extracted.slice();
-        for (const { token, value } of forwarded.extracted) applyDefault(layers, token.name, value);
+        classes.push(...forwarded.classes);
+        applyDefaults(forwarded.composed);
       }
-      const values = style as TokenamiCSSResult;
-      const apply = style === defaults ? applyDefault : applyInline;
-      for (const key in values) apply(layers, key, values[key]);
+      const apply = style === defaults ? applyDefaults : applyInline;
+      apply(style as TokenamiCSSResult);
     }
 
     // Only extracted component classes need forwarding. Utility classes follow
     // the surviving longhands after all aliases and overrides have resolved.
-    let className = classes.join(' ');
-    let position = 0;
-    for (const token of layers.inline) {
-      // A removed token leaves its old position behind.
-      if (token.position !== position++) continue;
-      const { name, value } = token;
-      output[name] = value;
-      if (!value || !token.calc) continue;
-      let id: string | undefined;
-      if (token.initial === undefined) id = token.id ??= Tokenami.parsedPropertyClass(name);
+    const ids = [...classes];
+    for (const key in result) {
+      const value = result[key];
+      if (!value || !isProperty(key)) continue;
+      if (composed[key] === undefined) {
+        const utilityId = (utilityIds[key] ??= Tokenami.parsedPropertyClass(key));
+        ids.push(utilityId);
+      }
       // Pair with the explicit WebKit rollback in createSheet. Only the CLI
       // knows which logical shorthands have an extracted declaration.
-      else if (value === 'initial' && Tokenami.needsLogicalReset(name)) {
-        id = Tokenami.parsedResetClass(name);
+      else if (value === 'initial' && Tokenami.needsLogicalReset(key)) {
+        const resetId = Tokenami.parsedResetClass(key);
+        ids.push(resetId);
       }
-      if (id) className = className ? className + ' ' + id : id;
     }
-    if (className) props[classProp] = className;
-    const entry: Entry = { props, classes, extracted: layers.extracted };
-    new runtime.entries(output, entry);
+    // Copy after deletes so repeated reads of the cached style stay fast.
+    const props: Props = { style: { ...result } };
+    if (ids.length) props[classProp] = joinClasses(ids);
+    const entry: Entry = { props, classes, composed };
+    runtime.cache.set(props.style, entry);
     return entry;
   }
 
   return Object.assign(css, { compose });
-}
-
-/* -------------------------------------------------------------------------------------------------
- * layers
- * -----------------------------------------------------------------------------------------------*/
-
-/** Where the properties of a style end up while it is being resolved. */
-type Layers = {
-  /** Defaults that the component classes supply. */
-  extracted: Default[];
-  /** Tokens in output order, including the old positions of those that moved. */
-  inline: Token[];
-};
-
-function applyDefault(layers: Layers, key: string, value: unknown) {
-  const tokens = getTokens(key);
-  for (const token of tokens) token.applyDefault(layers, value);
-}
-
-function applyInline(layers: Layers, key: string, value: unknown) {
-  const tokens = getTokens(key);
-  for (const token of tokens) token.applyInline(layers, value);
 }
 
 /* -------------------------------------------------------------------------------------------------
@@ -202,119 +213,45 @@ function resolveAliases(incoming: Tokenami.Aliases | undefined) {
 }
 
 /* -------------------------------------------------------------------------------------------------
- * tokens
+ * getProperties
  * -----------------------------------------------------------------------------------------------*/
 
-// A resolved property has one token, which keeps its working state for the layers being
-// resolved. Replacing and removing a property are then field writes, which are much
-// faster than adding and deleting the keys of an object.
-class Token {
-  readonly name: string;
-  /** Undefined for custom variables and native styles, which pass through as they are. */
-  declare readonly calc?: string;
-  declare id?: string;
-  /** Every token that this one overrides as a shorthand, found on first use. */
-  declare longhands?: Token[];
-  declare layers?: Layers;
-  position = -1;
-  declare value?: unknown;
-  declare initial?: unknown;
+type ParsedProperty = [
+  property: Tokenami.TokenProperty,
+  baseProperty: Tokenami.TokenProperty | undefined,
+  longhands: Tokenami.TokenProperty[],
+];
 
-  constructor(
-    readonly scope: string,
-    readonly base: string
-  ) {
-    this.name = scope + base;
-    const calcProperty = Tokenami.calcProperty(`--${base}`);
-    if (isProperty(this.name)) this.calc = ` * var(${calcProperty}, 1))`;
-  }
-
-  // Discard the state of any earlier layers.
-  claim(layers: Layers) {
-    if (this.layers === layers) return;
-    this.layers = layers;
-    this.position = -1;
-    this.initial = undefined;
-  }
-
-  restoreDefault(layers: Layers, value: unknown) {
-    this.claim(layers);
-    this.initial = value;
-  }
-
-  applyDefault(layers: Layers, value: unknown) {
-    this.claim(layers);
-    if (value !== undefined) this.resetLonghands(layers);
-    // An earlier inline include must not beat this extracted default.
-    this.position = -1;
-    // The stylesheet supplies the first default. Keep conflicts inline
-    // because include order can differ from stylesheet order.
-    const isFirstDefault = this.name[0] === '-' && this.initial === undefined;
-    if (isFirstDefault) {
-      layers.extracted.push({ token: this, value });
-      this.initial = value;
-    } else this.place(layers, value);
-  }
-
-  applyInline(layers: Layers, value: unknown) {
-    this.claim(layers);
-    if (value !== undefined) this.resetLonghands(layers);
-    // A masked longhand must follow its shorthand when the style is forwarded.
-    if (this.value === 'initial') this.position = -1;
-    this.place(layers, value);
-  }
-
-  place(layers: Layers, value: unknown) {
-    this.claim(layers);
-    if (this.position < 0) this.position = layers.inline.push(this) - 1;
-    this.value = this.calc && typeof value === 'number' ? 'calc(' + value + this.calc : value;
-  }
-
-  resetLonghands(layers: Layers) {
-    this.longhands ??= getLonghandTokens(this);
-    for (const longhand of this.longhands) longhand.reset(layers);
-  }
-
-  reset(layers: Layers) {
-    if (this.layers !== layers) return;
-    this.position = -1;
-    // Removing an inline longhand would expose a component default again.
-    // Mask it with initial so var() falls back to the new shorthand's layer.
-    if (this.initial !== undefined) this.place(layers, 'initial');
-  }
-}
-
-function getLonghandTokens({ scope, base }: Token) {
-  // Shorthands like border reach the same longhand by several routes.
-  const names = new Set(Tokenami.getLonghands(base));
-  return [...names].map((name) => getToken(scope, name));
-}
-
-// Resolve the aliases in a key once per alias map.
-function getTokens(key: string): Token[] {
-  let tokens = runtime.properties.get(key);
-  if (!tokens) {
+function getProperties(key: string): ParsedProperty[] {
+  let properties = runtime.properties.get(key);
+  if (!properties) {
+    // Custom variables and native styles pass through as they are.
+    properties = [[key as Tokenami.TokenProperty, undefined, []]];
     if (isProperty(key)) {
       const [scope, alias] = Tokenami.splitPropertyAlias(key);
-      const names = Tokenami.getCSSPropertiesForAlias(alias, runtime.aliases);
-      tokens = names.map((base) => getToken(scope, base));
-    } else tokens = [getToken('', key)];
-    runtime.properties.set(key, tokens);
+      const scoped = (name: string) => (scope + name) as Tokenami.TokenProperty;
+      properties = Tokenami.getCSSPropertiesForAlias(alias, runtime.aliases).map((name) => [
+        scoped(name),
+        `--${name}`,
+        // Shorthands like border reach the same longhand by several routes.
+        [...new Set(Tokenami.getLonghands(name))].map(scoped),
+      ]);
+    }
+    runtime.properties.set(key, properties);
   }
-  return tokens;
-}
-
-function getToken(scope: string, base: string): Token {
-  const name = scope + base;
-  let token = runtime.tokens.get(name);
-  if (!token) {
-    token = new Token(scope, base);
-    runtime.tokens.set(name, token);
-  }
-  return token;
+  return properties;
 }
 
 const isProperty = (key: string) => /^--[^-]/.test(key);
+const parseValue = (value: unknown, baseProperty: ParsedProperty[1]) =>
+  baseProperty ? Tokenami.parseValue(value, baseProperty) : value;
+
+/* -------------------------------------------------------------------------------------------------
+ * utility classes
+ * -----------------------------------------------------------------------------------------------*/
+
+// Class IDs depend only on the resolved property, regardless of aliases.
+const utilityIds: Record<string, string> = Object.create(null);
 const joinClasses = (classes: string[]) => [...new Set(classes)].join(' ');
 
 /* -------------------------------------------------------------------------------------------------
@@ -323,9 +260,8 @@ const joinClasses = (classes: string[]) => [...new Set(classes)].join(' ');
 
 const CACHE_LIMIT = 1500;
 
-// Pass keys when the first argument is a variant selection instead of a style.
 function memoize<A extends unknown[], T extends object>(
-  keys: ReadonlySet<string> | undefined,
+  stepFirst: (node: CacheNode<T>, argument: TokenamiCSSResult) => CacheNode<T>,
   create: (...styles: A) => T
 ) {
   let properties: Runtime['properties'] | undefined;
@@ -342,8 +278,7 @@ function memoize<A extends unknown[], T extends object>(
     // Read arguments directly so V8 can defer the rest array until a miss.
     for (let i = 0; i < arguments.length; i++) {
       const argument = arguments[i] as TokenamiCSSResult;
-      if (argument)
-        node = keys && !i ? stepValues(node, argument, keys) : stepStyle(node, argument);
+      if (argument) node = i ? stepStyle(node, argument) : stepFirst(node, argument);
     }
     if (!node.result) {
       // Only going over the limit clears the tree, so styles that fit are always reused.
@@ -357,16 +292,14 @@ function memoize<A extends unknown[], T extends object>(
 // Equal styles can carry different extracted defaults. This step also
 // separates a variant selection from the override that follows it.
 function stepStyle<T>(node: CacheNode<T>, style: TokenamiCSSResult): CacheNode<T> {
-  const forwarded = runtime.entries.get(style);
+  const forwarded = runtime.cache.get(style);
   const next = node.step(RUNTIME_KEY, forwarded);
   return stepValues(next, style);
 }
 
-// Only variant names identify a selection. Callers forward all their props, and
-// fresh callbacks or children must not look like a new selection on every render.
-function stepValues<T>(node: CacheNode<T>, values: TokenamiCSSResult, keys?: ReadonlySet<string>) {
+function stepValues<T>(node: CacheNode<T>, values: TokenamiCSSResult): CacheNode<T> {
   let next = node;
-  for (const key in values) if (!keys || keys.has(key)) next = next.step(key, values[key]);
+  for (const key in values) next = next.step(key, values[key]);
   return next;
 }
 
@@ -400,49 +333,22 @@ class CacheNode<T> {
  * runtime
  * -----------------------------------------------------------------------------------------------*/
 
-// Returning an object from the base constructor makes a derived class define its
-// private fields on that object.
-function returnTarget(target: object) {
-  return target;
-}
-
-// Link a style to its entry through a private field. Like a WeakMap, this is invisible
-// to callers and isn't copied with the style. Writing to a WeakMap can take longer than
-// resolving the style, and its entries are slow to garbage collect.
-class EntryLink extends (returnTarget as unknown as new (target: object) => object) {
-  #entry: Entry;
-
-  constructor(style: object, entry: Entry) {
-    super(style);
-    this.#entry = entry;
-  }
-
-  static get(style: object): Entry | undefined {
-    // Untyped callers can pass strings, which throw when checked for a field.
-    return typeof style === 'object' && #entry in style ? style.#entry : undefined;
-  }
-}
-
-// Apps and design systems can load separate builds. Keep the shared Runtime,
-// Entry and Token member names unmangled and bump this key if their shapes diverge.
+// Apps and design systems can load separate builds. Keep the shared Runtime
+// and Entry field names unmangled and bump this key if their shapes diverge.
 const RUNTIME_KEY = Symbol.for('@tokenami/css.v8');
 
 // One config and forwarding protocol across copies in the app and design system.
 const runtime: Runtime = ((globalThis as { [RUNTIME_KEY]?: Runtime })[RUNTIME_KEY] ??= {
   properties: new Map(),
-  tokens: new Map(),
-  entries: EntryLink,
+  cache: new WeakMap(),
   components: new WeakMap(),
 });
 
 type Runtime = Pick<Tokenami.Config['system'], 'aliases'> & {
-  properties: Map<string, Token[]>;
-  tokens: Map<string, Token>;
-  entries: typeof EntryLink;
+  properties: Map<string, ParsedProperty[]>;
+  cache: WeakMap<object, Entry>;
   components: WeakMap<object, Component>;
 };
-
-type Default = { token: Token; value: unknown };
 
 type Component = {
   select: (selected?: TokenamiCSSResult) => Entry;
@@ -453,8 +359,7 @@ type Component = {
 type Entry = {
   props: Props;
   classes: string[];
-  /** The defaults that the component classes supply. */
-  extracted: Default[];
+  composed: TokenamiCSSResult;
   result?: ComponentResult;
   external?: string;
   joined?: ComponentResult;
@@ -519,6 +424,7 @@ type ComposeInputWithVariants<T> = TokenamiProperties & {
 };
 
 type Variants<T> = T extends Composition<infer V, ClassProp> ? Selection<V> : {};
+type VariantStyles = Record<string, Record<string, TokenamiProperties>>;
 type VariantsConfig<T> = { [K in keyof T]: { [V in keyof T[K]]: TokenamiProperties } };
 type Selection<C> = undefined extends C ? {} : { [V in keyof C]?: VariantValue<keyof C[V]> };
 type VariantValue<T> = VariantNumber<VariantBoolean<T>>;

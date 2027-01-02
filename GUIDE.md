@@ -13,7 +13,7 @@
 
 Start from the [Vite starter](https://github.com/tokenami/tokenami-vite), or add Tokenami to an existing project with [Vite](#vite) or the [CLI](#cli).
 
-`@tokenami/css` includes a [~3.4kB](https://bundlephobia.com/package/@tokenami/css) helper for composing styles and overrides. It doesn't generate or inject CSS.
+`@tokenami/css` includes a [~2.8kB](https://bundlephobia.com/package/@tokenami/css) helper for composing styles and overrides. It doesn't generate or inject CSS.
 
 ### Vite
 
