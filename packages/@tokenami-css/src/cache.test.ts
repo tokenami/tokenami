@@ -128,6 +128,19 @@ it('reuses a selection when callers forward fresh props on every render', () => 
   });
 });
 
+it('retires old component results once its overrides go over the limit', () => {
+  const css = createCss({});
+  const card = css.compose({ variants: { active: { true: { '--display': 'block' } } } });
+  const render = (width: number) => card({ active: true }, { style: { '--width': width } });
+  // The selection takes one of the 1500 places that it shares with its overrides.
+  const results = Array.from({ length: 1499 }, (_, i) => render(i));
+  const [first] = results;
+  expect(results.every((result, i) => render(i) === result)).toBe(true);
+  render(1499);
+  expect(render(0)).not.toBe(first);
+  expect(render(0)).toEqual(first);
+});
+
 it('masks longhands in the same order however they were first used', () => {
   const css = createCss({});
   css({ '--rtl_border-top-width': 1 } as {}, { '--ltr_border': 1 } as {});
