@@ -128,6 +128,16 @@ it('reuses a selection when callers forward fresh props on every render', () => 
   });
 });
 
+it('reuses the result of each class when instances alternate', () => {
+  const css = createCss({});
+  const card = css.compose({ variants: { active: { true: { '--width': '1px' } } } });
+  const first = { active: true, className: 'first' } as const;
+  const second = { active: true, className: 'second' } as const;
+  const result = card(first, first);
+  expect(card(second, second)[0]).toContain('second');
+  expect(card(first, first)).toBe(result);
+});
+
 it('includes components from versions that do not record their variant names', () => {
   const css = createCss({});
   const icon = css.compose({ variants: { size: { sm: { '--width': '1px' } } } });

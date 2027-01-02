@@ -39,9 +39,9 @@ function createCss<K extends ClassProp = 'className'>(
 
     const variantStyles: VariantStyles = variants ?? {};
     const names = Object.keys(variantStyles);
-    const keys = getSelectionKeys(names, includes);
+    const keys = getSelectionKeys([...names, classProp], includes);
 
-    // Only variant names identify a selection. Callers forward all their props, and
+    // Only variants and the class identify a selection. Callers forward all their props, and
     // fresh callbacks or children must not look like a new selection on every render.
     function stepSelection(node: CacheNode<Entry>, selected: TokenamiCSSResult) {
       let next = node;
@@ -92,7 +92,7 @@ function createCss<K extends ClassProp = 'className'>(
     // Without variants, the props are the first argument.
     const component: typeof render = names.length ? render : (props) => render(undefined, props);
     runtime.components.set(component, select);
-    if (keys) runtime.variantNames?.set(component, keys);
+    if (keys) runtime.variantNames.set(component, keys);
     return component;
   }
 
@@ -197,7 +197,7 @@ function getSelectionKeys(
   const keys = new Set(names);
   for (const item of includes) {
     if (typeof item !== 'function') continue;
-    const included = runtime.variantNames?.get(item);
+    const included = runtime.variantNames.get(item);
     if (!included) return undefined;
     included.forEach((key) => keys.add(key));
   }
@@ -358,6 +358,7 @@ const runtime: Runtime = ((globalThis as { [RUNTIME_KEY]?: Runtime })[RUNTIME_KE
   properties: new Map(),
   cache: new WeakMap(),
   components: new WeakMap(),
+  variantNames: new WeakMap(),
 });
 
 // An older copy may have created the runtime without this map.
@@ -367,7 +368,7 @@ type Runtime = Pick<Tokenami.Config['system'], 'aliases'> & {
   properties: Map<string, ParsedProperty[]>;
   cache: WeakMap<object, Entry>;
   components: WeakMap<object, (selected?: TokenamiCSSResult) => Entry>;
-  variantNames?: WeakMap<object, ReadonlySet<string>>;
+  variantNames: WeakMap<object, ReadonlySet<string>>;
 };
 
 type Entry = {
